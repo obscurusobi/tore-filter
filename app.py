@@ -177,36 +177,83 @@ def quoten(treffer):
                 spiel["quote"] = p["price"]
 
 
+STIL = """
+:root{--bg:#f3f5f4;--karte:#fff;--text:#14201a;--leise:#5f6f66;--linie:#dde5e0;--akzent:#0f7a45;--aus:#c8d0cb}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1411;--karte:#172019;--text:#e8f0eb;--leise:#93a59a;--linie:#28352d;--akzent:#3ecf85;--aus:#3a463f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:20px 16px 40px}h1{margin:0;font-size:1.7rem}
+.leise{color:var(--leise);font-size:.85rem}
+.filter{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+input,select{flex:1 1 180px;min-width:0;padding:11px;border-radius:10px;border:1px solid var(--linie);background:var(--karte);color:var(--text);font-size:1rem}
+h3{margin:22px 0 8px;font-size:.95rem;color:var(--leise)}
+article{background:var(--karte);border:1px solid var(--linie);border-radius:14px;padding:14px;margin-bottom:10px}
+.kopf{display:flex;justify-content:space-between;gap:12px;align-items:center}
+h2{margin:4px 0 0;font-size:1.05rem;line-height:1.45}
+.quote{background:var(--akzent);color:var(--karte);border-radius:10px;padding:8px 12px;text-align:center;font-weight:700;font-size:1.25rem;white-space:nowrap}
+.quote span{display:block;font-size:.65rem;font-weight:500}
+.werte{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.werte div{border:1px solid var(--linie);border-radius:10px;padding:8px;text-align:center;font-weight:700}
+.werte span{display:block;font-weight:400;font-size:.72rem;color:var(--leise);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+summary{cursor:pointer;color:var(--akzent);font-weight:600}
+.punkte i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--aus);margin-right:4px}
+.punkte i.an{background:var(--akzent)}
+ul{list-style:none;padding:0;margin:8px 0 16px;font-size:.88rem}
+li{padding:5px 0;border-bottom:1px solid var(--linie)}
+"""
+
+SKRIPT = """
+const q=document.getElementById('suche'),l=document.getElementById('liga');
+function filtern(){
+  document.querySelectorAll('article').forEach(a=>{
+    a.hidden=!(a.dataset.text.includes(q.value.toLowerCase())&&(!l.value||a.dataset.liga===l.value));});
+  document.querySelectorAll('section').forEach(s=>{s.hidden=!s.querySelector('article:not([hidden])');});
+}
+q.addEventListener('input',filtern);l.addEventListener('change',filtern);
+"""
+
+
 def seite(treffer, geprueft, hinweis=""):
     e = html.escape
     z = lambda x: f"{x:.2f}".replace(".", ",")
-    karten = []
+    wochentage = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+    tage, ligen, anzahl = {}, set(), 0
     for s in sorted(treffer, key=lambda s: s["anstoss"]):
         if MIN_QUOTE and (s["quote"] is None or s["quote"] < MIN_QUOTE):
             continue
+        zeit = s["anstoss"].astimezone(BERLIN)
         teams = ""
         for name, f in ((s["heim"], s["a"]), (s["gast"], s["b"])):
-            zeilen = "".join(f'<li>{x["datum"]}: {x["eigene"]}:{x["fremde"]} gegen {e(x["gegner"])}</li>'
-                             for x in f["spiele"])
-            teams += (f'<p><b>{e(name)}</b><br>Ø {z(f["schnitt"])} Tore · getroffen in '
-                      f'{f["mit_tor"]}/{SPIELE}</p><ul>{zeilen}</ul>')
+            punkte = "".join(f'<i class="{"an" if x["eigene"] else ""}"></i>' for x in f["spiele"])
+            zeilen = "".join(f'<li>{x["datum"][8:]}.{x["datum"][5:7]}. · <b>{x["eigene"]}:{x["fremde"]}</b> '
+                             f'gegen {e(x["gegner"])}</li>' for x in f["spiele"])
+            teams += (f'<p><b>{e(name)}</b><br><span class="punkte">{punkte}</span> '
+                      f'<span class="leise">getroffen in {f["mit_tor"]}/{SPIELE}</span></p><ul>{zeilen}</ul>')
         duelle = "".join(f"<li>{e(x)}</li>" for x in s["h2h"]["spiele"])
         quote = z(s["quote"]) if s["quote"] else "–"
-        karten.append(
-            f'<article><small>{e(s["liga"])} · {s["anstoss"].astimezone(BERLIN):%d.%m. %H:%M}</small>'
-            f'<h2>{e(s["heim"])} – {e(s["gast"])}</h2><p>Über 1,5 Tore: <b>{quote}</b> · '
-            f'H2H Ø {z(s["h2h"]["schnitt"])} ({s["h2h"]["anzahl"]} Duelle)</p>'
+        tag = f"{wochentage[zeit.weekday()]}, {zeit:%d.%m.}"
+        tage.setdefault(tag, []).append(
+            f'<article data-liga="{e(s["liga"])}" data-text="{e((s["heim"] + " " + s["gast"]).lower())}">'
+            f'<div class="kopf"><div><div class="leise">{zeit:%H:%M} Uhr · {e(s["liga"])}</div>'
+            f'<h2>{e(s["heim"])}<br>{e(s["gast"])}</h2></div>'
+            f'<div class="quote"><span>Über 1,5</span>{quote}</div></div>'
+            f'<div class="werte"><div><span>Ø {e(s["heim"])}</span>{z(s["a"]["schnitt"])}</div>'
+            f'<div><span>Ø {e(s["gast"])}</span>{z(s["b"]["schnitt"])}</div>'
+            f'<div><span>Ø H2H ({s["h2h"]["anzahl"]})</span>{z(s["h2h"]["schnitt"])}</div></div>'
             f'<details><summary>Statistiken</summary>{teams}<p><b>Direkte Duelle</b></p><ul>{duelle}</ul>'
             f'</details></article>')
-    inhalt = "".join(karten) or "<p>Aktuell erfüllt kein Spiel alle Vorgaben.</p>"
+        ligen.add(s["liga"])
+        anzahl += 1
+    inhalt = "".join(f"<section><h3>{t}</h3>{''.join(k)}</section>" for t, k in tage.items())
+    inhalt = inhalt or "<p>Aktuell erfüllt kein Spiel alle Vorgaben.</p>"
+    optionen = "".join(f"<option>{e(x)}</option>" for x in sorted(ligen))
     stand = datetime.now(BERLIN).strftime("%d.%m.%Y %H:%M")
-    return f"""<!doctype html><html lang="de"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Über 1,5 Tore</title>
-<style>:root{{color-scheme:light dark}}body{{font-family:system-ui,sans-serif;max-width:640px;margin:auto;padding:16px}}
-article{{border:1px solid #8886;border-radius:12px;padding:14px;margin:12px 0}}h2{{font-size:1.1rem;margin:6px 0}}
-ul{{padding-left:18px;font-size:.9rem}}summary{{cursor:pointer}}</style>
-<h1>Über 1,5 Tore</h1><p><small>Stand {stand} · {len(karten)} Treffer aus {geprueft} Spielen {e(hinweis)}</small></p>
-{inhalt}</html>"""
+    return (f'<!doctype html><html lang="de"><head><meta charset="utf-8">'
+            f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Über 1,5 Tore</title>'
+            f'<style>{STIL}</style></head><body><main><h1>⚽ Über 1,5 Tore</h1>'
+            f'<div class="leise">Stand {stand} · {anzahl} Treffer aus {geprueft} Spielen {e(hinweis)}</div>'
+            f'<div class="filter"><input id="suche" type="search" placeholder="Mannschaft suchen">'
+            f'<select id="liga"><option value="">Alle Ligen</option>{optionen}</select></div>'
+            f'{inhalt}</main><script>{SKRIPT}</script></body></html>')
 
 
 def main():
