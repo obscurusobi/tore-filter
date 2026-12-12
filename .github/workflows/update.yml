@@ -4,7 +4,7 @@ on:
     - cron: "0 5 * * 1,4"    # montags und donnerstags (UTC)
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 jobs:
@@ -18,6 +18,12 @@ jobs:
         env:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+      - name: Verlauf speichern
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.json
+          git diff --staged --quiet || (git commit -m "Verlauf aktualisiert" && git push)
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
