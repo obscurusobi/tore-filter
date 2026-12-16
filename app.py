@@ -330,15 +330,6 @@ small,footer{font-size:12px;color:var(--muted-foreground)}
 .numbers{margin-bottom:4px;padding-left:22px;border-left:1px solid var(--border);line-height:1.6}
 .numbers small{display:block}
 .line{margin:26px 0 18px;font-size:13px}.line h2{font-size:14px}
-output{color:var(--tone);font-size:13px;text-align:right}
-.plot{margin:0 18px 0 46px;position:relative;height:172px}
-.plot svg{display:block;overflow:visible;width:100%;height:140px}
-.axis{position:absolute;transform:translateY(-50%);left:-47px;width:37px;text-align:right;color:var(--muted-foreground);font-size:11px}
-.point{position:absolute;width:32px;height:32px;transform:translate(-50%,-50%);display:grid;place-items:center}
-.point:after{content:"";border:1.5px solid var(--tone);border-radius:50%;background:var(--card);width:5px;height:5px}
-.point[aria-pressed=true]:after,.point:hover:after{background:var(--tone);box-shadow:0 0 0 5px color-mix(in srgb,var(--tone) 17%,transparent)}
-.week{position:absolute;transform:translateX(-50%);bottom:0;color:var(--muted-foreground);font-size:12px}
-.week.on{color:var(--tone)}
 .compare{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border);margin-top:22px;padding-top:21px}
 .compare section{padding-right:clamp(14px,3vw,40px);min-width:0}
 .compare section+section{padding-right:0;padding-left:clamp(14px,3vw,40px);border-left:1px solid var(--border)}
@@ -367,7 +358,6 @@ details:last-child{margin-bottom:-9px}
  .compare{border:0;grid-template-columns:1fr;padding:0;margin:0}
  .compare section{padding-right:0}.compare section+section{padding:22px 0 0;border-left:0;border-top:1px solid var(--border);margin-top:26px}
  .line{margin:48px 0 30px}
- .plot{height:258px;--scale:1.6}.plot svg{height:224px}
 }
 @media(max-width:655px){
  .compare{grid-template-columns:1fr}
@@ -380,8 +370,7 @@ details:last-child{margin-bottom:-9px}
  .switch{font-size:12px}.meta .switch{gap:14px}
  .summary{gap:16px}.numbers{padding-left:15px;margin-bottom:1px;font-size:13px}.numbers small{font-size:11px}
  .line{margin-top:23px}.line h2,output{font-size:12px}
- .plot{margin-left:40px;margin-right:12px}.axis{left:-43px}.week{font-size:10px}
- summary{font-size:13px}summary b{font-size:12px}summary b:after{margin-left:6px}.point{width:28px}
+ summary{font-size:13px}summary b{font-size:12px}summary b:after{margin-left:6px}
 }
 @media(max-width:360px){.page{padding:12px}.meta .switch{gap:9px}.meta,.switch,output{font-size:11px}.numbers{padding-left:9px}.summary{gap:10px}.big{font-size:35px}}
 @media(prefers-reduced-motion:reduce){nav.switch:before{transition:none}}
@@ -420,12 +409,105 @@ details ul{font-size:13px}
 #stat25{--tone:var(--chart-2);--other:var(--chart-1)}
 #t-auswertung:has(#stat15[hidden]) .meta{--tone:var(--chart-2)}
 @media(min-width:1040px){
- .overview>section{position:sticky;top:24px}
+ .overview>section{min-width:0}
  .spiele{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start}
  .leise,.name{font-size:14px}
 }
 @media(max-width:535px){.name{font-size:12px}.werte span,.leise{font-size:11px}.quote small{font-size:11px}}
 @media(max-width:400px){.week{font-size:10px}.numbers small{max-width:112px}.line h2,output{font-size:11px}}
+/* Die Treffer behalten während der ganzen Bewegung ihre Höhe. */
+.chart{
+  position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));
+  height:max(340px,var(--minimum));margin:40px 0 54px 48px;isolation:isolate;
+}
+.raster{position:absolute;left:0;right:0;border-top:1px dashed #d1e4ff1b;pointer-events:none}
+.raster:nth-child(5){border-top-style:solid}
+.raster span{position:absolute;right:calc(100% + 12px);transform:translateY(-50%);white-space:nowrap;font-size:11px;color:#8f9bae}
+.saeule{position:relative;--breite:60%;--anteil:100%;--glas:1;--form:0;--licht:0}
+.stab{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:var(--hoehe);min-height:6px;width:var(--breite);
+  transition:filter .38s ease,opacity .38s ease;
+}
+.stab:before,.stab:after{content:"";position:absolute;bottom:0;left:0;right:0;height:100%;border-radius:14px 14px 7px 7px;pointer-events:none}
+.stab:before{
+  opacity:var(--glas);background:linear-gradient(180deg,#526178,#354357);
+  box-shadow:inset 0 1px 1px #e4faff6b,inset 1px 0 1px #bbdeff35,inset -1px 0 1px #bbdeff21;
+}
+.stab:after{
+  height:var(--anteil);opacity:var(--glas);
+  background:linear-gradient(180deg,color-mix(in srgb,#6b86ac,var(--tone) var(--mischung,0%)),color-mix(in srgb,#23344e,var(--ton2) var(--mischung,0%)));
+  border-radius:var(--radius-oben,14px) var(--radius-oben,14px) 7px 7px;
+  box-shadow:inset 0 1px 1px #f1faff75,inset 1px 0 1px #c5e1ff29,inset -1px 0 1px #bbdeff21;
+}
+.stab b,.kw{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.stab b{bottom:calc(100% + 8px);color:#c3d2e7;font-size:13px;font-weight:500;transition:color .25s}
+.kw{top:calc(100% + 10px);color:#a6b0bd;font-size:12px;transition:color .28s,opacity .28s}
+.chart.fokus .saeule:not(.aktiv) .stab{filter:blur(11px);opacity:.48}
+.chart.fokus .saeule:not(.aktiv) .kw{opacity:.42}
+.saeule.aktiv{z-index:3}
+.aktiv .stab{pointer-events:none}
+.aktiv .kw,.aktiv .stab b{color:var(--tone);font-weight:bold}
+.stapel{position:absolute;inset:0 6%;display:grid;grid-template-rows:repeat(var(--anzahl),minmax(0,1fr));pointer-events:none}
+.aktiv .stapel{pointer-events:auto}
+.stapel button{position:relative;min-height:0;touch-action:manipulation;border-radius:20px;isolation:isolate}
+.stapel button:before,.stapel button:after{
+ content:"";position:absolute;inset:var(--spalt,0px) 6%;border-radius:var(--rund,0px);pointer-events:none;
+}
+.stapel button:before{
+ opacity:var(--sicht,0);background:linear-gradient(180deg,#647286,#3d485b);
+ box-shadow:inset 0 1px 1px #ffffff38;transition:transform .23s ease;
+}
+.stapel button.ja:before{background:linear-gradient(165deg,var(--tone),var(--ton2))}
+.stapel button:after{
+ opacity:0;transform:scale(.97);background:linear-gradient(165deg,#fff,#a9bace);
+ box-shadow:inset 0 1px 2px #fff,0 0 0 2px #0e1626,0 4px 10px #0009,0 0 15px #acdafa52;
+ transition:transform .3s cubic-bezier(.2,.8,.25,1.08),opacity .19s ease;
+}
+.stapel button.ja:after{background:linear-gradient(155deg,#efffff,var(--tone) 70%)}
+.stapel button.auswahl{z-index:2}
+.aktiv .stapel button.auswahl:after{opacity:1;transform:scale(1.32,var(--zoom,1.18))}
+.aktiv .stapel button:has(+.auswahl):before{transform:translateY(-2px)}
+.aktiv .stapel button.auswahl+button:before{transform:translateY(2px)}
+.bereich{position:relative;--ton2:color-mix(in srgb,var(--tone) 56%,#23578e)}
+.spielkarte:not([hidden]){animation:ein .24s ease-out backwards}
+@keyframes ein{from{opacity:0;transform:translateY(4px) scale(.96)}}
+
+@media(max-width:510px){
+
+ .chart{height:max(320px,var(--minimum));margin:34px 0 46px 34px}
+ .stab b,.kw{font-size:10px}.raster span{right:calc(100% + 6px);font-size:10px}.kw span{display:none}
+ .stapel{inset:0 1%}.chart.fokus .saeule:not(.aktiv) .stab{filter:blur(8px)}
+ .saeule{--breite:67%}
+}
+.ruhig .chart *,.ruhig .chart *:before,.ruhig .chart *:after,.ruhig .spielkarte{animation:none!important;transition:none!important} #bewegung{font:inherit;color:var(--tone);padding:5px 0}
+.spielkarte{position:absolute;z-index:5;max-width:100%;padding:10px 15px;border-radius:15px;background:linear-gradient(125deg,#d4fdff15,#95baff05),#101823ce;backdrop-filter:blur(19px);-webkit-backdrop-filter:blur(19px);box-shadow:inset 0 1px 1px #ffffff57,inset 0 0 0 1px #cdeeff22,0 8px 26px #0006;font-size:13px;pointer-events:none}
+.spielkarte.offen{width:292px;padding:14px 16px;pointer-events:auto}
+.spielkarte b{color:var(--tone);font-size:16px}
+.spielkarte .paar{display:flex;justify-content:space-between;align-items:center;margin:5px 0}
+.spielkarte .kopf,.spielkarte .fuss,.hilfe{font-size:11px;color:#b9c3cf;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.spielkarte .fuss{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.spielkarte .kopf button{font-size:20px;width:28px;height:28px}
+.hilfe{flex-wrap:wrap;color:var(--muted-foreground)}.hilfe i{color:var(--tone);font-style:normal}
+@media(max-width:580px){.hilfe{font-size:10px}}
+
+
+.leer .kw{opacity:.55}
+.leer:before{content:"–";position:absolute;bottom:2px;left:50%;transform:translateX(-50%);color:var(--muted-foreground)}
+.spielkarte{overflow-wrap:anywhere}
+.spielkarte .paar{gap:8px}
+.spielkarte .kopf button{flex:none}
+.stapel button:focus-visible{outline-offset:0}
+.stapel button.auswahl:after{transform-origin:center}
+.stapel button:before,.stapel button:after{pointer-events:none}
+.verlauf .line{margin:23px 0 0}
+.einheiten{display:flex;border-radius:20px;padding:3px;background:#ffffff09;box-shadow:inset 0 1px 1px #efffff26}
+.einheiten button{border-radius:18px;padding:6px 12px;color:var(--muted-foreground);font-size:12px}
+.einheiten [aria-pressed=true]{color:var(--foreground);background:#d9ffff12;box-shadow:inset 0 1px 1px #efffff38}
+.flat .einheiten,.flat .einheiten button,.flat .spielkarte{background:var(--card);box-shadow:none;backdrop-filter:none}
+.flat .spielkarte{border:1px solid var(--border)}
+.flat .einheiten [aria-pressed=true]{color:var(--tone)}
+footer{flex-wrap:wrap}
+@media(max-width:535px){.einheiten button{padding:6px 8px;font-size:11px}.verlauf .line h2{font-size:12px}}
 """
 
 SKRIPT = """
@@ -459,64 +541,246 @@ grenzen.forEach(b=>b.onclick=()=>{
     document.getElementById('stat'+g.dataset.grenze).hidden=g!==b;
   });
 });
+const reduziert=matchMedia('(prefers-reduced-motion: reduce)');
+let bewegt=!reduziert.matches;
+const bewegung=document.getElementById('bewegung');
+function modus(){
+ document.querySelector('main').classList.toggle('ruhig',!bewegt);
+ bewegung.setAttribute('aria-pressed',String(bewegt));
+ bewegung.textContent=bewegt?'Animation an':'Animation aus';
+}
+bewegung.onclick=()=>{bewegt=!bewegt;modus()};
+modus();
+
 document.querySelectorAll('.verlauf').forEach(block=>{
-  const punkte=block.querySelectorAll('.point');
-  function markieren(p){
-    block.querySelector('output').textContent=p.getAttribute('aria-label');
-    punkte.forEach(b=>{
-      b.setAttribute('aria-pressed',b===p);
-      b.nextElementSibling.classList.toggle('on',b===p);
-    });
-  }
-  punkte.forEach(b=>{b.onclick=b.onfocus=b.onmouseenter=()=>markieren(b)});
-  if(punkte.length) markieren(punkte[punkte.length-1]);
+ const chart=block.querySelector('.chart'), karte=block.querySelector('.spielkarte');
+ const spalten=[...chart.querySelectorAll('.saeule[data-treffer]')];
+ const einheiten=block.querySelectorAll('.einheiten button');
+ let offen=null,warten,vorwahl=null,fix=null,auswahl=null;
+ const maximum=Math.max(...spalten.map(c=>c.querySelectorAll('.stapel button').length));
+ const skala=4*Math.ceil(maximum/4);
+ function skaliere(prozent){
+   schliessen();
+   einheiten.forEach((b,i)=>b.setAttribute('aria-pressed',String(Boolean(i)===prozent)));
+   chart.querySelectorAll('.raster span').forEach((el,i)=>{
+     el.textContent=prozent?(100-i*25)+'%':skala*(4-i)/4;
+   });
+   spalten.forEach(col=>{
+     cancelAnimationFrame(col.frame);
+     const k=Number(col.dataset.treffer);
+     const h=100*k/(prozent?col.teile.length:skala);
+     col.dataset.wert=h;
+     col.querySelector('.stab b').textContent=prozent?Math.round(h)+'%':k;
+     col.stand=0;
+     bild(col,0);
+   });
+ }
+ einheiten.forEach((b,i)=>b.onclick=()=>skaliere(Boolean(i)));
+ spalten.forEach(col=>{
+ const b=col.querySelector('.stab');
+ col.teile=[...col.querySelectorAll('.stapel button')];
+ col.teile.forEach(spiel);
+ col.style.setProperty('--zoom',col.teile.length<12?1.09:1.35);
+ col.stand=0;
+ b.onpointerenter=e=>{
+   if(e.pointerType!=='mouse'||fix)return;
+   clearTimeout(warten);
+   warten=setTimeout(()=>{if(b.isConnected&&!fix&&b.matches(':hover'))oeffnen(col)},140);
+ };
+ b.onpointerleave=()=>clearTimeout(warten);
+ b.onclick=e=>{
+   oeffnen(col);
+   if(e.detail===0)col.teile[0].focus();
+ };
+ col.onpointerleave=e=>{
+   if(e.pointerType==='mouse'&&!fix&&offen===col)schliessen();
+ };
+ col.onfocusout=e=>{
+   if(!fix&&offen===col&&e.relatedTarget&&!col.contains(e.relatedTarget))schliessen();
+ };
+ });
+
+ skaliere(true);
+function weich(x){
+ const t=Math.max(0,Math.min(x,1));
+ return t*t*(3-2*t);
+}
+function bild(col,t){
+ // Zuerst eine geschlossene Säule ausfahren, dann die Fugen von der Mitte aus öffnen.
+ const h=Number(col.dataset.wert);
+ const hub=weich(t/.43),teilen=weich((t-.43)/.28);
+ const hoehe=h+(100-h)*hub;
+ const stil=col.style,schmal=col.clientWidth<52;
+ stil.setProperty('--hoehe',hoehe+'%');
+ stil.setProperty('--anteil',(hoehe ? 100*h/hoehe : 0)+'%');
+ stil.setProperty('--breite',((schmal?67:60)+(schmal?19:17)*hub)+'%');
+ stil.setProperty('--mischung',100*hub+'%');
+ stil.setProperty('--radius-oben',(schmal?9:14)*(h===100?1:1-weich(hub*3))+'px');
+ stil.setProperty('--glas',1-teilen);
+ col.teile.forEach((b,j)=>{
+   const abstand=Math.abs(2*j-col.teile.length+1)/Math.max(1,col.teile.length-1);
+   const spalt=weich((t-.43-.19*abstand)/.38);
+   b.style.setProperty('--sicht',teilen*(1-.15*spalt));
+   b.style.setProperty('--spalt',1.65*spalt+'px');
+   b.style.setProperty('--rund',10*spalt+'px');
+ });
+}
+function bewege(col,ziel){
+ cancelAnimationFrame(col.frame);
+ const start=performance.now(),von=col.stand;
+ function schritt(jetzt){
+   if(!col.isConnected)return;
+   const delta=!bewegt?1:Math.max(0,jetzt-start)/(ziel?780:600);
+   col.stand=ziel?Math.min(1,von+delta):Math.max(0,von-delta);
+   bild(col,col.stand);
+   if(ziel&&col.stand>=.88&&vorwahl&&!fix&&col.contains(vorwahl))vorwahl.vorschau();
+   if(col.stand!==ziel)col.frame=requestAnimationFrame(schritt);
+ }
+ schritt(start);
+}
+function schliessen(){
+ clearTimeout(warten);
+ vorwahl=null;zu();
+ if(!offen)return;
+ const col=offen;
+ offen=null;
+ chart.classList.remove('fokus');
+ col.classList.remove('aktiv');
+ col.querySelector('.stapel').inert=true;
+ col.querySelector('.stab').setAttribute('aria-expanded','false');
+ bewege(col,0);
+}
+function oeffnen(col){
+ if(offen===col)return;
+ schliessen();offen=col;
+ chart.classList.add('fokus');
+ col.classList.add('aktiv');
+ col.querySelector('.stab').setAttribute('aria-expanded','true');
+ col.querySelector('.stapel').inert=false;
+ bewege(col,1);
+}
+function zu(){
+ if(fix)fix.setAttribute('aria-expanded','false');
+ auswahl?.classList.remove("auswahl");fix=auswahl=null;karte.hidden=true;
+}
+function position(){
+ if(!auswahl)return;
+ const r=block.querySelector('.bereich').getBoundingClientRect(),b=auswahl.getBoundingClientRect(),w=karte.offsetWidth,h=karte.offsetHeight;
+ let x=b.right-r.left+22,y=b.top-r.top+(b.height-h)/2;
+ if(x+w>r.width)x=b.left-r.left-w-22;
+ if(x<0){x=(r.width-w)/2;y=b.top-r.top>h+13?b.top-r.top-h-13:b.bottom-r.top+13}
+ karte.style.left=x+'px';karte.style.top=y+'px'
+}
+
+function spiel(btn){
+ const d=btn.dataset;
+ function zeige(voll){
+   if(fix&&!voll)return;
+   if(!voll && offen?.stand<.88){vorwahl=btn;return}
+   vorwahl=null;
+   if(voll){zu();fix=btn;btn.setAttribute('aria-expanded','true')}
+   auswahl?.classList.remove('auswahl');btn.classList.add('auswahl');auswahl=btn;
+   karte.classList.toggle('offen',voll);
+   karte.replaceChildren();
+   if(voll){
+     const kopf=document.createElement('div');
+     kopf.className='kopf';
+     kopf.textContent=d.liga+' · '+d.tag;
+     const ende=document.createElement('button');
+     ende.textContent='×';ende.setAttribute('aria-label','Schließen');ende.onclick=schliessen;
+     kopf.append(ende);karte.append(kopf);
+     for(const [name,tore] of [[d.heim,d.a],[d.gast,d.b]]){
+       const paar=document.createElement('div'),zahl=document.createElement('b');
+       paar.className='paar';zahl.textContent=tore;paar.append(name,zahl);karte.append(paar);
+     }
+     const fuss=document.createElement('div');
+     fuss.className='fuss';
+     fuss.textContent='Über '+block.dataset.markt+' Tore · '+(btn.classList.contains('ja')?'✓ Treffer':'× Kein Treffer');
+     karte.append(fuss);
+   }else{
+     const stand=document.createElement('b');
+     stand.textContent=d.a+':'+d.b;
+     karte.append(d.kurzheim+'　',stand,'　'+d.kurzgast);
+   }
+   const neu=karte.hidden;karte.hidden=false;
+   karte.style.transition=neu||voll?'none':'top .15s ease-out';position();
+ }
+ btn.vorschau=()=>zeige(false);
+ btn.onpointerenter=e=>{if(e.pointerType==='mouse')zeige(false)};
+ btn.onfocus=()=>{if(btn.matches(':focus-visible'))zeige(false)};
+ btn.onpointerleave=btn.onblur=e=>{if(vorwahl===btn)vorwahl=null;if(!fix&&auswahl===btn&&!e.relatedTarget?.closest?.('.stapel button'))zu()};
+ btn.onclick=()=>fix===btn?zu():zeige(true);
+
+}
+document.addEventListener('pointerdown',e=>{if(!karte.contains(e.target)&&!offen?.contains(e.target))schliessen()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&offen){const b=offen.querySelector('.stab');schliessen();b.focus()}});
+window.addEventListener('resize',position);
 });
 """
 
 
+def kuerzel(name):
+    """Kompakte Anzeige für alte Einträge, bei denen kein Teamcode vorliegt."""
+    bekannt = {"Manchester United FC": "MUN", "Real Madrid CF": "RMA", "Club Atlético de Madrid": "ATM",
+               "Bayer 04 Leverkusen": "B04", "Sport Lisboa e Benfica": "BEN", "AFC Ajax": "AJX",
+               "Olympique de Marseille": "OM", "Olympique Lyonnais": "OL", "Crystal Palace FC": "CRY",
+               "Stade Rennais FC 1901": "REN", "Borussia Dortmund": "BVB", "FC Porto": "POR"}
+    if name in bekannt:
+        return bekannt[name]
+    teile = [t for t in name.split() if t.upper() not in {"FC", "AFC", "AS", "SV", "SC", "CF", "AC", "CA", "BC"}]
+    return (teile or [name])[0][:3].upper()
+
+
 def wochenverlauf(spiele, grenze, heute):
-    """Acht Kalenderwochen in Berliner Zeit. Lücken trennen die Linien."""
+    """Abgeschlossene Spiele in acht Kalenderwochen nach Berliner Anstoßzeit."""
     start = heute - timedelta(days=heute.weekday() + 49)
-    wochen = [[0, 0] for _ in range(8)]
-    for spiel in spiele:
-        tag = datetime.fromisoformat(spiel["anstoss"]).astimezone(BERLIN).date()
-        if start <= tag <= heute:
-            w = wochen[(tag - start).days // 7]
-            w[0] += sum(spiel["ergebnis"]) >= grenze
-            w[1] += 1
-    n = sum(w[1] for w in wochen)
-    k = sum(w[0] for w in wochen)
+    wochen = [[] for _ in range(8)]
+    for s in sorted(spiele, key=lambda x: x["anstoss"]):
+        tag = datetime.fromisoformat(s["anstoss"]).astimezone(BERLIN).date()
+        if start <= tag <= heute and s.get("ergebnis") is not None:
+            wochen[(tag - start).days // 7].append(s)
+    n = sum(map(len, wochen))
     if not n:
         return '<p class="leise">In den letzten acht Wochen liegen noch keine Endstände für diese Auswahl vor.</p>'
+    maximum = max(map(len, wochen))
+    k = 0
+    spalten = []
+    for i, woche in enumerate(wochen):
+        kw = (start + timedelta(weeks=i)).strftime("%V")
+        titel = f'<span class="kw"><span>KW </span>{kw}</span>'
+        if not woche:
+            spalten.append(f'<div class="saeule leer" aria-label="KW {kw} ohne Ergebnisse">{titel}</div>')
+            continue
+        treffer, daneben = [], []
+        for s in woche:
+            a, b = s["ergebnis"]
+            ok = a + b >= grenze
+            heim, gast = html.escape(s["heim"]), html.escape(s["gast"])
+            tag = datetime.fromisoformat(s["anstoss"]).astimezone(BERLIN).strftime("%d.%m.")
+            text = f'{heim} {a}:{b} {gast} · {"Treffer" if ok else "Kein Treffer"}'
+            (treffer if ok else daneben).append(
+                f'<button class="{"ja" if ok else "nein"}" aria-label="{text}" aria-expanded="false" '
+                f'data-heim="{heim}" data-gast="{gast}" data-a="{a}" data-b="{b}" '
+                f'data-kurzheim="{html.escape(kuerzel(s["heim"]))}" data-kurzgast="{html.escape(kuerzel(s["gast"]))}" '
+                f'data-liga="{html.escape(s["liga"])}" data-tag="{tag}"></button>')
+        anzahl, richtig = len(woche), len(treffer)
+        k += richtig
+        wert = 100 * richtig / anzahl
+        spalten.append(
+            f'<div class="saeule" style="--hoehe:{wert:.4f}%;--anzahl:{anzahl}" data-treffer="{richtig}">'
+            f'<button class="stab" aria-expanded="false" aria-label="KW {kw}, {richtig} von {anzahl} Spielen">'
+            f'<b>{wert:.0f}%</b></button>{titel}<div class="stapel" inert>{"".join(daneben + treffer)}</div></div>')
     quote = f"{100*k/n:.1f}".replace(".", ",")
-    unten = 50 if all(2*a >= b for a, b in wochen) else 0
-    linien, punkte = [], []
-    vorher = None
-    for i, (treffer, anzahl) in enumerate(wochen):
-        tag = start + timedelta(weeks=i)
-        links = f"left:{100*i/7:.3f}%"
-        if anzahl:
-            wert = 100 * treffer / anzahl
-            y = 140 * (100 - wert) / (100 - unten)
-            ort = f"{60*i} {y:.2f}"
-            if vorher:
-                linien.append(f"M{vorher} L{ort}")
-            vorher = ort
-            text = f"{tag:%d.%m.} · {treffer}/{anzahl} · {wert:.0f} %"
-            punkte.append(f'<button class="point" aria-label="{text}" style="{links};top:calc({y:.2f}px * var(--scale,1))"></button>')
-        else:
-            vorher = None
-        punkte.append(f'<span class="week" style="{links}">KW{tag:%V}</span>')
-    achse = "".join(f'<span class="axis" style="top:calc({i*70}px * var(--scale,1))">{a} %</span>'
-                    for i, a in enumerate([100, (100+unten)//2, unten]))
+    raster = "".join(f'<div class="raster" style="top:{100-w}%"><span>{w}%</span></div>' for w in range(100,-1,-25))
     return (f'<div class="summary"><div><h2>Trefferquote</h2><div class="big">{quote}<span> %</span></div></div>'
             f'<div class="numbers">{k} Treffer<small>bei {n} {"Spiel" if n == 1 else "Spielen"}</small></div></div>'
-            '<div class="verlauf"><div class="line"><h2>Wochenverlauf</h2><output aria-live="polite"></output></div>'
-            '<div class="plot"><svg viewBox="0 0 420 140" preserveAspectRatio="none" aria-hidden="true">'
-            '<path d="M0 0H420 M0 70H420 M0 140H420" stroke="#ffffff22" stroke-dasharray="3 5"/>'
-            f'<path d="{" ".join(linien)}" stroke="var(--tone)" stroke-width="1.8" vector-effect="non-scaling-stroke" fill="none"/>'
-            f'</svg>{achse}{"".join(punkte)}</div></div>'
-            '<p class="legend">Kalenderwochen · Lücken bei fehlenden Ergebnissen</p>')
+            f'<div class="verlauf" data-markt="{grenze-1},5"><div class="line"><h2>Wochenverlauf</h2>'
+            '<div class="einheiten" role="group" aria-label="Anzeige der Säulen">'
+            '<button aria-pressed="false">Anzahl</button><button aria-pressed="true">Prozent</button></div></div>'
+            f'<div class="bereich"><div class="chart" style="--minimum:{maximum*16}px">{raster}{"".join(spalten)}</div>'
+            '<div class="spielkarte" hidden></div></div>'
+            '<div class="hilfe"><span><i>■</i> Treffer　■ Kein Treffer</span><span>Säule berühren oder anklicken</span></div>'
+            '<p class="legend">Eine Kachel pro Spiel. Striche markieren Wochen ohne Endstände.</p></div>')
 
 
 def seite(treffer, geprueft, hinweis, h):
@@ -653,7 +917,7 @@ def seite(treffer, geprueft, hinweis, h):
             f'<p hidden id="leer">Keine Spiele für diese Suche.</p>{aktuell}</div>'
             f'<div class="tab" hidden id="t-ergebnisse">{ergebnisse_html}</div>'
             f'<div class="tab" hidden id="t-auswertung">{auswertung}</div>'
-            f'<footer>Stand {stand}<button id="glas" aria-pressed="true">Glaseffekt an</button></footer>'
+            f'<footer>Stand {stand}<button id="bewegung" aria-label="Animation"></button><button id="glas" aria-pressed="true">Glaseffekt an</button></footer>'
             f'</main><script>{SKRIPT}</script></body></html>')
 
 
