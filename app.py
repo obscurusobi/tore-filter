@@ -291,39 +291,141 @@ def statistik(cache, namen):
 
 # ---------------- Seite ----------------
 STIL = """
-:root{--bg:#f3f5f4;--karte:#fff;--text:#14201a;--leise:#5f6f66;--linie:#dde5e0;--akzent:#0f7a45;--aus:#c8d0cb;--nein:#b3261e}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1411;--karte:#172019;--text:#e8f0eb;--leise:#93a59a;--linie:#28352d;--akzent:#3ecf85;--aus:#3a463f;--nein:#ff8a80}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
-main{max-width:680px;margin:auto;padding:20px 16px 40px}h1{margin:0;font-size:1.7rem}
-.leise{color:var(--leise);font-size:.85rem}
-nav{display:flex;gap:6px;margin:16px 0;background:var(--karte);border:1px solid var(--linie);border-radius:12px;padding:4px}
-nav button{flex:1;padding:10px 4px;border:0;border-radius:9px;background:none;color:var(--leise);font:inherit;font-weight:600;cursor:pointer}
-nav button[aria-pressed=true]{background:var(--akzent);color:var(--karte)}
-.filter{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
-input,select{flex:1 1 180px;min-width:0;padding:11px;border-radius:10px;border:1px solid var(--linie);background:var(--karte);color:var(--text);font-size:1rem}
-h3{margin:22px 0 8px;font-size:.95rem;color:var(--leise)}
-article,.box{background:var(--karte);border:1px solid var(--linie);border-radius:14px;padding:14px;margin-bottom:10px}
-.kopf{display:flex;justify-content:space-between;gap:12px;align-items:center}
-h2{margin:4px 0 0;font-size:1.05rem;line-height:1.45}
-.quote{background:var(--akzent);color:var(--karte);border-radius:10px;padding:8px 12px;text-align:center;font-weight:700;font-size:1.25rem;white-space:nowrap}
-.quote span{display:block;font-size:.65rem;font-weight:500}
-.werte{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.werte div{border:1px solid var(--linie);border-radius:10px;padding:8px;text-align:center;font-weight:700}
-.werte span{display:block;font-weight:400;font-size:.72rem;color:var(--leise);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.k25{border:1px dashed var(--akzent);border-radius:10px;padding:8px 10px;margin:0 0 12px;font-size:.88rem}
-summary{cursor:pointer;color:var(--akzent);font-weight:600}
-.punkte i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--aus);margin-right:4px}
-.punkte i.an{background:var(--akzent)}
-ul{list-style:none;padding:0;margin:8px 0 16px;font-size:.88rem}
-li{padding:5px 0;border-bottom:1px solid var(--linie)}
-li.res{display:flex;gap:10px;align-items:center;padding:9px 0}
-li.res .info{flex:1;min-width:0}li.res .erg{font-weight:700;font-size:1.1rem}
-.mark{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--karte);flex:none}
-.mark.ok{background:var(--akzent)}.mark.nein{background:var(--nein)}
-.zeile{margin:14px 0}.zeile .name{display:flex;justify-content:space-between;gap:8px;font-size:.92rem}
-.balken{height:10px;background:var(--linie);border-radius:6px;overflow:hidden;margin-top:5px}
-.balken i{display:block;height:100%;background:var(--akzent);border-radius:6px}
-.zeile .punkte{margin-top:6px}
+:root{
+ color-scheme:dark;--card:#090c14;--foreground:#e8e9e9;--muted-foreground:#9b9fa4;--border:#ffffff1a;
+ --chart-1:#9fe4e9;--chart-2:#859bf1;--radius:8px;
+ --font-mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--foreground);font:14px/1.45 var(--font-mono);letter-spacing:-.4px}
+.page{isolation:isolate;position:relative;padding:14px clamp(16px,3vw,44px) 15px;border-radius:var(--radius);
+ background:radial-gradient(ellipse at 75% -22%,var(--haze,#48686b30),transparent 54%),var(--card)}
+.page:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.035;z-index:-1;
+ background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' width='170' height='170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E")}
+header,.row,.summary,.line,summary,.bar,.meta,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding-bottom:14px;border-bottom:1px solid var(--border)}
+h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:-1.55px;line-height:1.2}
+h1 span,.hit{color:var(--tone)}
+h2{font-size:15px;letter-spacing:-.6px}
+button{color:inherit;cursor:pointer;background:none;font:inherit;letter-spacing:inherit;padding:0;border:none}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+.switch{display:flex;align-items:center;color:var(--muted-foreground);font-size:13px;font-weight:600;letter-spacing:-.5px}
+.switch button:hover,button[aria-pressed=true]{color:var(--foreground)}
+nav.switch{isolation:isolate;position:relative;padding:4px;width:min(60%,372px);border-radius:24px;
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:linear-gradient(112deg,#eefcfe09,#eefcfe04);
+ box-shadow:inset 0 1px 1px #efffff26,inset 0 -1px 1px #ffffff13,0 3px 12px #0002}
+nav.switch button{flex:1;padding:7px 0}
+nav.switch:before{position:absolute;content:"";inset:4px auto 4px 4px;border-radius:30px;width:calc((100% - 8px)/3);z-index:-1;
+ transform:translateX(calc(100% * var(--i)));transition:transform .28s ease;
+ background:linear-gradient(160deg,color-mix(in srgb,var(--chart-1) 20%,transparent),#d5faff0d 60%,#a2d8d721);
+ box-shadow:inset 0 1px 1px #f4ffff70,inset 1px 0 2px #ddffff15,inset -1px -1px 1px #c5f8ff30,0 2px 6px #0006}
+.meta{margin:16px 0 13px;color:var(--muted-foreground);font-size:13px}
+.meta .switch{gap:20px}
+.meta button{padding:5px 0;box-shadow:0 1px transparent}
+.meta button[aria-pressed=true]{color:var(--tone);box-shadow:0 1px var(--tone)}
+.summary{align-items:flex-end;justify-content:flex-start;gap:24px}
+.big{font-size:clamp(39px,6.6vw,60px);font-weight:bold;letter-spacing:-.085em;line-height:1.1;margin-top:3px}
+.big span{color:var(--tone);font-size:.7em}
+small,footer{font-size:12px;color:var(--muted-foreground)}
+.numbers{margin-bottom:4px;padding-left:22px;border-left:1px solid var(--border);line-height:1.6}
+.numbers small{display:block}
+.line{margin:26px 0 18px;font-size:13px}.line h2{font-size:14px}
+output{color:var(--tone);font-size:13px;text-align:right}
+.plot{margin:0 18px 0 46px;position:relative;height:172px}
+.plot svg{display:block;overflow:visible;width:100%;height:140px}
+.axis{position:absolute;transform:translateY(-50%);left:-47px;width:37px;text-align:right;color:var(--muted-foreground);font-size:11px}
+.point{position:absolute;width:32px;height:32px;transform:translate(-50%,-50%);display:grid;place-items:center}
+.point:after{content:"";border:1.5px solid var(--tone);border-radius:50%;background:var(--card);width:5px;height:5px}
+.point[aria-pressed=true]:after,.point:hover:after{background:var(--tone);box-shadow:0 0 0 5px color-mix(in srgb,var(--tone) 17%,transparent)}
+.week{position:absolute;transform:translateX(-50%);bottom:0;color:var(--muted-foreground);font-size:12px}
+.week.on{color:var(--tone)}
+.compare{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border);margin-top:22px;padding-top:21px}
+.compare section{padding-right:clamp(14px,3vw,40px);min-width:0}
+.compare section+section{padding-right:0;padding-left:clamp(14px,3vw,40px);border-left:1px solid var(--border)}
+.compare .row{margin-bottom:6px}
+.legend{margin-top:15px;color:var(--muted-foreground);font-size:11px;line-height:1.5}
+footer{border-top:1px solid var(--border);margin-top:23px;padding-top:14px;font-size:11px;gap:8px}
+footer button{padding:3px 0;color:var(--muted-foreground)}
+footer button[aria-pressed=true]{color:var(--muted-foreground)}
+footer button:hover{color:white}
+.flat nav.switch,.flat nav.switch:before{box-shadow:none;background:none;backdrop-filter:none}
+.flat nav.switch button[aria-pressed=true]{color:var(--tone)}
+.matches{padding-top:10px}
+.matches>.row{padding-bottom:13px}
+summary{list-style:none;padding:17px 0;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary b{font-size:14px;white-space:nowrap;font-weight:500;color:var(--tone)}
+summary b:after{content:"⌄";display:inline-block;width:12px;margin-left:12px;color:var(--muted-foreground)}
+details[open] summary b:after{content:"⌃"}
+details{border-top:1px solid var(--border)}
+details .row{margin-bottom:13px;color:var(--muted-foreground);font-size:13px}
+details .row b{color:var(--foreground);font-weight:500}
+details:last-child{margin-bottom:-9px}
+@media(min-width:1040px){
+ body{font-size:16px}.page{padding-top:20px}.switch,.meta,.bar,output{font-size:15px}h2,.line h2{font-size:17px}small,.week,footer,.legend{font-size:13px}
+ .overview{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start;gap:4vw;margin:22px 0 10px}
+ .compare{border:0;grid-template-columns:1fr;padding:0;margin:0}
+ .compare section{padding-right:0}.compare section+section{padding:22px 0 0;border-left:0;border-top:1px solid var(--border);margin-top:26px}
+ .line{margin:48px 0 30px}
+ .plot{height:258px;--scale:1.6}.plot svg{height:224px}
+}
+@media(max-width:655px){
+ .compare{grid-template-columns:1fr}
+ .compare section{padding:0}.compare section+section{padding:19px 0 0;border-left:0;margin-top:20px;border-top:1px solid var(--border)}
+
+}
+@media(max-width:535px){
+ header{display:block;padding-bottom:0;border:none}h1{font-size:21px;margin:0 0 13px}
+ nav.switch{width:100%;max-width:none}.meta{margin:14px 0 17px;font-size:12px}
+ .switch{font-size:12px}.meta .switch{gap:14px}
+ .summary{gap:16px}.numbers{padding-left:15px;margin-bottom:1px;font-size:13px}.numbers small{font-size:11px}
+ .line{margin-top:23px}.line h2,output{font-size:12px}
+ .plot{margin-left:40px;margin-right:12px}.axis{left:-43px}.week{font-size:10px}
+ summary{font-size:13px}summary b{font-size:12px}summary b:after{margin-left:6px}.point{width:28px}
+}
+@media(max-width:360px){.page{padding:12px}.meta .switch{gap:9px}.meta,.switch,output{font-size:11px}.numbers{padding-left:9px}.summary{gap:10px}.big{font-size:35px}}
+@media(prefers-reduced-motion:reduce){nav.switch:before{transition:none}}
+
+
+
+:root{--tone:var(--chart-1);--other:var(--chart-2)}
+body{background:var(--card)}
+.page{min-height:100svh;border-radius:0}
+[hidden]{display:none!important}
+.leise{font-size:12px;color:var(--muted-foreground)}
+.filter{display:flex;gap:12px;flex-wrap:wrap;margin:15px 0}
+input,select{flex:1 1 190px;min-width:0;background:var(--card);border:1px solid var(--border);padding:10px;color:inherit;font:inherit;border-radius:6px}
+h3{margin:24px 0 10px;font-size:14px;color:var(--muted-foreground)}
+ul{list-style:none;padding:0;margin:8px 0 18px}
+li{padding:7px 0;border-bottom:1px solid var(--border)}
+details p{margin:10px 0}
+details ul{font-size:13px}
+.teams,.info,.name span{min-width:0;overflow-wrap:anywhere}
+.teams small{display:block;font-weight:400;margin-bottom:4px}
+.quote{color:var(--tone);font-weight:bold;text-align:right;white-space:nowrap}
+.quote small{display:block;font-weight:400}
+.k25{color:var(--other);margin-bottom:14px}
+.werte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0;gap:8px;font-size:17px}
+.werte span{display:block;color:var(--muted-foreground);font-size:12px;overflow-wrap:anywhere}
+.res,.name{display:flex;align-items:center;gap:10px}
+.res{padding:13px 0}.info{flex:1}.erg{font-size:17px}
+.ok,.zahlen{color:var(--tone)}.nein{color:#ef9c9c}
+.zeile{margin:16px 0}.name{justify-content:space-between;font-size:13px}.name b{white-space:nowrap;font-weight:500}
+.balken{margin:6px 0;height:5px;background:#ffffff14;border-radius:3px}
+.balken i{display:block;background:var(--other);height:100%;border-radius:3px}
+.punkte i{display:inline-block;width:8px;height:8px;background:#ffffff25;border-radius:50%;margin-right:5px}
+.punkte i.an{background:var(--tone)}
+.box{margin:24px 0;border-top:1px solid var(--border);padding-top:18px}
+.box .leise,.compare p{margin:7px 0}
+#stat25{--tone:var(--chart-2);--other:var(--chart-1)}
+#t-auswertung:has(#stat15[hidden]) .meta{--tone:var(--chart-2)}
+@media(min-width:1040px){
+ .overview>section{position:sticky;top:24px}
+ .spiele{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start}
+ .leise,.name{font-size:14px}
+}
+@media(max-width:535px){.name{font-size:12px}.werte span,.leise{font-size:11px}.quote small{font-size:11px}}
+@media(max-width:400px){.week{font-size:10px}.numbers small{max-width:112px}.line h2,output{font-size:11px}}
 """
 
 SKRIPT = """
@@ -332,16 +434,89 @@ function filtern(){
   document.querySelectorAll('#t-aktuell article').forEach(a=>{
     a.hidden=!(a.dataset.text.includes(q.value.toLowerCase())&&(!l.value||a.dataset.liga===l.value));});
   document.querySelectorAll('#t-aktuell section').forEach(s=>{s.hidden=!s.querySelector('article:not([hidden])');});
+  document.getElementById('leer').hidden=!document.querySelector('#t-aktuell article') || !!document.querySelector('#t-aktuell article:not([hidden])');
 }
 q.addEventListener('input',filtern);l.addEventListener('change',filtern);
 const tabs=document.querySelectorAll('.tab'),knoepfe=document.querySelectorAll('nav button');
 function zeige(id){tabs.forEach(t=>t.hidden=t.id!=='t-'+id);
+  document.querySelector('nav').style.setProperty('--i',[...knoepfe].findIndex(b=>b.dataset.tab===id));
   knoepfe.forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===id));
   try{sessionStorage.setItem('tab',id)}catch(e){}}
 knoepfe.forEach(b=>b.addEventListener('click',()=>zeige(b.dataset.tab)));
 let start='aktuell';try{start=sessionStorage.getItem('tab')||start}catch(e){}
 zeige(document.getElementById('t-'+start)?start:'aktuell');
+
+const glas=document.getElementById('glas');
+glas.onclick=()=>{
+  const aktiv=!document.querySelector('main').classList.toggle('flat');
+  glas.setAttribute('aria-pressed',aktiv);
+  glas.textContent=aktiv?'Glaseffekt an':'Glaseffekt aus';
+};
+const grenzen=document.querySelectorAll('[data-grenze]');
+grenzen.forEach(b=>b.onclick=()=>{
+  grenzen.forEach(g=>{
+    g.setAttribute('aria-pressed',g===b);
+    document.getElementById('stat'+g.dataset.grenze).hidden=g!==b;
+  });
+});
+document.querySelectorAll('.verlauf').forEach(block=>{
+  const punkte=block.querySelectorAll('.point');
+  function markieren(p){
+    block.querySelector('output').textContent=p.getAttribute('aria-label');
+    punkte.forEach(b=>{
+      b.setAttribute('aria-pressed',b===p);
+      b.nextElementSibling.classList.toggle('on',b===p);
+    });
+  }
+  punkte.forEach(b=>{b.onclick=b.onfocus=b.onmouseenter=()=>markieren(b)});
+  if(punkte.length) markieren(punkte[punkte.length-1]);
+});
 """
+
+
+def wochenverlauf(spiele, grenze, heute):
+    """Acht Kalenderwochen in Berliner Zeit. Lücken trennen die Linien."""
+    start = heute - timedelta(days=heute.weekday() + 49)
+    wochen = [[0, 0] for _ in range(8)]
+    for spiel in spiele:
+        tag = datetime.fromisoformat(spiel["anstoss"]).astimezone(BERLIN).date()
+        if start <= tag <= heute:
+            w = wochen[(tag - start).days // 7]
+            w[0] += sum(spiel["ergebnis"]) >= grenze
+            w[1] += 1
+    n = sum(w[1] for w in wochen)
+    k = sum(w[0] for w in wochen)
+    if not n:
+        return '<p class="leise">In den letzten acht Wochen liegen noch keine Endstände für diese Auswahl vor.</p>'
+    quote = f"{100*k/n:.1f}".replace(".", ",")
+    unten = 50 if all(2*a >= b for a, b in wochen) else 0
+    linien, punkte = [], []
+    vorher = None
+    for i, (treffer, anzahl) in enumerate(wochen):
+        tag = start + timedelta(weeks=i)
+        links = f"left:{100*i/7:.3f}%"
+        if anzahl:
+            wert = 100 * treffer / anzahl
+            y = 140 * (100 - wert) / (100 - unten)
+            ort = f"{60*i} {y:.2f}"
+            if vorher:
+                linien.append(f"M{vorher} L{ort}")
+            vorher = ort
+            text = f"{tag:%d.%m.} · {treffer}/{anzahl} · {wert:.0f} %"
+            punkte.append(f'<button class="point" aria-label="{text}" style="{links};top:calc({y:.2f}px * var(--scale,1))"></button>')
+        else:
+            vorher = None
+        punkte.append(f'<span class="week" style="{links}">KW{tag:%V}</span>')
+    achse = "".join(f'<span class="axis" style="top:calc({i*70}px * var(--scale,1))">{a} %</span>'
+                    for i, a in enumerate([100, (100+unten)//2, unten]))
+    return (f'<div class="summary"><div><h2>Trefferquote</h2><div class="big">{quote}<span> %</span></div></div>'
+            f'<div class="numbers">{k} Treffer<small>bei {n} {"Spiel" if n == 1 else "Spielen"}</small></div></div>'
+            '<div class="verlauf"><div class="line"><h2>Wochenverlauf</h2><output aria-live="polite"></output></div>'
+            '<div class="plot"><svg viewBox="0 0 420 140" preserveAspectRatio="none" aria-hidden="true">'
+            '<path d="M0 0H420 M0 70H420 M0 140H420" stroke="#ffffff22" stroke-dasharray="3 5"/>'
+            f'<path d="{" ".join(linien)}" stroke="var(--tone)" stroke-width="1.8" vector-effect="non-scaling-stroke" fill="none"/>'
+            f'</svg>{achse}{"".join(punkte)}</div></div>'
+            '<p class="legend">Kalenderwochen · Lücken bei fehlenden Ergebnissen</p>')
 
 
 def seite(treffer, geprueft, hinweis, h):
@@ -366,6 +541,7 @@ def seite(treffer, geprueft, hinweis, h):
                       f'<span class="leise">getroffen in {f["mit_tor"]}/{SPIELE}</span></p><ul>{zeilen}</ul>')
         duelle = "".join(f"<li>{e(x)}</li>" for x in s["h2h"]["spiele"])
         quote = z(s["quote"]) if s["quote"] else "–"
+        kennzeichen = ' <small class="zahlen">Auch Über 2,5</small>' if s["kandidat25"] else ""
         extra = ""
         if s["kandidat25"]:
             q25 = z(s["quote25"]) if s["quote25"] else "–"
@@ -374,17 +550,17 @@ def seite(treffer, geprueft, hinweis, h):
                      f'grobe Poisson-Schätzung {pr(s["p25"])}</span></div>')
         tage.setdefault(tagname(zeit), []).append(
             f'<article data-liga="{e(s["liga"])}" data-text="{e((s["heim"] + " " + s["gast"]).lower())}">'
-            f'<div class="kopf"><div><div class="leise">{zeit:%H:%M} Uhr · {e(s["liga"])}</div>'
-            f'<h2>{e(s["heim"])}<br>{e(s["gast"])}</h2></div>'
-            f'<div class="quote"><span>Über 1,5</span>{quote}</div></div>'
+            f'<details><summary><span class="teams"><small>{zeit:%H:%M} Uhr · {e(s["liga"])}</small>'
+            f'{e(s["heim"])} – {e(s["gast"])}{kennzeichen}</span>'
+            f'<b class="quote"><small>Über 1,5</small>{quote}</b></summary>'
             f'<div class="werte"><div><span>Ø {e(s["heim"])}</span>{z(s["a"]["schnitt"])}</div>'
             f'<div><span>Ø {e(s["gast"])}</span>{z(s["b"]["schnitt"])}</div>'
             f'<div><span>Ø H2H ({s["h2h"]["anzahl"]})</span>{z(s["h2h"]["schnitt"])}</div></div>{extra}'
-            f'<details><summary>Statistiken</summary>{teams}<p><b>Direkte Duelle</b></p><ul>{duelle}</ul>'
+            f'{teams}<p><b>Direkte Duelle</b></p><ul>{duelle}</ul>'
             f'</details></article>')
         ligen.add(s["liga"])
         anzahl += 1
-    aktuell = "".join(f"<section><h3>{t}</h3>{''.join(k)}</section>" for t, k in tage.items())
+    aktuell = "".join(f"<section><h3>{t}</h3><div class=spiele>{''.join(k)}</div></section>" for t, k in tage.items())
     aktuell = aktuell or "<p>Aktuell erfüllt kein Spiel alle Vorgaben.</p>"
     optionen = "".join(f"<option>{e(x)}</option>" for x in sorted(ligen))
 
@@ -420,7 +596,7 @@ def seite(treffer, geprueft, hinweis, h):
 
     # --- Reiter 3: Auswertung
     def zeile(name, rate, text, unter=""):
-        breite = max(2, min(100, (rate - 0.5) / 0.5 * 100))
+        breite = 100 * rate
         return (f'<div class="zeile"><div class="name"><span>{name}</span><b>{text}</b></div>'
                 f'<div class="balken"><i style="width:{breite:.0f}%"></i></div>{unter}</div>')
 
@@ -428,44 +604,56 @@ def seite(treffer, geprueft, hinweis, h):
                  key=lambda t: wilson(t["k"], t["n"]), reverse=True)[:15]
     teams_html = ""
     for t in top:
-        reihe = "".join(f'<i class="{"an" if c == "1" else ""}"></i>' for c in reversed(t["serie"]))
+        reihe = "".join(f'<i class="{"an" if c == "1" else ""}"></i>' for c in t["serie"])
         teams_html += zeile(f'{e(t["name"])} <span class="leise">· {e(t["liga"])}</span>', t["k"] / t["n"],
                             f'{pr(t["k"] / t["n"])} ({t["k"]}/{t["n"]})',
-                            f'<div class="punkte" title="letzte 10 Spiele, rechts = neuestes">{reihe}</div>')
+                            f'<div class="punkte" title="letzte 10 Spiele, links = neuestes">{reihe}</div>')
     teams_html = teams_html or "<p class='leise'>Noch keine Daten.</p>"
     lig = sorted(((nm, v) for nm, v in h["ligen"].items() if v["n"] >= MIN_SPIELE_LIGA),
                  key=lambda x: x[1]["k"] / x[1]["n"], reverse=True)
     ligen_html = "".join(zeile(e(nm), v["k"] / v["n"], f'{pr(v["k"] / v["n"])} · Ø {z(v["t"] / v["n"])} Tore',
                                f'<div class="leise">{v["n"]} Spiele</div>') for nm, v in lig)
     ligen_html = ligen_html or "<p class='leise'>Noch keine Daten.</p>"
-    je_liga = defaultdict(lambda: [0, 0])
-    for v in erledigt:
-        je_liga[v["liga"]][0] += 1
-        je_liga[v["liga"]][1] += sum(v["ergebnis"]) >= 2
-    eigene = "".join(zeile(e(nm), k / m, f"{pr(k / m)} ({k}/{m})")
-                     for nm, (m, k) in sorted(je_liga.items(), key=lambda x: x[1][1] / x[1][0], reverse=True))
-    eigene = eigene or "<p class='leise'>Sobald die ersten Ergebnisse da sind, erscheint hier deine Trefferquote je Liga.</p>"
-    auswertung = (
-        '<div class="box"><h3 style="margin-top:0">Mannschaften: Spiele mit Über 1,5 Tore</h3>'
-        f'<p class="leise">Anteil der letzten {FORM_RANKING} Spiele mit mindestens 2 Toren (beide Teams zusammen). '
-        'Sortiert nach vorsichtigem Wert: wenige Spiele zählen weniger. Die Punkte zeigen die letzten 10 Spiele, '
-        f'grün = Über 1,5. Skala beginnt bei 50 %.</p>{teams_html}</div>'
-        '<div class="box"><h3 style="margin-top:0">Ligen: Anteil Spiele mit Über 1,5 Tore</h3>'
-        f'<p class="leise">Letzte 12 Monate, Skala beginnt bei 50 %.</p>{ligen_html}</div>'
-        f'<div class="box"><h3 style="margin-top:0">Deine Treffer je Liga</h3>{eigene}</div>')
+    def eigene_statistik(auswahl, grenze):
+        je_liga = defaultdict(lambda: [0, 0])
+        for v in auswahl:
+            je_liga[v["liga"]][0] += 1
+            je_liga[v["liga"]][1] += sum(v["ergebnis"]) >= grenze
+        eigene = "".join(zeile(e(nm), k / m, f"{pr(k / m)} ({k}/{m})")
+                         for nm, (m, k) in sorted(je_liga.items(), key=lambda x: x[1][1] / x[1][0], reverse=True))
+        verlauf = wochenverlauf(auswahl, grenze, jetzt.date())
+        return (verlauf + '<div class="box"><h2>Deine Treffer je Liga</h2>'
+                '<p class="leise">Gesamter Verlauf</p>' + (eigene or 'Noch keine Ergebnisse.') + '</div>')
 
-    stand = datetime.now(BERLIN).strftime("%d.%m.%Y %H:%M")
+    jetzt = datetime.now(BERLIN)
+    auswertung = (
+        '<div class="meta">Letzte 8 Wochen<div class="switch">'
+        '<button data-grenze="15" aria-pressed="true">Über 1,5</button>'
+        '<button data-grenze="25" aria-pressed="false">Über 2,5</button></div></div>'
+        '<div class="overview"><section>'
+        f'<div id="stat15">{eigene_statistik(erledigt, 2)}</div>'
+        f'<div id="stat25" hidden>{eigene_statistik(kand, 3)}<small>Nur Über-2,5-Kandidaten</small></div></section>'
+        '<div class="compare"><section><h2>Ligen · Über 1,5</h2>'
+        f'<p class="leise">Letzte 12 Monate · Skala 0–100 %</p>{ligen_html}</section>'
+        '<section><h2>Teamform · Über 1,5</h2>'
+        f'<p class="leise">Bis zu {FORM_RANKING} Spiele je Team. Gezählt werden die Tore beider Mannschaften. '
+        'Die Rangfolge berücksichtigt die Anzahl der Spiele. Die Punkte zeigen die letzten 10 Spiele, '
+        f'neuestes links. <span class="hit">●</span> Mindestens zwei Tore.</p>{teams_html}</section></div></div>')
+
+    stand = jetzt.strftime("%d.%m.%Y %H:%M")
     return (f'<!doctype html><html lang="de"><head><meta charset="utf-8">'
-            f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Über 1,5 Tore</title>'
-            f'<style>{STIL}</style></head><body><main><h1>⚽ Über 1,5 Tore</h1>'
-            f'<div class="leise">Stand {stand} · {anzahl} Treffer aus {geprueft} Spielen {e(hinweis)}</div>'
-            f'<nav><button data-tab="aktuell">Aktuell</button><button data-tab="ergebnisse">Ergebnisse</button>'
-            f'<button data-tab="auswertung">Auswertung</button></nav>'
+            f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Torefilter · Fußball in Zahlen</title>'
+            f'<style>{STIL}</style></head><body><main class="page"><header><h1>Torefilter<span>.</span></h1>'
+            f'<nav class="switch" aria-label="Ansicht"><button data-tab="aktuell">Aktuell</button>'
+            f'<button data-tab="ergebnisse">Ergebnisse</button><button data-tab="auswertung">Auswertung</button></nav></header>'
             f'<div class="tab" id="t-aktuell"><div class="filter"><input id="suche" type="search" '
-            f'placeholder="Mannschaft suchen"><select id="liga"><option value="">Alle Ligen</option>{optionen}'
-            f'</select></div>{aktuell}</div>'
-            f'<div class="tab" id="t-ergebnisse">{ergebnisse_html}</div>'
-            f'<div class="tab" id="t-auswertung">{auswertung}</div>'
+            f'aria-label="Mannschaft suchen" placeholder="Mannschaft suchen"><select id="liga" aria-label="Liga">'
+            f'<option value="">Alle Ligen</option>{optionen}</select></div>'
+            f'<p class="leise">{anzahl} Treffer aus {geprueft} Spielen {e(hinweis)}</p>'
+            f'<p hidden id="leer">Keine Spiele für diese Suche.</p>{aktuell}</div>'
+            f'<div class="tab" hidden id="t-ergebnisse">{ergebnisse_html}</div>'
+            f'<div class="tab" hidden id="t-auswertung">{auswertung}</div>'
+            f'<footer>Stand {stand}<button id="glas" aria-pressed="true">Glaseffekt an</button></footer>'
             f'</main><script>{SKRIPT}</script></body></html>')
 
 
