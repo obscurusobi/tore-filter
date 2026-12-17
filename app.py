@@ -523,17 +523,41 @@ details ul{font-size:13px}
 .flat .einheiten [aria-pressed=true]{color:var(--tone)}
 footer{flex-wrap:wrap}
 @media(max-width:535px){.einheiten button{padding:6px 8px;font-size:11px}.verlauf .line h2{font-size:12px}}
+.day-pills{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 6px}
+.day-pills button{min-height:40px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600;color:var(--muted-foreground);border:1px solid var(--border);background:linear-gradient(120deg,#eefcfe08,#eefcfe03);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:all .16s ease}
+.day-pills button:hover{color:var(--foreground);border-color:#ffffff33}
+.day-pills button[aria-pressed=true]{color:var(--foreground);border-color:#9fe4e966;background:linear-gradient(160deg,#9fe4e926,#859bf116);box-shadow:inset 0 1px 1px #ffffff30}
+.day-pills button span{color:var(--tone);margin-left:4px;font-weight:500}
+.flat .day-pills button{background:var(--card);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.flat .day-pills button[aria-pressed=true]{color:var(--tone);border-color:var(--tone)}
+#t-aktuell section{margin-top:24px}
+#t-aktuell .day-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+#t-aktuell .day-title{font-size:13px;font-weight:700;color:var(--tone);white-space:nowrap}
+#t-aktuell .day-head:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#9fe4e945,transparent)}
+#t-aktuell .day-badge{font-size:11px;color:var(--muted-foreground);white-space:nowrap}
+#t-aktuell .spiele details:first-child{border-top:none}
 """
 
 SKRIPT = """
-const q=document.getElementById('suche'),l=document.getElementById('liga');
+const q=document.getElementById('suche'),l=document.getElementById('liga'),tagKnoepfe=document.querySelectorAll('#day-pills button');
+let aktiverTag='';
 function filtern(){
+  const zahlen={'':0};
   document.querySelectorAll('#t-aktuell article').forEach(a=>{
-    a.hidden=!(a.dataset.text.includes(q.value.toLowerCase())&&(!l.value||a.dataset.liga===l.value));});
-  document.querySelectorAll('#t-aktuell section').forEach(s=>{s.hidden=!s.querySelector('article:not([hidden])');});
+    const passt=(a.dataset.text.includes(q.value.toLowerCase())&&(!l.value||a.dataset.liga===l.value));
+    if(passt){zahlen['']++;zahlen[a.dataset.tag]=(zahlen[a.dataset.tag]||0)+1;}
+    a.hidden=!passt||!!aktiverTag&&a.dataset.tag!==aktiverTag;
+  });
+  tagKnoepfe.forEach(b=>b.querySelector('span').textContent=zahlen[b.dataset.tag]||0);
+  document.querySelectorAll('#t-aktuell section').forEach(s=>{const n=zahlen[s.dataset.tag]||0;s.hidden=!n||!!aktiverTag&&s.dataset.tag!==aktiverTag;s.querySelector('.day-badge').textContent=n+(n===1?' Spiel':' Spiele');});
   document.getElementById('leer').hidden=!document.querySelector('#t-aktuell article') || !!document.querySelector('#t-aktuell article:not([hidden])');
 }
 q.addEventListener('input',filtern);l.addEventListener('change',filtern);
+tagKnoepfe.forEach(b=>b.addEventListener('click',()=>{
+  aktiverTag=b.dataset.tag;
+  tagKnoepfe.forEach(x=>x.setAttribute('aria-pressed',x===b));
+  filtern();
+}));
 const tabs=document.querySelectorAll('.tab'),knoepfe=document.querySelectorAll('nav button');
 let aktiv=-1;
 function zeige(id){
@@ -813,6 +837,7 @@ def seite(treffer, geprueft, hinweis, h):
     z = lambda x: f"{x:.2f}".replace(".", ",")
     pr = lambda x: f"{x * 100:.0f} %"
     wochentage = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+    wochenkurz = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
     tagname = lambda dt: f"{wochentage[dt.weekday()]}, {dt:%d.%m.}"
 
     # --- Reiter 1: Aktuell
@@ -821,6 +846,7 @@ def seite(treffer, geprueft, hinweis, h):
         if MIN_QUOTE and (s["quote"] is None or s["quote"] < MIN_QUOTE):
             continue
         zeit = s["anstoss"].astimezone(BERLIN)
+        tag_id = zeit.date().isoformat()
         teams = ""
         for name, f in ((s["heim"], s["a"]), (s["gast"], s["b"])):
             punkte = "".join(f'<i class="{"an" if x["eigene"] else ""}"></i>' for x in f["spiele"])
@@ -837,8 +863,8 @@ def seite(treffer, geprueft, hinweis, h):
             extra = (f'<div class="k25"><b>Über 2,5 möglich</b> · Quote <b>{q25}</b><br>'
                      f'<span class="leise">Ø-Summe {z(s["summe"])} · H2H Ø {z(s["h2h"]["schnitt"])} · '
                      f'grobe Poisson-Schätzung {pr(s["p25"])}</span></div>')
-        tage.setdefault(tagname(zeit), []).append(
-            f'<article data-liga="{e(s["liga"])}" data-text="{e((s["heim"] + " " + s["gast"]).lower())}">'
+        tage.setdefault(tag_id, (tagname(zeit), f"{wochenkurz[zeit.weekday()]} {zeit:%d.%m.}", []))[2].append(
+            f'<article data-liga="{e(s["liga"])}" data-tag="{tag_id}" data-text="{e((s["heim"] + " " + s["gast"]).lower())}">'
             f'<details><summary><span class="teams"><small>{zeit:%H:%M} Uhr · {e(s["liga"])}</small>'
             f'{e(s["heim"])} – {e(s["gast"])}{kennzeichen}</span>'
             f'<b class="quote"><small>Über 1,5</small>{quote}</b></summary>'
@@ -849,7 +875,18 @@ def seite(treffer, geprueft, hinweis, h):
             f'</details></article>')
         ligen.add(s["liga"])
         anzahl += 1
-    aktuell = "".join(f"<section><h3>{t}</h3><div class=spiele>{''.join(k)}</div></section>" for t, k in tage.items())
+    tag_pills = ""
+    if tage:
+        kn = "".join(f'<button data-tag="{tid}" aria-pressed="false">{tkurz}<span>{len(k)}</span></button>'
+                     for tid, (_, tkurz, k) in tage.items())
+        tag_pills = (f'<div class="day-pills" role="group" id="day-pills" aria-label="Tag filtern">'
+                     f'<button data-tag="" aria-pressed="true">Alle<span>{anzahl}</span></button>{kn}</div>')
+    aktuell = "".join(
+        f'<section data-tag="{tid}"><div class="day-head"><div class="day-title">{tlang}</div>'
+        f'<span class="day-badge">{len(k)} {"Spiel" if len(k) == 1 else "Spiele"}</span></div>'
+        f'<div class="spiele">{"".join(k)}</div></section>'
+        for tid, (tlang, _, k) in tage.items()
+    )
     aktuell = aktuell or "<p>Aktuell erfüllt kein Spiel alle Vorgaben.</p>"
     optionen = "".join(f"<option>{e(x)}</option>" for x in sorted(ligen))
 
@@ -939,7 +976,7 @@ def seite(treffer, geprueft, hinweis, h):
             f'aria-label="Mannschaft suchen" placeholder="Mannschaft suchen"><select id="liga" aria-label="Liga">'
             f'<option value="">Alle Ligen</option>{optionen}</select></div>'
             f'<p class="leise">{anzahl} Treffer aus {geprueft} Spielen {e(hinweis)}</p>'
-            f'<p hidden id="leer">Keine Spiele für diese Suche.</p>{aktuell}</div>'
+            f'{tag_pills}<p hidden id="leer">Keine Spiele für diese Suche.</p>{aktuell}</div>'
             f'<div class="tab" hidden id="t-ergebnisse">{ergebnisse_html}</div>'
             f'<div class="tab" hidden id="t-auswertung">{auswertung}</div>'
             f'<footer>Stand {stand}<button id="bewegung" aria-label="Animation"></button><button id="glas" aria-pressed="true">Glaseffekt an</button></footer>'
