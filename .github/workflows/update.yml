@@ -4,6 +4,11 @@ on:
     - cron: "0 5 * * 1,4"    # montags und donnerstags (UTC)
   workflow_dispatch:
 
+# Gleichzeitige Suchläufe würden denselben gespeicherten Monatsstand verwenden.
+concurrency:
+  group: tore-filter-suche
+  cancel-in-progress: false
+
 jobs:
   suche:
     runs-on: ubuntu-latest
@@ -13,6 +18,8 @@ jobs:
       paket: ${{ steps.upload.outputs.artifact_id }}
     steps:
       - uses: actions/checkout@v7
+      - name: Offline-Tests ohne API-Schlüssel
+        run: python -m unittest discover -s tests
       - run: python app.py
         env:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}

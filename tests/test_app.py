@@ -1,0 +1,147 @@
+"""Offline-Tests für Suche, Verlauf, Kontingent und Fehlerfälle."""
+import io
+import json
+import os
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+import app
+
+
+def team(i):
+    return {"id": i, "name": ["", "Alpha", "Beta", "Gamma", "Delta", "Omega"][i]}
+
+
+def spiel(i, a, b, zeit, fertig=True):
+    return {"id": i, "homeTeam": team(a), "awayTeam": team(b), "utcDate": zeit.isoformat(),
+            "status": "FINISHED" if fertig else "TIMED", "competition": {"name": "Testliga"},
+            "score": {"fullTime": {"home": 2, "away": 2}}}
+
+
+class TestApp(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(temp.name)
+        self.log = io.StringIO()
+        self.start = datetime.now(timezone.utc) + timedelta(days=1)
+        self.kommend = [spiel(10, 1, 2, self.start, False), spiel(20, 3, 4, self.start, False)]
+        self.plan = [dict(fixtureId=m["id"], startTime=m["utcDate"],
+                          participant1Name=m["homeTeam"]["name"], participant2Name=m["awayTeam"]["name"])
+                     for m in self.kommend]
+        self.markt = [dict(sportId=10, marketType="totals", period="fulltime", handicap=i + .5,
+                           marketId=i, outcomes=[dict(outcomeName="Over", outcomeId=i)]) for i in (1, 2)]
+        self.aufrufe = []
+        self.preise = {"bookmakerOdds": {app.BOOKMAKER: {"markets": {
+            i: {"outcomes": {i: {"players": {"0": {"price": 1.8, "active": i == "1"}}}}}
+            for i in ("1", "2")}}}}
+        self.echte_op = app.op
+        for kontext in (redirect_stdout(self.log), patch.object(app, "fd", self.fd),
+                        patch.object(app, "op", self.op),
+                        patch("urllib.request.urlopen", side_effect=AssertionError("Netzzugriff"))):
+            kontext.__enter__()
+            self.addCleanup(kontext.__exit__, None, None, None)
+
+    def fd(self, pfad, **params):
+        gestern = self.start - timedelta(days=2)
+        if pfad == "/matches":
+            if params.get("status") == "FINISHED":
+                return {"matches": [spiel(10, 1, 2, gestern)]}
+            return {"matches": self.kommend}
+        if pfad.endswith("/head2head"):
+            return {"matches": [spiel(51, 1, 2, gestern)]}
+        tid = int(pfad.split("/")[2])
+        return {"matches": [spiel(tid * 100 + i, tid, 5, gestern - timedelta(days=i)) for i in range(5)]}
+
+    def op(self, pfad, **params):
+        self.aufrufe.append(pfad)
+        if pfad == "odds" and isinstance(self.preise, Exception):
+            raise self.preise
+        return {"markets": self.markt, "fixtures": self.plan, "odds": self.preise}[pfad]
+
+    def test_verlauf_und_ergebnis(self):
+        app.main()
+        h = app.laden()
+        s = h["spiele"]["10"]
+        self.assertEqual(len(s["statistik"]["heim"]["spiele"]), 5)
+        self.assertEqual(len(s["statistik"]["gast"]["spiele"]), 5)
+        self.assertEqual(s["statistik"]["direkte_duelle"]["anzahl"], 1)
+        self.assertTrue(s["kandidat25"])
+        self.assertEqual(s["quote"], 1.8)
+        self.assertIsNone(s["quote25"])
+        self.assertIn("Quote inaktiv", self.log.getvalue())
+        self.assertIn("1,80", Path("public/index.html").read_text(encoding="utf-8"))
+        self.plan.clear()
+        app.main()
+        neu = app.laden()["spiele"]["10"]
+        self.assertEqual(neu["quote_stand"], s["quote_stand"])
+        self.assertEqual(neu["quote"], 1.8)
+        self.assertIn("Keine Zuordnung", self.log.getvalue())
+        s["anstoss"] = (self.start - timedelta(days=2)).isoformat()
+        app.speichern(h)
+        self.kommend.clear()
+        self.aufrufe.clear()
+        app.main()
+        fertig = app.laden()["spiele"]["10"]
+        self.assertEqual(fertig["ergebnis"], [2, 2])
+        self.assertEqual(fertig["statistik"], s["statistik"])
+        self.assertEqual(self.aufrufe, [])
+
+    def test_zuordnung(self):
+        self.plan[0]["participant1Name"] = "Unbekannt"
+        app.main()
+        self.assertIn("Teamnamen zu verschieden", self.log.getvalue())
+        self.assertEqual(self.aufrufe, ["markets", "fixtures", "odds"])
+        self.assertIn("Zugeordnet: 1", self.log.getvalue())
+
+    def test_budget(self):
+        with patch.object(app, "OP_PRO_LAUF", 3), patch.object(app, "OP_PRO_MONAT", 5):
+            app.main()
+            app.main()
+        self.assertEqual(self.aufrufe, ["markets", "fixtures", "odds"])
+        self.assertEqual(sum(app.laden()["oddspapi"].values()), 3)
+        self.assertEqual(len(app.laden()["spiele"]), 2)
+        self.assertIn("Quotenlimit", self.log.getvalue())
+
+    def test_abbruch_bei_429(self):
+        self.preise = HTTPError("https://example.invalid/?apiKey=GEHEIM", 429, "GEHEIM", {}, None)
+        app.main()
+        self.assertEqual(len(self.aufrufe), 3)
+        self.assertEqual(sum(app.laden()["oddspapi"].values()), 3)
+        self.assertNotIn("GEHEIM", self.log.getvalue())
+        self.assertIn("HTTP 429", self.log.getvalue())
+
+    def test_fehlender_buchmacher(self):
+        self.preise = {"bookmakerOdds": {}}
+        app.main()
+        self.assertIn(app.BOOKMAKER + " fehlt", self.log.getvalue())
+
+    def test_keine_maerkte(self):
+        self.markt.clear()
+        app.main()
+        self.assertEqual(self.aufrufe, ["markets"])
+        self.assertIn("Quoten derzeit nicht abrufbar", Path("public/index.html").read_text(encoding="utf-8"))
+
+    def test_beschaedigter_verlauf_bleibt_erhalten(self):
+        Path("data").mkdir()
+        Path(app.HISTORIE).write_text("{")
+        with self.assertRaises(json.JSONDecodeError):
+            app.main()
+        self.assertEqual(Path(app.HISTORIE).read_text(), "{")
+
+    def test_wiederholungen(self):
+        fehler = HTTPError("https://example.invalid", 503, "", {}, None)
+        with patch("time.sleep"), patch("urllib.request.urlopen") as netz:
+            netz.side_effect = [fehler, TimeoutError(), io.BytesIO(b"{}")]
+            self.assertEqual(app.get(app.FD + "/matches"), {})
+            self.assertEqual(netz.call_count, 3)
+            netz.side_effect = [fehler]
+            with self.assertRaises(HTTPError), patch.dict(os.environ, ODDSPAPI_KEY="test"):
+                self.echte_op("markets")
+            self.assertEqual(netz.call_count, 4)

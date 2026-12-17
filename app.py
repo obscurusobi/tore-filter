@@ -17,6 +17,10 @@ MIN_H2H_ANZAHL = 1         # so viele direkte Duelle muessen vorhanden sein
 MIN_QUOTE = 0.0            # z.B. 1.20; 0 = keine Mindestquote
 BOOKMAKER = "winamax.de"   # oder "winamax.fr"
 
+# Eigene Obergrenzen inklusive Märkte und Spielplan. Zähler ab Einführung, je UTC-Kalendermonat.
+OP_PRO_LAUF = 22
+OP_PRO_MONAT = 220
+
 # Ueber-2,5-Kandidaten: zusaetzlich zu allen Vorgaben oben
 MIN_SUMME_25 = 3.5         # Summe der Torschnitte; Poisson-Schaetzung dafuer: ca. 68 % Ueber 2,5
 MIN_H2H_25 = 3.0           # direkte Duelle im Schnitt mindestens so viele Tore
@@ -33,19 +37,29 @@ OP = "https://api.oddspapi.io/v4"
 BERLIN = ZoneInfo("Europe/Berlin")
 
 
-def get(url, params=None, headers=None, pause=0.0):
+FD_AUFRUFE = Counter()
+
+
+def get(url, params=None, headers=None, pause=0.0, versuche=3):
     if params:
         url += "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"User-Agent": "tore-filter/1.0", **(headers or {})})
-    for versuch in range(3):
+    for versuch in range(versuche):
         time.sleep(pause)
+        if url.startswith(FD + "/"):
+            FD_AUFRUFE["gesamt"] += 1
+            FD_AUFRUFE["wiederholt"] += int(versuch > 0)
         try:
             with urllib.request.urlopen(req, timeout=120) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
-            if e.code != 429 or versuch == 2:
+            if versuch + 1 == versuche or (e.code != 429 and not 500 <= e.code < 600):
                 raise
-            time.sleep(60)
+            time.sleep(60 if e.code == 429 else 5 * (versuch + 1))
+        except OSError:
+            if versuch + 1 == versuche:
+                raise
+            time.sleep(5 * (versuch + 1))
 
 
 def fd(path, **params):
@@ -54,7 +68,7 @@ def fd(path, **params):
 
 
 def op(path, **params):
-    return get(f"{OP}/{path}", {**params, "apiKey": os.environ["ODDSPAPI_KEY"]}, pause=1.0)
+    return get(f"{OP}/{path}", {**params, "apiKey": os.environ["ODDSPAPI_KEY"]}, pause=1.0, versuche=1)
 
 
 def tore(m):
@@ -168,44 +182,124 @@ def aehnlich(a, b):
 def finde_fixture(spiel, fixtures):
     """Gleiche Anstosszeit (+/- 15 Min.) und aehnliche Teamnamen."""
     best, wert = None, 0.6
+    zeitgleich = 0
     for f in fixtures:
         start = datetime.fromisoformat(f["startTime"].replace("Z", "+00:00"))
         if abs((start - spiel["anstoss"]).total_seconds()) > 900:
             continue
+        zeitgleich += 1
         w = min(aehnlich(spiel["heim"], f["participant1Name"]), aehnlich(spiel["gast"], f["participant2Name"]))
         if w > wert:
             best, wert = f, w
-    return best
+    return best, zeitgleich
 
 
-def quoten(treffer):
-    if not treffer:
-        return
-    ids = {1.5: {}, 2.5: {}}  # Linie -> marketId -> outcomeId fuer "Ueber"
-    for m in op("markets"):
-        if (m.get("sportId") == 10 and m.get("marketType") == "totals" and m.get("period") == "fulltime"
-                and m.get("handicap") in ids and not m.get("playerProp")):
-            for o in m["outcomes"]:
-                if o["outcomeName"].lower() == "over":
-                    ids[m["handicap"]][str(m["marketId"])] = str(o["outcomeId"])
-    jetzt = datetime.now(timezone.utc)
-    fixtures = op("fixtures", sportId=10, **{"from": jetzt.date().isoformat(),
-                  "to": (jetzt + timedelta(days=min(TAGE_VORAUS + 1, 9))).date().isoformat()})
-    for spiel in treffer:
-        f = finde_fixture(spiel, fixtures)
-        if not f:
+def lies_quote(maerkte, ids):
+    """Liefert den Preis oder den Grund, warum die Quote fehlt."""
+    grund = "Markt fehlt bei " + BOOKMAKER if ids else "Markt fehlt im OddsPapi-Katalog"
+    preis = None
+    for mid, oid in ids.items():
+        if mid not in maerkte:
             continue
-        try:  # ein Aufruf liefert alle Maerkte, Ueber 2,5 kostet also nichts extra
-            daten = op("odds", fixtureId=f["fixtureId"], bookmakers=BOOKMAKER)
-            maerkte = daten["bookmakerOdds"][BOOKMAKER]["markets"]
-        except (urllib.error.HTTPError, KeyError) as e:
-            print("Keine Quote:", spiel["heim"], e)
-            continue
-        for linie, feld in ((1.5, "quote"), (2.5, "quote25")):
-            for mid, oid in ids[linie].items():
-                p = maerkte.get(mid, {}).get("outcomes", {}).get(oid, {}).get("players", {}).get("0")
-                if p and p.get("active", True):
-                    spiel[feld] = p["price"]
+        p = maerkte[mid].get("outcomes", {}).get(oid, {}).get("players", {}).get("0")
+        if not p:
+            grund = "Über-Option fehlt"
+        elif not p.get("active", True):
+            grund = "Quote inaktiv"
+        elif type(p.get("price")) not in (int, float) or not math.isfinite(p["price"]) or p["price"] <= 0:
+            grund = "Preis fehlt oder ist ungültig"
+        else:
+            preis = p["price"]
+    return preis, grund if preis is None else ""
+
+
+def quoten(treffer, h):
+    """Jeder versuchte OddsPapi-Abruf zählt, auch bei HTTP-Fehlern."""
+    monat = datetime.now(timezone.utc).strftime("%Y-%m")
+    verlauf = h.setdefault("oddspapi", {})
+    verbraucht = verlauf.get(monat, 0)
+    limit = max(0, min(OP_PRO_LAUF, OP_PRO_MONAT - verbraucht))
+    aufrufe = Counter()
+
+    def abruf(pfad, **params):
+        if sum(aufrufe.values()) >= limit:
+            raise RuntimeError("Lokales Anfragelimit erreicht")
+        aufrufe[pfad] += 1
+        verlauf[monat] = verbraucht + sum(aufrufe.values())
+        return op(pfad, **params)
+
+    zugeordnet = 0
+    schritt = "Märkte"
+    try:
+        if not treffer:
+            return ""
+        if limit < 3:
+            print("OddsPapi-Limit | Budget reicht nicht für Märkte, Spielplan und eine Quote.")
+            return "· Quotenlimit erreicht"
+        ids = {1.5: {}, 2.5: {}}
+        for m in abruf("markets"):
+            if (m.get("sportId") == 10 and m.get("marketType") == "totals" and m.get("period") == "fulltime"
+                    and m.get("handicap") in ids and not m.get("playerProp")):
+                for o in m["outcomes"]:
+                    if o["outcomeName"].lower() == "over":
+                        ids[m["handicap"]][str(m["marketId"])] = str(o["outcomeId"])
+        print(f"OddsPapi-Märkte | Über 1,5: {len(ids[1.5])} | Über 2,5: {len(ids[2.5])}")
+        if not any(ids.values()):
+            print("Keine passenden Märkte gefunden. Weitere Quotenabrufe entfallen.")
+            raise ValueError("Keine passenden Märkte")
+
+        schritt = "Spielplan"
+        jetzt = datetime.now(timezone.utc)
+        fixtures = abruf("fixtures", sportId=10, **{"from": jetzt.date().isoformat(),
+                      "to": (jetzt + timedelta(days=min(TAGE_VORAUS + 1, 9))).date().isoformat()})
+        print(f"OddsPapi-Spielplan | {len(fixtures)} Spiele geliefert")
+        uebersprungen = 0
+        for spiel in sorted(treffer, key=lambda s: s["anstoss"]):
+            paar = f'{spiel["heim"]} – {spiel["gast"]}'
+            schritt = "Zuordnung"
+            f, zeitgleich = finde_fixture(spiel, fixtures)
+            if not f:
+                grund = (f"{zeitgleich} Spiele im Zeitfenster, Teamnamen zu verschieden"
+                         if zeitgleich else "Kein Anstoß innerhalb von 15 Minuten")
+                print(f"Keine Zuordnung | {paar} | {grund}")
+                continue
+            zugeordnet += 1
+            if sum(aufrufe.values()) >= limit:
+                print(f"Quotenlimit | {paar} | Kein weiterer Abruf")
+                uebersprungen += 1
+                continue
+            schritt = "Quoten"
+            try:
+                daten = abruf("odds", fixtureId=f["fixtureId"], bookmakers=BOOKMAKER)
+                anbieter = daten["bookmakerOdds"].get(BOOKMAKER)
+                if not anbieter:
+                    print(f"Keine Quote | {paar} | {BOOKMAKER} fehlt")
+                    continue
+                for linie, feld in ((1.5, "quote"), (2.5, "quote25")):
+                    spiel[feld], grund = lies_quote(anbieter["markets"], ids[linie])
+                    if grund:
+                        print(f"Keine Quote | {paar} | Über {str(linie).replace('.', ',')} | {grund}")
+            except urllib.error.HTTPError as err:
+                print(f"Keine Quote | {paar} | HTTP {err.code}")
+                if err.code in (401, 403, 429):
+                    raise  # Bei fehlendem Zugriff oder erschöpftem Limit keine weiteren Abrufe
+            except (KeyError, TypeError, AttributeError, ValueError, OSError) as err:
+                print(f"Keine Quote | {paar} | {type(err).__name__}")
+        return f"· Quotenlimit erreicht ({uebersprungen} Spiele ohne Abruf)" if uebersprungen else ""
+    except Exception:
+        print(f"Quotenabruf abgebrochen | Schritt: {schritt}")
+        raise
+    finally:
+        # Auch bei Abbruch den Zwischenstand melden, niemals URLs oder Schlüssel ausgeben.
+        print(f"OddsPapi | Versuche: {sum(aufrufe.values())}/{OP_PRO_LAUF} | "
+              f"Märkte: {aufrufe['markets']} | Spielplan: {aufrufe['fixtures']} | Quoten: {aufrufe['odds']} | "
+              f"lokal erfasst {monat}: {verlauf.get(monat, 0)}/{OP_PRO_MONAT}")
+        q15 = sum(s["quote"] is not None for s in treffer)
+        q25 = sum(s["quote25"] is not None for s in treffer)
+        kandidaten = [s for s in treffer if s["kandidat25"]]
+        mit_quote = sum(s["quote25"] is not None for s in kandidaten)
+        print(f"Quotenbilanz {BOOKMAKER} | Treffer: {len(treffer)} | Zugeordnet: {zugeordnet} | "
+              f"Über 1,5: {q15} | Über 2,5: {q25} | Über-2,5-Kandidaten mit Quote: {mit_quote}/{len(kandidaten)}")
 
 
 # ---------------- Verlauf ----------------
@@ -213,7 +307,7 @@ def laden():
     try:
         with open(HISTORIE, encoding="utf-8") as f:
             h = json.load(f)
-    except (OSError, ValueError):
+    except FileNotFoundError:
         h = {}
     for k in ("spiele", "teams", "ligen"):
         h.setdefault(k, {})
@@ -222,8 +316,9 @@ def laden():
 
 def speichern(h):
     os.makedirs(os.path.dirname(HISTORIE) or ".", exist_ok=True)
-    with open(HISTORIE, "w", encoding="utf-8") as f:
+    with open(HISTORIE + ".tmp", "w", encoding="utf-8") as f:
         json.dump(h, f, ensure_ascii=False, indent=1, sort_keys=True)
+    os.replace(HISTORIE + ".tmp", HISTORIE)
 
 
 def merken(h, treffer):
@@ -231,13 +326,24 @@ def merken(h, treffer):
     jetzt = datetime.now(timezone.utc)
     for s in treffer:
         alt = h["spiele"].get(str(s["id"]))
-        if alt and datetime.fromisoformat(alt["anstoss"]) <= jetzt:
+        if s["anstoss"] <= jetzt:
             continue
-        h["spiele"][str(s["id"])] = {
+        if alt and (alt.get("ergebnis") is not None or datetime.fromisoformat(alt["anstoss"]) <= jetzt):
+            continue
+        # Bereits gemeldete Preise im Archiv erhalten. Die Live-Seite zeigt nur frische Quoten.
+        alt = alt or {}
+        stand = jetzt.isoformat()
+        statistik = {"stand": stand, "heim": s["a"], "gast": s["b"],
+                     "direkte_duelle": s["h2h"], "p25": s["p25"]}
+        eintrag = {
             "liga": s["liga"], "heim": s["heim"], "gast": s["gast"], "anstoss": s["anstoss"].isoformat(),
             "summe": round(s["summe"], 2), "h2h": round(s["h2h"]["schnitt"], 2),
-            "quote": s["quote"], "quote25": s["quote25"], "kandidat25": s["kandidat25"],
-            "ergebnis": None}
+            "kandidat25": s["kandidat25"], "statistik": statistik, "ergebnis": None}
+        for feld in ("quote", "quote25"):
+            frisch = s[feld] is not None
+            eintrag[feld] = s[feld] if frisch else alt.get(feld)
+            eintrag[feld + "_stand"] = stand if frisch else alt.get(feld + "_stand")
+        h["spiele"][str(s["id"])] = eintrag
 
 
 def ergebnisse(h):
@@ -984,16 +1090,19 @@ def seite(treffer, geprueft, hinweis, h):
 
 
 def main():
+    FD_AUFRUFE.clear()
     h = laden()
     try:
         ergebnisse(h)
     except Exception as err:  # alte Ergebnisse duerfen den Lauf nicht verhindern
         print("Ergebnisse nicht abrufbar:", type(err).__name__, getattr(err, "code", ""))
     speichern(h)
-    treffer, geprueft, cache, namen = suche()
-    hinweis = ""
     try:
-        quoten(treffer)
+        treffer, geprueft, cache, namen = suche()
+    finally:
+        print(f"football-data | Versuche: {FD_AUFRUFE['gesamt']} | Wiederholungen: {FD_AUFRUFE['wiederholt']}")
+    try:
+        hinweis = quoten(treffer, h)
     except Exception as err:  # Liste auch ohne Quoten anzeigen
         print("Quotenfehler:", type(err).__name__, getattr(err, "code", ""))
         hinweis = "· Quoten derzeit nicht abrufbar"
