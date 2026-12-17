@@ -1,0 +1,28 @@
+# Phase 6 · Historische Quoten und Rendite
+
+Stand 18.12.2026 · Vorstudie ohne Abrufe mit API-Schlüssel
+
+## Was bereits vorliegt
+
+Im Stand `ceb390d` enthält [history.json](data/history.json) 25 Spiele, davon 22 mit Quote für Über 1,5 und 23 mit Quote für Über 2,5. Elf Partien haben einen Endstand und beide Quoten. Nur sechs dieser elf sind Über-2,5-Kandidaten. Eine verfügbare Quote allein macht ein Spiel nicht zum Tipp.
+
+Es fehlen OddsPapi-Spiel-ID, Anbieter pro Eintrag und Quotenzeitpunkt. Die vorhandenen Preise erlauben eine vorläufige Rechnung, aber keine verifizierte Schlussquotenbilanz. [Rücktest](data/backtest.csv) und [Kontrolltest](data/kontrolltest.csv) enthalten 8.897 bzw. 250 Ergebniszeilen ohne Quoten. Die OpenLigaDB-Archive liefern Torfolgen für den Zwei-Tore-Vorsprung, jedoch keine Preise oder Teilnahmebedingungen.
+
+## Quellen und Grenzen
+
+- [OddsPapi-Historie](https://oddspapi.io/en/docs/get-historical-odds) ist die erste Wahl zum Prüfen. Laut Anbieter ab Januar 2026, im Gratiszugang nur für abgeschlossene Spiele mit Status 2. Der Abruf mit Spiel-ID und Anbieter belastet das Monatskontingent nicht. Mindestens drei Sekunden Abstand einhalten. Das ältere Datum in der Beispielantwort ist kein Nachweis für frühere Abdeckung.
+- Die [Spielsuche](https://oddspapi.io/en/docs/get-fixtures) kann Kontingent kosten. Deshalb die schon in der normalen Quotensuche gefundene `fixtureId` künftig mitführen. Die football-data.org-ID ist eine andere Kennung. Keine automatische Nachsuche über alle alten Saisons.
+- Ein [Beispiel für Winamax](https://oddspapi.io/blog/winamax-api-odds-access/) belegt einzelne Daten für `winamax.de`. Ob beide Torlinien und der Dreiweg-Siegmarkt für unsere Ligen durchgängig vorhanden sind, ist offen. Die französische Variante getrennt halten. [Nutzungsbedingungen](https://oddspapi.io/us/legal/terms) vor Veröffentlichung berücksichtigen. Keine kompletten Quotenverläufe ins öffentliche Repository übernehmen.
+- [Football-Data.co.uk](https://www.football-data.co.uk/data.php) beschreibt in den [Spaltenerklärungen](https://www.football-data.co.uk/notes.txt) Siegquoten und Über/Unter 2,5. Kein gesicherter Ersatz für deutsche Winamax-Preise und Über 1,5. Wegen der Nutzungsbeschränkungen kein automatischer Import für die öffentliche Seite.
+- [The Odds API](https://the-odds-api.com/historical-odds-data/) verlangt für historische Preise einen kostenpflichtigen Tarif.
+
+## Empfohlener Pilot
+
+1. Im normalen Lauf Spiel-ID, tatsächlichen Anbieter, Markt, Linie, Auswahl, Tippzeitpunkt und Preiszeitpunkt in UTC erfassen. Den ersten Tipp gegen späteres Überschreiben schützen. Die 1,5- und 2,5-Auswahl getrennt speichern.
+2. Zehn abgeschlossene Spiele mit gespeicherter ID über mehrere Ligen prüfen. Je Markt die Zahl eindeutiger Zuordnungen, aktiver Preise und Lücken melden. Spielpaar, Heimrecht und Anstoß abgleichen. Verlegungen und unklare Zuordnungen separat prüfen. Keine echten Kontoschlüssel in Dateien oder Logs.
+3. In der Historie je Auswahl die letzte Meldung bis zum Tippzeitpunkt und strikt vor Anpfiff suchen. Nach `createdAt` sortieren. Bei inaktivem Markt keinen älteren Preis übernehmen. Nur gültige Dezimalquoten über 1 verwenden. Eine getrennte Schlussquotenreihe darf keine späteren Preise in die Tippauswahl einfließen lassen.
+4. Je gültigem Einzeltipp eine Einheit Einsatz. Gewinn netto gleich Quote minus eins, Verlust minus eins. Rendite (ROI) gleich Nettosumme geteilt durch eingesetzte Einheiten. Fehlende Preise, offene und annullierte Tipps gesondert zählen. Pro Markt Stichprobe und Abdeckung ausweisen. Kombis nur mit tatsächlich dokumentiertem Gesamtpreis separat abrechnen.
+5. Für die längste Verlustserie abgeschlossene Tipps chronologisch ordnen und Gleichstände eindeutig auflösen. Für den maximalen Rückgang (Drawdown) den größten Abstand der kumulierten Bilanz vom bisherigen Höchststand einschließlich Startwert null messen. Gleichzeitige Abrechnungen gemeinsam verbuchen.
+6. Bei Außenseitern zuerst nur den regulären Sieg nach 90 Minuten auswerten. Eine frühzeitige Auszahlung bei zwei Toren Vorsprung ist ein separates Szenario. Dafür müssen die für den konkreten Tipp geltenden Bedingungen, Wettbewerbe, Spielzeiten und Teilnahme belegt sein. Ohne Nachweis keine garantierte Auszahlung einrechnen.
+
+Die Abdeckung des eigenen Gratiszugangs wurde nicht live getestet. In dieser Phase wurden weder eine Renditeberechnung noch zusätzliche API-Aufrufe aktiviert.

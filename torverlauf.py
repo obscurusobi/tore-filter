@@ -25,10 +25,14 @@ def ereignisse(m, heim):
         if len(minuten) == len(folge):
             erste = int(minuten[folge.index(seite)]) if seite in folge else 0
     saldo = maximum = 0
-    for tor in folge:
+    pause = m.get("pause")
+    halbzeit = 0 if pause not in (None, "", "?") else None
+    for nr, tor in enumerate(folge, 1):
         saldo += 1 if tor == seite else -1
+        if saldo == 2 and halbzeit == 0:
+            halbzeit = 1 if nr <= int(pause) else 2
         maximum = max(maximum, saldo)
-    return dict(erste=erste, eroeffnet=folge.startswith(seite),
+    return dict(halbzeit=halbzeit, erste=erste, eroeffnet=folge.startswith(seite),
                 vorne=maximum > 0, zwei=maximum >= 2, sieg=saldo > 0)
 
 
@@ -38,13 +42,25 @@ def vorher(reihe, tag):
     minuten = [x[0] for x in spiele if x is not None and x[0] is not None]
     rueckstand = [x[1] for x in spiele if x is not None]
 
-    def wert(werte, test):
-        if len(werte) < basis.MIN_FORM or 5*len(werte) < 4*len(spiele):
-            return None
-        return [sum(test(v) for v in werte), len(werte)]
+    return fruehe_tore(minuten, len(spiele)), anteil(rueckstand, len(spiele), bool)
 
-    return ([wert(minuten, lambda minute: 0 < minute <= grenze) for grenze in GRENZEN],
-            wert(rueckstand, bool))
+
+def anteil(werte, gesamt, test):
+    if len(werte) < basis.MIN_FORM or 5*len(werte) < 4*gesamt:
+        return None
+    return [sum(test(v) for v in werte), len(werte)]
+
+
+def fruehe_tore(minuten, gesamt):
+    return [anteil(minuten, gesamt, lambda minute: 0 < minute <= grenze) for grenze in GRENZEN]
+
+
+def defensive(reihe, tag):
+    """Gegentore insgesamt und Spiele mit mindestens einem frühen Gegentor."""
+    spiele = [(n, minute) for t, n, minute in reihe if 0 < (tag-t).days <= 365]
+    minuten = [m for _, m in spiele if m is not None]
+    schnitt = sum(n for n, _ in spiele)/len(spiele) if len(spiele) >= basis.MIN_FORM else None
+    return schnitt, fruehe_tore(minuten, len(spiele))
 
 
 def analysieren(daten, jetzt, test_ab, tage):
@@ -52,6 +68,7 @@ def analysieren(daten, jetzt, test_ab, tage):
     faelle, kommende = basis.untersuchen(daten, jetzt, test_ab)
     auswahl = {x["id"]: x for x in faelle + kommende}
     vorherige = defaultdict(lambda: deque(maxlen=basis.FORM))
+    abwehr = defaultdict(lambda: deque(maxlen=basis.FORM))
     rueckblick, vorschau = [], []
 
     def zeit(m):
@@ -69,7 +86,9 @@ def analysieren(daten, jetzt, test_ab, tage):
                     if m["folge"] != "?":
                         info = ereignisse(m, heim)
                         wert = (info["erste"], m["folge"].startswith("G" if heim else "H"))
-                    nachtrag.append((m["heim_id" if heim else "gast_id"], wert))
+                    gegner = m["gast_id" if heim else "heim_id"]
+                    nachtrag.append((m["heim_id" if heim else "gast_id"], wert,
+                                     gegner, int(m["h" if heim else "g"])))
             fall = auswahl.get(m["id"])
             if not fall:
                 continue
@@ -77,8 +96,10 @@ def analysieren(daten, jetzt, test_ab, tage):
             team, favorit = (m["heim_id"], m["gast_id"]) if heim else (m["gast_id"], m["heim_id"])
             frueh, _ = vorher(vorherige[team], tag)
             _, hinten = vorher(vorherige[favorit], tag)
+            schnitt, gegen = defensive(abwehr[favorit], tag)
             gruppe = 1 if fall["passt"] else 0 if fall["genug"] else -1
             eintrag = dict(id=m["id"], saison=m["saison"], tag=tag.isoformat(), heim=heim, gruppe=gruppe,
+                           schnitt=schnitt, gegen=gegen, abstand=round(fall["q"]-fall["p"], 8),
                            team=fall["team"], favorit=fall["gegner"], frueh=frueh, hinten=hinten)
             if fertig:
                 eintrag.update(ereignisse(m, heim), ende=fall["ende"],
@@ -87,7 +108,8 @@ def analysieren(daten, jetzt, test_ab, tage):
             elif not m["h"] and zeit(m) > jetzt:
                 eintrag.update(zeit=zeit(m).strftime("%H:%M"), form=[fall["p"], fall["q"]])
                 vorschau.append(eintrag)
-        for team, wert in nachtrag:
+        for team, wert, gegner, tore in nachtrag:
+            abwehr[gegner].append((tag, tore, wert[0] if wert else None))
             vorherige[team].append((tag, wert))
     return rueckblick, vorschau
 
@@ -96,7 +118,7 @@ def verdichten(ligen):
     """Teamnamen nur einmal in die statische Seite schreiben."""
     namen = {}
     felder = ["liga", "saison", "tag", "team", "favorit", "heim", "gruppe", "frueh", "hinten",
-              "erste", "eroeffnet", "vorne", "zwei", "sieg", "ende", "folge", "minuten"]
+              "schnitt", "gegen", "abstand", "halbzeit", "erste", "eroeffnet", "vorne", "zwei", "sieg", "ende", "folge", "minuten"]
     zeilen, vorschau, staende = [], [], {}
     for liga, (historie, kommende, stand) in ligen.items():
         staende[liga] = stand

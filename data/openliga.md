@@ -29,3 +29,11 @@ Die Spalte `minuten` enthält die Spielminuten in Reihenfolge der Tore, getrennt
 - Die Vorschau berücksichtigt Spiele im normalen Suchfenster. Sie ist eine Momentaufnahme. Die getrennte Bundesliga-Vorabstatistik aus Phase 5 bleibt unverändert.
 
 Der Test ist ein sportlicher Vergleich. Er enthält keine historischen Siegquoten und keine Prüfung der Teilnahmebedingungen von Buchmachern.
+
+## Phase 5.2 · Vergleich über die Spielzeiten
+
+Die zusätzliche Spalte `pause` enthält die Torzahl beim Halbzeitpfiff. Der entsprechende Anfang der Torfolge muss mit beiden Torzahlen des gemeldeten Halbzeitstands übereinstimmen. Fehlende oder widersprüchliche Angaben ergeben `?`, offene Spiele bleiben leer. Maßgeblich ist der erste Vorsprung von zwei Toren, auch wenn er noch vor der Pause verloren geht. Der Nenner umfasst alle Spiele mit verwertbarer Halbzeitangabe.
+
+Der Vergleich umfasst alle sportlichen Außenseiter mit gültiger Torfolge. Die Abwehr des Favoriten wird vor dem Spiel anhand seiner letzten 10 bis 20 Ligaspiele innerhalb von 365 Tagen beurteilt. Die Schwelle liegt bei 1,5 Gegentoren pro Spiel. Für frühe Gegentore gelten die bisherigen Zeitgrenzen und Anforderungen an die Datenabdeckung. Auch Gegentore nach eigener Führung zählen. Fehlende Minuten beeinflussen den Gegentorschnitt nicht.
+
+Für die Bereinigung werden Spiele nach Liga, Saison, Spielort und Differenz der Punkte pro Spiel gruppiert. Die Grenzen des Formabstands liegen bei 0,4, 0,7 und 1,0. Das untersuchte Merkmal selbst entfällt bei der Gruppierung. Pro Gruppe mit beiden Vergleichsseiten wird die Differenz der Anteile mit der kleineren Fallzahl gewichtet. Beim Formabstand werden die beiden äußeren Bereiche verglichen. Das ist eine beschreibende Auswertung wiederkehrender Teams, kein unabhängiger Wirksamkeitsnachweis. Alle Schwellen sind Forschungsannahmen.

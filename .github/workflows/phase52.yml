@@ -1,0 +1,79 @@
+name: Saisonvergleich mit bestehendem Spielstand veröffentlichen
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/phase52.yml']
+jobs:
+  suche:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      paket: ${{ steps.upload.outputs.artifact_id }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: python -m unittest discover -s tests
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          path: datenstand
+          run-id: 50179909363
+          github-token: ${{ github.token }}
+      - name: Saisonvergleich in die vorhandene Auswertung einfügen
+        run: |
+          python - <<'PY'
+          import tarfile, app
+          from pathlib import Path
+          with tarfile.open('datenstand/artifact.tar') as tar:
+              datei = next(x for x in tar if x.isfile() and x.name in ('./index.html', 'index.html'))
+              text = tar.extractfile(datei).read().decode('utf-8')
+          assert text.count('id="t-auswertung"') == 1 and 'id="t-kombis"' in text
+          start=text.index('<details id="torverlauf">')
+          ende=text.index('<details id="aussenseiter">',start)
+          text=text[:start]+app.torverlauf.ansicht(app.TAGE_VORAUS)+text[ende:]
+          assert text.count('id="tv-stabil"') == 1 and text.count('<article ') == 14
+          Path('public').mkdir(exist_ok=True)
+          Path('public/index.html').write_text(text, encoding='utf-8')
+          PY
+      - id: upload
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+          retention-days: 7
+
+  veroeffentlichen:
+    needs: suche
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment: github-pages
+    concurrency: github-pages
+    steps:
+      - name: Auf das Seitenpaket dieses Laufs warten
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAKET: ${{ needs.suche.outputs.paket }}
+        run: |
+          for pause in 3 5 10 15 20 30; do
+            sleep "$pause"
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" \
+              --jq '.artifacts[] | select(.expired == false) | .id' | grep -Fxq "$PAKET"; then
+              echo "Seitenpaket $PAKET verfügbar."
+              exit 0
+            fi
+          done
+          echo "::error::Seitenpaket nicht abrufbar. Nur den fehlgeschlagenen Job erneut starten."
+          exit 1
+      - name: Auf GitHub Pages veröffentlichen
+        id: erster_versuch
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Vor zweitem Versuch warten
+        if: steps.erster_versuch.outcome == 'failure'
+        run: sleep 30
+      - name: Dasselbe Seitenpaket erneut veröffentlichen
+        if: steps.erster_versuch.outcome == 'failure'
+        uses: actions/deploy-pages@v5

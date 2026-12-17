@@ -42,6 +42,26 @@ class Torverlauf(TestCase):
         with self.assertRaises(ValueError):
             tv.ereignisse(dict(folge="?"), True)
 
+    def test_pausenstand_statt_minute(self):
+        def pause(h, g):
+            return a.pausenstand([dict(resultTypeKind="HalfTime", pointsTeam1=h, pointsTeam2=g)], "GGHH")
+        m = dict(folge="GGHH", minuten="15;47;80;90", pause=pause(0, 2))
+        self.assertEqual(tv.ereignisse(m, False)["halbzeit"], 1)
+        self.assertEqual(tv.ereignisse(m, True)["halbzeit"], 0)
+        m.update(pause=pause(0, 1), minuten="?")
+        self.assertEqual(tv.ereignisse(m, False)["halbzeit"], 2)
+        for wert in [pause(1, 0), pause(0, 3), pause(-1, 1), pause(None, 1), a.pausenstand([], "GGHH")]:
+            self.assertEqual(wert, "?")
+            self.assertIsNone(tv.ereignisse(dict(m, pause=wert), False)["halbzeit"])
+
+    def test_abwehr_zeitfenster_und_fehlende_minuten(self):
+        tag = date(2026, 12, 12)
+        werte = [(tag - timedelta(days=i+1), 2, t) for i, t in enumerate([15, 30, 31, 0]*4+[None]*4)]
+        werte += [(tag, 12, 1), (tag-timedelta(days=366), 12, 1)]
+        self.assertEqual(tv.defensive(werte, tag), (2, [[4, 16], [8, 16]]))
+        self.assertEqual(tv.defensive(werte[1:], tag), (2, [None, None]))
+        self.assertEqual(tv.defensive(werte[:9], tag), (None, [None, None]))
+
     def test_abdeckung_und_grenzen(self):
         tag = date(2026, 12, 12)
         werte = [(tag - timedelta(days=i+1), (15 if i<4 else 30, i<8)) for i in range(16)]
@@ -68,7 +88,7 @@ class Torverlauf(TestCase):
         _, vorschau = tv.analysieren(auszug, vorher, 2023, 4)
         spiel = next(x for x in vorschau if x["id"] == ziel["id"])
         self.assertNotIn("sieg", spiel)
-        for key in ["team", "heim", "gruppe", "frueh", "hinten"]:
+        for key in ["team", "heim", "gruppe", "frueh", "hinten", "gegen", "schnitt", "abstand"]:
             self.assertEqual(spiel[key], ziel[key])
 
     def test_archiv_und_heim_auswaerts(self):

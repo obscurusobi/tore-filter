@@ -51,6 +51,19 @@
 <p class="leise">Für frühere Spiele zählt die Form vor Anpfiff. Die nächste Zeile verwendet dagegen ein Ereignis aus dem Spiel selbst.</p>
 <div id="tv-imspiel"></div>
 </div>
+<details id="tv-stabil"><summary><span class="teams">Vergleich über die Spielzeiten<small>Heimvorteil, Abwehr, Formabstand und Halbzeiten</small></span><b></b></summary>
+<label>Untersuchtes Merkmal<select id="tv-merkmal">
+<option value="ort">Spielort des Außenseiters</option>
+<option value="def">Gegentorschnitt des Favoriten</option>
+<option value="frueh">Frühe Gegentore des Favoriten</option>
+<option value="form">Abstand in Punkten pro Spiel</option>
+<option value="pause">Erster Zwei-Tore-Vorsprung nach Halbzeit</option>
+</select></label>
+<p id="tv-regel" class="leise"></p>
+<div id="tv-saisons" aria-live="polite"></div>
+<p class="leise" id="tv-kontrolle"></p>
+<p class="leise">Die laufende Saison ist ein Zwischenstand. Kleine Gruppen unter 30 Spielen sind besonders unsicher. Die 3. Liga ist ab 2024/25 dabei. Die Auswertung verändert keine Tipps.</p>
+</details>
 <details id="tv-vergleich"><summary><span class="teams">Liga für Liga<small>Heim- und Auswärtsspiele sowie der ursprüngliche Filter</small></span><b></b></summary>
 <div id="tv-ligen"></div></details>
 <details id="tv-teamdetails"><summary><span class="teams">Mannschaften<small>Frühe Tore und Rückstände je Team</small></span><b></b></summary>
@@ -135,6 +148,61 @@ function paar(parent,titel,gruppe,frage,ja,nein){
   const row=text(parent,'div',null,'tv-paar');
   balken(row,gruppe.filter(frage),ja,zwei);
   balken(row,gruppe.filter(x=>!frage(x)),nein,zwei);
+}
+// Beide Seiten einer Vergleichsgruppe erhalten dasselbe Gewicht.
+function bereinigt(spiele,art,gruppe){
+  const paare=new Map();
+  for(const x of spiele){
+    const key=[x.liga,x.saison,art==='ort'?'':x.heim,art==='form'?'':abstand(x)].join('/');
+    if(!paare.has(key))paare.set(key,[[],[]]);
+    const g=gruppe(x);
+    if(g===0||g===1)paare.get(key)[g].push(x);
+  }
+  let summe=0,gewicht=0;
+  for(const [a,b] of paare.values()){
+    const n=Math.min(a.length,b.length);
+    if(!n)continue;
+    summe+=n*(anzahl(a,zwei)/a.length-anzahl(b,zwei)/b.length);
+    gewicht+=n;
+  }
+  return gewicht?zahl(100*summe/gewicht)+' Prozentpunkte':'zu wenig gemeinsame Daten';
+}
+function abstand(x){return x.abstand<0.7?0:x.abstand<1?2:1}
+function stabilitaet(){
+  const art=el('merkmal').value,i=index(),pause=art==='pause';
+  const [namen,gruppe,regel]={
+    ort:[['Heim','Auswärts'],x=>x.heim?0:1,'Spielort des Außenseiters.'],
+    def:[['Ab 1,5','Unter 1,5'],x=>x.schnitt===null?null:x.schnitt>=1.5?0:1,
+         'Gegentore pro Spiel des Favoriten in den letzten 10 bis 20 Ligaspielen innerhalb eines Jahres.'],
+    frueh:[[i?'Ab einem Drittel':'Ab einem Fünftel','Seltener'],x=>{
+      const v=x.gegen[i];return v?(v[0]*(i?3:5)>=v[1]?0:1):null;
+    },'Anteil früherer Spiele mit Gegentor bis Minute '+frueh.value+' beim Favoriten, auch nach eigener Führung. Mindestens 10 Spiele mit Torzeiten und 80 % Abdeckung in den letzten bis zu 20 Ligaspielen innerhalb eines Jahres.'],
+    form:[['0,4 bis unter 0,7','Ab 1,0','0,7 bis unter 1,0'],abstand,
+          'Differenz der durchschnittlichen Punkte pro Spiel. Der bereinigte Vergleich zeigt den kleinsten Abstand gegenüber dem größten.'],
+    pause:[['1. Halbzeit','2. Halbzeit'],x=>x.halbzeit,
+           'Wann erreichte der Außenseiter erstmals zwei Tore Vorsprung? Die Zuordnung folgt dem Pausenstand einschließlich Nachspielzeit.']
+  }[art];
+  el('regel').textContent=regel+' Die Balken zeigen den Anteil aller auswertbaren Spiele mit zwei Toren Vorsprung. Skala 0–100 %.';
+  const box=el('saisons');box.replaceChildren();
+  const jahre=[...new Set(auswahl.map(x=>x.saison))].sort();
+  if(jahre.length>1)jahre.unshift('');
+  for(const j of jahre){
+    const teil=auswahl.filter(x=>!j||x.saison===j);
+    const ok=teil.filter(x=>gruppe(x)!==null);
+    const block=text(box,'div',null,'tv-block');
+    text(block,'strong',j?j+'/'+String(+j+1).slice(-2):'Gesamtauswahl');
+    text(block,'small',' · '+ok.length+' von '+teil.length+' auswertbar');
+    const row=text(block,'div',null,'tv-paar');
+    for(const g of art==='form'?[0,2,1]:[0,1]){
+      if(pause)balken(row,ok,namen[g],x=>x.halbzeit===g+1);
+      else balken(row,ok.filter(x=>gruppe(x)===g),namen[g],zwei);
+    }
+    if(!pause)text(block,'small','Bereinigter Unterschied · '+bereinigt(ok,art,gruppe));
+  }
+  el('kontrolle').textContent=pause?'Spiele ohne Zwei-Tore-Führung bleiben im Nenner. Das ist eine Rückschau, kein Vorabmerkmal.':
+    'Bereinigt heißt hier '+namen[0]+' minus '+namen[1]+'. Verglichen werden nur Gruppen derselben Liga und Saison'+
+    (art==='ort'?'':' am gleichen Spielort (Heim oder Auswärts)')+(art==='form'?'':' mit ähnlichem Formabstand')+
+    '. Beide Seiten müssen vertreten sein. Die kleinere Fallzahl bestimmt das Gewicht. Das belegt keine Ursache.';
 }
 function ligaVergleich(){
   const block=el('ligen');block.replaceChildren();
@@ -248,9 +316,10 @@ function zeige(){
        x=>2*x.hinten[0]>=x.hinten[1],'In mindestens 50 %','Seltener');
   const aktuell=el('imspiel');aktuell.replaceChildren();
   paar(aktuell,'Tor des Außenseiters bis Minute '+frueh.value+' im untersuchten Spiel',mitZeit,trifft,'Mit frühem Tor','Ohne frühes Tor');
-  ligaVergleich();mannschaften();spielListe();vorschau();
+  stabilitaet();ligaVergleich();mannschaften();spielListe();vorschau();
 }
 for(const feld of [liga,saison,frueh])feld.onchange=zeige;
+el('merkmal').onchange=stabilitaet;
 el('rolle').onchange=mannschaften;
 el('suche').oninput=spielListe;
 el('typ').onchange=spielListe;

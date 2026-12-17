@@ -14,7 +14,7 @@ BERLIN = ZoneInfo("Europe/Berlin")
 ARCHIV = Path(__file__).with_name("data") / "openliga.csv"
 LIGEN = {"bl1": ("Bundesliga", 306, 2023), "bl2": ("2. Bundesliga", 306, 2023),
          "bl3": ("3. Liga", 380, 2024)}
-FELDER = "saison id anstoss heim_id gast_id heim gast h g folge minuten".split()
+FELDER = "saison id anstoss heim_id gast_id heim gast h g folge minuten pause".split()
 # Vorab gesetzte Testannahmen. Ein Sieg ergibt drei Punkte, ein Remis einen.
 FORM = 20
 MIN_FORM = 10
@@ -53,10 +53,22 @@ def torminuten(tore, folge):
     return ";".join(map(str, minuten))
 
 
+def pausenstand(ergebnisse, folge):
+    """Anzahl Tore vor der Pause, einschließlich Nachspielzeit."""
+    staende = [x for x in ergebnisse if x.get("resultTypeKind") == "HalfTime"]
+    if len(staende) != 1 or folge == "?":
+        return "?"
+    h, g = (staende[0].get(k) for k in ("pointsTeam1", "pointsTeam2"))
+    if any(type(x) is not int or x < 0 for x in (h, g)):
+        return "?"
+    teil = folge[:h+g]
+    return str(h+g) if (teil.count("H"), teil.count("G")) == (h, g) else "?"
+
+
 def normalisieren(spiele, jahr):
     for m in spiele:
         heim, gast = m["team1"], m["team2"]
-        h = g = folge = minuten = ""
+        h = g = folge = minuten = pause = ""
         if m["matchIsFinished"]:
             ende = next(x for x in m["matchResults"] if x.get("resultTypeKind") == "After90Minutes")
             h, g = ende["pointsTeam1"], ende["pointsTeam2"]
@@ -65,9 +77,10 @@ def normalisieren(spiele, jahr):
             tore = m.get("goals") or []
             folge = torfolge(tore, (h, g))
             minuten = torminuten(tore, folge)
+            pause = pausenstand(m["matchResults"], folge)
         yield dict(zip(FELDER, map(str, (jahr, m["matchID"], m["matchDateTimeUTC"],
                                          heim["teamId"], gast["teamId"], heim["teamName"],
-                                         gast["teamName"], h, g, folge, minuten))))
+                                         gast["teamName"], h, g, folge, minuten, pause))))
 
 
 def pfad(liga):
