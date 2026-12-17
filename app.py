@@ -7,6 +7,7 @@ from difflib import SequenceMatcher
 from zoneinfo import ZoneInfo
 
 import backtest
+import aussenseiter
 import optimierung
 import paralleltest
 import kombis
@@ -1005,7 +1006,9 @@ def wochenverlauf(spiele, grenze, heute):
             '<p class="legend">Eine Kachel pro Spiel. Striche markieren Wochen ohne Endstände.</p></div>')
 
 
-def seite(treffer, geprueft, hinweis, h, weitere=()):
+def seite(treffer, geprueft, hinweis, h, weitere=(), analyse=None):
+    if analyse is None:
+        analyse = aussenseiter.ansicht(h, TAGE_VORAUS)
     e = html.escape
     z = lambda x: f"{x:.2f}".replace(".", ",")
     pr = lambda x: f"{x * 100:.0f} %"
@@ -1169,7 +1172,7 @@ def seite(treffer, geprueft, hinweis, h, weitere=()):
             f'{tag_pills}<p hidden id="leer">Keine Spiele für diese Suche.</p>{aktuell}</div>'
             f'{kombis.ansicht(h, BERLIN)}<div class="tab" hidden id="t-ergebnisse">{filteransicht.auswahl()}'
             f'<div data-bilanz="ueber">{ergebnisse_html}</div>{filteransicht.bilanz(h, BERLIN)}</div>'
-            f'<div class="tab" hidden id="t-auswertung">{paralleltest.ansicht(h)}{optimierung.bericht(form, h2h, wilson)}{ruecktest()}{auswertung}</div>'
+            f'<div class="tab" hidden id="t-auswertung">{analyse}{paralleltest.ansicht(h)}{optimierung.bericht(form, h2h, wilson)}{ruecktest()}{auswertung}</div>'
             f'<footer>Stand {stand}<button id="bewegung" aria-label="Animation"></button><button id="glas" aria-pressed="true">Glaseffekt an</button></footer>'
             f'</main><script>{SKRIPT}</script></body></html>')
 
@@ -1199,10 +1202,11 @@ def main():
     for name, v in ligen.items():
         if v["n"] >= h["ligen"].get(name, {"n": 0})["n"]:
             h["ligen"][name] = v
+    analyse = aussenseiter.ansicht(h, TAGE_VORAUS, speichern=True)
     speichern(h)
     os.makedirs("public", exist_ok=True)
     with open("public/index.html", "w", encoding="utf-8") as f:
-        f.write(seite(treffer, geprueft, hinweis, h, weitere))
+        f.write(seite(treffer, geprueft, hinweis, h, weitere, analyse))
 
 
 if __name__ == "__main__":
