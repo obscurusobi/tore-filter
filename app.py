@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
 from zoneinfo import ZoneInfo
 
+import backtest
 import filterlogik
 import filteransicht
 
@@ -142,6 +143,24 @@ def wilson(k, n, z=1.96):
     return (p + z * z / (2 * n) - z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / (1 + z * z / n)
 
 
+def auswahl(a, b, d, vorpruefung=None):
+    """Gemeinsame Entscheidung für die Live-Suche und den historischen Test."""
+    teams, linien = vorpruefung if vorpruefung is not None else filterlogik.pruefen(a, b, TEAMREGELN, UNTERREGELN)
+    tipps = dict(teams)
+    if d:
+        for grenze in linien:
+            if d["schnitt"] <= UNTERREGELN[grenze][-1]:
+                tipps[str(grenze)] = "Unter"
+    ueber = bool(d and d["schnitt"] >= MIN_H2H_SCHNITT and form_ok(a, b))
+    kandidat = ueber and a["schnitt"] + b["schnitt"] >= MIN_SUMME_25 and d["schnitt"] >= MIN_H2H_25
+    return ueber, kandidat, tipps
+
+
+def ruecktest():
+    gruppen = backtest.berechnen(backtest.laden(), form, h2h, auswahl)
+    return backtest.ansicht(gruppen)
+
+
 def suche():
     heute = datetime.now(timezone.utc)
     kommende = fd("/matches", dateFrom=heute.date().isoformat(),
@@ -177,19 +196,15 @@ def suche():
                 print("Direkte Duelle nicht abrufbar:", m["id"], type(err).__name__)
         basis = {"id": m["id"], "heim": heim["name"], "gast": gast["name"],
                  "liga": m["competition"]["name"], "anstoss": anstoss, "a": a, "b": b, "h2h": d}
-        tipps = dict(teams)
-        if d:
-            for grenze in linien:
-                if d["schnitt"] <= UNTERREGELN[grenze][-1]:
-                    tipps[str(grenze)] = "Unter"
+        ueber, kandidat, tipps = auswahl(a, b, d, (teams, linien))
         if tipps:
             ort = {"heim": form(team(heim["id"]), heim["id"], gast["id"], True),
                    "gast": form(team(gast["id"]), gast["id"], heim["id"], False)}
             weitere.append({**basis, "tipps": tipps, "ort": ort})
-        if ueber and d and d["schnitt"] >= MIN_H2H_SCHNITT:
+        if ueber:
             summe = a["schnitt"] + b["schnitt"]
             treffer.append({**basis, "summe": summe,
-                            "kandidat25": summe >= MIN_SUMME_25 and d["schnitt"] >= MIN_H2H_25,
+                            "kandidat25": kandidat,
                             "p25": p_ueber(summe, 2.5), "quote": None, "quote25": None})
             print("Treffer:", heim["name"], "-", gast["name"])
     print("Zusatzfilter | Spiele:", len(weitere), "| Tipps:", dict(Counter(
@@ -1148,7 +1163,7 @@ def seite(treffer, geprueft, hinweis, h, weitere=()):
             f'{tag_pills}<p hidden id="leer">Keine Spiele für diese Suche.</p>{aktuell}</div>'
             f'<div class="tab" hidden id="t-ergebnisse">{filteransicht.auswahl()}'
             f'<div data-bilanz="ueber">{ergebnisse_html}</div>{filteransicht.bilanz(h, BERLIN)}</div>'
-            f'<div class="tab" hidden id="t-auswertung">{auswertung}</div>'
+            f'<div class="tab" hidden id="t-auswertung">{ruecktest()}{auswertung}</div>'
             f'<footer>Stand {stand}<button id="bewegung" aria-label="Animation"></button><button id="glas" aria-pressed="true">Glaseffekt an</button></footer>'
             f'</main><script>{SKRIPT}</script></body></html>')
 
