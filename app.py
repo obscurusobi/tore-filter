@@ -8,6 +8,8 @@ from zoneinfo import ZoneInfo
 
 import backtest
 import optimierung
+import paralleltest
+import kombis
 import filterlogik
 import filteransicht
 
@@ -162,7 +164,7 @@ def ruecktest():
     return backtest.ansicht(gruppen)
 
 
-def suche():
+def suche(schatten=None):
     heute = datetime.now(timezone.utc)
     kommende = fd("/matches", dateFrom=heute.date().isoformat(),
                   dateTo=(heute + timedelta(days=TAGE_VORAUS + 1)).date().isoformat())["matches"]
@@ -187,16 +189,19 @@ def suche():
         b = form(team(gast["id"]), gast["id"], heim["id"])
         teams, linien = filterlogik.pruefen(a, b, TEAMREGELN, UNTERREGELN)
         ueber = form_ok(a, b)
-        if not (teams or linien or ueber):
+        testteam, testunter = paralleltest.vorpruefung(a, b) if schatten is not None else (False, False)
+        if not (teams or linien or ueber or testteam or testunter):
             continue
         d = None
-        if linien or ueber:
+        if linien or ueber or testunter:
             try:
                 d = h2h(fd(f'/matches/{m["id"]}/head2head', limit=10)["matches"])
             except (OSError, ValueError, KeyError) as err:
                 print("Direkte Duelle nicht abrufbar:", m["id"], type(err).__name__)
         basis = {"id": m["id"], "heim": heim["name"], "gast": gast["name"],
                  "liga": m["competition"]["name"], "anstoss": anstoss, "a": a, "b": b, "h2h": d}
+        if schatten is not None:
+            paralleltest.erfassen(schatten, basis)
         ueber, kandidat, tipps = auswahl(a, b, d, (teams, linien))
         if tipps:
             ort = {"heim": form(team(heim["id"]), heim["id"], gast["id"], True),
@@ -397,7 +402,7 @@ def merken(h, treffer):
 def ergebnisse(h):
     """Ergebnisse fuer gespeicherte Spiele nachtragen (je 8 Tage ein Abruf)."""
     jetzt = datetime.now(timezone.utc)
-    faellig = [(k, v) for archiv in (h["spiele"], h.get("filterspiele", {}))
+    faellig = [(k, v) for archiv in (h["spiele"], h.get("filterspiele", {}), h.get("paralleltest", {}))
                for k, v in archiv.items() if v.get("ergebnis") is None and not v.get("ausgefallen")
                and datetime.fromisoformat(v["anstoss"]) + timedelta(hours=3) < jetzt]
     if not faellig:
@@ -470,11 +475,11 @@ button,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation
 button:focus-visible,summary:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
 .switch{display:flex;align-items:center;color:var(--muted-foreground);font-size:13px;font-weight:600;letter-spacing:-.5px}
 .switch button:hover,button[aria-pressed=true]{color:var(--foreground)}
-nav.switch{isolation:isolate;position:relative;padding:4px;width:min(60%,372px);border-radius:24px;
+nav.switch{isolation:isolate;position:relative;padding:4px;width:min(67%,470px);border-radius:24px;
  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:linear-gradient(112deg,#eefcfe09,#eefcfe04);
  box-shadow:inset 0 1px 1px #efffff26,inset 0 -1px 1px #ffffff13,0 3px 12px #0002}
 nav.switch button{flex:1;padding:7px 0}
-nav.switch:before{position:absolute;content:"";inset:4px auto 4px 4px;border-radius:30px;width:calc((100% - 8px)/3);z-index:-1;
+nav.switch:before{position:absolute;content:"";inset:4px auto 4px 4px;border-radius:30px;width:calc((100% - 8px)/4);z-index:-1;
  transform:translateX(calc(100% * var(--i)));transition:transform .29s cubic-bezier(.22,.7,.25,1);
  background:linear-gradient(160deg,color-mix(in srgb,var(--chart-1) 20%,transparent),#d5faff0d 60%,#a2d8d721);
  box-shadow:inset 0 1px 1px #f4ffff70,inset 1px 0 2px #ddffff15,inset -1px -1px 1px #c5f8ff30,0 2px 6px #0006}
@@ -1151,7 +1156,7 @@ def seite(treffer, geprueft, hinweis, h, weitere=()):
     return (f'<!doctype html><html lang="de"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Torefilter · Fußball in Zahlen</title>'
             f'<style>{STIL}</style></head><body><main class="page"><header><h1>Torefilter<span>.</span></h1>'
-            f'<nav class="switch" aria-label="Ansicht"><button data-tab="aktuell">Aktuell</button>'
+            f'<nav class="switch" aria-label="Ansicht"><button data-tab="aktuell">Aktuell</button><button data-tab="kombis">Kombis</button>'
             f'<button data-tab="ergebnisse">Ergebnisse</button><button data-tab="auswertung">Auswertung</button></nav></header>'
             f'<div class="tab" id="t-aktuell">{filteransicht.auswahl()}<div class="filter"><input id="suche" type="search" '
             f'aria-label="Mannschaft suchen" placeholder="Mannschaft suchen"><select id="liga" aria-label="Liga">'
@@ -1162,9 +1167,9 @@ def seite(treffer, geprueft, hinweis, h, weitere=()):
             f'<p hidden class="leise" data-bilanz="unter">Gesamttore beider Teams · Letzte {SPIELE} Spiele '
             f'und direkte Duelle · Statistik ohne Buchmacherquoten</p>'
             f'{tag_pills}<p hidden id="leer">Keine Spiele für diese Suche.</p>{aktuell}</div>'
-            f'<div class="tab" hidden id="t-ergebnisse">{filteransicht.auswahl()}'
+            f'{kombis.ansicht(h, BERLIN)}<div class="tab" hidden id="t-ergebnisse">{filteransicht.auswahl()}'
             f'<div data-bilanz="ueber">{ergebnisse_html}</div>{filteransicht.bilanz(h, BERLIN)}</div>'
-            f'<div class="tab" hidden id="t-auswertung">{optimierung.bericht(form, h2h, wilson)}{ruecktest()}{auswertung}</div>'
+            f'<div class="tab" hidden id="t-auswertung">{paralleltest.ansicht(h)}{optimierung.bericht(form, h2h, wilson)}{ruecktest()}{auswertung}</div>'
             f'<footer>Stand {stand}<button id="bewegung" aria-label="Animation"></button><button id="glas" aria-pressed="true">Glaseffekt an</button></footer>'
             f'</main><script>{SKRIPT}</script></body></html>')
 
@@ -1178,7 +1183,7 @@ def main():
         print("Ergebnisse nicht abrufbar:", type(err).__name__, getattr(err, "code", ""))
     speichern(h)
     try:
-        treffer, geprueft, cache, namen, weitere = suche()
+        treffer, geprueft, cache, namen, weitere = suche(h.setdefault("paralleltest", {}))
     finally:
         print(f"football-data | Versuche: {FD_AUFRUFE['gesamt']} | Wiederholungen: {FD_AUFRUFE['wiederholt']}")
     try:
@@ -1188,6 +1193,7 @@ def main():
         hinweis = "· Quoten derzeit nicht abrufbar"
     merken(h, treffer)
     filterlogik.speichern(h, weitere)
+    kombis.bilden(h, treffer)
     teams, ligen = statistik(cache, namen)
     h["teams"].update(teams)
     for name, v in ligen.items():

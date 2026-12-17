@@ -1,0 +1,116 @@
+"""Keine Netzaufrufe. Ergebnisse und Quoten sind simuliert."""
+from datetime import datetime, timedelta, timezone
+from unittest import TestCase
+from unittest.mock import patch
+
+import app
+import kombis
+import paralleltest
+
+
+def form(tore, gegen):
+    return {"spiele": [{"eigene": t, "fremde": gegen} for t in tore],
+            "schnitt": sum(tore)/len(tore), "mit_tor": sum(t > 0 for t in tore)}
+
+
+def spiel(i):
+    return dict(id=i, heim=f"Heim {i}", gast=f"Gast {i}", liga="Test",
+                anstoss=datetime.now(timezone.utc)+timedelta(days=1),
+                a=form([2]*5, 1), b=form([2]*5, 1),
+                h2h={"anzahl": 1, "schnitt": 3}, summe=4, p25=0.76, quote=1.15, quote25=1.75, kandidat25=True)
+
+
+class Paralleltest(TestCase):
+    def test_vor_anpfiff_einfrieren(self):
+        s, archiv = spiel(1), {}
+        paralleltest.erfassen(archiv, s)
+        s["h2h"]["anzahl"] = 3
+        paralleltest.erfassen(archiv, s)
+        self.assertEqual(archiv["1"]["vergleich"]["1"]["variante"], [])
+        h = {"spiele": {}, "paralleltest": archiv}
+        self.assertEqual(paralleltest.bilanz(h, 1, "original"), (0, 0, 1))
+        archiv["1"]["ergebnis"] = [2, 1]
+        self.assertEqual(paralleltest.bilanz(h, 1, "original"), (1, 1, 0))
+        self.assertEqual(paralleltest.bilanz(h, 1, "variante"), (0, 0, 0))
+        s["anstoss"] -= timedelta(days=2)
+        leer = {}
+        paralleltest.erfassen(leer, s)
+        self.assertFalse(leer)
+
+    def test_nur_variante_und_getrennte_wertung(self):
+        s = spiel(1)
+        s["a"] = s["b"] = form([2, 2, 1, 1, 1], 1)
+        s["h2h"] = {"anzahl": 1, "schnitt": 2.5}
+        self.assertTrue(paralleltest.vorpruefung(s["a"], s["b"])[1])
+        archiv = {}
+        paralleltest.erfassen(archiv, s)
+        h = {"spiele": {}, "paralleltest": archiv}
+        archiv["1"]["ergebnis"] = [1, 1]
+        self.assertEqual(paralleltest.bilanz(h, 5, "original"), (0, 0, 0))
+        self.assertEqual(paralleltest.bilanz(h, 5, "variante"), (1, 1, 0))
+        self.assertEqual(h["spiele"], {})
+
+    def test_schatten_ohne_live_tipp(self):
+        jetzt = datetime.now(timezone.utc)
+        m = {"id": 9, "homeTeam": {"id": 1, "name": "A"}, "awayTeam": {"id": 2, "name": "B"},
+             "competition": {"name": "Test"}, "status": "TIMED",
+             "utcDate": (jetzt + timedelta(days=1)).isoformat()}
+        def fd(pfad, **params):
+            if params.get("status") == "FINISHED" and pfad == "/matches":
+                return {"matches": [{"id": 9, "score": {"fullTime": {"home": 1, "away": 0}}}]}
+            return {"matches": [m] if pfad == "/matches" else []}
+        h = {"spiele": {}, "paralleltest": {}}
+        f = form([0, 0, 3, 0, 3], 1)
+        with patch.object(app, "fd", fd), patch.object(app, "form", return_value=f), \
+                patch.object(app, "h2h", return_value={"schnitt": 2.5, "anzahl": 2}):
+            live, _, _, _, weitere = app.suche(h["paralleltest"])
+            self.assertFalse(live or weitere)
+            h["paralleltest"]["9"]["anstoss"] = (jetzt - timedelta(days=1)).isoformat()
+            app.ergebnisse(h)
+            self.assertEqual(paralleltest.bilanz(h, 6, "variante"), (1, 1, 0))
+
+    def test_varianten_festgeschrieben(self):
+        self.assertEqual(list(paralleltest.WAHL.values()), [6, 3, 7, 4, 5, 5])
+
+
+class Kombis(TestCase):
+    def setUp(self):
+        self.spiele = [spiel(i) for i in range(3)]
+        self.h = {"spiele": {}}
+        app.merken(self.h, self.spiele)
+
+    def test_laengen_typen_und_quoten(self):
+        kombis.bilden(self.h, self.spiele)
+        self.assertEqual(len(self.h["kombis"]), 6)
+        for k in self.h["kombis"].values():
+            self.assertEqual(len({t["id"] for t in k["tipps"]}), len(k["tipps"]))
+            if k["art"] == "Gemischt":
+                self.assertEqual(sum(t["grenze"] == 3 for t in k["tipps"]), 1)
+        self.assertEqual(kombis.preis([{"quote": 1.15}, {"quote": 1.75}]), "2.01")
+        original = str(self.h["kombis"])
+        self.spiele[0]["quote"] = 1.99
+        kombis.bilden(self.h, self.spiele[::-1])
+        self.assertEqual(str(self.h["kombis"]), original)
+
+    def test_keine_altquoten_oder_doppelten_teams(self):
+        for s in self.spiele:
+            s["quote"] = None
+            s["kandidat25"] = False
+        kombis.bilden(self.h, self.spiele)
+        self.assertFalse(self.h["kombis"])
+        self.spiele[0]["quote"] = self.spiele[1]["quote"] = 1.2
+        self.h["spiele"]["0"]["heim"] = self.h["spiele"]["1"]["gast"]
+        kombis.bilden(self.h, self.spiele)
+        self.assertFalse(self.h["kombis"])
+
+    def test_ergebnisse(self):
+        kombis.bilden(self.h, self.spiele)
+        k = self.h["kombis"]["0-3|1-3|2-3"]
+        self.assertEqual(kombis.status(self.h, k), "Offen")
+        for s in self.h["spiele"].values():
+            s["ergebnis"] = [2, 1]
+        self.assertEqual(kombis.status(self.h, k), "Getroffen")
+        self.h["spiele"]["0"]["ergebnis"] = [1, 1]
+        self.assertEqual(kombis.status(self.h, k), "Verfehlt")
+        self.h["spiele"]["1"]["ausgefallen"] = True
+        self.assertEqual(kombis.status(self.h, k), "Entfallen")
