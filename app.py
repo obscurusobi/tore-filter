@@ -378,16 +378,17 @@ details:last-child{margin-bottom:-9px}
 }
 @media(max-width:360px){.page{padding:12px}.meta .switch{gap:9px}.meta,.switch,output{font-size:11px}.numbers{padding-left:9px}.summary{gap:10px}.big{font-size:35px}}
 @keyframes tabwechsel{
- from{opacity:.55;transform:translateX(var(--richtung))}
+ from{opacity:.55;transform:translateX(calc(var(--richtung) * var(--weg,6px)))}
  to{opacity:1;transform:translateX(0)}
 }
 .tab.wechsel:not([hidden]){animation:tabwechsel .25s cubic-bezier(.22,.7,.25,1)}
+@media(min-width:900px){
+ html{scrollbar-gutter:stable}
+ .tab.wechsel:not([hidden]){--weg:12px;animation-duration:.30s}
+}
 .ruhig .tab.wechsel{animation:none}
 .ruhig nav.switch:before,.ruhig .switch button{transition:none}
-@media(prefers-reduced-motion:reduce){
- nav.switch:before,.switch button{transition:none}
- .tab.wechsel:not([hidden]){animation:none}
-}
+
 
 
 
@@ -541,7 +542,7 @@ function zeige(id){
   tabs.forEach(t=>{
     const sichtbar=t.id==='t-'+id;
     t.classList.toggle('wechsel',sichtbar&&aktiv>=0);
-    if(sichtbar)t.style.setProperty('--richtung',ziel>aktiv?'6px':'-6px');
+    if(sichtbar)t.style.setProperty('--richtung',ziel>aktiv?'1':'-1');
     t.hidden=!sichtbar;
   });
   aktiv=ziel;
