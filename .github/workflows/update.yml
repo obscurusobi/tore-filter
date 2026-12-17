@@ -3,17 +3,16 @@ on:
   schedule:
     - cron: "0 5 * * 1,4"    # montags und donnerstags (UTC)
   workflow_dispatch:
-permissions:
-  contents: write
-  pages: write
-  id-token: write
+
 jobs:
   suche:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
+    permissions:
+      contents: write
+    outputs:
+      paket: ${{ steps.upload.outputs.artifact_id }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python app.py
         env:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
@@ -24,7 +23,44 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/history.json
           git diff --staged --quiet || (git commit -m "Verlauf aktualisiert" && git push)
-      - uses: actions/upload-pages-artifact@v3
+      - id: upload
+        uses: actions/upload-pages-artifact@v5
         with:
           path: public
-      - uses: actions/deploy-pages@v4
+          retention-days: 7
+
+  veroeffentlichen:
+    needs: suche
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment: github-pages
+    concurrency: github-pages
+    steps:
+      - name: Auf das Seitenpaket dieses Laufs warten
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAKET: ${{ needs.suche.outputs.paket }}
+        run: |
+          for pause in 3 5 10 15 20 30; do
+            sleep "$pause"
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" \
+              --jq '.artifacts[] | select(.expired == false) | .id' | grep -Fxq "$PAKET"; then
+              echo "Seitenpaket $PAKET verfügbar."
+              exit 0
+            fi
+          done
+          echo "::error::Seitenpaket nicht abrufbar. Nur den fehlgeschlagenen Job erneut starten."
+          exit 1
+      - name: Auf GitHub Pages veröffentlichen
+        id: erster_versuch
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Vor zweitem Versuch warten
+        if: steps.erster_versuch.outcome == 'failure'
+        run: sleep 30
+      - name: Dasselbe Seitenpaket erneut veröffentlichen
+        if: steps.erster_versuch.outcome == 'failure'
+        uses: actions/deploy-pages@v5
