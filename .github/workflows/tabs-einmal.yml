@@ -1,0 +1,46 @@
+name: Mobile Navigation mit dem heutigen Datenstand veröffentlichen
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tabs-einmal.yml']
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  veroeffentlichen:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: datenstand
+          run-id: 49984687033
+          github-token: ${{ github.token }}
+      - name: Nur Stil und Skript der bereits erzeugten Seite aktualisieren
+        run: |
+          python - <<'PY'
+          import tarfile, app
+          from pathlib import Path
+          with tarfile.open('datenstand/artifact.tar') as tar:
+              datei = next(x for x in tar if x.isfile() and x.name in ('./index.html', 'index.html'))
+              text = tar.extractfile(datei).read().decode('utf-8')
+          assert 'Stand 17.12.2026' in text and 'id="t-auswertung"' in text
+          for tag, inhalt in [('style', app.STIL), ('script', app.SKRIPT)]:
+              anfang, ende = '<'+tag+'>', '</'+tag+'>'
+              assert text.count(anfang)==text.count(ende)==1
+              text = text.split(anfang)[0]+anfang+inhalt+ende+text.split(ende)[1]
+          Path('public').mkdir(exist_ok=True)
+          Path('public/index.html').write_text(text, encoding='utf-8')
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - name: Auf die Bereitstellung des Artefakts warten
+        run: sleep 12
+      - uses: actions/deploy-pages@v4
