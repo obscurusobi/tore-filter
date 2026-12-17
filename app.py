@@ -7,6 +7,7 @@ from difflib import SequenceMatcher
 from zoneinfo import ZoneInfo
 
 import backtest
+import optimierung
 import filterlogik
 import filteransicht
 
@@ -1163,7 +1164,7 @@ def seite(treffer, geprueft, hinweis, h, weitere=()):
             f'{tag_pills}<p hidden id="leer">Keine Spiele für diese Suche.</p>{aktuell}</div>'
             f'<div class="tab" hidden id="t-ergebnisse">{filteransicht.auswahl()}'
             f'<div data-bilanz="ueber">{ergebnisse_html}</div>{filteransicht.bilanz(h, BERLIN)}</div>'
-            f'<div class="tab" hidden id="t-auswertung">{ruecktest()}{auswertung}</div>'
+            f'<div class="tab" hidden id="t-auswertung">{optimierung.bericht(form, h2h, wilson)}{ruecktest()}{auswertung}</div>'
             f'<footer>Stand {stand}<button id="bewegung" aria-label="Animation"></button><button id="glas" aria-pressed="true">Glaseffekt an</button></footer>'
             f'</main><script>{SKRIPT}</script></body></html>')
 
