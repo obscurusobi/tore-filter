@@ -1,0 +1,259 @@
+<details id="torverlauf">
+<summary><span class="teams">Außenseiter im Vergleich<small>3 Ligen · Führung und frühe Tore</small></span><b>Details</b></summary>
+<style>
+#torverlauf{--tv-blau:var(--chart-2);overflow-wrap:anywhere}
+#torverlauf .tv-filter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+#torverlauf label{font-size:12px;color:var(--muted-foreground)}
+#torverlauf select{display:block;font:inherit;color:var(--foreground);width:100%;margin-top:5px}
+#torverlauf .tv-block{border-top:1px solid var(--border);padding:16px 0}
+#torverlauf .tv-block>h3{margin-top:0;color:var(--foreground)}
+#torverlauf .tv-paar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+#torverlauf .tv-wert{font-size:clamp(16px,2.2vw,22px);font-weight:600;letter-spacing:-.7px;margin:3px 0 0}
+#torverlauf .tv-wert small{font-weight:400;letter-spacing:0;margin-left:6px;white-space:nowrap}
+#torverlauf .tv-paar .zeile{margin:5px 0 12px}
+#torverlauf .tv-paar .zeile:first-child i{background:var(--tone)}
+#torverlauf .tv-paar .zeile:last-child i{background:var(--tv-blau)}
+#torverlauf .tv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 30px}
+#torverlauf .tv-meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:8px 0}
+#torverlauf .tv-meta strong{font-weight:600;white-space:nowrap}
+#torverlauf .tv-fall{padding:10px 0;border-top:1px solid var(--border)}
+#torverlauf .tv-fall small{display:block;margin:3px 0}
+#torverlauf summary{gap:10px}
+#torverlauf details:not([open])>summary>b:after{content:"⌄"}
+#torverlauf details[open]>summary>b:after{content:"⌃"}
+#torverlauf .tv-liste{max-height:360px;overflow:auto;overscroll-behavior:contain}
+#torverlauf .tv-liste button{margin:8px 0;padding:8px;color:var(--tone);border:1px solid var(--border);border-radius:8px}
+#torverlauf .tv-rating{color:var(--tone)}
+#torverlauf .tv-leiste{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:15px 0}
+#torverlauf .tv-leiste select{width:auto;max-width:100%;padding:7px}
+@media(max-width:670px){#torverlauf .tv-filter{grid-template-columns:repeat(2,minmax(0,1fr))}
+#torverlauf .tv-filter label:first-child{grid-column:span 2}
+#torverlauf .tv-grid{grid-template-columns:minmax(0,1fr)}
+#torverlauf .tv-paar{gap:12px}#torverlauf .tv-wert small{display:block;margin:2px 0}}
+</style>
+<div class="tv-filter">
+<label>Liga<select id="tv-liga"><option value="">Alle drei Ligen</option></select></label>
+<label>Spielzeit<select id="tv-saison"><option value="">Alle Spielzeiten</option></select></label>
+<label>Frühes Tor<select id="tv-frueh"><option value="30">Bis Minute 30</option><option value="15">Bis Minute 15</option></select></label>
+</div>
+<p class="leise" id="tv-stand"></p>
+<div id="tv-umfang" aria-live="polite"></div>
+<div id="tv-inhalt">
+<div class="tv-block"><h3>Was geschah im Spiel?</h3>
+<div id="tv-ereignisse" class="tv-grid"></div>
+<p id="tv-zeiten" class="leise"></p>
+<p class="leise">„Zuerst vorn“ heißt, dass der Außenseiter das 1:0 erzielt hat. „Mindestens einmal vorn“ zählt auch spätere Führungen, etwa ein 2:1 nach 0:1.</p>
+</div>
+<div class="tv-block">
+<h3>Wann lag der Außenseiter zwei Tore vorn?</h3>
+<p class="leise">Die Balken zeigen den Anteil der Spiele mit mindestens zwei Toren Vorsprung. Skala 0–100 %. Unter 30 Fällen ist der Vergleich besonders unsicher.</p>
+<div id="tv-vorher"></div>
+<p class="leise">Für frühere Spiele zählt die Form vor Anpfiff. Die nächste Zeile verwendet dagegen ein Ereignis aus dem Spiel selbst.</p>
+<div id="tv-imspiel"></div>
+</div>
+<details id="tv-vergleich"><summary><span class="teams">Liga für Liga<small>Heim- und Auswärtsspiele sowie der ursprüngliche Filter</small></span><b></b></summary>
+<div id="tv-ligen"></div></details>
+<details id="tv-teamdetails"><summary><span class="teams">Mannschaften<small>Frühe Tore und Rückstände je Team</small></span><b></b></summary>
+<label>Teamstatistik<select id="tv-rolle">
+<option value="frueh">Außenseiter trifft früh</option>
+<option value="eroeffnet">Favorit gerät zuerst in Rückstand</option>
+<option value="vorne">Favorit gerät irgendwann in Rückstand</option>
+<option value="zwei">Außenseiter führt mit zwei Toren</option>
+</select></label>
+<p class="leise" id="tv-ranginfo"></p>
+<div class="tv-liste" id="tv-teams" tabindex="0" aria-label="Mannschaftsvergleich"></div>
+</details>
+<details id="tv-spieldetails"><summary><span class="teams">Einzelspiele und Torfolgen<small>Ergebnis aus Sicht des Außenseiters</small></span><b></b></summary>
+<div class="filter"><input type="search" id="tv-suche" aria-label="Team im Rücktest suchen" placeholder="Mannschaft suchen">
+<select id="tv-typ" aria-label="Spielverlauf filtern">
+<option value="alle">Alle Verläufe</option><option value="eroeffnet">Außenseiter erzielt das 1:0</option>
+<option value="vorne">Außenseiter führt irgendwann</option><option value="frueh">Außenseiter trifft früh</option>
+<option value="zwei">Zwei Tore vorn</option><option value="zusatz">Zwei Tore vorn, kein Sieg</option>
+<option value="heim">Außenseiter zu Hause</option><option value="gast">Außenseiter auswärts</option>
+<option value="filter">Ursprünglicher Filter</option></select></div>
+<p class="leise" id="tv-treffer"></p>
+<div id="tv-spiele" class="tv-liste" tabindex="0" aria-label="Spiele mit Torfolge"></div>
+</details>
+</div>
+<details id="tv-vorschau"><summary><span class="teams">Kommende Begegnungen<small id="tv-anzahl"></small></span><b></b></summary>
+<p class="leise">Vorschau der gewählten Liga, unabhängig vom historischen Saisonfilter. Die Werte stammen aus vorherigen Ligaspielen. Keine Siegquoten.</p>
+<div id="tv-kommend"></div></details>
+<details><summary>Berechnung und Datenqualität<b></b></summary>
+<p>Als Außenseiter gilt das Team mit mindestens 0,40 Punkten weniger pro Spiel in den letzten 10 bis 20 Ligaspielen binnen eines Jahres. Vereinsdaten bleiben je Liga getrennt. Es zählt nur, was an früheren Kalendertagen passiert ist.</p>
+<p>Die Bundesliga und 2. Bundesliga beginnen 2023/24 mit zwei Spielzeiten Vorlauf. Die 3. Liga beginnt wegen Lücken in älteren Daten 2024/25 mit einer Saison Vorlauf. Der Filtervergleich verwendet nur Teams mit mindestens sechs früheren Spielen gegen beide Gegnergruppen.</p>
+<p>Für die Form vor Anpfiff nutzen wir bis zu 20 Spiele in 365 Tagen, unabhängig von der damaligen Favoritenrolle. Mindestens zehn und mindestens 80 % davon müssen für das jeweilige Merkmal auswertbar sein. „Häufig früh“ bedeutet mindestens ein Drittel mit eigenem Tor bis Minute 30 oder mindestens ein Fünftel bis Minute 15. „Häufig zuerst hinten“ bedeutet mindestens die Hälfte mit einem 0:1-Rückstand.</p>
+<p>Nur stimmige Torfolgen zählen. Für Zeitvergleiche müssen alle Minuten bekannt und geordnet sein. Ein 0:0 zählt als Spiel ohne frühes Tor. Vor allem in der 3. Liga fehlen häufig Minuten. Die auswertbaren Spiele können sich dadurch von den übrigen unterscheiden.</p>
+<p>Die Unterschiede beschreiben das Archiv. Sie belegen weder eine Ursache noch einen möglichen Gewinn. Teamnamen und Ergebnisse stammen von <a class="hit" href="https://www.openligadb.de/">OpenLigaDB</a> · <a class="hit" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · <a class="hit" href="https://github.com/obscurusobi/tore-filter/blob/main/data/openliga.md">Daten und Methode</a></p>
+</details>
+</details>
+<script>
+(()=>{
+const daten=TORVERLAUF_DATEN;
+const el=id=>document.getElementById('tv-'+id);
+const liga=el('liga'), saison=el('saison'), frueh=el('frueh');
+const alle=daten.spiele.map(row=>{
+  const x=Object.fromEntries(daten.felder.map((key,i)=>[key,row[i]]));
+  x.team=daten.namen[x.team]; x.favorit=daten.namen[x.favorit]; return x;
+}).sort((a,b)=>b.tag.localeCompare(a.tag));
+const tag=d=>d.split('-').reverse().join('.');
+const zahl=x=>x.toFixed(1).replace('.',',');
+const rate=(k,n)=>n?zahl(100*k/n)+' %':'–';
+const anzahl=(spiele,frage)=>spiele.filter(frage).length;
+const liste=(spiele,frage)=>[anzahl(spiele,frage),spiele.length];
+const wert=([k,n])=>rate(k,n)+' ('+k+'/'+n+')';
+const ausgabe=werte=>werte?wert(werte):'zu wenig Daten';
+const text=(parent,typ,inhalt,klasse='')=>{
+  const node=document.createElement(typ);node.className=klasse;
+  if(inhalt!=null)node.textContent=inhalt;
+  parent.append(node);return node;
+};
+const bindung=x=>!liga.value||x.liga===liga.value;
+const index=()=>frueh.value==='15'?0:1;
+const trifft=x=>x.erste>0&&x.erste<=Number(frueh.value);
+const zwei=x=>x.zwei;
+const extra=x=>x.zwei&&!x.sieg;
+let auswahl=[];
+for(const [id,name] of Object.entries(daten.ligen))liga.add(new Option(name,id));
+for(const jahr of [...new Set(alle.map(x=>x.saison))].sort().reverse())
+  saison.add(new Option(jahr+'/'+String(Number(jahr)+1).slice(-2),jahr));
+
+function kennzahl(parent,name,k,n){
+  const block=text(parent,'div',null,'tv-meta');
+  text(block,'span',name);text(block,'strong',wert([k,n]));
+}
+function balken(parent,gruppe,name,frage){
+  const block=text(parent,'div',null,'zeile');
+  const [k,n]=liste(gruppe,frage);
+  text(block,'small',name);
+  const anzeige=text(block,'div',rate(k,n),'tv-wert');
+  text(anzeige,'small',n?k+' von '+n:'keine Daten');
+  const spur=text(block,'div',null,'balken');
+  text(spur,'i').style.width=(n?100*k/n:0)+'%';
+}
+function paar(parent,titel,gruppe,frage,ja,nein){
+  text(parent,'p',titel);
+  const row=text(parent,'div',null,'tv-paar');
+  balken(row,gruppe.filter(frage),ja,zwei);
+  balken(row,gruppe.filter(x=>!frage(x)),nein,zwei);
+}
+function ligaVergleich(){
+  const block=el('ligen');block.replaceChildren();
+  for(const [id,name] of Object.entries(daten.ligen)){
+    const spiele=auswahl.filter(x=>x.liga===id);
+    if(!spiele.length)continue;
+    text(block,'h3',name+' · '+spiele.length+' Spiele');
+    paar(block,'Zwei Tore vorn',spiele,x=>x.heim,'Zu Hause','Auswärts');
+    const vergleich=spiele.filter(x=>x.gruppe!==-1);
+    paar(block,'Zwei Tore vorn bei ausreichender Vorgeschichte',vergleich,x=>x.gruppe===1,'Mit Filter','Übrige Außenseiter');
+    for(const gruppe of [1,0]){
+      const teil=vergleich.filter(x=>x.gruppe===gruppe);
+      const titel=gruppe?'Mit Filter':'Übrige';
+      text(block,'p',titel+' · Sieg oder zwei Tore vorn '+wert(liste(teil,x=>x.sieg||x.zwei))+
+        ' · davon '+anzahl(teil,extra)+' ohne Sieg','leise');
+    }
+  }
+  text(block,'p','Der ursprüngliche Filter verlangt gegen stärkere Gegner im Schnitt mindestens 0,30 Punkte mehr als gegen schwächere. Für den Vergleich gelten die gleichen Mindestzahlen.','leise');
+}
+function mannschaften(){
+  const art=el('rolle').value;
+  const zeit=art==='frueh', gast=art==='vorne'||art==='eroeffnet';
+  const gruppen=new Map();
+  for(const x of auswahl){
+    const name=gast?x.favorit:x.team;
+    if(!gruppen.has(name))gruppen.set(name,[]);
+    gruppen.get(name).push(x);
+  }
+  const zeilen=[];
+  for(const [name,spiele] of gruppen){
+    const teil=zeit?spiele.filter(x=>x.erste!==null):spiele;
+    if(teil.length<10||teil.length<0.8*spiele.length)continue;
+    const [k,n]=liste(teil,zeit?trifft:x=>x[art]);
+    zeilen.push({name,k,n,gesamt:spiele.length});
+  }
+  zeilen.sort((a,b)=>b.k/b.n-a.k/a.n||b.n-a.n||a.name.localeCompare(b.name));
+  const box=el('teams');box.replaceChildren();box.scrollTop=0;
+  el('ranginfo').textContent=(zeit?'Eigener Treffer bis Minute '+frueh.value+'. ':'')+
+    'Nur in der jeweiligen Rolle. Mindestens 10 auswertbare Spiele'+(zeit?' und 80 % Zeitabdeckung':'')+
+    '. '+zeilen.length+' von '+gruppen.size+' Mannschaften.';
+  if(!zeilen.length)text(box,'p','Zu wenige vollständige Spiele für diese Auswahl.');
+  for(const z of zeilen){
+    kennzahl(box,z.name,z.k,z.n);
+    if(z.n!==z.gesamt)text(box,'small',(z.gesamt-z.n)+' Spiele ohne verlässliche Torminuten');
+  }
+}
+function spielListe(){
+  const typ=el('typ').value,suche=el('suche').value.trim().toLowerCase();
+  const test={alle:()=>true,frueh:trifft,zusatz:extra,gast:x=>!x.heim,filter:x=>x.gruppe===1}[typ]|| (x=>x[typ]);
+  const treffer=auswahl.filter(x=>test(x)&&(x.team+' '+x.favorit).toLowerCase().includes(suche));
+  el('treffer').textContent=treffer.length+' Spiele · Außenseiter zuerst genannt · in Klammern die Torminute';
+  const box=el('spiele');box.replaceChildren();box.scrollTop=0;
+  let nr=0;
+  function mehr(){
+    const ende=Math.min(nr+30,treffer.length);
+    for(;nr<ende;nr++){
+      const x=treffer[nr],block=text(box,'div',null,'tv-fall');
+      text(block,'small',tag(x.tag)+' · '+daten.ligen[x.liga]+' · '+(x.heim?'Heim':'Auswärts'));
+      text(block,'b',x.team+' – '+x.favorit+' · '+x.ende);
+      let a=0,b=0;
+      const minuten=x.minuten.split(';');
+      const reihe=Array.from(x.folge,(tor,j)=>{
+        if((tor==='H')===x.heim)a++;else b++;
+        return a+':'+b+(x.minuten==='?'?'':' ('+minuten[j]+'′)');
+      });
+      text(block,'small',reihe.join(' → ')||'Keine Tore');
+      if(x.zwei)text(block,'small',x.sieg?'Zwei Tore vorn und Sieg':'Zwei Tore vorn, kein Sieg','tv-rating');
+    }
+    if(nr<treffer.length){
+      const btn=text(box,'button','Weitere Spiele');
+      btn.onclick=()=>{btn.remove();mehr();};
+    }
+  }
+  mehr();
+}
+function vorschau(){
+  const box=el('kommend');box.replaceChildren();
+  const spiele=daten.vorschau.filter(bindung).sort((a,b)=>(a.tag+a.zeit).localeCompare(b.tag+b.zeit));
+  el('anzahl').textContent=spiele.length+' Spiele · '+anzahl(spiele,x=>x.gruppe===1)+' mit ursprünglichem Filter';
+  if(!spiele.length)text(box,'p','Keine anstehenden Spiele mit ausreichendem Formunterschied im Datenstand.');
+  for(const x of spiele){
+    const block=text(box,'div',null,'tv-fall');
+    text(block,'small',tag(x.tag)+' · '+x.zeit+' Uhr · '+daten.ligen[x.liga]+' · '+(x.heim?'Heim':'Auswärts'));
+    text(block,'b',x.team+' gegen '+x.favorit);
+    text(block,'small','Punkte pro Spiel '+x.form.map(v=>v.toFixed(2).replace('.',',')).join(' / '));
+    text(block,'small','Außenseiter trifft bis Minute '+frueh.value+' · '+ausgabe(x.frueh[index()]));
+    text(block,'small','Favorit zuerst hinten · '+ausgabe(x.hinten));
+    text(block,'small','Ursprünglicher Filter · '+(x.gruppe===1?'erfüllt':x.gruppe===0?'nicht erfüllt':'zu wenig Daten'));
+  }
+}
+function zeige(){
+  auswahl=alle.filter(x=>bindung(x)&&(!saison.value||x.saison===saison.value));
+  const n=auswahl.length,mitZeit=auswahl.filter(x=>x.erste!==null);
+  const stand=Object.entries(daten.stand).filter(([id])=>!liga.value||liga.value===id);
+  el('stand').textContent='Letzte Endstände · '+stand.map(([id,d])=>daten.ligen[id]+' '+tag(d)).join(' · ');
+  el('umfang').textContent=n?n+' Spiele mit klarer Formdifferenz und vollständiger Torfolge.':'Für diese Auswahl gibt es keine auswertbaren Spiele. Die 3. Liga beginnt 2024/25.';
+  el('inhalt').hidden=!n;
+  const ereignisse=el('ereignisse');ereignisse.replaceChildren();
+  for(const [titel,frage] of [['Außenseiter zuerst vorn',x=>x.eroeffnet],['Mindestens einmal vorn',x=>x.vorne],
+                             ['Zwei Tore vorn',zwei],['Zwei Tore vorn, kein Sieg',extra],
+                             ['Sieg',x=>x.sieg],['Sieg oder zwei Tore vorn',x=>x.sieg||x.zwei]])
+    kennzahl(ereignisse,titel,...liste(auswahl,frage));
+  kennzahl(ereignisse,'Eigenes Tor bis Minute '+frueh.value,...liste(mitZeit,trifft));
+  el('zeiten').textContent='Torminuten auswertbar bei '+mitZeit.length+' von '+n+' Spielen. '+(n-mitZeit.length)+' fehlen im Zeitvergleich.';
+  const vorher=el('vorher');vorher.replaceChildren();
+  paar(vorher,'Spielort des Außenseiters',auswahl,x=>x.heim,'Zu Hause','Auswärts');
+  const i=index(),grenze=i===1?3:5;
+  paar(vorher,'Außenseiter traf in früheren Spielen bis Minute '+frueh.value,auswahl.filter(x=>x.frueh[i]),
+       x=>x.frueh[i][0]*grenze>=x.frueh[i][1],i?'Ab einem Drittel':'Ab einem Fünftel','Seltener');
+  paar(vorher,'Favorit kassierte in früheren Spielen das 0:1',auswahl.filter(x=>x.hinten),
+       x=>2*x.hinten[0]>=x.hinten[1],'In mindestens 50 %','Seltener');
+  const aktuell=el('imspiel');aktuell.replaceChildren();
+  paar(aktuell,'Tor des Außenseiters bis Minute '+frueh.value+' im untersuchten Spiel',mitZeit,trifft,'Mit frühem Tor','Ohne frühes Tor');
+  ligaVergleich();mannschaften();spielListe();vorschau();
+}
+for(const feld of [liga,saison,frueh])feld.onchange=zeige;
+el('rolle').onchange=mannschaften;
+el('suche').oninput=spielListe;
+el('typ').onchange=spielListe;
+zeige();
+})();
+</script>

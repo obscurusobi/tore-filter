@@ -1,4 +1,4 @@
-"""Bundesliga: Gegnerstärke vor Anpfiff und tatsächliche Zwei-Tore-Führungen."""
+"""Gegnerstärke vor Anpfiff und tatsächliche Zwei-Tore-Führungen."""
 import csv
 import json
 import urllib.request
@@ -12,7 +12,9 @@ from zoneinfo import ZoneInfo
 
 BERLIN = ZoneInfo("Europe/Berlin")
 ARCHIV = Path(__file__).with_name("data") / "openliga.csv"
-FELDER = "saison id anstoss heim_id gast_id heim gast h g folge".split()
+LIGEN = {"bl1": ("Bundesliga", 306, 2023), "bl2": ("2. Bundesliga", 306, 2023),
+         "bl3": ("3. Liga", 380, 2024)}
+FELDER = "saison id anstoss heim_id gast_id heim gast h g folge minuten".split()
 # Vorab gesetzte Testannahmen. Ein Sieg ergibt drei Punkte, ein Remis einen.
 FORM = 20
 MIN_FORM = 10
@@ -39,52 +41,73 @@ def torfolge(tore, ende):
     return folge if (a, b) == ende else "?"
 
 
+def torminuten(tore, folge):
+    """Ohne sichere Zuordnung keine Zeitangabe. Die Torfolge bleibt separat nutzbar."""
+    if folge == "?":
+        return "?"
+    minuten = [t.get("matchMinute") for t in sorted(tore, key=lambda x: x["scoreTeam1"] + x["scoreTeam2"])
+               if t["scoreTeam1"] or t["scoreTeam2"]]
+    if (len(minuten) != len(folge) or any(type(x) is not int or not 1 <= x <= 120 for x in minuten)
+            or minuten != sorted(minuten)):
+        return "?"
+    return ";".join(map(str, minuten))
+
+
 def normalisieren(spiele, jahr):
     for m in spiele:
         heim, gast = m["team1"], m["team2"]
-        h = g = folge = ""
+        h = g = folge = minuten = ""
         if m["matchIsFinished"]:
             ende = next(x for x in m["matchResults"] if x.get("resultTypeKind") == "After90Minutes")
             h, g = ende["pointsTeam1"], ende["pointsTeam2"]
             if any(type(x) is not int or x < 0 for x in (h, g)):
                 raise ValueError("Ungültiges Ergebnis")
-            folge = torfolge(m.get("goals") or [], (h, g))
+            tore = m.get("goals") or []
+            folge = torfolge(tore, (h, g))
+            minuten = torminuten(tore, folge)
         yield dict(zip(FELDER, map(str, (jahr, m["matchID"], m["matchDateTimeUTC"],
                                          heim["teamId"], gast["teamId"], heim["teamName"],
-                                         gast["teamName"], h, g, folge))))
+                                         gast["teamName"], h, g, folge, minuten))))
 
 
-def laden():
-    with ARCHIV.open(encoding="utf-8", newline="") as f:
+def pfad(liga):
+    return ARCHIV if liga == "bl1" else ARCHIV.with_name(f"openliga-{liga}.csv")
+
+
+def laden(liga="bl1"):
+    with pfad(liga).open(encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f))
 
 
-def speichern(daten):
-    tmp = ARCHIV.with_suffix(".tmp")
+def speichern(daten, liga="bl1"):
+    tmp = pfad(liga).with_suffix(".tmp")
     with tmp.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, FELDER, lineterminator="\n")
         w.writeheader()
         w.writerows(sorted(daten, key=lambda x: (x["anstoss"], x["id"])))
-    tmp.replace(ARCHIV)
+    tmp.replace(pfad(liga))
 
 
 def aktualisieren():
     heute = datetime.now(BERLIN)
     jahr = heute.year - int(heute.month < 7)
-    alt = laden()
-    try:
-        with urllib.request.urlopen(f"https://api.openligadb.de/getmatchdata/bl1/{jahr}", timeout=30) as r:
-            neu = list(normalisieren(json.load(r), jahr))
-        fertig = {x["id"] for x in alt if x["saison"] == str(jahr) and x["h"]}
-        if (len({x["id"] for x in neu}) != 306 or len(neu) != 306 or
-                not fertig.issubset({x["id"] for x in neu if x["h"]})):
-            raise ValueError("Unvollständige Spielzeit")
-        for x in neu:
-            datetime.fromisoformat(x["anstoss"].replace("Z", "+00:00"))
-        speichern([x for x in alt if x["saison"] != str(jahr)] + neu)
-        print("OpenLigaDB | Bundesliga aktualisiert", jahr)
-    except (OSError, ValueError, KeyError, TypeError, RuntimeError, StopIteration) as fehler:
-        print("::warning::OpenLigaDB nicht aktualisiert, Archiv bleibt erhalten:", type(fehler).__name__)
+    for liga, (name, anzahl, _) in LIGEN.items():
+        try:
+            alt = laden(liga)
+            with urllib.request.urlopen(f"https://api.openligadb.de/getmatchdata/{liga}/{jahr}", timeout=30) as r:
+                neu = list(normalisieren(json.load(r), jahr))
+            fertig = {x["id"] for x in alt if x["saison"] == str(jahr) and x["h"]}
+            if (len({x["id"] for x in neu}) != anzahl or len(neu) != anzahl or
+                    not fertig.issubset({x["id"] for x in neu if x["h"]})):
+                raise ValueError("Unvollständige Spielzeit")
+            for x in neu:
+                dt = datetime.fromisoformat(x["anstoss"].replace("Z", "+00:00"))
+                if dt.tzinfo is None or dt.year not in (jahr, jahr+1):
+                    raise ValueError("Anstoßzeit außerhalb der Spielzeit")
+            speichern([x for x in alt if x["saison"] != str(jahr)] + neu, liga)
+            print("OpenLigaDB | Aktualisiert:", name, jahr)
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError, StopIteration, AttributeError) as fehler:
+            print(f"::warning::OpenLigaDB {name} nicht aktualisiert, Archiv bleibt erhalten:", type(fehler).__name__)
 
 
 def vergleich(form, gruppen, team, gegner):
@@ -104,7 +127,7 @@ def vergleich(form, gruppen, team, gegner):
     return dict(p=float(p), q=float(q), stark=stark, schwach=schwach, genug=genug, passt=besser)
 
 
-def untersuchen(daten, jetzt):
+def untersuchen(daten, jetzt, test_ab=TEST_AB):
     """Tagesweise auswerten. Vorherige Gegner behalten ihre damalige Stärke."""
     punkte = defaultdict(list)
     historisch, vorschau = [], []
@@ -130,7 +153,7 @@ def untersuchen(daten, jetzt):
                 diff = int(m["h"]) - int(m["g"])
                 nachtrag.extend([(a, "stark" if heim else "schwach" if gast else "-", 3 if diff>0 else int(diff==0)),
                                  (b, "stark" if gast else "schwach" if heim else "-", 3 if diff<0 else int(diff==0))])
-            if not (heim or gast) or int(m["saison"]) < TEST_AB:
+            if not (heim or gast) or int(m["saison"]) < test_ab:
                 continue
             fall = dict(heim or gast, zeit=dt, team=m["heim" if heim else "gast"],
                         gegner=m["gast" if heim else "heim"], ort="Heim" if heim else "Auswärts", id=m["id"])
