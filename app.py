@@ -6,6 +6,9 @@ from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
 from zoneinfo import ZoneInfo
 
+import filterlogik
+import filteransicht
+
 # ---------------- Einstellungen ----------------
 TAGE_VORAUS = 4            # wie viele Tage im Voraus gesucht wird (max. 9)
 SPIELE = 5                 # Formfenster ("letzte 5 Spiele")
@@ -24,6 +27,14 @@ OP_PRO_MONAT = 220
 # Ueber-2,5-Kandidaten: zusaetzlich zu allen Vorgaben oben
 MIN_SUMME_25 = 3.5         # Summe der Torschnitte; Poisson-Schaetzung dafuer: ca. 68 % Ueber 2,5
 MIN_H2H_25 = 3.0           # direkte Duelle im Schnitt mindestens so viele Tore
+
+# Mannschaftstore: Ø eigene Tore, Spiele mit 2+ Toren, Ø Gegentore des Gegners,
+# Spiele des Gegners mit 2+ Gegentoren. Die strengste passende Stufe zählt einmal.
+TEAMREGELN = {"Streng": (2.5, 5, 1.8, 4), "Standard": (2.0, 4, 1.4, 3)}
+# Unter: maximaler Ø gesamt, eigene Tore, Gegentore, Mindestzahl unter der Linie, maximaler H2H-Ø
+UNTERREGELN = {3.5: (2.8, 1.5, 1.5, 4, 3.0),
+               2.5: (2.2, 1.2, 1.2, 4, 2.5),
+               1.5: (1.6, 0.8, 0.8, 4, 2.0)}
 
 # Auswertung
 FORM_RANKING = 20          # Spiele pro Mannschaft fuer die Rangliste
@@ -82,11 +93,13 @@ def beendet(matches):
     return sorted(ok, key=lambda m: m["utcDate"], reverse=True)
 
 
-def form(matches, team_id, gegner_id):
+def form(matches, team_id, gegner_id, zuhause=None):
     """Letzte Spiele eines Teams, direkte Duelle ausgenommen. None bei zu wenig Daten."""
     liste = []
     for m in beendet(matches):
         heim, gast = m["homeTeam"], m["awayTeam"]
+        if zuhause is not None and (heim["id"] == team_id) != zuhause:
+            continue
         if gegner_id in (heim["id"], gast["id"]):
             continue
         h, g = tore(m)
@@ -134,6 +147,7 @@ def suche():
     kommende = fd("/matches", dateFrom=heute.date().isoformat(),
                   dateTo=(heute + timedelta(days=TAGE_VORAUS + 1)).date().isoformat())["matches"]
     cache, namen, treffer, geprueft = {}, {}, [], 0
+    weitere = []
 
     def team(tid):
         if tid not in cache:
@@ -151,18 +165,36 @@ def suche():
         namen[heim["id"]], namen[gast["id"]] = heim["name"], gast["name"]
         a = form(team(heim["id"]), heim["id"], gast["id"])
         b = form(team(gast["id"]), gast["id"], heim["id"])
-        if not form_ok(a, b):
+        teams, linien = filterlogik.pruefen(a, b, TEAMREGELN, UNTERREGELN)
+        ueber = form_ok(a, b)
+        if not (teams or linien or ueber):
             continue
-        d = h2h(fd(f'/matches/{m["id"]}/head2head', limit=10)["matches"])
-        if d is None or d["schnitt"] < MIN_H2H_SCHNITT:
-            continue
-        summe = a["schnitt"] + b["schnitt"]
-        treffer.append({"id": m["id"], "heim": heim["name"], "gast": gast["name"],
-                        "liga": m["competition"]["name"], "anstoss": anstoss, "a": a, "b": b, "h2h": d,
-                        "summe": summe, "kandidat25": summe >= MIN_SUMME_25 and d["schnitt"] >= MIN_H2H_25,
-                        "p25": p_ueber(summe, 2.5), "quote": None, "quote25": None})
-        print("Treffer:", heim["name"], "-", gast["name"])
-    return treffer, geprueft, cache, namen
+        d = None
+        if linien or ueber:
+            try:
+                d = h2h(fd(f'/matches/{m["id"]}/head2head', limit=10)["matches"])
+            except (OSError, ValueError, KeyError) as err:
+                print("Direkte Duelle nicht abrufbar:", m["id"], type(err).__name__)
+        basis = {"id": m["id"], "heim": heim["name"], "gast": gast["name"],
+                 "liga": m["competition"]["name"], "anstoss": anstoss, "a": a, "b": b, "h2h": d}
+        tipps = dict(teams)
+        if d:
+            for grenze in linien:
+                if d["schnitt"] <= UNTERREGELN[grenze][-1]:
+                    tipps[str(grenze)] = "Unter"
+        if tipps:
+            ort = {"heim": form(team(heim["id"]), heim["id"], gast["id"], True),
+                   "gast": form(team(gast["id"]), gast["id"], heim["id"], False)}
+            weitere.append({**basis, "tipps": tipps, "ort": ort})
+        if ueber and d and d["schnitt"] >= MIN_H2H_SCHNITT:
+            summe = a["schnitt"] + b["schnitt"]
+            treffer.append({**basis, "summe": summe,
+                            "kandidat25": summe >= MIN_SUMME_25 and d["schnitt"] >= MIN_H2H_25,
+                            "p25": p_ueber(summe, 2.5), "quote": None, "quote25": None})
+            print("Treffer:", heim["name"], "-", gast["name"])
+    print("Zusatzfilter | Spiele:", len(weitere), "| Tipps:", dict(Counter(
+        k for s in weitere for k in s["tipps"].keys())))
+    return treffer, geprueft, cache, namen, weitere
 
 
 # ---------------- Quoten ----------------
@@ -349,11 +381,12 @@ def merken(h, treffer):
 def ergebnisse(h):
     """Ergebnisse fuer gespeicherte Spiele nachtragen (je 8 Tage ein Abruf)."""
     jetzt = datetime.now(timezone.utc)
-    faellig = {k: v for k, v in h["spiele"].items() if v.get("ergebnis") is None and not v.get("ausgefallen")
-               and datetime.fromisoformat(v["anstoss"]) + timedelta(hours=3) < jetzt}
+    faellig = [(k, v) for archiv in (h["spiele"], h.get("filterspiele", {}))
+               for k, v in archiv.items() if v.get("ergebnis") is None and not v.get("ausgefallen")
+               and datetime.fromisoformat(v["anstoss"]) + timedelta(hours=3) < jetzt]
     if not faellig:
         return
-    tag = min(datetime.fromisoformat(v["anstoss"]) for v in faellig.values()).date()
+    tag = min(datetime.fromisoformat(v["anstoss"]) for _, v in faellig).date()
     ende = jetzt.date()
     fertig = {}
     while tag <= ende:
@@ -362,7 +395,7 @@ def ergebnisse(h):
             if tore(m)[0] is not None:
                 fertig[str(m["id"])] = list(tore(m))
         tag += timedelta(days=8)
-    for k, v in faellig.items():
+    for k, v in faellig:
         if k in fertig:
             v["ergebnis"] = fertig[k]
         elif datetime.fromisoformat(v["anstoss"]) + timedelta(days=14) < jetzt:
@@ -646,18 +679,31 @@ footer{flex-wrap:wrap}
 
 SKRIPT = """
 const q=document.getElementById('suche'),l=document.getElementById('liga'),tagKnoepfe=document.querySelectorAll('#day-pills button');
-let aktiverTag='';
+let aktiverTag='',tippart='ueber';
 function filtern(){
   const zahlen={'':0};
   document.querySelectorAll('#t-aktuell article').forEach(a=>{
-    const passt=(a.dataset.text.includes(q.value.toLowerCase())&&(!l.value||a.dataset.liga===l.value));
+    const passt=(a.dataset.art===tippart&&a.dataset.text.includes(q.value.toLowerCase())&&(!l.value||a.dataset.liga===l.value));
     if(passt){zahlen['']++;zahlen[a.dataset.tag]=(zahlen[a.dataset.tag]||0)+1;}
     a.hidden=!passt||!!aktiverTag&&a.dataset.tag!==aktiverTag;
   });
-  tagKnoepfe.forEach(b=>b.querySelector('span').textContent=zahlen[b.dataset.tag]||0);
+  tagKnoepfe.forEach(b=>{
+    b.querySelector('span').textContent=zahlen[b.dataset.tag]||0;
+    b.hidden=!!b.dataset.tag&&!zahlen[b.dataset.tag]&&b.dataset.tag!==aktiverTag;
+  });
   document.querySelectorAll('#t-aktuell section').forEach(s=>{const n=zahlen[s.dataset.tag]||0;s.hidden=!n||!!aktiverTag&&s.dataset.tag!==aktiverTag;s.querySelector('.day-badge').textContent=n+(n===1?' Spiel':' Spiele');});
-  document.getElementById('leer').hidden=!document.querySelector('#t-aktuell article') || !!document.querySelector('#t-aktuell article:not([hidden])');
+  document.getElementById('leer').hidden=!!document.querySelector('#t-aktuell article:not([hidden])');
 }
+function waehleArt(art){
+  tippart=art;
+  aktiverTag='';
+  tagKnoepfe.forEach(b=>b.setAttribute('aria-pressed',!b.dataset.tag));
+  document.querySelectorAll('[data-art]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.art===art));
+  document.querySelectorAll('[data-bilanz]').forEach(el=>el.hidden=el.dataset.bilanz!==art);
+  filtern();
+}
+document.querySelectorAll('[data-art]').forEach(b=>b.onclick=()=>waehleArt(b.dataset.art));
+waehleArt('ueber');
 q.addEventListener('input',filtern);l.addEventListener('change',filtern);
 tagKnoepfe.forEach(b=>b.addEventListener('click',()=>{
   aktiverTag=b.dataset.tag;
@@ -938,7 +984,7 @@ def wochenverlauf(spiele, grenze, heute):
             '<p class="legend">Eine Kachel pro Spiel. Striche markieren Wochen ohne Endstände.</p></div>')
 
 
-def seite(treffer, geprueft, hinweis, h):
+def seite(treffer, geprueft, hinweis, h, weitere=()):
     e = html.escape
     z = lambda x: f"{x:.2f}".replace(".", ",")
     pr = lambda x: f"{x * 100:.0f} %"
@@ -970,7 +1016,7 @@ def seite(treffer, geprueft, hinweis, h):
                      f'<span class="leise">Ø-Summe {z(s["summe"])} · H2H Ø {z(s["h2h"]["schnitt"])} · '
                      f'grobe Poisson-Schätzung {pr(s["p25"])}</span></div>')
         tage.setdefault(tag_id, (tagname(zeit), f"{wochenkurz[zeit.weekday()]} {zeit:%d.%m.}", []))[2].append(
-            f'<article data-liga="{e(s["liga"])}" data-tag="{tag_id}" data-text="{e((s["heim"] + " " + s["gast"]).lower())}">'
+            f'<article data-art="ueber" data-liga="{e(s["liga"])}" data-tag="{tag_id}" data-text="{e((s["heim"] + " " + s["gast"]).lower())}">'
             f'<details><summary><span class="teams"><small>{zeit:%H:%M} Uhr · {e(s["liga"])}</small>'
             f'{e(s["heim"])} – {e(s["gast"])}{kennzeichen}</span>'
             f'<b class="quote"><small>Über 1,5</small>{quote}</b></summary>'
@@ -981,6 +1027,19 @@ def seite(treffer, geprueft, hinweis, h):
             f'</details></article>')
         ligen.add(s["liga"])
         anzahl += 1
+    for s in sorted(weitere, key=lambda x: x["anstoss"]):
+        zeit = s["anstoss"].astimezone(BERLIN)
+        tag_id = zeit.date().isoformat()
+        ligen.add(s["liga"])
+        karten = tage.setdefault(tag_id, (tagname(zeit), f"{wochenkurz[zeit.weekday()]} {zeit:%d.%m.}", []))[2]
+        for art, kurz, info in filteransicht.karten(s):
+            karten.append(
+                f'<article hidden data-art="{art}" data-tag="{tag_id}" data-liga="{e(s["liga"])}" '
+                f'data-text="{e((s["heim"] + " " + s["gast"]).lower())}"><details><summary>'
+                f'<span class="teams"><small>{zeit:%H:%M} Uhr · {e(s["liga"])}</small>'
+                f'{e(s["heim"])} – {e(s["gast"])}<small class="hit">{kurz}</small></span>'
+                f'<b class="quote" aria-hidden="true"></b></summary>{info}</details></article>')
+    tage = dict(sorted(tage.items()))
     tag_pills = ""
     if tage:
         kn = "".join(f'<button data-tag="{tid}" aria-pressed="false">{tkurz}<span>{len(k)}</span></button>'
@@ -993,7 +1052,7 @@ def seite(treffer, geprueft, hinweis, h):
         f'<div class="spiele">{"".join(k)}</div></section>'
         for tid, (tlang, _, k) in tage.items()
     )
-    aktuell = aktuell or "<p>Aktuell erfüllt kein Spiel alle Vorgaben.</p>"
+
     optionen = "".join(f"<option>{e(x)}</option>" for x in sorted(ligen))
 
     # --- Reiter 2: Ergebnisse
@@ -1078,12 +1137,17 @@ def seite(treffer, geprueft, hinweis, h):
             f'<style>{STIL}</style></head><body><main class="page"><header><h1>Torefilter<span>.</span></h1>'
             f'<nav class="switch" aria-label="Ansicht"><button data-tab="aktuell">Aktuell</button>'
             f'<button data-tab="ergebnisse">Ergebnisse</button><button data-tab="auswertung">Auswertung</button></nav></header>'
-            f'<div class="tab" id="t-aktuell"><div class="filter"><input id="suche" type="search" '
+            f'<div class="tab" id="t-aktuell">{filteransicht.auswahl()}<div class="filter"><input id="suche" type="search" '
             f'aria-label="Mannschaft suchen" placeholder="Mannschaft suchen"><select id="liga" aria-label="Liga">'
             f'<option value="">Alle Ligen</option>{optionen}</select></div>'
-            f'<p class="leise">{anzahl} Treffer aus {geprueft} Spielen {e(hinweis)}</p>'
+            f'<p class="leise" data-bilanz="ueber">{anzahl} Treffer aus {geprueft} Spielen {e(hinweis)}</p>'
+            f'<p hidden class="leise" data-bilanz="team">Mindestens zwei eigene Tore · Form der letzten '
+            f'{SPIELE} Spiele ohne direkte Duelle · Statistik ohne Buchmacherquoten</p>'
+            f'<p hidden class="leise" data-bilanz="unter">Gesamttore beider Teams · Letzte {SPIELE} Spiele '
+            f'und direkte Duelle · Statistik ohne Buchmacherquoten</p>'
             f'{tag_pills}<p hidden id="leer">Keine Spiele für diese Suche.</p>{aktuell}</div>'
-            f'<div class="tab" hidden id="t-ergebnisse">{ergebnisse_html}</div>'
+            f'<div class="tab" hidden id="t-ergebnisse">{filteransicht.auswahl()}'
+            f'<div data-bilanz="ueber">{ergebnisse_html}</div>{filteransicht.bilanz(h, BERLIN)}</div>'
             f'<div class="tab" hidden id="t-auswertung">{auswertung}</div>'
             f'<footer>Stand {stand}<button id="bewegung" aria-label="Animation"></button><button id="glas" aria-pressed="true">Glaseffekt an</button></footer>'
             f'</main><script>{SKRIPT}</script></body></html>')
@@ -1098,7 +1162,7 @@ def main():
         print("Ergebnisse nicht abrufbar:", type(err).__name__, getattr(err, "code", ""))
     speichern(h)
     try:
-        treffer, geprueft, cache, namen = suche()
+        treffer, geprueft, cache, namen, weitere = suche()
     finally:
         print(f"football-data | Versuche: {FD_AUFRUFE['gesamt']} | Wiederholungen: {FD_AUFRUFE['wiederholt']}")
     try:
@@ -1107,6 +1171,7 @@ def main():
         print("Quotenfehler:", type(err).__name__, getattr(err, "code", ""))
         hinweis = "· Quoten derzeit nicht abrufbar"
     merken(h, treffer)
+    filterlogik.speichern(h, weitere)
     teams, ligen = statistik(cache, namen)
     h["teams"].update(teams)
     for name, v in ligen.items():
@@ -1115,7 +1180,7 @@ def main():
     speichern(h)
     os.makedirs("public", exist_ok=True)
     with open("public/index.html", "w", encoding="utf-8") as f:
-        f.write(seite(treffer, geprueft, hinweis, h))
+        f.write(seite(treffer, geprueft, hinweis, h, weitere))
 
 
 if __name__ == "__main__":
