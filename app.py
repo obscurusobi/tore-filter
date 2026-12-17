@@ -308,6 +308,10 @@ h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:-1.55px;line-height:1.2}
 h1 span,.hit{color:var(--tone)}
 h2{font-size:15px;letter-spacing:-.6px}
 button{color:inherit;cursor:pointer;background:none;font:inherit;letter-spacing:inherit;padding:0;border:none}
+/* Eigene Rückmeldung beim Antippen, Tastaturfokus bleibt sichtbar. */
+button,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.switch button{border-radius:24px;transition:color .18s ease,background-color .15s ease}
+.switch button:active,summary:active{background-color:#9fe4e912}
 button:focus-visible,summary:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
 .switch{display:flex;align-items:center;color:var(--muted-foreground);font-size:13px;font-weight:600;letter-spacing:-.5px}
 .switch button:hover,button[aria-pressed=true]{color:var(--foreground)}
@@ -316,7 +320,7 @@ nav.switch{isolation:isolate;position:relative;padding:4px;width:min(60%,372px);
  box-shadow:inset 0 1px 1px #efffff26,inset 0 -1px 1px #ffffff13,0 3px 12px #0002}
 nav.switch button{flex:1;padding:7px 0}
 nav.switch:before{position:absolute;content:"";inset:4px auto 4px 4px;border-radius:30px;width:calc((100% - 8px)/3);z-index:-1;
- transform:translateX(calc(100% * var(--i)));transition:transform .28s ease;
+ transform:translateX(calc(100% * var(--i)));transition:transform .29s cubic-bezier(.22,.7,.25,1);
  background:linear-gradient(160deg,color-mix(in srgb,var(--chart-1) 20%,transparent),#d5faff0d 60%,#a2d8d721);
  box-shadow:inset 0 1px 1px #f4ffff70,inset 1px 0 2px #ddffff15,inset -1px -1px 1px #c5f8ff30,0 2px 6px #0006}
 .meta{margin:16px 0 13px;color:var(--muted-foreground);font-size:13px}
@@ -373,7 +377,17 @@ details:last-child{margin-bottom:-9px}
  summary{font-size:13px}summary b{font-size:12px}summary b:after{margin-left:6px}
 }
 @media(max-width:360px){.page{padding:12px}.meta .switch{gap:9px}.meta,.switch,output{font-size:11px}.numbers{padding-left:9px}.summary{gap:10px}.big{font-size:35px}}
-@media(prefers-reduced-motion:reduce){nav.switch:before{transition:none}}
+@keyframes tabwechsel{
+ from{opacity:.55;transform:translateX(var(--richtung))}
+ to{opacity:1;transform:translateX(0)}
+}
+.tab.wechsel:not([hidden]){animation:tabwechsel .25s cubic-bezier(.22,.7,.25,1)}
+.ruhig .tab.wechsel{animation:none}
+.ruhig nav.switch:before,.ruhig .switch button{transition:none}
+@media(prefers-reduced-motion:reduce){
+ nav.switch:before,.switch button{transition:none}
+ .tab.wechsel:not([hidden]){animation:none}
+}
 
 
 
@@ -520,8 +534,18 @@ function filtern(){
 }
 q.addEventListener('input',filtern);l.addEventListener('change',filtern);
 const tabs=document.querySelectorAll('.tab'),knoepfe=document.querySelectorAll('nav button');
-function zeige(id){tabs.forEach(t=>t.hidden=t.id!=='t-'+id);
-  document.querySelector('nav').style.setProperty('--i',[...knoepfe].findIndex(b=>b.dataset.tab===id));
+let aktiv=-1;
+function zeige(id){
+  const ziel=[...knoepfe].findIndex(b=>b.dataset.tab===id);
+  if(ziel===aktiv||ziel<0)return;
+  tabs.forEach(t=>{
+    const sichtbar=t.id==='t-'+id;
+    t.classList.toggle('wechsel',sichtbar&&aktiv>=0);
+    if(sichtbar)t.style.setProperty('--richtung',ziel>aktiv?'6px':'-6px');
+    t.hidden=!sichtbar;
+  });
+  aktiv=ziel;
+  document.querySelector('nav').style.setProperty('--i',ziel);
   knoepfe.forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===id));
   try{sessionStorage.setItem('tab',id)}catch(e){}}
 knoepfe.forEach(b=>b.addEventListener('click',()=>zeige(b.dataset.tab)));
