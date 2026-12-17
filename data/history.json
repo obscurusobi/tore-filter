@@ -1,19 +1,19 @@
 {
  "ligen": {
   "Bundesliga": {
-   "k": 147,
-   "n": 172,
-   "t": 599
+   "k": 243,
+   "n": 293,
+   "t": 982
   },
   "Championship": {
-   "k": 76,
-   "n": 98,
-   "t": 261
+   "k": 330,
+   "n": 432,
+   "t": 1118
   },
   "Eredivisie": {
-   "k": 198,
-   "n": 221,
-   "t": 785
+   "k": 264,
+   "n": 302,
+   "t": 1028
   },
   "Ligue 1": {
    "k": 131,
@@ -21,29 +21,29 @@
    "t": 476
   },
   "Premier League": {
-   "k": 227,
-   "n": 297,
-   "t": 797
+   "k": 289,
+   "n": 370,
+   "t": 1007
   },
   "Primeira Liga": {
-   "k": 178,
-   "n": 250,
-   "t": 660
+   "k": 212,
+   "n": 290,
+   "t": 787
   },
   "Primera Division": {
-   "k": 213,
-   "n": 278,
-   "t": 776
+   "k": 300,
+   "n": 377,
+   "t": 1099
   },
   "Serie A": {
-   "k": 240,
-   "n": 316,
-   "t": 863
+   "k": 287,
+   "n": 377,
+   "t": 1029
   },
   "UEFA Champions League": {
-   "k": 103,
-   "n": 120,
-   "t": 411
+   "k": 138,
+   "n": 160,
+   "t": 582
   }
  },
  "spiele": {
@@ -61,7 +61,10 @@
   },
   "558497": {
    "anstoss": "2026-12-14T17:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    3,
+    0
+   ],
    "gast": "Genoa CFC",
    "h2h": 2.89,
    "heim": "Atalanta BC",
@@ -70,6 +73,30 @@
    "quote": 1.21,
    "quote25": 1.68,
    "summe": 3.2
+  },
+  "558792": {
+   "anstoss": "2026-12-20T13:30:00+00:00",
+   "ergebnis": null,
+   "gast": "FC Groningen",
+   "h2h": 2.5,
+   "heim": "SC Cambuur-Leeuwarden",
+   "kandidat25": false,
+   "liga": "Eredivisie",
+   "quote": 1.11,
+   "quote25": 1.41,
+   "summe": 4.2
+  },
+  "558799": {
+   "anstoss": "2026-12-19T20:00:00+00:00",
+   "ergebnis": null,
+   "gast": "SC Heerenveen",
+   "h2h": 2.7,
+   "heim": "FC Utrecht",
+   "kandidat25": false,
+   "liga": "Eredivisie",
+   "quote": 1.12,
+   "quote25": 1.46,
+   "summe": 4.8
   },
   "558801": {
    "anstoss": "2026-12-13T19:00:00+00:00",
@@ -146,6 +173,54 @@
    "quote25": 1.54,
    "summe": 3.2
   },
+  "560695": {
+   "anstoss": "2026-12-19T12:30:00+00:00",
+   "ergebnis": null,
+   "gast": "Newcastle United FC",
+   "h2h": 4.0,
+   "heim": "Brentford FC",
+   "kandidat25": true,
+   "liga": "Premier League",
+   "quote": 1.18,
+   "quote25": 1.6,
+   "summe": 4.0
+  },
+  "560699": {
+   "anstoss": "2026-12-20T16:30:00+00:00",
+   "ergebnis": null,
+   "gast": "Manchester United FC",
+   "h2h": 2.86,
+   "heim": "Arsenal FC",
+   "kandidat25": false,
+   "liga": "Premier League",
+   "quote": 1.14,
+   "quote25": 1.46,
+   "summe": 3.2
+  },
+  "560701": {
+   "anstoss": "2026-12-21T20:00:00+00:00",
+   "ergebnis": null,
+   "gast": "Aston Villa FC",
+   "h2h": 2.88,
+   "heim": "Chelsea FC",
+   "kandidat25": false,
+   "liga": "Premier League",
+   "quote": 1.17,
+   "quote25": 1.56,
+   "summe": 5.0
+  },
+  "562020": {
+   "anstoss": "2026-12-19T15:00:00+00:00",
+   "ergebnis": null,
+   "gast": "Blackburn Rovers FC",
+   "h2h": 2.5,
+   "heim": "Southampton FC",
+   "kandidat25": false,
+   "liga": "Championship",
+   "quote": 1.16,
+   "quote25": 1.56,
+   "summe": 2.2
+  },
   "562021": {
    "anstoss": "2026-12-18T20:00:00+00:00",
    "ergebnis": null,
@@ -157,6 +232,18 @@
    "quote": 1.32,
    "quote25": 2.0,
    "summe": 3.0
+  },
+  "562023": {
+   "anstoss": "2026-12-19T12:30:00+00:00",
+   "ergebnis": null,
+   "gast": "Preston North End FC",
+   "h2h": 2.6,
+   "heim": "Swansea City AFC",
+   "kandidat25": false,
+   "liga": "Championship",
+   "quote": 1.2,
+   "quote25": 1.66,
+   "summe": 3.4
   },
   "564780": {
    "anstoss": "2026-12-13T20:00:00+00:00",
@@ -188,6 +275,30 @@
    "quote25": 1.7,
    "summe": 3.6
   },
+  "564792": {
+   "anstoss": "2026-12-19T17:30:00+00:00",
+   "ergebnis": null,
+   "gast": "Villarreal CF",
+   "h2h": 3.2,
+   "heim": "CA Osasuna",
+   "kandidat25": false,
+   "liga": "Primera Division",
+   "quote": 1.23,
+   "quote25": 1.72,
+   "summe": 3.4
+  },
+  "564793": {
+   "anstoss": "2026-12-19T20:00:00+00:00",
+   "ergebnis": null,
+   "gast": "Real Sociedad de Fútbol",
+   "h2h": 2.56,
+   "heim": "FC Barcelona",
+   "kandidat25": false,
+   "liga": "Primera Division",
+   "quote": null,
+   "quote25": 1.15,
+   "summe": 5.2
+  },
   "565885": {
    "anstoss": "2026-12-13T18:30:00+00:00",
    "ergebnis": [
@@ -203,9 +314,48 @@
    "quote25": 1.38,
    "summe": 4.6
   },
+  "565896": {
+   "anstoss": "2026-12-19T14:30:00+00:00",
+   "ergebnis": null,
+   "gast": "Eintracht Frankfurt",
+   "h2h": 4.4,
+   "heim": "Bayer 04 Leverkusen",
+   "kandidat25": true,
+   "liga": "Bundesliga",
+   "quote": 1.06,
+   "quote25": 1.24,
+   "summe": 4.6
+  },
+  "565898": {
+   "anstoss": "2026-12-19T17:30:00+00:00",
+   "ergebnis": null,
+   "gast": "Borussia Dortmund",
+   "h2h": 3.56,
+   "heim": "RB Leipzig",
+   "kandidat25": false,
+   "liga": "Bundesliga",
+   "quote": 1.1,
+   "quote25": 1.36,
+   "summe": 3.4
+  },
+  "565899": {
+   "anstoss": "2026-12-19T14:30:00+00:00",
+   "ergebnis": null,
+   "gast": "1. FC Köln",
+   "h2h": 2.6,
+   "heim": "1. FSV Mainz 05",
+   "kandidat25": false,
+   "liga": "Bundesliga",
+   "quote": null,
+   "quote25": null,
+   "summe": 3.8
+  },
   "567381": {
    "anstoss": "2026-12-14T20:15:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    3,
+    2
+   ],
    "gast": "Sporting Clube de Braga",
    "h2h": 2.71,
    "heim": "Sport Lisboa e Benfica",
@@ -232,45 +382,77 @@
   }
  },
  "teams": {
+  "1": {
+   "k": 18,
+   "liga": "Bundesliga",
+   "n": 20,
+   "name": "1. FC Köln",
+   "serie": "1111110011",
+   "stand": "2026-12-17"
+  },
+  "10": {
+   "k": 15,
+   "liga": "Bundesliga",
+   "n": 20,
+   "name": "VfB Stuttgart",
+   "serie": "1011100111",
+   "stand": "2026-12-17"
+  },
   "100": {
    "k": 17,
    "liga": "Serie A",
    "n": 20,
    "name": "AS Roma",
-   "serie": "0011111111",
-   "stand": "2026-12-12"
+   "serie": "1001111111",
+   "stand": "2026-12-17"
   },
   "102": {
    "k": 16,
    "liga": "Serie A",
    "n": 20,
    "name": "Atalanta BC",
-   "serie": "1110111111",
-   "stand": "2026-12-14"
+   "serie": "1111011111",
+   "stand": "2026-12-17"
+  },
+  "103": {
+   "k": 13,
+   "liga": "Serie A",
+   "n": 20,
+   "name": "Bologna FC 1909",
+   "serie": "1001111111",
+   "stand": "2026-12-17"
+  },
+  "104": {
+   "k": 12,
+   "liga": "Serie A",
+   "n": 20,
+   "name": "Cagliari Calcio",
+   "serie": "0101011111",
+   "stand": "2026-12-17"
   },
   "1044": {
    "k": 17,
    "liga": "Premier League",
    "n": 20,
    "name": "AFC Bournemouth",
-   "serie": "1011111110",
-   "stand": "2026-12-12"
+   "serie": "1101111111",
+   "stand": "2026-12-17"
   },
   "107": {
    "k": 15,
    "liga": "Serie A",
    "n": 20,
    "name": "Genoa CFC",
-   "serie": "1111110111",
-   "stand": "2026-12-14"
+   "serie": "1111111011",
+   "stand": "2026-12-17"
   },
   "1076": {
-   "k": 14,
+   "k": 15,
    "liga": "Premier League",
    "n": 20,
    "name": "Coventry City FC",
-   "serie": "1111110110",
-   "stand": "2026-12-12"
+   "serie": "1111111011",
+   "stand": "2026-12-17"
   },
   "108": {
    "k": 18,
@@ -278,7 +460,15 @@
    "n": 20,
    "name": "FC Internazionale Milano",
    "serie": "1111111111",
-   "stand": "2026-12-14"
+   "stand": "2026-12-17"
+  },
+  "1081": {
+   "k": 18,
+   "liga": "Championship",
+   "n": 20,
+   "name": "Preston North End FC",
+   "serie": "1011110111",
+   "stand": "2026-12-17"
   },
   "109": {
    "k": 17,
@@ -286,7 +476,7 @@
    "n": 20,
    "name": "Juventus FC",
    "serie": "1111111111",
-   "stand": "2026-12-14"
+   "stand": "2026-12-17"
   },
   "110": {
    "k": 18,
@@ -294,23 +484,39 @@
    "n": 20,
    "name": "SS Lazio",
    "serie": "1111111111",
-   "stand": "2026-12-14"
+   "stand": "2026-12-17"
   },
   "112": {
    "k": 13,
    "liga": "Serie A",
    "n": 20,
    "name": "Parma Calcio 1913",
-   "serie": "0111101111",
-   "stand": "2026-12-12"
+   "serie": "0011110111",
+   "stand": "2026-12-17"
+  },
+  "1126": {
+   "k": 7,
+   "liga": "Championship",
+   "n": 10,
+   "name": "Lincoln City FC",
+   "serie": "1110101011",
+   "stand": "2026-12-17"
   },
   "113": {
    "k": 14,
    "liga": "Serie A",
    "n": 20,
    "name": "SSC Napoli",
-   "serie": "1001011111",
-   "stand": "2026-12-12"
+   "serie": "1100101111",
+   "stand": "2026-12-17"
+  },
+  "115": {
+   "k": 15,
+   "liga": "Serie A",
+   "n": 20,
+   "name": "Udinese Calcio",
+   "serie": "1101110111",
+   "stand": "2026-12-17"
   },
   "12": {
    "k": 18,
@@ -318,39 +524,63 @@
    "n": 20,
    "name": "SV Werder Bremen",
    "serie": "1111011111",
-   "stand": "2026-12-14"
+   "stand": "2026-12-17"
   },
   "15": {
    "k": 17,
    "liga": "Bundesliga",
    "n": 20,
    "name": "1. FSV Mainz 05",
-   "serie": "1111110111",
-   "stand": "2026-12-12"
+   "serie": "1111111011",
+   "stand": "2026-12-17"
+  },
+  "16": {
+   "k": 20,
+   "liga": "Bundesliga",
+   "n": 20,
+   "name": "FC Augsburg",
+   "serie": "1111111111",
+   "stand": "2026-12-17"
   },
   "17": {
    "k": 17,
    "liga": "Bundesliga",
    "n": 20,
    "name": "SC Freiburg",
-   "serie": "1101111111",
-   "stand": "2026-12-12"
+   "serie": "1110111111",
+   "stand": "2026-12-17"
+  },
+  "18": {
+   "k": 15,
+   "liga": "Bundesliga",
+   "n": 20,
+   "name": "Borussia Mönchengladbach",
+   "serie": "1110101111",
+   "stand": "2026-12-17"
+  },
+  "19": {
+   "k": 17,
+   "liga": "Bundesliga",
+   "n": 20,
+   "name": "Eintracht Frankfurt",
+   "serie": "1110110011",
+   "stand": "2026-12-17"
   },
   "1903": {
    "k": 19,
    "liga": "Primeira Liga",
    "n": 20,
    "name": "Sport Lisboa e Benfica",
-   "serie": "1110111111",
-   "stand": "2026-12-14"
+   "serie": "1111011111",
+   "stand": "2026-12-17"
   },
   "1909": {
-   "k": 14,
+   "k": 15,
    "liga": "Eredivisie",
-   "n": 15,
+   "n": 16,
    "name": "SC Cambuur-Leeuwarden",
-   "serie": "1111111011",
-   "stand": "2026-12-12"
+   "serie": "1111111101",
+   "stand": "2026-12-17"
   },
   "1912": {
    "k": 16,
@@ -358,23 +588,63 @@
    "n": 20,
    "name": "Telstar 1963",
    "serie": "1101111110",
-   "stand": "2026-12-14"
+   "stand": "2026-12-17"
   },
   "1915": {
-   "k": 18,
+   "k": 17,
    "liga": "Eredivisie",
    "n": 20,
    "name": "NEC",
-   "serie": "1011011111",
-   "stand": "2026-12-12"
+   "serie": "0101101111",
+   "stand": "2026-12-17"
+  },
+  "1920": {
+   "k": 15,
+   "liga": "Eredivisie",
+   "n": 20,
+   "name": "Fortuna Sittard",
+   "serie": "0010110110",
+   "stand": "2026-12-17"
   },
   "2": {
    "k": 18,
    "liga": "Bundesliga",
    "n": 20,
    "name": "TSG 1899 Hoffenheim",
-   "serie": "1101111111",
-   "stand": "2026-12-12"
+   "serie": "1110111111",
+   "stand": "2026-12-17"
+  },
+  "263": {
+   "k": 14,
+   "liga": "Primera Division",
+   "n": 20,
+   "name": "Deportivo Alavés",
+   "serie": "1111011110",
+   "stand": "2026-12-17"
+  },
+  "28": {
+   "k": 18,
+   "liga": "Bundesliga",
+   "n": 20,
+   "name": "1. FC Union Berlin",
+   "serie": "1111111001",
+   "stand": "2026-12-17"
+  },
+  "285": {
+   "k": 15,
+   "liga": "Primera Division",
+   "n": 20,
+   "name": "Elche CF",
+   "serie": "0111101001",
+   "stand": "2026-12-17"
+  },
+  "29": {
+   "k": 8,
+   "liga": "Bundesliga",
+   "n": 13,
+   "name": "SC Paderborn 07",
+   "serie": "1011100111",
+   "stand": "2026-12-17"
   },
   "3": {
    "k": 19,
@@ -382,31 +652,111 @@
    "n": 20,
    "name": "Bayer 04 Leverkusen",
    "serie": "1111111111",
-   "stand": "2026-12-12"
+   "stand": "2026-12-17"
   },
   "322": {
    "k": 14,
    "liga": "Premier League",
    "n": 20,
    "name": "Hull City AFC",
-   "serie": "1111011011",
-   "stand": "2026-12-14"
+   "serie": "1111101101",
+   "stand": "2026-12-17"
+  },
+  "325": {
+   "k": 13,
+   "liga": "Championship",
+   "n": 20,
+   "name": "Portsmouth FC",
+   "serie": "0010011101",
+   "stand": "2026-12-17"
+  },
+  "328": {
+   "k": 15,
+   "liga": "Championship",
+   "n": 20,
+   "name": "Burnley FC",
+   "serie": "1110111101",
+   "stand": "2026-12-17"
+  },
+  "332": {
+   "k": 15,
+   "liga": "Championship",
+   "n": 20,
+   "name": "Birmingham City FC",
+   "serie": "0111101110",
+   "stand": "2026-12-17"
+  },
+  "340": {
+   "k": 17,
+   "liga": "Championship",
+   "n": 20,
+   "name": "Southampton FC",
+   "serie": "1111110111",
+   "stand": "2026-12-17"
+  },
+  "341": {
+   "k": 14,
+   "liga": "Premier League",
+   "n": 20,
+   "name": "Leeds United FC",
+   "serie": "0111101011",
+   "stand": "2026-12-17"
+  },
+  "342": {
+   "k": 16,
+   "liga": "Championship",
+   "n": 20,
+   "name": "Derby County FC",
+   "serie": "0110111111",
+   "stand": "2026-12-17"
+  },
+  "343": {
+   "k": 14,
+   "liga": "Championship",
+   "n": 20,
+   "name": "Middlesbrough FC",
+   "serie": "1111110111",
+   "stand": "2026-12-17"
+  },
+  "346": {
+   "k": 14,
+   "liga": "Championship",
+   "n": 20,
+   "name": "Watford FC",
+   "serie": "1110010010",
+   "stand": "2026-12-17"
+  },
+  "348": {
+   "k": 17,
+   "liga": "Championship",
+   "n": 20,
+   "name": "Charlton Athletic FC",
+   "serie": "1110111011",
+   "stand": "2026-12-17"
+  },
+  "349": {
+   "k": 18,
+   "liga": "Premier League",
+   "n": 20,
+   "name": "Ipswich Town FC",
+   "serie": "1111111111",
+   "stand": "2026-12-17"
   },
   "351": {
    "k": 15,
    "liga": "Premier League",
    "n": 20,
    "name": "Nottingham Forest FC",
-   "serie": "0111111010",
-   "stand": "2026-12-12"
+   "serie": "1011111101",
+   "stand": "2026-12-17"
   },
   "354": {
    "k": 19,
    "liga": "Premier League",
    "n": 20,
    "name": "Crystal Palace FC",
-   "serie": "1111111110",
-   "stand": "2026-12-12"
+   "serie": "1111111111",
+   "stand": "2026-12-17"
   },
   "356": {
    "k": 18,
@@ -414,15 +764,63 @@
    "n": 20,
    "name": "Sheffield United FC",
    "serie": "1111111101",
-   "stand": "2026-12-14"
+   "stand": "2026-12-17"
+  },
+  "384": {
+   "k": 15,
+   "liga": "Championship",
+   "n": 20,
+   "name": "Millwall FC",
+   "serie": "1110101111",
+   "stand": "2026-12-17"
+  },
+  "387": {
+   "k": 15,
+   "liga": "Championship",
+   "n": 20,
+   "name": "Bristol City FC",
+   "serie": "1110111110",
+   "stand": "2026-12-17"
   },
   "397": {
    "k": 15,
    "liga": "Premier League",
    "n": 20,
    "name": "Brighton & Hove Albion FC",
-   "serie": "0001101111",
-   "stand": "2026-12-12"
+   "serie": "1000110111",
+   "stand": "2026-12-17"
+  },
+  "4": {
+   "k": 14,
+   "liga": "Bundesliga",
+   "n": 20,
+   "name": "Borussia Dortmund",
+   "serie": "1101101110",
+   "stand": "2026-12-17"
+  },
+  "402": {
+   "k": 20,
+   "liga": "Premier League",
+   "n": 20,
+   "name": "Brentford FC",
+   "serie": "1111111111",
+   "stand": "2026-12-17"
+  },
+  "404": {
+   "k": 15,
+   "liga": "Championship",
+   "n": 20,
+   "name": "Wrexham AFC",
+   "serie": "0110101101",
+   "stand": "2026-12-17"
+  },
+  "454": {
+   "k": 10,
+   "liga": "Serie A",
+   "n": 15,
+   "name": "Venezia FC",
+   "serie": "0101101001",
+   "stand": "2026-12-17"
   },
   "470": {
    "k": 13,
@@ -430,7 +828,23 @@
    "n": 15,
    "name": "Frosinone Calcio",
    "serie": "1111011111",
-   "stand": "2026-12-14"
+   "stand": "2026-12-17"
+  },
+  "471": {
+   "k": 16,
+   "liga": "Serie A",
+   "n": 20,
+   "name": "US Sassuolo Calcio",
+   "serie": "0101111111",
+   "stand": "2026-12-17"
+  },
+  "496": {
+   "k": 15,
+   "liga": "Primeira Liga",
+   "n": 20,
+   "name": "Rio Ave FC",
+   "serie": "1100111011",
+   "stand": "2026-12-17"
   },
   "5": {
    "k": 17,
@@ -438,15 +852,15 @@
    "n": 20,
    "name": "FC Bayern München",
    "serie": "1100111111",
-   "stand": "2026-12-14"
+   "stand": "2026-12-17"
   },
   "503": {
-   "k": 16,
+   "k": 17,
    "liga": "Primeira Liga",
    "n": 20,
    "name": "FC Porto",
-   "serie": "1110111001",
-   "stand": "2026-12-12"
+   "serie": "1111011100",
+   "stand": "2026-12-17"
   },
   "516": {
    "k": 17,
@@ -488,6 +902,14 @@
    "serie": "1111111110",
    "stand": "2026-12-12"
   },
+  "5335": {
+   "k": 15,
+   "liga": "Primera Division",
+   "n": 16,
+   "name": "Real Racing Club de Santander",
+   "serie": "1111111111",
+   "stand": "2026-12-17"
+  },
   "548": {
    "k": 17,
    "liga": "Ligue 1",
@@ -497,44 +919,76 @@
    "stand": "2026-12-12"
   },
   "5529": {
-   "k": 15,
+   "k": 14,
    "liga": "Primeira Liga",
    "n": 20,
    "name": "CD Nacional",
-   "serie": "1100011111",
-   "stand": "2026-12-12"
+   "serie": "0110001111",
+   "stand": "2026-12-17"
+  },
+  "5530": {
+   "k": 14,
+   "liga": "Primeira Liga",
+   "n": 20,
+   "name": "CD Santa Clara",
+   "serie": "1111110011",
+   "stand": "2026-12-17"
   },
   "5531": {
    "k": 14,
    "liga": "Primeira Liga",
    "n": 20,
    "name": "FC Famalicão",
-   "serie": "1101111110",
-   "stand": "2026-12-12"
+   "serie": "1110111111",
+   "stand": "2026-12-17"
+  },
+  "5533": {
+   "k": 11,
+   "liga": "Primeira Liga",
+   "n": 20,
+   "name": "Gil Vicente FC",
+   "serie": "1011001011",
+   "stand": "2026-12-17"
   },
   "5543": {
    "k": 12,
    "liga": "Primeira Liga",
    "n": 20,
    "name": "Vitória SC",
-   "serie": "0110111100",
-   "stand": "2026-12-12"
+   "serie": "1011011110",
+   "stand": "2026-12-17"
+  },
+  "5575": {
+   "k": 12,
+   "liga": "Primeira Liga",
+   "n": 13,
+   "name": "CS Marítimo",
+   "serie": "1111111111",
+   "stand": "2026-12-17"
   },
   "558": {
    "k": 13,
    "liga": "Primera Division",
    "n": 20,
    "name": "RC Celta de Vigo",
-   "serie": "1110101011",
-   "stand": "2026-12-14"
+   "serie": "1111010101",
+   "stand": "2026-12-17"
+  },
+  "559": {
+   "k": 14,
+   "liga": "Primera Division",
+   "n": 20,
+   "name": "Sevilla FC",
+   "serie": "0111011111",
+   "stand": "2026-12-17"
   },
   "560": {
-   "k": 12,
+   "k": 13,
    "liga": "Primera Division",
-   "n": 15,
+   "n": 16,
    "name": "RC Deportivo La Coruña",
-   "serie": "1110101110",
-   "stand": "2026-12-12"
+   "serie": "1111010111",
+   "stand": "2026-12-17"
   },
   "5613": {
    "k": 13,
@@ -544,37 +998,45 @@
    "serie": "1101011001",
    "stand": "2026-12-14"
   },
+  "563": {
+   "k": 15,
+   "liga": "Championship",
+   "n": 20,
+   "name": "West Ham United FC",
+   "serie": "1110011111",
+   "stand": "2026-12-17"
+  },
   "57": {
    "k": 15,
    "liga": "Premier League",
    "n": 20,
    "name": "Arsenal FC",
-   "serie": "1111110101",
-   "stand": "2026-12-12"
+   "serie": "1111111010",
+   "stand": "2026-12-17"
   },
   "58": {
    "k": 15,
    "liga": "Premier League",
    "n": 20,
    "name": "Aston Villa FC",
-   "serie": "1111001111",
-   "stand": "2026-12-12"
+   "serie": "1111100111",
+   "stand": "2026-12-17"
   },
   "583": {
-   "k": 14,
+   "k": 15,
    "liga": "Primeira Liga",
    "n": 20,
    "name": "Moreirense FC",
-   "serie": "1101101111",
-   "stand": "2026-12-12"
+   "serie": "1110110111",
+   "stand": "2026-12-17"
   },
   "586": {
-   "k": 18,
+   "k": 19,
    "liga": "Serie A",
    "n": 20,
    "name": "Torino FC",
-   "serie": "1101111111",
-   "stand": "2026-12-12"
+   "serie": "1110111111",
+   "stand": "2026-12-17"
   },
   "5890": {
    "k": 14,
@@ -582,23 +1044,79 @@
    "n": 20,
    "name": "US Lecce",
    "serie": "0011111111",
-   "stand": "2026-12-14"
+   "stand": "2026-12-17"
+  },
+  "59": {
+   "k": 13,
+   "liga": "Championship",
+   "n": 20,
+   "name": "Blackburn Rovers FC",
+   "serie": "0110011111",
+   "stand": "2026-12-17"
   },
   "5911": {
-   "k": 13,
+   "k": 14,
    "liga": "Serie A",
-   "n": 14,
+   "n": 15,
    "name": "AC Monza",
-   "serie": "1110111111",
-   "stand": "2026-12-14"
+   "serie": "1111011111",
+   "stand": "2026-12-17"
+  },
+  "6": {
+   "k": 7,
+   "liga": "Bundesliga",
+   "n": 13,
+   "name": "FC Schalke 04",
+   "serie": "1010110010",
+   "stand": "2026-12-17"
+  },
+  "60": {
+   "k": 8,
+   "liga": "Championship",
+   "n": 10,
+   "name": "Bolton Wanderers FC",
+   "serie": "0111111011",
+   "stand": "2026-12-17"
+  },
+  "61": {
+   "k": 19,
+   "liga": "Premier League",
+   "n": 20,
+   "name": "Chelsea FC",
+   "serie": "1111101111",
+   "stand": "2026-12-17"
   },
   "62": {
    "k": 16,
    "liga": "Premier League",
    "n": 20,
    "name": "Everton FC",
-   "serie": "1111101110",
-   "stand": "2026-12-12"
+   "serie": "1111110111",
+   "stand": "2026-12-17"
+  },
+  "63": {
+   "k": 14,
+   "liga": "Premier League",
+   "n": 20,
+   "name": "Fulham FC",
+   "serie": "1111111001",
+   "stand": "2026-12-17"
+  },
+  "64": {
+   "k": 16,
+   "liga": "Premier League",
+   "n": 20,
+   "name": "Liverpool FC",
+   "serie": "0111111110",
+   "stand": "2026-12-17"
+  },
+  "65": {
+   "k": 17,
+   "liga": "Premier League",
+   "n": 20,
+   "name": "Manchester City FC",
+   "serie": "1111111110",
+   "stand": "2026-12-17"
   },
   "66": {
    "k": 19,
@@ -606,15 +1124,39 @@
    "n": 20,
    "name": "Manchester United FC",
    "serie": "1111111111",
-   "stand": "2026-12-12"
+   "stand": "2026-12-17"
   },
   "6618": {
-   "k": 12,
+   "k": 11,
    "liga": "Primeira Liga",
    "n": 20,
    "name": "Casa Pia AC",
-   "serie": "1111101100",
-   "stand": "2026-12-12"
+   "serie": "0111110110",
+   "stand": "2026-12-17"
+  },
+  "666": {
+   "k": 17,
+   "liga": "Eredivisie",
+   "n": 20,
+   "name": "FC Twente '65",
+   "serie": "1011111111",
+   "stand": "2026-12-17"
+  },
+  "67": {
+   "k": 15,
+   "liga": "Premier League",
+   "n": 20,
+   "name": "Newcastle United FC",
+   "serie": "1010110101",
+   "stand": "2026-12-17"
+  },
+  "670": {
+   "k": 17,
+   "liga": "Eredivisie",
+   "n": 20,
+   "name": "SBV Excelsior",
+   "serie": "1010101111",
+   "stand": "2026-12-17"
   },
   "672": {
    "k": 13,
@@ -622,79 +1164,191 @@
    "n": 16,
    "name": "Willem II Tilburg",
    "serie": "0011111110",
-   "stand": "2026-12-14"
+   "stand": "2026-12-17"
+  },
+  "673": {
+   "k": 16,
+   "liga": "Eredivisie",
+   "n": 20,
+   "name": "SC Heerenveen",
+   "serie": "1111101111",
+   "stand": "2026-12-17"
   },
   "674": {
    "k": 18,
    "liga": "Eredivisie",
    "n": 20,
    "name": "PSV",
-   "serie": "1111111110",
-   "stand": "2026-12-12"
+   "serie": "1111111111",
+   "stand": "2026-12-17"
   },
   "675": {
    "k": 17,
    "liga": "Eredivisie",
    "n": 20,
    "name": "Feyenoord Rotterdam",
-   "serie": "1010111110",
-   "stand": "2026-12-12"
+   "serie": "1101011111",
+   "stand": "2026-12-17"
+  },
+  "676": {
+   "k": 19,
+   "liga": "Eredivisie",
+   "n": 20,
+   "name": "FC Utrecht",
+   "serie": "0111111111",
+   "stand": "2026-12-17"
   },
   "677": {
-   "k": 19,
+   "k": 20,
    "liga": "Eredivisie",
    "n": 20,
    "name": "FC Groningen",
    "serie": "1111111111",
-   "stand": "2026-12-12"
+   "stand": "2026-12-17"
   },
   "678": {
    "k": 18,
    "liga": "Eredivisie",
    "n": 20,
    "name": "AFC Ajax",
-   "serie": "1111011111",
-   "stand": "2026-12-12"
+   "serie": "1111101111",
+   "stand": "2026-12-17"
   },
   "68": {
-   "k": 18,
+   "k": 19,
    "liga": "Championship",
    "n": 20,
    "name": "Norwich City FC",
    "serie": "1111111111",
-   "stand": "2026-12-12"
+   "stand": "2026-12-17"
   },
   "680": {
    "k": 13,
    "liga": "Eredivisie",
-   "n": 14,
+   "n": 15,
    "name": "ADO Den Haag",
-   "serie": "1110111111",
-   "stand": "2026-12-12"
+   "serie": "0111011111",
+   "stand": "2026-12-17"
+  },
+  "6806": {
+   "k": 19,
+   "liga": "Eredivisie",
+   "n": 20,
+   "name": "Sparta Rotterdam",
+   "serie": "1111111111",
+   "stand": "2026-12-17"
   },
   "682": {
-   "k": 17,
+   "k": 16,
    "liga": "Eredivisie",
    "n": 20,
    "name": "AZ",
-   "serie": "1111011101",
-   "stand": "2026-12-12"
+   "serie": "0111101110",
+   "stand": "2026-12-17"
+  },
+  "684": {
+   "k": 16,
+   "liga": "Eredivisie",
+   "n": 20,
+   "name": "PEC Zwolle",
+   "serie": "1011101101",
+   "stand": "2026-12-17"
+  },
+  "69": {
+   "k": 15,
+   "liga": "Championship",
+   "n": 20,
+   "name": "Queens Park Rangers FC",
+   "serie": "1001101111",
+   "stand": "2026-12-17"
+  },
+  "7": {
+   "k": 17,
+   "liga": "Bundesliga",
+   "n": 20,
+   "name": "Hamburger SV",
+   "serie": "1101110011",
+   "stand": "2026-12-17"
+  },
+  "70": {
+   "k": 15,
+   "liga": "Championship",
+   "n": 20,
+   "name": "Stoke City FC",
+   "serie": "0100101110",
+   "stand": "2026-12-17"
   },
   "71": {
    "k": 14,
    "liga": "Premier League",
    "n": 20,
    "name": "Sunderland AFC",
-   "serie": "0110010111",
-   "stand": "2026-12-12"
+   "serie": "1011001011",
+   "stand": "2026-12-17"
+  },
+  "712": {
+   "k": 11,
+   "liga": "Primeira Liga",
+   "n": 20,
+   "name": "FC Arouca",
+   "serie": "1100000110",
+   "stand": "2026-12-17"
+  },
+  "715": {
+   "k": 9,
+   "liga": "Championship",
+   "n": 10,
+   "name": "Cardiff City FC",
+   "serie": "1111111110",
+   "stand": "2026-12-17"
+  },
+  "718": {
+   "k": 17,
+   "liga": "Eredivisie",
+   "n": 20,
+   "name": "Go Ahead Eagles",
+   "serie": "1110011111",
+   "stand": "2026-12-17"
+  },
+  "719": {
+   "k": 10,
+   "liga": "Bundesliga",
+   "n": 13,
+   "name": "SV 07 Elversberg",
+   "serie": "1110111100",
+   "stand": "2026-12-17"
+  },
+  "72": {
+   "k": 18,
+   "liga": "Championship",
+   "n": 20,
+   "name": "Swansea City AFC",
+   "serie": "1111111111",
+   "stand": "2026-12-17"
+  },
+  "721": {
+   "k": 19,
+   "liga": "Bundesliga",
+   "n": 20,
+   "name": "RB Leipzig",
+   "serie": "1111111111",
+   "stand": "2026-12-17"
   },
   "73": {
    "k": 15,
    "liga": "Premier League",
    "n": 20,
    "name": "Tottenham Hotspur FC",
-   "serie": "1111011111",
-   "stand": "2026-12-14"
+   "serie": "1111101111",
+   "stand": "2026-12-17"
+  },
+  "7397": {
+   "k": 16,
+   "liga": "Serie A",
+   "n": 20,
+   "name": "Como 1907",
+   "serie": "1011011101",
+   "stand": "2026-12-17"
   },
   "74": {
    "k": 14,
@@ -702,55 +1356,79 @@
    "n": 20,
    "name": "West Bromwich Albion FC",
    "serie": "0110111111",
-   "stand": "2026-12-14"
+   "stand": "2026-12-17"
+  },
+  "76": {
+   "k": 16,
+   "liga": "Championship",
+   "n": 20,
+   "name": "Wolverhampton Wanderers FC",
+   "serie": "1010111110",
+   "stand": "2026-12-17"
   },
   "77": {
    "k": 16,
    "liga": "Primera Division",
    "n": 20,
    "name": "Athletic Club",
-   "serie": "1110111100",
-   "stand": "2026-12-12"
+   "serie": "1111011110",
+   "stand": "2026-12-17"
   },
   "78": {
    "k": 18,
    "liga": "Primera Division",
    "n": 20,
    "name": "Club Atlético de Madrid",
-   "serie": "1111111110",
-   "stand": "2026-12-12"
+   "serie": "1111111111",
+   "stand": "2026-12-17"
   },
   "7822": {
    "k": 14,
    "liga": "Primeira Liga",
    "n": 20,
    "name": "FC Alverca",
-   "serie": "1110010111",
-   "stand": "2026-12-12"
+   "serie": "1111001011",
+   "stand": "2026-12-17"
   },
   "79": {
    "k": 16,
    "liga": "Primera Division",
    "n": 20,
    "name": "CA Osasuna",
-   "serie": "1101111111",
-   "stand": "2026-12-12"
+   "serie": "1110111111",
+   "stand": "2026-12-17"
   },
   "80": {
    "k": 15,
    "liga": "Primera Division",
    "n": 20,
    "name": "RCD Espanyol de Barcelona",
-   "serie": "1000010111",
-   "stand": "2026-12-14"
+   "serie": "1100001011",
+   "stand": "2026-12-17"
+  },
+  "81": {
+   "k": 20,
+   "liga": "Primera Division",
+   "n": 20,
+   "name": "FC Barcelona",
+   "serie": "1111111111",
+   "stand": "2026-12-17"
   },
   "82": {
    "k": 12,
    "liga": "Primera Division",
    "n": 20,
    "name": "Getafe CF",
-   "serie": "1011111100",
-   "stand": "2026-12-12"
+   "serie": "1101111110",
+   "stand": "2026-12-17"
+  },
+  "84": {
+   "k": 13,
+   "liga": "Primera Division",
+   "n": 16,
+   "name": "Málaga CF",
+   "serie": "1110111110",
+   "stand": "2026-12-17"
   },
   "86": {
    "k": 18,
@@ -758,47 +1436,79 @@
    "n": 20,
    "name": "Real Madrid CF",
    "serie": "1111111111",
-   "stand": "2026-12-12"
+   "stand": "2026-12-17"
+  },
+  "87": {
+   "k": 17,
+   "liga": "Primera Division",
+   "n": 20,
+   "name": "Rayo Vallecano de Madrid",
+   "serie": "1110001111",
+   "stand": "2026-12-17"
+  },
+  "88": {
+   "k": 17,
+   "liga": "Primera Division",
+   "n": 20,
+   "name": "Levante UD",
+   "serie": "1111011111",
+   "stand": "2026-12-17"
+  },
+  "90": {
+   "k": 14,
+   "liga": "Primera Division",
+   "n": 20,
+   "name": "Real Betis Balompié",
+   "serie": "1010111110",
+   "stand": "2026-12-17"
   },
   "9136": {
    "k": 15,
    "liga": "Primeira Liga",
    "n": 20,
    "name": "CF Estrela da Amadora",
-   "serie": "0111101111",
-   "stand": "2026-12-12"
+   "serie": "1011110111",
+   "stand": "2026-12-17"
   },
   "92": {
    "k": 17,
    "liga": "Primera Division",
    "n": 20,
    "name": "Real Sociedad de Fútbol",
-   "serie": "1111011111",
-   "stand": "2026-12-12"
+   "serie": "1111101111",
+   "stand": "2026-12-17"
+  },
+  "94": {
+   "k": 15,
+   "liga": "Primera Division",
+   "n": 20,
+   "name": "Villarreal CF",
+   "serie": "1111011101",
+   "stand": "2026-12-17"
   },
   "95": {
    "k": 12,
    "liga": "Primera Division",
    "n": 20,
    "name": "Valencia CF",
-   "serie": "1101010110",
-   "stand": "2026-12-12"
+   "serie": "1110101011",
+   "stand": "2026-12-17"
   },
   "98": {
-   "k": 16,
-   "liga": "Serie A",
-   "n": 20,
-   "name": "AC Milan",
-   "serie": "0011111111",
-   "stand": "2026-12-12"
-  },
-  "99": {
    "k": 17,
    "liga": "Serie A",
    "n": 20,
+   "name": "AC Milan",
+   "serie": "1001111111",
+   "stand": "2026-12-17"
+  },
+  "99": {
+   "k": 16,
+   "liga": "Serie A",
+   "n": 20,
    "name": "ACF Fiorentina",
-   "serie": "1011111111",
-   "stand": "2026-12-12"
+   "serie": "0101111111",
+   "stand": "2026-12-17"
   }
  }
 }
