@@ -91,3 +91,7 @@ header nav.switch{grid-column:2;grid-row:1;width:min(48vw,480px)}
  .statistikfach>summary small{grid-column:1}
  .statistikfach>summary:after{grid-column:2;grid-row:1/3}
 }
+
+/* Die Spielkacheln behalten beim Öffnen und Schließen ihre fertige Rundung. */
+.verlauf .stapel button::before,
+.verlauf .stapel button::after{border-radius:10px}
