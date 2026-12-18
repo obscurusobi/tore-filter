@@ -37,3 +37,26 @@
   titel.replaceWith(tests);
   seite.classList.add('diagrammansicht');
 })();
+
+// Kleine Spielgruppen beim Öffnen in der Nähe des Zeigers halten.
+document.querySelectorAll('.verlauf .saeule[data-treffer]').forEach(spalte => {
+  const spiele = spalte.querySelectorAll('.stapel button').length;
+  if (!spiele || spiele > 2) return;
+  spalte.classList.add('kompakt');
+  const stab = spalte.querySelector('.stab');
+  function anker(event) {
+    if (spalte.classList.contains('aktiv')) return;
+    const rect = spalte.getBoundingClientRect();
+    const y = (event.clientY - rect.top) / rect.height;
+    const punkt = spiele === 1 ? .5 : y < .5 ? .25 : .75;
+    spalte.style.setProperty('--zeiger', (y * 100) + '%');
+    spalte.style.setProperty('--punkt', punkt);
+  }
+  stab.addEventListener('pointerenter', anker);
+  stab.addEventListener('pointermove', anker);
+  stab.addEventListener('pointerdown', anker);
+  stab.addEventListener('keydown', () => {
+    spalte.style.removeProperty('--zeiger');
+    spalte.style.removeProperty('--punkt');
+  });
+});

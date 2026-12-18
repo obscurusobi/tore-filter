@@ -95,3 +95,19 @@ header nav.switch{grid-column:2;grid-row:1;width:min(48vw,480px)}
 /* Die Spielkacheln behalten beim Öffnen und Schließen ihre fertige Rundung. */
 .verlauf .stapel button::before,
 .verlauf .stapel button::after{border-radius:10px}
+
+/* Ein oder zwei Spiele gleiten während der Teilung zu einer kompakten Gruppe. */
+.kompakt .stapel{
+  --gruppe:min(100%,calc(var(--anzahl) * clamp(50px,5vw,68px)));
+  --oben:clamp(0px,calc(var(--zeiger,50%) - var(--gruppe) * var(--punkt,.5)),calc(100% - var(--gruppe)));
+  transition:top .4s ease-in-out,bottom .4s ease-in-out;
+}
+.kompakt.aktiv .stapel{
+  top:var(--oben);
+  bottom:calc(100% - var(--gruppe) - var(--oben));
+  transition-duration:.48s;
+  transition-delay:.21s;
+}
+.kompakt.aktiv .stapel button.auswahl:after{transform:scale(1.13,1.05)}
+.kompakt.aktiv .stab:focus-visible{outline:none}
+.kompakt.aktiv .stab:focus-visible b{outline:2px solid var(--tone);outline-offset:3px;border-radius:4px}
