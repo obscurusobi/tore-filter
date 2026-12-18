@@ -9,6 +9,8 @@ nav.switch:before{width:calc((100% - 8px)/5)}
 nav.switch button{min-width:0;line-height:1.35}
 nav .kurz{display:none}
 #stand{margin-top:14px}
+#pause{margin:18px 0;padding:20px 0;border-block:1px solid var(--border)}
+#termin{margin:8px 0}
 #info{margin-bottom:13px}
 article{min-width:0;border-top:1px solid var(--border);padding:17px 0}
 article .teams h2{margin-bottom:3px}
@@ -48,7 +50,12 @@ footer details{border:none;margin-bottom:12px}
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
 <p id="stand" class="leise"></p>
 <div class="filter"><input type="search" id="suche" placeholder="Spieler oder Team suchen" aria-label="Spieler oder Team"><select id="richtung" aria-label="Punkterichtung"><option>Alle Richtungen</option><option>Über</option><option>Unter</option></select></div>
-<p class="leise" id="info"></p><div class="spiele" id="karten"></div><button hidden id="mehr">Weitere anzeigen</button>
+<p class="leise" id="info"></p><aside id="pause" hidden role="status">
+ <h2>Für kommende Spiele liegen noch keine Angebote vor.</h2>
+ <p class="hit" id="termin"></p>
+ <p class="leise">Die Veröffentlichung kann sich verzögern. Lade die Seite danach neu. Im Reiter „Spieler“ findest du weiterhin die Statistiken.</p>
+</aside>
+<div class="spiele" id="karten"></div><button hidden id="mehr">Weitere anzeigen</button>
 <footer><details open><summary>Wie wird ausgewählt?</summary>
 <p>Auffällig ab 7 Treffern in 10 Einsätzen und mindestens 10 Prozentpunkten Abstand zwischen dem Anteil aus 20 Einsätzen und 1 geteilt durch die beste erfasste Quote. Letzter Einsatz höchstens 10 Tage vor Abruf. Die Balkenpunkte zeigen Treffer in Türkis und Fehlschläge in Rot, neueste links. Vergangene Häufigkeiten sind keine Prognose. Verletzungen werden nicht geprüft.</p>
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Ergebnisse erscheinen nach der nächsten Datenlieferung. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
@@ -83,6 +90,17 @@ function karte(t){
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'<p>'+(t.alt?'Letzter Einsatz über 10 Tage her':s.length<20?'Weniger als 20 Einsätze':(t.abstand>0?'+':'')+zahl(t.abstand)+' Prozentpunkte Abstand')+'</p>')+
  '<details><summary>Quotenvergleich · '+Object.keys(t.kurse).length+' Anbieter</summary><small>Abruf '+datum(t.stand)+' Uhr</small>'+Object.entries(t.kurse).sort((a,b)=>b[1]-a[1]).map(([b,q])=>zeile(esc(b),zahl(q,2))).join('')+'</details>'+(tab===4?'':form(t))+'</article>'
 }
+// Täglicher NBA-Lauf um 19:15 UTC gemäß update.yml.
+function naechsterLauf(jetzt){
+ const termin=new Date(jetzt)
+ termin.setUTCHours(19,15,0,0)
+ if(termin<=jetzt){
+  if(jetzt-termin<3600000 && !(Date.parse(d.lauf)>=termin.getTime()))
+   return 'Der für '+datum(termin)+' Uhr (Berlin) geplante Lauf steht noch aus oder läuft gerade.'
+  termin.setUTCDate(termin.getUTCDate()+1)
+ }
+ return 'Nächste geplante Aktualisierung am '+datum(termin)+' Uhr (Berlin).'
+}
 function anzeigen(){
  const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  el('richtung').hidden=tab!==1
@@ -96,6 +114,11 @@ function anzeigen(){
  const f=a.filter(t=>t.wert!==undefined),k=f.filter(t=>t.markt==='DD'?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie).length
  text='Auffällige Auswahlen · '+k+' von '+f.length+' getroffen '+(f.length?'('+zahl(k*100/f.length)+' %)':'')+' · '+(a.length-f.length)+' offen'
  }else a=a.filter(t=>Date.parse(t.zeit)>Date.now()&&(tab===0?t.auffaellig:tab===2?t.markt==='DD':t.markt!=='DD'&&(!el('richtung').selectedIndex||t.markt===el('richtung').value))).sort((x,y)=>y.abstand-x.abstand)
+ const pause=tab<3&&!tipps.some(t=>Date.parse(t.zeit)>Date.now())
+ el('pause').hidden=!pause
+ el('info').hidden=pause
+ if(pause)el('termin').textContent=naechsterLauf(Date.now())
+ if(!a.length&&!text&&q)text='Keine Treffer für diese Suche.'
  el('info').textContent=text||(a.length?a.length+(tab===3?' Spieler':' Auswahlen · sortiert nach Abstand'):tab===0?'Keine passenden Auffälligkeiten. Alle verfügbaren Linien unter Punkte und Double-Double.':'Keine passenden Einträge.')
  el('karten').innerHTML=a.slice(0,limit).map(karte).join('')
  el('mehr').hidden=limit>=a.length
@@ -108,4 +131,9 @@ namen.forEach((name,i)=>{const b=document.createElement('button');b.setAttribute
 el('suche').oninput=el('richtung').onchange=()=>{limit=24;anzeigen()}
 el('mehr').onclick=()=>{limit+=24;anzeigen()}
 anzeigen()
+setInterval(()=>{
+ if(tab>=3)return
+ if(!el('pause').hidden)el('termin').textContent=naechsterLauf(Date.now())
+ else if(!tipps.some(t=>Date.parse(t.zeit)>Date.now()))anzeigen()
+},30000)
 </script></body></html>
