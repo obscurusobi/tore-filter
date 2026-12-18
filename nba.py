@@ -1,0 +1,271 @@
+"""NBA-Tagesübersicht und Auswertung, unabhängig vom Fußballabruf."""
+
+import csv
+import json
+import os
+import re
+import sys
+import unicodedata
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.parse import urlencode
+from urllib.request import urlopen
+from zoneinfo import ZoneInfo
+
+DATEI = Path("data/nba.json")
+BERLIN = ZoneInfo("Europe/Berlin")
+OST = ZoneInfo("America/New_York")
+ANBIETER = "draftkings,fanduel,betmgm,betrivers,williamhill_us,betonlineag,bovada,winamax_fr,unibet_fr,betclic_fr"
+TEAMS = dict(
+    zip(
+        "Hawks Celtics Nets Hornets Bulls Cavaliers Mavericks Nuggets Pistons Warriors Rockets Pacers Clippers Lakers Grizzlies Heat Bucks Timberwolves Pelicans Knicks Thunder Magic 76ers Suns Blazers Kings Spurs Raptors Jazz Wizards".split(),
+        "ATL BOS BKN CHA CHI CLE DAL DEN DET GSW HOU IND LAC LAL MEM MIA MIL MIN NOP NYK OKC ORL PHI PHX POR SAC SAS TOR UTA WAS".split(),
+    )
+)
+
+
+def abruf(url):
+    with urlopen(url, timeout=40) as r:
+        return r.read().decode("utf-8-sig")
+
+
+def norm(name):
+    name = (
+        unicodedata.normalize("NFKD", name.lower().replace("đ", "d"))
+        .encode("ascii", "ignore")
+        .decode()
+    )
+    return re.sub("[^a-z0-9]", "", re.sub(r" (jr\.?|sr\.?|ii|iii|iv)$", "", name))
+
+
+def statistik(jetzt):
+    jahr = jetzt.year + (jetzt.month >= 10)
+    url = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_game_logs/"
+    daten = {}
+    for r in csv.DictReader(abruf(url + f"player_game_logs_{jahr}.csv").splitlines()):
+        wer = r["player_name"]
+        daten[r["player_id"], r["game_date"]] = [
+            wer,
+            r["team_abbreviation"],
+            r["matchup"].split()[-1],
+            *[int(r[k]) for k in ("pts", "reb", "ast", "stl", "blk")],
+        ]
+    if not daten:
+        raise ValueError("Keine Spielerdaten")
+    zusatz = 0
+    try:
+        index = json.loads(
+            abruf(
+                "https://api.github.com/repos/xtheredshirtx/fanduel-player-data/contents/NBA/csv"
+            )
+        )
+        link = max(
+            x["download_url"]
+            for x in index
+            if x["name"].startswith(f"NBA_players_game_log_{jahr - 1}-{jahr % 100:02}_")
+            and x["name"].endswith(".csv")
+        )
+        for r in csv.DictReader(abruf(link).splitlines()):
+            key = r["ID"], r["Date"]
+            if key not in daten and float(r["Minutes"]) > 0:
+                daten[key] = [
+                    r["Player"],
+                    r["Team"],
+                    r["Opp"].strip("@ "),
+                    *[
+                        int(r[k])
+                        for k in ("Points", "Rebounds", "Assists", "Steals", "Blocks")
+                    ],
+                ]
+                zusatz += 1
+    except Exception as e:
+        print("Ergänzung fehlt", type(e).__name__)
+        zusatz = None
+    return daten, zusatz
+
+
+def gruppen(daten):
+    spieler = {}
+    for (pid, tag), (name, team, gegner, *werte) in sorted(
+        daten.items(), key=lambda x: x[0][1], reverse=True
+    ):
+        p = spieler.setdefault(pid, dict(name=name, team=team, tage=[]))
+        p["tage"].append([tag, team, gegner, *werte])
+    return spieler
+
+
+def doppelt(werte):
+    return sum(x >= 10 for x in werte) >= 2
+
+
+def auswerten(tipps, spieler, jetzt):
+    for t in tipps:
+        if "wert" in t:
+            continue
+        start = datetime.fromisoformat(t["zeit"])
+        if jetzt < start + timedelta(hours=4):
+            continue
+        for tag, team, gegner, *werte in spieler.get(t["id"], {}).get("tage", []):
+            if (
+                tag == str(start.astimezone(OST).date())
+                and sorted([team, gegner]) == t["teams"]
+            ):
+                t["wert"] = int(doppelt(werte)) if t["markt"] == "DD" else werte[0]
+                break
+
+
+def analysieren(event, spieler, jetzt):
+    teams = sorted(TEAMS[event[k].split()[-1]] for k in ("home_team", "away_team"))
+    lookup = {}
+    for pid, p in spieler.items():
+        if p["team"] in teams:
+            lookup.setdefault(norm(p["name"]), []).append(pid)
+    preise = {}
+    for b in event["bookmakers"]:
+        for m in b["markets"]:
+            for o in m["outcomes"]:
+                ids = lookup.get(norm(o.get("description", "")), [])
+                if len(ids) != 1 or o["name"] not in ("Yes", "Over", "Under"):
+                    continue
+                markt = {"Yes": "DD", "Over": "Über", "Under": "Unter"}[o["name"]]
+                linie = o.get("point") if markt != "DD" else None
+                if markt != "DD" and (linie is None or float(linie).is_integer()):
+                    continue
+                preise.setdefault((ids[0], markt, linie), {})[b["title"]] = o["price"]
+    for (pid, markt, linie), kurse in preise.items():
+        p = spieler[pid]
+        tage = p["tage"][:20]
+        serie = [
+            int(
+                doppelt(r[3:])
+                if markt == "DD"
+                else r[3] > linie
+                if markt == "Über"
+                else r[3] < linie
+            )
+            for r in tage
+        ]
+        alt = (
+            jetzt.astimezone(OST).date() - datetime.fromisoformat(tage[0][0]).date()
+        ).days > 10
+        abstand = round(100 * (sum(serie) / len(serie) - 1 / max(kurse.values())), 1)
+        yield dict(
+            id=pid,
+            name=p["name"],
+            team=p["team"],
+            teams=teams,
+            markt=markt,
+            linie=linie,
+            zeit=event["commence_time"],
+            spiel=event["id"],
+            kurse=kurse,
+            serie=serie,
+            alt=alt,
+            abstand=abstand,
+            auffaellig=not alt
+            and len(serie) == 20
+            and sum(serie[:10]) >= 7
+            and abstand >= 10,
+            stand=jetzt.isoformat(),
+        )
+
+
+def aktualisieren(h, jetzt):
+    fenster = 8 if not h and jetzt.hour < 8 else 24
+    daten, zusatz = statistik(jetzt)
+    spieler = gruppen(daten)
+    tipps = h.setdefault("tipps", [])
+    auswerten(tipps, spieler, jetzt)
+    h.update(
+        spieler={i: dict(p, tage=p["tage"][:20]) for i, p in spieler.items()},
+        stand=max(tag for _, tag in daten),
+        zusatz=zusatz,
+        lauf=jetzt.isoformat(),
+        meldung="",
+    )
+    monat = jetzt.strftime("%Y-%m")
+    if h.get("monat") != monat:
+        h.update(monat=monat, rest=500)
+
+    def api(pfad="", **params):
+        url = "https://api.the-odds-api.com/v4/sports/basketball_nba/events" + pfad
+        with urlopen(
+            url + "?" + urlencode(dict(params, apiKey=os.environ["THE_ODDS_API_KEY"])),
+            timeout=25,
+        ) as r:
+            h["rest"] = int(r.headers["x-requests-remaining"])
+            print("Credits übrig", h["rest"])
+            return json.load(r)
+
+    try:
+        spiele = sorted(api(), key=lambda s: s["commence_time"])
+        abgefragt = h.setdefault("abfragen", {})
+        for s in spiele:
+            start = datetime.fromisoformat(s["commence_time"])
+            if (
+                not jetzt + timedelta(minutes=5)
+                < start
+                <= jetzt + timedelta(hours=fenster)
+                or s["id"] in abgefragt
+            ):
+                continue
+            if h["rest"] < 2 or list(abgefragt.values()).count(str(jetzt.date())) >= 8:
+                h["meldung"] = (
+                    "Tages- oder Monatslimit erreicht. Auswahl unvollständig."
+                )
+                break
+            event = api(
+                "/" + s["id"] + "/odds",
+                bookmakers=ANBIETER,
+                markets="player_points,player_double_double",
+                oddsFormat="decimal",
+            )
+            abgefragt[s["id"]] = str(jetzt.date())
+            neu = list(analysieren(event, spieler, jetzt))
+            print("Zugeordnete Angebote", len(neu))
+            tipps.extend(neu)
+    except Exception as e:
+        print("Quotenabruf", type(e).__name__, getattr(e, "code", ""))
+        h["meldung"] = "Quotenabruf unvollständig. Gespeicherte Daten sichtbar."
+    DATEI.write_text(
+        json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8"
+    )
+
+
+def bauen(nur_nba):
+    ziel = Path("public")
+    ziel.mkdir(exist_ok=True)
+    index = ziel / "index.html"
+    html = (
+        abruf("https://obscurusobi.github.io/tore-filter/")
+        if nur_nba
+        else index.read_text(encoding="utf8")
+    )
+    if 'id="t-aktuell"' not in html or "</html>" not in html:
+        raise ValueError("Fußballseite nicht vollständig")
+    if 'href="nba.html"' not in html:
+        html = html.replace(
+            "</h1>",
+            '</h1><a style="color:var(--chart-1);font-weight:bold;display:inline-block;padding:10px 0" href="nba.html">Basketball · NBA →</a>',
+            1,
+        )
+    index.write_text(html, encoding="utf8")
+    h = json.loads(DATEI.read_text(encoding="utf8")) if DATEI.exists() else {}
+    if nur_nba:
+        try:
+            aktualisieren(h, datetime.now(timezone.utc))
+        except Exception as e:
+            if not DATEI.exists():
+                raise
+            h = json.loads(DATEI.read_text(encoding="utf8"))
+            h["meldung"] = "Aktualisierung fehlgeschlagen. Letzter verfügbarer Stand."
+            print("::warning::NBA-Daten", type(e).__name__)
+    inhalt = Path("nba.html").read_text(encoding="utf-8-sig")
+    (ziel / "nba.html").write_text(
+        inhalt.replace("DATEN_JSON", json.dumps(h).replace("<", "\\u003c")),
+        encoding="utf8",
+    )
+
+
+if __name__ == "__main__":
+    bauen("--nba" in sys.argv)

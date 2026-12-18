@@ -2,7 +2,13 @@ name: Spiele suchen
 on:
   schedule:
     - cron: "0 5 * * 1,4"    # montags und donnerstags (UTC)
+    - cron: "15 19 * * *"
   workflow_dispatch:
+    inputs:
+      nba:
+        description: "Nur die NBA aktualisieren"
+        type: boolean
+        default: false
 
 # Gleichzeitige Suchläufe würden denselben gespeicherten Monatsstand verwenden.
 concurrency:
@@ -11,6 +17,8 @@ concurrency:
 
 jobs:
   suche:
+    env:
+      NBA: ${{ github.event.schedule == '15 19 * * *' || inputs.nba == true }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -21,16 +29,27 @@ jobs:
       - name: Offline-Tests ohne API-Schlüssel
         run: python -m unittest discover -s tests
       - name: Torfolgen der drei deutschen Ligen aktualisieren
+        if: env.NBA != 'true'
         run: python aussenseiter.py
-      - run: python app.py
+      - if: env.NBA != 'true'
+        run: python app.py
         env:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+      - name: NBA aktualisieren und Fußballseite übernehmen
+        if: env.NBA == 'true'
+        run: python nba.py --nba
+        env:
+          THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
+      - name: Gespeicherte NBA-Seite ergänzen
+        if: env.NBA != 'true'
+        run: python nba.py
       - name: Verlauf speichern
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/history.json data/openliga.csv data/openliga-bl2.csv data/openliga-bl3.csv
+          if test -f data/nba.json; then git add data/nba.json; fi
           git diff --staged --quiet || (git commit -m "Verlauf aktualisiert" && git push)
       - id: upload
         uses: actions/upload-pages-artifact@v5

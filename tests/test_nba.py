@@ -1,0 +1,92 @@
+import unittest
+from unittest.mock import patch, MagicMock
+from datetime import datetime, timezone, timedelta
+import nba
+
+
+class TestNBA(unittest.TestCase):
+    def setUp(self):
+        self.jetzt = datetime(2026, 12, 18, 1, tzinfo=timezone.utc)
+        self.p = {
+            "1": dict(
+                name="Nikola Jokić",
+                team="DEN",
+                tage=[["2026-12-15", "DEN", "BOS", 30, 10, 3, 1, 1]] * 20,
+            )
+        }
+        self.s = dict(
+            id="a",
+            commence_time="2026-12-18T02:10:00Z",
+            home_team="Denver Nuggets",
+            away_team="Atlanta Hawks",
+            bookmakers=[
+                dict(
+                    title="A",
+                    markets=[
+                        dict(
+                            outcomes=[
+                                dict(
+                                    description="Nikola Jokic",
+                                    name=k,
+                                    price=1.9,
+                                    point=25.5,
+                                )
+                                for k in ("Over", "Under", "Yes")
+                            ]
+                        )
+                    ],
+                )
+            ],
+        )
+
+    def test_auswertung(self):
+        tipps = list(nba.analysieren(self.s, self.p, self.jetzt))
+        self.assertEqual([x["auffaellig"] for x in tipps], [True, False, True])
+        self.p["1"]["tage"].insert(0, ["2026-12-17", "DEN", "ATL", 24, 9, 10, 0, 1])
+        nba.auswerten(tipps, self.p, self.jetzt + timedelta(days=1))
+        self.assertEqual([t["wert"] for t in tipps], [24, 24, 1])
+        self.assertFalse(nba.doppelt([20, 9, 8, 7, 6]))
+
+    def test_alt(self):
+        self.assertFalse(
+            any(
+                t["auffaellig"]
+                for t in nba.analysieren(
+                    self.s, self.p, self.jetzt + timedelta(days=15)
+                )
+            )
+        )
+
+    def test_limit(self):
+        for rest, anzahl in [(1, 0), (500, 8)]:
+            plan = MagicMock()
+            plan.__enter__.return_value.headers = {"x-requests-remaining": str(rest)}
+            plan.__enter__.return_value.read.side_effect = [
+                nba.json.dumps([dict(self.s, id=str(i)) for i in range(10)])
+            ] + [nba.json.dumps(self.s)] * 8
+            with (
+                patch.object(nba, "DATEI"),
+                patch.object(
+                    nba,
+                    "statistik",
+                    return_value=(
+                        {
+                            ("1", "2026-12-15"): [
+                                "Nikola Jokić",
+                                "DEN",
+                                "BOS",
+                                30,
+                                10,
+                                3,
+                                1,
+                                1,
+                            ]
+                        },
+                        0,
+                    ),
+                ),
+                patch.dict(nba.os.environ, THE_ODDS_API_KEY="test"),
+                patch.object(nba, "urlopen", return_value=plan) as api,
+            ):
+                nba.aktualisieren({}, self.jetzt)
+                self.assertEqual(api.call_count, anzahl + 1)
