@@ -90,3 +90,22 @@ class TestNBA(unittest.TestCase):
             ):
                 nba.aktualisieren({}, self.jetzt)
                 self.assertEqual(api.call_count, anzahl + 1)
+
+    def test_planung(self):
+        tag = self.jetzt.date()
+        for start, soll in [
+            ("2026-12-19T00:10:00Z", "2026-12-18T22:15:00+00:00"),
+            ("2026-12-18T17:40:00Z", "2026-12-18T16:15:00+00:00"),
+            (None, "2026-12-18T21:15:00+00:00"),
+        ]:
+            h = {}
+            spiele = [{"commence_time": "2026-12-19T18:00:00Z"}]
+            if start:
+                spiele.append({"commence_time": start})
+            nba.planen(h, spiele, tag)
+            self.assertEqual(h["plan"]["termin"], soll)
+            termin = datetime.fromisoformat(soll)
+            self.assertFalse(nba.faellig(h, termin - timedelta(minutes=1)))
+            self.assertTrue(nba.faellig(h, termin + timedelta(minutes=34)))
+            nba.planen(h, spiele, tag + timedelta(days=1))
+            self.assertFalse(nba.faellig(h, termin + timedelta(hours=1)))

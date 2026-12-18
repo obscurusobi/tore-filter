@@ -163,8 +163,47 @@ def analysieren(event, spieler, jetzt):
         )
 
 
+def api(h, pfad="", **params):
+    url = "https://api.the-odds-api.com/v4/sports/basketball_nba/events" + pfad
+    with urlopen(
+        url + "?" + urlencode(dict(params, apiKey=os.environ["THE_ODDS_API_KEY"])),
+        timeout=25,
+    ) as r:
+        h["rest"] = int(r.headers["x-requests-remaining"])
+        print("Credits übrig", h["rest"])
+        return json.load(r)
+
+
+def spieltag(zeit):
+    # Mittag UTC trennt den US-Abend von den Spielen des nächsten Tages.
+    return (zeit.astimezone(timezone.utc) - timedelta(hours=12)).date()
+
+
+def planen(h, spiele, tag):
+    mittag = datetime.combine(tag, datetime.min.time(), timezone.utc) + timedelta(hours=12)
+    starts = [datetime.fromisoformat(s["commence_time"]) for s in spiele]
+    erste = min((z for z in starts if spieltag(z) == tag), default=None)
+    # Stündliche Prüftermine bei Minute 15. Mindestens 75 Minuten Puffer.
+    termin = mittag + timedelta(hours=9, minutes=15)
+    if erste:
+        termin = (erste - timedelta(minutes=90)).replace(minute=15, second=0, microsecond=0)
+        termin = max(mittag + timedelta(hours=1, minutes=15),
+                     min(termin, mittag + timedelta(hours=14, minutes=15)))
+    h["plan"] = {"tag":str(tag), "termin":termin.isoformat(),
+                 "erstes":erste.isoformat() if erste else None}
+
+
+def faellig(h, jetzt):
+    plan = h.get("plan", {})
+    tag = spieltag(jetzt)
+    if plan.get("tag") == str(tag):
+        return jetzt >= datetime.fromisoformat(plan["termin"])
+    if plan.get("tag", "") > str(tag):
+        return False
+    return (jetzt.hour < 12 or jetzt.hour >= 21)
+
+
 def aktualisieren(h, jetzt):
-    fenster = 8 if jetzt.hour < 8 else 24
     daten, zusatz = statistik(jetzt)
     spieler = gruppen(daten)
     tipps = h.setdefault("tipps", [])
@@ -180,25 +219,15 @@ def aktualisieren(h, jetzt):
     if h.get("monat") != monat:
         h.update(monat=monat, rest=500)
 
-    def api(pfad="", **params):
-        url = "https://api.the-odds-api.com/v4/sports/basketball_nba/events" + pfad
-        with urlopen(
-            url + "?" + urlencode(dict(params, apiKey=os.environ["THE_ODDS_API_KEY"])),
-            timeout=25,
-        ) as r:
-            h["rest"] = int(r.headers["x-requests-remaining"])
-            print("Credits übrig", h["rest"])
-            return json.load(r)
-
     try:
-        spiele = sorted(api(), key=lambda s: s["commence_time"])
+        spiele = sorted(api(h), key=lambda s: s["commence_time"])
+        planen(h, spiele, spieltag(jetzt) + timedelta(days=1))
         abgefragt = h.setdefault("abfragen", {})
         for s in spiele:
             start = datetime.fromisoformat(s["commence_time"])
             if (
-                not jetzt + timedelta(minutes=5)
-                < start
-                <= jetzt + timedelta(hours=fenster)
+                start <= jetzt + timedelta(minutes=5)
+                or spieltag(start) != spieltag(jetzt)
                 or s["id"] in abgefragt
             ):
                 continue
@@ -207,7 +236,7 @@ def aktualisieren(h, jetzt):
                     "Tages- oder Monatslimit erreicht. Auswahl unvollständig."
                 )
                 break
-            event = api(
+            event = api(h,
                 "/" + s["id"] + "/odds",
                 bookmakers=ANBIETER,
                 markets="player_points,player_double_double",
@@ -279,4 +308,14 @@ def bauen(nur_nba, nur_design=False):
 
 
 if __name__ == "__main__":
-    bauen("--nba" in sys.argv or "--design" in sys.argv, "--design" in sys.argv)
+    if "--pruefen" in sys.argv:
+        h = json.loads(DATEI.read_text(encoding="utf8"))
+        print("start=" + str(faellig(h, datetime.now(timezone.utc))).lower())
+    else:
+        if "--plan" in sys.argv:
+            h = json.loads(DATEI.read_text(encoding="utf8"))
+            tag = spieltag(datetime.fromisoformat(h["lauf"])) + timedelta(days=1)
+            planen(h, api(h), max(tag, spieltag(datetime.now(timezone.utc))))
+            DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
+        design = "--design" in sys.argv or "--plan" in sys.argv
+        bauen("--nba" in sys.argv or design, design)

@@ -49,6 +49,7 @@ footer details{border:none;margin-bottom:12px}
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
 <p id="stand" class="leise"></p>
+<p class="leise" style="margin-top:7px">Eine Quote bestätigt keinen Einsatz. <a href="https://www.nba.com/players/injury-report" target="_blank" rel="noopener">Offizieller NBA-Verletzungsbericht ↗</a></p>
 <div class="filter"><input type="search" id="suche" placeholder="Spieler oder Team suchen" aria-label="Spieler oder Team"><select id="richtung" aria-label="Punkterichtung"><option>Alle Richtungen</option><option>Über</option><option>Unter</option></select></div>
 <p class="leise" id="info"></p><aside id="pause" hidden role="status">
  <h2>Für kommende Spiele liegen noch keine Angebote vor.</h2>
@@ -90,16 +91,12 @@ function karte(t){
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'<p>'+(t.alt?'Letzter Einsatz über 10 Tage her':s.length<20?'Weniger als 20 Einsätze':(t.abstand>0?'+':'')+zahl(t.abstand)+' Prozentpunkte Abstand')+'</p>')+
  '<details><summary>Quotenvergleich · '+Object.keys(t.kurse).length+' Anbieter</summary><small>Abruf '+datum(t.stand)+' Uhr</small>'+Object.entries(t.kurse).sort((a,b)=>b[1]-a[1]).map(([b,q])=>zeile(esc(b),zahl(q,2))).join('')+'</details>'+(tab===4?'':form(t))+'</article>'
 }
-// Täglicher NBA-Lauf um 19:15 UTC gemäß update.yml.
 function naechsterLauf(jetzt){
- const termin=new Date(jetzt)
- termin.setUTCHours(19,15,0,0)
- if(termin<=jetzt){
-  if(jetzt-termin<3600000 && !(Date.parse(d.lauf)>=termin.getTime()))
-   return 'Der für '+datum(termin)+' Uhr (Berlin) geplante Lauf steht noch aus oder läuft gerade.'
-  termin.setUTCDate(termin.getUTCDate()+1)
- }
- return 'Nächste geplante Aktualisierung am '+datum(termin)+' Uhr (Berlin).'
+ if(!d.plan)return 'Der nächste Abruf richtet sich nach dem ersten Spiel des NBA-Spieltags.'
+ const zeit=Date.parse(d.plan.termin)
+ if(jetzt>=zeit)return 'Der geplante Termin ist erreicht. Bitte lade die Seite für den neuesten Stand neu.'
+ return 'Nächste geplante Aktualisierung am '+datum(zeit)+' Uhr (Berlin).'+
+ (d.plan.erstes?' Erstes Spiel am '+datum(d.plan.erstes)+' Uhr.':'')
 }
 function anzeigen(){
  const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
