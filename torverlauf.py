@@ -63,6 +63,11 @@ def defensive(reihe, tag):
     return schnitt, fruehe_tore(minuten, len(spiele))
 
 
+def heimfilter(heim, abstand):
+    """Feste Grenze aus dem kleinsten Formbereich der Saisonanalyse."""
+    return heim and 0.4 <= abstand < 0.7
+
+
 def analysieren(daten, jetzt, test_ab, tage):
     """Die Stärke kommt aus Phase 5. Vorabmerkmale nutzen nur frühere Kalendertage."""
     faelle, kommende = basis.untersuchen(daten, jetzt, test_ab)
@@ -101,6 +106,7 @@ def analysieren(daten, jetzt, test_ab, tage):
             eintrag = dict(id=m["id"], saison=m["saison"], tag=tag.isoformat(), heim=heim, gruppe=gruppe,
                            schnitt=schnitt, gegen=gegen, abstand=round(fall["q"]-fall["p"], 8),
                            team=fall["team"], favorit=fall["gegner"], frueh=frueh, hinten=hinten)
+            eintrag["heimfilter"] = heimfilter(heim, eintrag["abstand"])
             if fertig:
                 eintrag.update(ereignisse(m, heim), ende=fall["ende"],
                                folge=m["folge"], minuten=m.get("minuten", "?"))
@@ -118,7 +124,7 @@ def verdichten(ligen):
     """Teamnamen nur einmal in die statische Seite schreiben."""
     namen = {}
     felder = ["liga", "saison", "tag", "team", "favorit", "heim", "gruppe", "frueh", "hinten",
-              "schnitt", "gegen", "abstand", "halbzeit", "erste", "eroeffnet", "vorne", "zwei", "sieg", "ende", "folge", "minuten"]
+              "schnitt", "gegen", "abstand", "heimfilter", "halbzeit", "erste", "eroeffnet", "vorne", "zwei", "sieg", "ende", "folge", "minuten"]
     zeilen, vorschau, staende = [], [], {}
     for liga, (historie, kommende, stand) in ligen.items():
         staende[liga] = stand

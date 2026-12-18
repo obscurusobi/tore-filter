@@ -42,6 +42,13 @@ class Torverlauf(TestCase):
         with self.assertRaises(ValueError):
             tv.ereignisse(dict(folge="?"), True)
 
+    def test_heimfilter(self):
+        self.assertFalse(tv.heimfilter(True, 0.39))
+        self.assertTrue(tv.heimfilter(True, 0.4))
+        self.assertTrue(tv.heimfilter(True, 0.699))
+        self.assertFalse(tv.heimfilter(True, 0.7))
+        self.assertFalse(tv.heimfilter(False, 0.5))
+
     def test_pausenstand_statt_minute(self):
         def pause(h, g):
             return a.pausenstand([dict(resultTypeKind="HalfTime", pointsTeam1=h, pointsTeam2=g)], "GGHH")
@@ -88,7 +95,7 @@ class Torverlauf(TestCase):
         _, vorschau = tv.analysieren(auszug, vorher, 2023, 4)
         spiel = next(x for x in vorschau if x["id"] == ziel["id"])
         self.assertNotIn("sieg", spiel)
-        for key in ["team", "heim", "gruppe", "frueh", "hinten", "gegen", "schnitt", "abstand"]:
+        for key in ["team", "heim", "gruppe", "frueh", "hinten", "gegen", "schnitt", "abstand", "heimfilter"]:
             self.assertEqual(spiel[key], ziel[key])
 
     def test_archiv_und_heim_auswaerts(self):

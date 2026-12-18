@@ -26,3 +26,9 @@ Es fehlen OddsPapi-Spiel-ID, Anbieter pro Eintrag und Quotenzeitpunkt. Die vorha
 6. Bei Außenseitern zuerst nur den regulären Sieg nach 90 Minuten auswerten. Eine frühzeitige Auszahlung bei zwei Toren Vorsprung ist ein separates Szenario. Dafür müssen die für den konkreten Tipp geltenden Bedingungen, Wettbewerbe, Spielzeiten und Teilnahme belegt sein. Ohne Nachweis keine garantierte Auszahlung einrechnen.
 
 Die Abdeckung des eigenen Gratiszugangs wurde nicht live getestet. In dieser Phase wurden weder eine Renditeberechnung noch zusätzliche API-Aufrufe aktiviert.
+
+## Umsetzung in Phase 6.0
+
+Ab dem nächsten regulären Fußballlauf speichert die App bei jeder erfolgreichen Zuordnung die OddsPapi-`fixtureId` im Spiel, auch bei ausgeschöpftem Quotenbudget nach der Spielplansuche. Für jeden gültigen Preis enthält `quote_quelle` bzw. `quote25_quelle` die zum Preis gehörende ID, Anbieter, Linie, Markt, Auswahl und den lokalen Abrufzeitpunkt. Die [OddsPapi-Preisfelder](https://oddspapi.io/en/docs/get-odds) `bookmakerChangedAt` und `changedAt` werden als `anbieterzeit` und `oddspapizeit` in UTC getrennt gespeichert. Unbekannte, ungültige oder nach dem Abruf liegende Zeiten bleiben leer.
+
+`erste_tipps` friert Preis, Quelle, Anstoß und Speicherzeit beim ersten Auftreten der jeweiligen Auswahl ein. Für Über 2,5 muss die Kandidatenregel erfüllt sein. Auch ein fehlender Erstpreis bleibt erhalten. Bei erneut gefundenem Altbestand ist der ursprüngliche Tippzeitpunkt unbekannt und der Eintrag als `altbestand` markiert. Diese Fälle von späteren Renditerechnungen ausschließen. Die aktuellen Preisfelder dürfen sich vor Anpfiff weiter ändern. Die Erfassung benötigt keine zusätzlichen Anfragen.

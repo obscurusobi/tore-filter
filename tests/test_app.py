@@ -93,6 +93,42 @@ class TestApp(unittest.TestCase):
         self.assertEqual(fertig["statistik"], s["statistik"])
         self.assertEqual(self.aufrufe, [])
 
+    def test_preisquelle_und_erster_tipp(self):
+        markt = self.preise["bookmakerOdds"][app.BOOKMAKER]["markets"]
+        preis = markt["1"]["outcomes"]["1"]["players"]["0"]
+        preis.update(bookmakerChangedAt="2020-05-01T13:00:00+02:00", changedAt="2020-05-01T11:00:01Z")
+        self.plan[0]["fixtureId"] = "op-10"
+        app.main()
+        alt = app.laden()["spiele"]["10"]
+        q = alt["quote_quelle"]
+        self.assertEqual(q["fixtureId"], "op-10")
+        self.assertEqual(q["anbieterzeit"], "2020-05-01T11:00:00+00:00")
+        self.assertEqual(q["oddspapizeit"], "2020-05-01T11:00:01+00:00")
+        self.assertEqual(q["abruf"], alt["quote_stand"])
+        self.assertEqual(q["anbieter"], app.BOOKMAKER)
+        self.assertEqual(q["linie"], 1.5)
+        self.assertEqual(alt["erste_tipps"]["quote"]["quelle"], q)
+        self.assertIsNone(alt["erste_tipps"]["quote25"]["preis"])
+        preis.update(price=2.15, changedAt="kaputt", bookmakerChangedAt=self.start.isoformat())
+        markt["2"]["outcomes"]["2"]["players"]["0"]["active"] = True
+        app.main()
+        neu = app.laden()["spiele"]["10"]
+        self.assertEqual(neu["erste_tipps"], alt["erste_tipps"])
+        self.assertEqual(neu["quote"], 2.15)
+        self.assertIsNone(neu["quote_quelle"]["anbieterzeit"])
+        self.assertIsNone(neu["quote_quelle"]["oddspapizeit"])
+        self.assertEqual(neu["quote25_quelle"]["linie"], 2.5)
+
+    def test_id_ohne_preis_und_falsche_antwort(self):
+        self.preise["fixtureId"] = "fremd"
+        with patch.object(app, "OP_PRO_LAUF", 3):
+            app.main()
+        spiele = app.laden()["spiele"]
+        for nr in (10, 20):
+            self.assertEqual(spiele[str(nr)]["fixtureId"], nr)
+            self.assertIsNone(spiele[str(nr)]["quote"])
+        self.assertEqual(self.aufrufe, ["markets", "fixtures", "odds"])
+
     def test_zuordnung(self):
         self.plan[0]["participant1Name"] = "Unbekannt"
         app.main()

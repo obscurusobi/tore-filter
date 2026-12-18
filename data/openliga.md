@@ -37,3 +37,9 @@ Die zusätzliche Spalte `pause` enthält die Torzahl beim Halbzeitpfiff. Der ent
 Der Vergleich umfasst alle sportlichen Außenseiter mit gültiger Torfolge. Die Abwehr des Favoriten wird vor dem Spiel anhand seiner letzten 10 bis 20 Ligaspiele innerhalb von 365 Tagen beurteilt. Die Schwelle liegt bei 1,5 Gegentoren pro Spiel. Für frühe Gegentore gelten die bisherigen Zeitgrenzen und Anforderungen an die Datenabdeckung. Auch Gegentore nach eigener Führung zählen. Fehlende Minuten beeinflussen den Gegentorschnitt nicht.
 
 Für die Bereinigung werden Spiele nach Liga, Saison, Spielort und Differenz der Punkte pro Spiel gruppiert. Die Grenzen des Formabstands liegen bei 0,4, 0,7 und 1,0. Das untersuchte Merkmal selbst entfällt bei der Gruppierung. Pro Gruppe mit beiden Vergleichsseiten wird die Differenz der Anteile mit der kleineren Fallzahl gewichtet. Beim Formabstand werden die beiden äußeren Bereiche verglichen. Das ist eine beschreibende Auswertung wiederkehrender Teams, kein unabhängiger Wirksamkeitsnachweis. Alle Schwellen sind Forschungsannahmen.
+
+## Phase 5.3 · Heim-Außenseiter
+
+Die feste Regel verlangt Heimrecht und einen Rückstand von mindestens 0,40 und weniger als 0,70 Punkten pro Spiel. Sie gilt unabhängig vom ursprünglichen Gegnervergleich. Vergleichsgruppen sind Heim-Außenseiter mit größerem Abstand und Auswärts-Außenseiter mit demselben kleinen Abstand. Vier Zielgrößen trennen Führung, Sieg, Führung ohne Sieg und die Vereinigungsmenge aus Sieg und Führung. Ein Spiel kann in dieser letzten Kennzahl nur einmal zählen.
+
+Die Grenzen stammen aus der vorherigen Untersuchung derselben Daten. Der Saisonvergleich ist eine Rückschau. Die Kennzeichnung in der Vorschau ändert keine Tipps und ist keine Zusage einer vorzeitigen Auszahlung.

@@ -249,10 +249,23 @@ def finde_fixture(spiel, fixtures):
     return best, zeitgleich
 
 
-def lies_quote(maerkte, ids):
+def preiszeit(wert, abruf):
+    """Nur nachvollziehbare Zeitpunkte mit Zeitzone übernehmen."""
+    if not isinstance(wert, str):
+        return None
+    try:
+        zeit = datetime.fromisoformat(wert.replace("Z", "+00:00"))
+        if zeit.tzinfo and zeit <= abruf:
+            return zeit.astimezone(timezone.utc).isoformat()
+    except (ValueError, OverflowError):
+        pass
+    return None
+
+
+def lies_quote(maerkte, ids, abruf):
     """Liefert den Preis oder den Grund, warum die Quote fehlt."""
     grund = "Markt fehlt bei " + BOOKMAKER if ids else "Markt fehlt im OddsPapi-Katalog"
-    preis = None
+    preis = quelle = None
     for mid, oid in ids.items():
         if mid not in maerkte:
             continue
@@ -261,11 +274,14 @@ def lies_quote(maerkte, ids):
             grund = "Über-Option fehlt"
         elif not p.get("active", True):
             grund = "Quote inaktiv"
-        elif type(p.get("price")) not in (int, float) or not math.isfinite(p["price"]) or p["price"] <= 0:
+        elif type(p.get("price")) not in (int, float) or not math.isfinite(p["price"]) or p["price"] <= 1:
             grund = "Preis fehlt oder ist ungültig"
         else:
             preis = p["price"]
-    return preis, grund if preis is None else ""
+            quelle = dict(markt=mid, auswahl=oid, anbieter=BOOKMAKER, abruf=abruf.isoformat(),
+                          anbieterzeit=preiszeit(p.get("bookmakerChangedAt"), abruf),
+                          oddspapizeit=preiszeit(p.get("changedAt"), abruf))
+    return preis, quelle, grund if preis is None else ""
 
 
 def quoten(treffer, h):
@@ -318,6 +334,10 @@ def quoten(treffer, h):
                          if zeitgleich else "Kein Anstoß innerhalb von 15 Minuten")
                 print(f"Keine Zuordnung | {paar} | {grund}")
                 continue
+            if not f.get("fixtureId"):
+                print(f"Keine Zuordnung | {paar} | Spiel-ID fehlt")
+                continue
+            spiel["fixtureId"] = f["fixtureId"]
             zugeordnet += 1
             if sum(aufrufe.values()) >= limit:
                 print(f"Quotenlimit | {paar} | Kein weiterer Abruf")
@@ -326,12 +346,18 @@ def quoten(treffer, h):
             schritt = "Quoten"
             try:
                 daten = abruf("odds", fixtureId=f["fixtureId"], bookmakers=BOOKMAKER)
+                zeit = datetime.now(timezone.utc)
+                if str(daten.get("fixtureId", f["fixtureId"])) != str(f["fixtureId"]) or zeit >= spiel["anstoss"]:
+                    print(f"Keine Quote | {paar} | Spiel-ID oder Anstoß prüfen")
+                    continue
                 anbieter = daten["bookmakerOdds"].get(BOOKMAKER)
                 if not anbieter:
                     print(f"Keine Quote | {paar} | {BOOKMAKER} fehlt")
                     continue
                 for linie, feld in ((1.5, "quote"), (2.5, "quote25")):
-                    spiel[feld], grund = lies_quote(anbieter["markets"], ids[linie])
+                    spiel[feld], quelle, grund = lies_quote(anbieter["markets"], ids[linie], zeit)
+                    if quelle:
+                        spiel[feld + "_quelle"] = dict(quelle, fixtureId=f["fixtureId"], linie=linie)
                     if grund:
                         print(f"Keine Quote | {paar} | Über {str(linie).replace('.', ',')} | {grund}")
             except urllib.error.HTTPError as err:
@@ -394,10 +420,21 @@ def merken(h, treffer):
             "liga": s["liga"], "heim": s["heim"], "gast": s["gast"], "anstoss": s["anstoss"].isoformat(),
             "summe": round(s["summe"], 2), "h2h": round(s["h2h"]["schnitt"], 2),
             "kandidat25": s["kandidat25"], "statistik": statistik, "ergebnis": None}
+        eintrag["fixtureId"] = s.get("fixtureId", alt.get("fixtureId"))
+        tipps = eintrag["erste_tipps"] = alt.get("erste_tipps", {}).copy()
         for feld in ("quote", "quote25"):
             frisch = s[feld] is not None
             eintrag[feld] = s[feld] if frisch else alt.get(feld)
-            eintrag[feld + "_stand"] = stand if frisch else alt.get(feld + "_stand")
+            quelle = s.get(feld + "_quelle") if frisch else alt.get(feld + "_quelle")
+            eintrag[feld + "_quelle"] = quelle
+            eintrag[feld + "_stand"] = ((quelle or {}).get("abruf", stand) if frisch
+                                        else alt.get(feld + "_stand"))
+            # Nur der erste beobachtete Tipp zählt, auch wenn damals der Preis fehlte.
+            if feld not in tipps and (feld == "quote" or s["kandidat25"]):
+                bestand = bool(alt) and (feld == "quote" or alt.get("kandidat25"))
+                tipps[feld] = (dict(zeit=None, preis=alt.get(feld), quelle=None, altbestand=True)
+                               if bestand else dict(zeit=stand, preis=s[feld], quelle=quelle if frisch else None,
+                                                    anstoss=eintrag["anstoss"], fixtureId=s.get("fixtureId")))
         h["spiele"][str(s["id"])] = eintrag
 
 

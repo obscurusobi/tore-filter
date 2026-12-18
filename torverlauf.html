@@ -51,6 +51,16 @@
 <p class="leise">Für frühere Spiele zählt die Form vor Anpfiff. Die nächste Zeile verwendet dagegen ein Ereignis aus dem Spiel selbst.</p>
 <div id="tv-imspiel"></div>
 </div>
+<details id="tv-heimtest"><summary><span class="teams">Heim-Außenseiter mit kleinem Formabstand<small id="tv-heimbilanz"></small></span><b></b></summary>
+<p>Der Außenseiter spielt zu Hause und holte vor Anpfiff im Schnitt 0,40 bis unter 0,70 Punkte weniger pro Spiel als der Gast. Die Regel wird unabhängig vom ursprünglichen Filter geprüft.</p>
+<label>Was soll verglichen werden?<select id="tv-ziel">
+<option value="zwei">Mindestens einmal zwei Tore vorn</option>
+<option value="sieg">Sieg nach 90 Minuten</option>
+<option value="extra">Zwei Tore vorn, aber kein Sieg</option>
+<option value="beides">Sieg oder zwei Tore vorn</option></select></label>
+<div id="tv-heimdaten" aria-live="polite"></div>
+<p class="leise">Die Balken zeigen Anteile von 0 bis 100 %. Unter 30 Spielen sind Ergebnisse besonders unsicher. Die Regel wurde aus denselben historischen Daten abgeleitet. Sie ist noch nicht an unabhängigen neuen Spielen bestätigt. Eine Führung belegt keine Auszahlung.</p>
+</details>
 <details id="tv-stabil"><summary><span class="teams">Vergleich über die Spielzeiten<small>Heimvorteil, Abwehr, Formabstand und Halbzeiten</small></span><b></b></summary>
 <label>Untersuchtes Merkmal<select id="tv-merkmal">
 <option value="ort">Spielort des Außenseiters</option>
@@ -83,6 +93,7 @@
 <option value="vorne">Außenseiter führt irgendwann</option><option value="frueh">Außenseiter trifft früh</option>
 <option value="zwei">Zwei Tore vorn</option><option value="zusatz">Zwei Tore vorn, kein Sieg</option>
 <option value="heim">Außenseiter zu Hause</option><option value="gast">Außenseiter auswärts</option>
+<option value="heimfilter">Heim · kleiner Formabstand</option>
 <option value="filter">Ursprünglicher Filter</option></select></div>
 <p class="leise" id="tv-treffer"></p>
 <div id="tv-spiele" class="tv-liste" tabindex="0" aria-label="Spiele mit Torfolge"></div>
@@ -204,6 +215,23 @@ function stabilitaet(){
     (art==='ort'?'':' am gleichen Spielort (Heim oder Auswärts)')+(art==='form'?'':' mit ähnlichem Formabstand')+
     '. Beide Seiten müssen vertreten sein. Die kleinere Fallzahl bestimmt das Gewicht. Das belegt keine Ursache.';
 }
+function heimvergleich(){
+  const ziel={zwei,sieg:x=>x.sieg,extra,beides:x=>x.sieg||x.zwei}[el('ziel').value];
+  const box=el('heimdaten');box.replaceChildren();
+  const kandidaten=auswahl.filter(x=>x.heimfilter);
+  el('heimbilanz').textContent=kandidaten.length+' Spiele · '+anzahl(kandidaten,extra)+' mit zwei Toren Vorsprung ohne Sieg';
+  const jahre=[...new Set(auswahl.map(x=>x.saison))].sort();
+  if(jahre.length>1)jahre.unshift('');
+  for(const j of jahre){
+    const spiele=auswahl.filter(x=>!j||x.saison===j);
+    const block=text(box,'div',null,'tv-block');
+    text(block,'strong',j?j+'/'+String(+j+1).slice(-2):'Gesamtauswahl');
+    const row=text(block,'div',null,'tv-paar');
+    balken(row,spiele.filter(x=>x.heimfilter),'Heim · kleiner Abstand',ziel);
+    balken(row,spiele.filter(x=>x.heim&&!x.heimfilter),'Heim · größerer Abstand',ziel);
+    kennzahl(block,'Auswärts · kleiner Abstand',...liste(spiele.filter(x=>!x.heim&&abstand(x)===0),ziel));
+  }
+}
 function ligaVergleich(){
   const block=el('ligen');block.replaceChildren();
   for(const [id,name] of Object.entries(daten.ligen)){
@@ -290,6 +318,7 @@ function vorschau(){
     text(block,'small','Punkte pro Spiel '+x.form.map(v=>v.toFixed(2).replace('.',',')).join(' / '));
     text(block,'small','Außenseiter trifft bis Minute '+frueh.value+' · '+ausgabe(x.frueh[index()]));
     text(block,'small','Favorit zuerst hinten · '+ausgabe(x.hinten));
+    if(x.heimfilter)text(block,'small','Heim · kleiner Formabstand · Testregel erfüllt','tv-rating');
     text(block,'small','Ursprünglicher Filter · '+(x.gruppe===1?'erfüllt':x.gruppe===0?'nicht erfüllt':'zu wenig Daten'));
   }
 }
@@ -316,9 +345,10 @@ function zeige(){
        x=>2*x.hinten[0]>=x.hinten[1],'In mindestens 50 %','Seltener');
   const aktuell=el('imspiel');aktuell.replaceChildren();
   paar(aktuell,'Tor des Außenseiters bis Minute '+frueh.value+' im untersuchten Spiel',mitZeit,trifft,'Mit frühem Tor','Ohne frühes Tor');
-  stabilitaet();ligaVergleich();mannschaften();spielListe();vorschau();
+  heimvergleich();stabilitaet();ligaVergleich();mannschaften();spielListe();vorschau();
 }
 for(const feld of [liga,saison,frueh])feld.onchange=zeige;
+el('ziel').onchange=heimvergleich;
 el('merkmal').onchange=stabilitaet;
 el('rolle').onchange=mannschaften;
 el('suche').oninput=spielListe;
