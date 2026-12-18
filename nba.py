@@ -54,17 +54,10 @@ def statistik(jetzt):
         raise ValueError("Keine Spielerdaten")
     zusatz = 0
     try:
-        index = json.loads(
-            abruf(
-                "https://api.github.com/repos/xtheredshirtx/fanduel-player-data/contents/NBA/csv"
-            )
-        )
-        link = max(
-            x["download_url"]
-            for x in index
-            if x["name"].startswith(f"NBA_players_game_log_{jahr - 1}-{jahr % 100:02}_")
-            and x["name"].endswith(".csv")
-        )
+        basis = "https://raw.githubusercontent.com/xtheredshirtx/fanduel-player-data/main/NBA/"
+        text = abruf(basis + "README.md")
+        datei = max(re.findall(rf"NBA_players_game_log_{jahr-1}-{jahr%100:02}_as_of_[0-9-]+[.]csv", text))
+        link = basis + "csv/" + datei
         for r in csv.DictReader(abruf(link).splitlines()):
             key = r["ID"], r["Date"]
             if key not in daten and float(r["Minutes"]) > 0:
@@ -171,7 +164,7 @@ def analysieren(event, spieler, jetzt):
 
 
 def aktualisieren(h, jetzt):
-    fenster = 8 if not h and jetzt.hour < 8 else 24
+    fenster = 8 if jetzt.hour < 8 else 24
     daten, zusatz = statistik(jetzt)
     spieler = gruppen(daten)
     tipps = h.setdefault("tipps", [])

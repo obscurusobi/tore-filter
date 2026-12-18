@@ -1,4 +1,4 @@
-﻿<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Torefilter · NBA</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:20px;background:#090c14;color:#e8e9e9;font:14px/1.55 system-ui;color-scheme:dark}header,nav,.row,.tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}a,b,h1 span,summary{color:#9fe4e9}h1{font-size:26px;margin:0}h2{font-size:18px;margin:6px 0}p,small,footer{color:#b0b7c8}button,input,select{background:#121927;border:1px solid #30394b;color:inherit;padding:10px;border-radius:8px;font:inherit;min-width:0}button,summary{cursor:pointer}button[aria-pressed=true]{background:#9fe4e9;color:#090c14;font-weight:700}nav{justify-content:flex-start;border-block:1px solid #273143;padding:14px 0}input{flex:1;min-width:150px}.tools{margin:14px 0}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start}article{padding:16px;border:1px solid #283142;border-radius:12px;background:linear-gradient(145deg,#141e2c,#0d111c)}.zahl{font:bold 20px monospace;color:#9fe4e9}.reihe{display:flex;gap:4px;margin:12px 0}.reihe i{width:9px;height:9px;border-radius:50%;background:#ff948b}.reihe .ja{background:#9fe4e9}summary{margin-top:12px}details .row{padding:5px 0;border-bottom:1px solid #252e40}footer{margin-top:30px;font-size:13px}#mehr{margin:16px auto}small{font-size:12px}#info{color:#9fe4e9}
@@ -21,6 +21,13 @@ const spieler=Object.values(d.spieler||{}), tipps=d.tipps||[], quote=t=>Math.max
 let tab=0,limit=24
 el('stand').textContent=d.lauf?datum(d.lauf)+' Uhr Berlin · Statistik bis '+d.stand+' · '+spieler.length+' Spieler · '+d.rest+' Credits übrig. '+(d.zusatz===null?'Zweitquelle fehlt. ':'')+d.meldung:'Erster NBA-Abruf steht aus.'
 function zeile(a,b){return '<div class="row"><span>'+a+'</span><b>'+b+'</b></div>'}
+function form(t){
+ const p=d.spieler[t.id]
+ if(!p)return ''
+ const r=p.tage.filter(x=>x[0]<t.zeit.slice(0,10)).slice(0,10)
+ if(!r.length)return ''
+ return '<details><summary>Letzte Einsätze · Punkte / Rebounds / Assists</summary>'+r.map(x=>zeile(esc(x[0]+' · '+x[2]),x.slice(3,6).join(' / '))).join('')+'</details>'
+}
 function karte(t){
  if(tab===3){
  const r=t.tage
@@ -32,7 +39,7 @@ function karte(t){
  '<div class="reihe">'+s.map(x=>'<i class="'+(x?'ja':'')+'"></i>').join('')+'</div>'+
  '<div class="row">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<span>'+sum(a)+'/'+a.length+' Treffer</span>'}).join('')+'</div>'+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'<p>'+(t.alt?'Letzter Einsatz über 10 Tage her':s.length<20?'Weniger als 20 Einsätze':(t.abstand>0?'+':'')+zahl(t.abstand)+' Prozentpunkte Abstand')+'</p>')+
- '<details><summary>Quotenvergleich · '+Object.keys(t.kurse).length+' Anbieter</summary><small>Abruf '+datum(t.stand)+' Uhr</small>'+Object.entries(t.kurse).sort((a,b)=>b[1]-a[1]).map(([b,q])=>zeile(esc(b),zahl(q,2))).join('')+'</details></article>'
+ '<details><summary>Quotenvergleich · '+Object.keys(t.kurse).length+' Anbieter</summary><small>Abruf '+datum(t.stand)+' Uhr</small>'+Object.entries(t.kurse).sort((a,b)=>b[1]-a[1]).map(([b,q])=>zeile(esc(b),zahl(q,2))).join('')+'</details>'+(tab===4?'':form(t))+'</article>'
 }
 function anzeigen(){
  const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
