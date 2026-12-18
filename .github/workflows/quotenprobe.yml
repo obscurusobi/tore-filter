@@ -1,0 +1,24 @@
+name: Historische Quoten prüfen
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: tore-filter-suche
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python -m unittest discover -s tests -p test_quotenprobe.py
+      - run: python quotenprobe.py
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quotenprobe
+          path: probe.json
+          retention-days: 7
