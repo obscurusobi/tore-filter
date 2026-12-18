@@ -109,3 +109,22 @@ class TestNBA(unittest.TestCase):
             self.assertTrue(nba.faellig(h, termin + timedelta(minutes=34)))
             nba.planen(h, spiele, tag + timedelta(days=1))
             self.assertFalse(nba.faellig(h, termin + timedelta(hours=1)))
+
+    def test_einsatz(self):
+        meldung = dict(athlete=dict(displayName="Nikola Jokic"), status="Out", date="2026-12-17")
+        daten = dict(timestamp=self.jetzt.isoformat(), injuries=[dict(displayName="Denver Nuggets", injuries=[meldung])])
+        h = dict(spieler=self.p, tipps=list(nba.analysieren(self.s, self.p, self.jetzt)))
+        with patch.object(nba, "abruf", return_value=nba.json.dumps(daten)):
+            nba.pruefe_einsaetze(h, self.jetzt)
+        self.assertEqual(h["einsatz"]["status"]["1"][0], "aus")
+        self.assertFalse(any(t["auffaellig"] for t in h["tipps"]))
+        meldung["status"] = "Day-To-Day"
+        self.assertEqual(nba.einsatzbericht(daten,self.p,self.jetzt)["status"]["1"][0], "fraglich")
+        self.p["1"]["team"] = "ATL"
+        self.assertEqual(nba.einsatzbericht(daten,self.p,self.jetzt)["status"]["1"][0], "unklar")
+        with self.assertRaises(ValueError):
+            nba.einsatzbericht(daten,self.p,self.jetzt+timedelta(hours=5))
+        with patch.object(nba,"abruf",side_effect=TimeoutError):
+            nba.pruefe_einsaetze(h,self.jetzt)
+        self.assertFalse(h["einsatz"])
+        self.assertFalse(any(t["auffaellig"] for t in h["tipps"]))

@@ -174,6 +174,58 @@ def api(h, pfad="", **params):
         return json.load(r)
 
 
+VERLETZUNGEN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries"
+
+
+def einsatzbericht(daten, spieler, jetzt):
+    stand = datetime.fromisoformat(daten["timestamp"])
+    if not -timedelta(minutes=10) <= jetzt - stand <= timedelta(hours=4):
+        raise ValueError("Veralteter Bericht")
+    meldungen = {}
+    teams = set()
+    for team in daten["injuries"]:
+        kuerzel = TEAMS[team["displayName"].split()[-1]]
+        teams.add(kuerzel)
+        for eintrag in team["injuries"]:
+            name = norm(eintrag["athlete"]["displayName"])
+            status = eintrag["status"].lower()
+            art = ((eintrag.get("details") or {}).get("fantasyStatus") or {}).get("abbreviation")
+            if status == "out" and art not in ("GTD", "DTD"):
+                code = "aus"
+            elif status in ("day-to-day", "questionable", "doubtful", "probable") or art == "GTD":
+                code = "fraglich"
+            else:
+                code = "unklar"
+            meldungen.setdefault(name, []).append((kuerzel, code, eintrag["date"][:10]))
+    if not teams or not meldungen:
+        raise ValueError("Leerer Bericht")
+    status = {}
+    for pid, person in spieler.items():
+        name = norm(person["name"])
+        team = person["team"]
+        treffer = [m for m in meldungen.get(name, []) if m[0] == team]
+        if len(treffer) == 1:
+            status[pid] = list(treffer[0][1:])
+        elif name in meldungen or team not in teams:
+            status[pid] = ["unklar", ""]
+    return dict(stand=stand.isoformat(), status=status, teams=len(teams))
+
+
+def pruefe_einsaetze(h, jetzt):
+    try:
+        bericht = einsatzbericht(json.loads(abruf(VERLETZUNGEN)), h["spieler"], jetzt)
+        print("ESPN-Teams", bericht["teams"], "Spieler mit Hinweis", len(bericht["status"]))
+    except Exception as e:
+        print("::warning::Einsatzprüfung nicht verfügbar", type(e).__name__)
+        bericht = {}
+    h["einsatz"] = bericht
+    for t in h["tipps"]:
+        if datetime.fromisoformat(t["zeit"]) <= jetzt:
+            continue
+        t.setdefault("statistisch", t["auffaellig"])
+        t["auffaellig"] = bool(bericht) and t["statistisch"] and t["id"] not in bericht["status"]
+
+
 def spieltag(zeit):
     # Mittag UTC trennt den US-Abend von den Spielen des nächsten Tages.
     return (zeit.astimezone(timezone.utc) - timedelta(hours=12)).date()
@@ -299,6 +351,9 @@ def bauen(nur_nba, nur_design=False):
             h = json.loads(DATEI.read_text(encoding="utf8"))
             h["meldung"] = "Aktualisierung fehlgeschlagen. Letzter verfügbarer Stand."
             print("::warning::NBA-Daten", type(e).__name__)
+    if (nur_nba and not nur_design) or "--einsatz" in sys.argv:
+        pruefe_einsaetze(h, datetime.now(timezone.utc))
+        DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     inhalt = Path("nba.html").read_text(encoding="utf-8-sig")
     inhalt = inhalt.replace("/* FUSSBALL_STIL */", STIL)
     (ziel / "nba.html").write_text(
@@ -317,5 +372,5 @@ if __name__ == "__main__":
             tag = spieltag(datetime.fromisoformat(h["lauf"])) + timedelta(days=1)
             planen(h, api(h), max(tag, spieltag(datetime.now(timezone.utc))))
             DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
-        design = "--design" in sys.argv or "--plan" in sys.argv
+        design = any(x in sys.argv for x in ("--design", "--plan", "--einsatz"))
         bauen("--nba" in sys.argv or design, design)

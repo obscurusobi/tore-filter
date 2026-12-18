@@ -49,7 +49,7 @@ footer details{border:none;margin-bottom:12px}
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
 <p id="stand" class="leise"></p>
-<p class="leise" style="margin-top:7px">Eine Quote bestätigt keinen Einsatz. <a href="https://www.nba.com/players/injury-report" target="_blank" rel="noopener">Offizieller NBA-Verletzungsbericht ↗</a></p>
+<p class="leise" style="margin-top:7px"><span id="bericht"></span> · <a href="https://www.espn.com/nba/injuries">ESPN</a> · <a href="https://www.nba.com/players/injury-report" target="_blank" rel="noopener">Offizieller NBA-Verletzungsbericht ↗</a></p>
 <div class="filter"><input type="search" id="suche" placeholder="Spieler oder Team suchen" aria-label="Spieler oder Team"><select id="richtung" aria-label="Punkterichtung"><option>Alle Richtungen</option><option>Über</option><option>Unter</option></select></div>
 <p class="leise" id="info"></p><aside id="pause" hidden role="status">
  <h2>Für kommende Spiele liegen noch keine Angebote vor.</h2>
@@ -58,7 +58,7 @@ footer details{border:none;margin-bottom:12px}
 </aside>
 <div class="spiele" id="karten"></div><button hidden id="mehr">Weitere anzeigen</button>
 <footer><details open><summary>Wie wird ausgewählt?</summary>
-<p>Auffällig ab 7 Treffern in 10 Einsätzen und mindestens 10 Prozentpunkten Abstand zwischen dem Anteil aus 20 Einsätzen und 1 geteilt durch die beste erfasste Quote. Letzter Einsatz höchstens 10 Tage vor Abruf. Die Balkenpunkte zeigen Treffer in Türkis und Fehlschläge in Rot, neueste links. Vergangene Häufigkeiten sind keine Prognose. Verletzungen werden nicht geprüft.</p>
+<p>Auffällig ab 7 Treffern in 10 Einsätzen und mindestens 10 Prozentpunkten Abstand zwischen dem Anteil aus 20 Einsätzen und 1 geteilt durch die beste erfasste Quote. Letzter Einsatz höchstens 10 Tage vor Abruf. Die Balkenpunkte zeigen Treffer in Türkis und Fehlschläge in Rot, neueste links. Vergangene Häufigkeiten sind keine Prognose. Spieler mit ESPN-Meldung oder unklarer Zuordnung erscheinen nur unter Punkte, Double-Double und Spieler. Fehlt der Bericht, werden keine neuen Auffälligkeiten ausgewiesen. Keine Meldung ist keine Einsatzbestätigung.</p>
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Ergebnisse erscheinen nach der nächsten Datenlieferung. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
 Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Vergleichsquoten von <a href="https://the-odds-api.com/">The Odds API</a>, keine bestätigten Winamax-DE-Quoten. Bis zu acht Spiele pro UTC-Tag, einmaliger Abruf je Spiel.</footer></main>
 <script>
@@ -66,9 +66,21 @@ const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Pun
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const zahl=(x,n=1)=>x.toFixed(n).replace('.',','), datum=x=>new Date(x).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
 const sum=a=>a.reduce((s,x)=>s+x,0), dd=r=>r.slice(3).filter(x=>x>=10).length>=2
-const spieler=Object.values(d.spieler||{}), tipps=d.tipps||[], quote=t=>Math.max(...Object.values(t.kurse))
+const spieler=Object.entries(d.spieler||{}).map(([id,p])=>({...p,id})), tipps=d.tipps||[], quote=t=>Math.max(...Object.values(t.kurse))
 let tab=0,limit=24
 el('stand').textContent=d.lauf?datum(d.lauf)+' Uhr Berlin · Statistik bis '+d.stand+' · '+spieler.length+' Spieler · '+d.rest+' Credits übrig. '+(d.zusatz===null?'Zweitquelle fehlt. ':'')+d.meldung:'Erster NBA-Abruf steht aus.'
+const bericht=d.einsatz||{}
+function veraltet(){return !bericht.stand||Date.now()-Date.parse(bericht.stand)>4*3600000}
+function berichtText(){
+ el('bericht').textContent=bericht.stand?'Einsatzprüfung vom '+datum(bericht.stand)+' Uhr (Berlin)'+(veraltet()?' · veraltet':'')+' · '+bericht.teams+' Teams':'Einsatzprüfung nicht verfügbar'
+}
+berichtText()
+function einsatz(id){
+ if(!bericht.stand)return '<small>Keine Einsatzdaten verfügbar</small>'
+ const [code,tag]=bericht.status[id]||[]
+ const text={aus:'Als Ausfall gemeldet',fraglich:'Einsatz fraglich',unklar:'Zuordnung oder Status unklar'}[code]||'Keine Meldung gefunden · Einsatz unbestätigt'
+ return '<div class="leise" style="margin:6px 0;color:'+(code==='aus'?'#ef9c9c':code?'#f6ce86':'var(--muted-foreground)')+'">'+text+(tag?' · '+esc(tag):'')+'</div>'
+}
 function zeile(a,b){return '<div class="row"><span>'+a+'</span><b>'+b+'</b></div>'}
 function form(t){
  const p=d.spieler[t.id]
@@ -80,13 +92,13 @@ function form(t){
 function karte(t){
  if(tab===3){
  const r=t.tage
- return '<article><small>'+esc(t.team)+' · Letzter Einsatz '+esc(r[0][0])+'</small><h2>'+esc(t.name)+'</h2>'+[5,10,20].filter(n=>n<=r.length||n===5).map(n=>{const a=r.slice(0,n);return zeile(a.length+' Einsätze','Ø '+zahl(sum(a.map(x=>x[3]))/a.length)+' Pkt. · '+a.filter(dd).length+' DD')}).join('')+'<details><summary>Spiele · Punkte / Rebounds / Assists</summary>'+r.map(x=>zeile(esc(x[0]+' · '+x[2]),x.slice(3,6).join(' / '))).join('')+'</details></article>'
+ return '<article><small>'+esc(t.team)+' · Letzter Einsatz '+esc(r[0][0])+'</small><h2>'+esc(t.name)+'</h2>'+einsatz(t.id)+[5,10,20].filter(n=>n<=r.length||n===5).map(n=>{const a=r.slice(0,n);return zeile(a.length+' Einsätze','Ø '+zahl(sum(a.map(x=>x[3]))/a.length)+' Pkt. · '+a.filter(dd).length+' DD')}).join('')+'<details><summary>Spiele · Punkte / Rebounds / Assists</summary>'+r.map(x=>zeile(esc(x[0]+' · '+x[2]),x.slice(3,6).join(' / '))).join('')+'</details></article>'
  }
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=t.wert!==undefined
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
  const markt=ddMarkt?'Double-Double · Ja':t.markt+' '+zahl(t.linie)+' Punkte'
  return '<article><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2>'+markt+'</div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
- '<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
+ (tab===4?'':einsatz(t.id))+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  '<div class="punkte" aria-label="Trefferfolge, neueste links">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>'+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'<p>'+(t.alt?'Letzter Einsatz über 10 Tage her':s.length<20?'Weniger als 20 Einsätze':(t.abstand>0?'+':'')+zahl(t.abstand)+' Prozentpunkte Abstand')+'</p>')+
  '<details><summary>Quotenvergleich · '+Object.keys(t.kurse).length+' Anbieter</summary><small>Abruf '+datum(t.stand)+' Uhr</small>'+Object.entries(t.kurse).sort((a,b)=>b[1]-a[1]).map(([b,q])=>zeile(esc(b),zahl(q,2))).join('')+'</details>'+(tab===4?'':form(t))+'</article>'
@@ -110,11 +122,12 @@ function anzeigen(){
  a=a.filter(t=>t.auffaellig&&Date.parse(t.zeit)<=Date.now()).sort((x,y)=>y.zeit.localeCompare(x.zeit))
  const f=a.filter(t=>t.wert!==undefined),k=f.filter(t=>t.markt==='DD'?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie).length
  text='Auffällige Auswahlen · '+k+' von '+f.length+' getroffen '+(f.length?'('+zahl(k*100/f.length)+' %)':'')+' · '+(a.length-f.length)+' offen'
- }else a=a.filter(t=>Date.parse(t.zeit)>Date.now()&&(tab===0?t.auffaellig:tab===2?t.markt==='DD':t.markt!=='DD'&&(!el('richtung').selectedIndex||t.markt===el('richtung').value))).sort((x,y)=>y.abstand-x.abstand)
+ }else a=a.filter(t=>Date.parse(t.zeit)>Date.now()&&(tab===0?t.auffaellig&&!veraltet():tab===2?t.markt==='DD':t.markt!=='DD'&&(!el('richtung').selectedIndex||t.markt===el('richtung').value))).sort((x,y)=>y.abstand-x.abstand)
  const pause=tab<3&&!tipps.some(t=>Date.parse(t.zeit)>Date.now())
  el('pause').hidden=!pause
  el('info').hidden=pause
  if(pause)el('termin').textContent=naechsterLauf(Date.now())
+ if(tab===0&&veraltet())text='Keine aktuelle Einsatzprüfung. Alle Angebote findest du unter Punkte und Double-Double.'
  if(!a.length&&!text&&q)text='Keine Treffer für diese Suche.'
  el('info').textContent=text||(a.length?a.length+(tab===3?' Spieler':' Auswahlen · sortiert nach Abstand'):tab===0?'Keine passenden Auffälligkeiten. Alle verfügbaren Linien unter Punkte und Double-Double.':'Keine passenden Einträge.')
  el('karten').innerHTML=a.slice(0,limit).map(karte).join('')
@@ -129,8 +142,10 @@ el('suche').oninput=el('richtung').onchange=()=>{limit=24;anzeigen()}
 el('mehr').onclick=()=>{limit+=24;anzeigen()}
 anzeigen()
 setInterval(()=>{
+ berichtText()
  if(tab>=3)return
  if(!el('pause').hidden)el('termin').textContent=naechsterLauf(Date.now())
+ else if(tab===0&&veraltet()&&el('karten').children.length)anzeigen()
  else if(!tipps.some(t=>Date.parse(t.zeit)>Date.now()))anzeigen()
 },30000)
 </script></body></html>
