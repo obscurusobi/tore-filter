@@ -255,6 +255,10 @@ def bauen(nur_nba, nur_design=False):
         html = (html[:start] + html[diagramm:ende]
                 + '<h2 class="analysen">Weitere Analysen</h2>'
                 + html[start:diagramm] + html[ende:])
+    # Auch gespeicherte Seiten erhalten dieselbe Anordnung wie ein neuer Lauf.
+    ansicht = Path("auswertung.js").read_text(encoding="utf-8-sig")
+    html = re.sub(r'<script id="auswertungsansicht">.*?</script>', '', html, flags=re.S)
+    html = html.replace("</body>", f'<script id="auswertungsansicht">{ansicht}</script></body>', 1)
     index.write_text(html, encoding="utf8")
     h = json.loads(DATEI.read_text(encoding="utf8")) if DATEI.exists() else {}
     if nur_nba and not nur_design:
