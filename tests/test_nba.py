@@ -124,7 +124,7 @@ class TestNBA(unittest.TestCase):
         self.assertEqual(nba.einsatzbericht(daten,self.p,self.jetzt)["status"]["1"][0], "unklar")
         with self.assertRaises(ValueError):
             nba.einsatzbericht(daten,self.p,self.jetzt+timedelta(hours=5))
-        with patch.object(nba,"abruf",side_effect=TimeoutError):
+        with patch.object(nba,"abruf",side_effect=TimeoutError), patch("builtins.print"):
             nba.pruefe_einsaetze(h,self.jetzt)
         self.assertFalse(h["einsatz"])
         self.assertFalse(any(t["auffaellig"] for t in h["tipps"]))
