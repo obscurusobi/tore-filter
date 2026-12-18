@@ -243,6 +243,18 @@ def bauen(nur_nba, nur_design=False):
             '</h1><a style="color:var(--chart-1);font-weight:bold;display:inline-block;padding:10px 0" href="nba.html">Basketball · NBA →</a>',
             1,
         )
+    # Auch bei reinen Designläufen die vorhandenen Fußballspiele behalten.
+    stil = Path("uebersicht.css").read_text(encoding="utf-8-sig")
+    html = re.sub(r'<style id="uebersicht">.*?</style>', '', html, flags=re.S)
+    html = html.replace("</head>", f'<style id="uebersicht">{stil}</style></head>', 1)
+    if nur_design and 'class="analysen"' not in html:
+        # Der ältere Seitenstand enthält die Zusatzanalysen vor dem Diagramm.
+        start = html.index('id="t-auswertung">') + len('id="t-auswertung">')
+        diagramm = html.index('<div class="meta">Letzte 8 Wochen', start)
+        ende = html.index('</div><footer>', diagramm)
+        html = (html[:start] + html[diagramm:ende]
+                + '<h2 class="analysen">Weitere Analysen</h2>'
+                + html[start:diagramm] + html[ende:])
     index.write_text(html, encoding="utf8")
     h = json.loads(DATEI.read_text(encoding="utf8")) if DATEI.exists() else {}
     if nur_nba and not nur_design:

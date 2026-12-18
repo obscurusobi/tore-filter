@@ -1,0 +1,59 @@
+﻿/* Fußballübersicht */
+header{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+header h1{margin:0}
+header a{grid-column:3;grid-row:1;justify-self:end;text-decoration:none;font-size:12px}
+header a:hover{text-decoration:underline}
+header nav.switch{grid-column:2;grid-row:1;width:min(48vw,480px)}
+.filter{gap:8px;margin:16px 0 8px}
+.filter input,.filter select{flex:1 1 0;border-radius:9px;font-size:13px}
+.filter input::placeholder{color:#a1acbc}
+#t-aktuell>.leise{font-size:12px;color:#aab5c5}
+#day-pills{margin-top:12px;gap:6px}
+#day-pills span{font-weight:bold;padding-left:7px;border-left:1px solid #ffffff29;margin-left:7px}
+#t-aktuell section{margin-top:20px}
+#t-aktuell .day-head,#t-ergebnisse h3,#t-kombis h3,.analysen{
+ background:linear-gradient(95deg,#9fe4e913,#9fe4e903);border-radius:8px;
+ padding:9px 12px;color:var(--tone);font-size:14px;margin-bottom:0}
+#t-aktuell .day-head:after{display:none}
+#t-aktuell .day-title{font-size:14px}
+#t-aktuell .day-badge{margin-left:auto;font-size:12px}
+.spiele article+article,.res+.res,#t-kombis>details+details{border-top:1px solid #ffffff14}
+.spiele summary{padding:14px 5px;gap:12px}
+.spiele .teams,.res .info b{font-size:15px;font-weight:600;line-height:1.4;letter-spacing:-.45px}
+.spiele .teams small,.res .leise,.quote small{font-size:12px;color:#abb8ca}
+.spiele .teams .zahlen{color:var(--other);margin:5px 0 0}
+.spiele .quote{font-size:16px;min-width:66px}
+.spiele .quote small{margin-bottom:3px}
+.spiele details[open]{background:#9fe4e905}
+.spiele details[open]>summary{box-shadow:inset 0 -1px #9fe4e92b}
+.werte>div{background:#a5c9ed09;border:1px solid #a5c9ed14;border-radius:9px;padding:12px}
+.werte span{margin-bottom:5px}
+.res{gap:12px;padding:14px 5px}
+.erg{font-weight:bold;font-variant-numeric:tabular-nums}
+.analysen{margin:22px 0 0}
+#t-auswertung>details>summary{gap:12px;flex-wrap:wrap}
+#t-auswertung>details>summary b{white-space:normal}
+@media(min-width:1040px){
+ .spiele article:nth-child(2){border-top:0}
+ .spiele{column-gap:30px}
+ #t-kombis,#t-ergebnisse{max-width:1080px;margin-inline:auto}
+ .filter{max-width:780px}
+}
+@media(max-width:820px){
+ header{grid-template-columns:1fr auto;padding-bottom:0;border:0;gap:10px}
+ header a{grid-column:2;padding:5px 0!important}
+ header nav.switch{grid-column:1/-1;grid-row:2;width:100%}
+}
+@media(max-width:600px){
+ .filter input,.filter select{font-size:12px;padding:10px 7px}
+ .filter select{flex:.84}
+ #day-pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:5px}
+ #day-pills button{padding:5px 1px;border-radius:10px;font-size:11px;letter-spacing:-.6px}
+ #day-pills button span{display:block;border:0;padding:0;margin:2px 0 0;font-size:13px}
+ .spiele .teams,.res .info b{font-size:14px}
+ .werte{gap:5px}
+ .werte>div{padding:9px 6px;font-size:15px}
+ .werte span{font-size:11px}
+ #t-aktuell section{margin-top:15px}
+}
+@media(max-width:365px){#day-pills{gap:3px}#day-pills button{font-size:10px}}
