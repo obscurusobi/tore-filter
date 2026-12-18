@@ -1,0 +1,66 @@
+from unittest import TestCase
+
+import wettkonto as w
+
+
+def spiel():
+    return dict(heim="Heim", gast="Gast", anstoss="2026-12-10T12:00:00Z",
+                ergebnis=[1, 1], quote=1.5, quote25=2, kandidat25=False)
+
+
+class Konto(TestCase):
+    def test_altbestand_und_auswahl(self):
+        s = spiel()
+        daten = w.konten({"spiele": {"1": s}})
+        self.assertNotIn("Über 2,5 · Altbestand", daten)
+        self.assertEqual(daten["Über 1,5 · Ersttipps"], [])
+        self.assertTrue(daten["Über 1,5 · Altbestand"][0]["sieg"])
+        s.update(kandidat25=True, heim="</script>")
+        self.assertFalse(w.konten({"spiele": {"1": s}})["Über 2,5 · Altbestand"][0]["sieg"])
+        self.assertNotIn('"</script>', w.ansicht({"spiele": {"1": s}}))
+
+    def test_erstpreis_bleibt_unveraendert(self):
+        s = spiel()
+        quelle = dict(abruf="2026-12-10T10:59:00Z", linie=2.5, anbieter="winamax.de", fixtureId="op")
+        t = dict(zeit="2026-12-10T11:00:00Z", preis=1.75, quelle=quelle, fixtureId="op", anstoss=s["anstoss"])
+        s.update(erste_tipps={"quote25": t}, fixtureId="op")
+        def eintrag():
+            return w.konten({"spiele": {"1": s}})["Über 2,5 · Ersttipps"][0]
+        self.assertEqual(eintrag()["quote"], "1.75")
+        self.assertEqual(eintrag()["status"], "abgerechnet")
+        t["preis"] = None
+        self.assertEqual(eintrag()["status"], "ohne Quote")
+        t["preis"] = 1.75
+        for feld, wert in (("anbieter", "winamax.fr"), ("fixtureId", "falsch"), ("linie", 1.5),
+                           ("abruf", s["anstoss"])):
+            t["quelle"] = dict(quelle, **{feld: wert})
+            self.assertEqual(eintrag()["status"], "unklar")
+        t.update(quelle=quelle, zeit=s["anstoss"])
+        self.assertEqual(eintrag()["status"], "unklar")
+
+    def test_status(self):
+        s = spiel()
+        for wert in (None, float("nan"), 1, -3, "Infinity"):
+            self.assertEqual(w.buchung([(s, 2)], wert, "Test")["status"], "ohne Quote")
+        s.update(ergebnis=None)
+        self.assertEqual(w.buchung([(s, 2)], 2, "Test")["status"], "offen")
+        s.update(ausgefallen=True)
+        self.assertEqual(w.buchung([(s, 2)], 2, "Test")["status"], "entfallen")
+
+    def test_kombi_zaehlt_einmal(self):
+        a,b = spiel(),spiel()
+        b.update(anstoss="2026-12-10T15:00:00Z", ergebnis=None)
+        k = dict(art="Gemischt", stand="2026-12-09T12:00:00Z", quote="3.00",
+                 tipps=[dict(id="1", grenze=3, anstoss=a["anstoss"]),
+                        dict(id="2", grenze=2, anstoss=b["anstoss"])])
+        def scheine():
+            return w.konten(dict(spiele={"1": a,"2": b}, kombis={"x": k}))["2er-Kombi · Gemischt"]
+        self.assertEqual(scheine()[0]["status"], "offen")
+        b.update(ergebnis=[3,0])
+        self.assertEqual(len(scheine()), 1)
+        self.assertFalse(scheine()[0]["sieg"])
+        self.assertEqual(scheine()[0]["zeit"], "2026-12-10T15:00:00+00:00")
+        a.update(ergebnis=[2,2])
+        self.assertTrue(scheine()[0]["sieg"])
+        k["stand"] = a["anstoss"]
+        self.assertEqual(scheine()[0]["status"], "unklar")

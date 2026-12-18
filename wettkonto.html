@@ -1,0 +1,138 @@
+<details class="statistikfach" id="wettkonto">
+<summary><span>Virtuelles Wettkonto</span><small>Kapitalverlauf und Rendite</small></summary>
+<style>
+#wettkonto{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;--wk:var(--tone,var(--chart-1))}
+#wettkonto .wk-felder,#wettkonto .wk-zahlen{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px;margin:12px 0}
+#wettkonto label,#wettkonto small{display:block;color:var(--muted-foreground);font-size:12px}
+#wettkonto input,#wettkonto select{box-sizing:border-box;min-width:0;width:100%;margin:6px 0 0;font:inherit;font-size:14px;color:var(--foreground);background:var(--card);border:1px solid var(--border);border-radius:9px;padding:10px}
+#wettkonto input[type=range]{accent-color:var(--wk);padding:0;cursor:pointer}
+#wettkonto .wk-zahlen{grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--border);padding:14px 0}
+#wettkonto strong{display:block;font-size:clamp(16px,2vw,22px);font-weight:600;margin-top:3px}
+#wettkonto .wk-zeile{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;margin:8px 0}
+#wettkonto .wk-zeile>:last-child{white-space:nowrap}
+#wettkonto .wk-plot{height:172px;position:relative;margin:14px 0 4px;cursor:crosshair}
+#wettkonto svg{width:100%;height:100%;display:block;overflow:visible}
+#wettkonto .wk-punkt{position:absolute;background:var(--wk);width:10px;height:10px;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 3px var(--background);pointer-events:none}
+#wettkonto .wk-log{max-height:300px;overflow:auto;padding-right:4px}
+#wettkonto .wk-log>div{border-top:1px solid var(--border);padding-top:8px}
+#wettkonto .wk-felder>*{min-width:0}
+#wettkonto p{line-height:1.55}
+@media(max-width:620px){#wettkonto .wk-felder,#wettkonto .wk-zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}#wettkonto label:first-child{grid-column:1/-1}}
+</style>
+<section>
+<div class="wk-felder">
+<label>Strategie und Datenbasis<select id="wk-art"></select></label>
+<label>Startkapital in €<input id="wk-start" type="number" step="0.01" min="0.01" max="1000000" inputmode="decimal"></label>
+<label>Einsatz pro Tipp in €<input id="wk-satz" type="number" step="0.01" min="0.01" max="1000000" inputmode="decimal"></label>
+</div>
+<p class="leise" id="wk-hinweis"></p>
+<p id="wk-status" class="leise" role="status"></p>
+<div id="wk-bilanz" hidden>
+<div class="wk-zahlen" id="wk-zahlen"></div>
+<div class="wk-zeile"><span>Kapitalverlauf</span><small id="wk-spanne"></small></div>
+<div class="wk-plot" id="wk-plot">
+<svg viewBox="0 0 1000 170" preserveAspectRatio="none" role="img" aria-label="Kontostand je Anstoßzeit, gestrichelte Linie beim Startkapital">
+<path id="wk-null" stroke="currentColor" opacity=".35" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"/>
+<path id="wk-linie" stroke="var(--wk)" fill="none" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+<span class="wk-punkt" id="wk-punkt"></span></div>
+<input type="range" min="0" step="1" id="wk-regler" aria-label="Buchungszeitpunkt">
+<div class="wk-zeile"><span id="wk-datum"></span><b id="wk-wert"></b></div>
+<small id="wk-info"></small>
+<p class="leise" id="wk-warnung"></p>
+<details><summary>Buchungen im Detail</summary><div id="wk-log" class="wk-log"></div></details>
+</div>
+<details><summary>Wie wird gerechnet?</summary>
+<p class="leise">Jede Strategie startet separat. Ein Treffer bringt Einsatz × Quote abzüglich Einsatz, ein Verlust kostet den Einsatz. Die Rendite (ROI) ist das Nettoergebnis geteilt durch alle abgerechneten Einsätze. Der maximale Rückgang (Drawdown) ist der größte Verlust vom bis dahin höchsten Kontostand.</p>
+<p class="leise">Die gestrichelte Linie zeigt den Startwert. Ein Schritt entspricht einem Anstoßzeitpunkt, bei Kombis dem letzten Anstoß. Gleichzeitig gestartete Tipps werden zusammen verbucht. Für Serien zählt bei Gleichstand die Reihenfolge im Archiv nach Kennung. Offene, entfallene und unklare Tipps sowie Tipps ohne gültige Quote zählen nicht. Die Simulation rechnet mit konstantem Einsatz auch bei negativem Saldo.</p>
+<p class="leise">Teamtore, Unter-Tipps und Außenseitertests haben bisher keine zugehörigen Tippquoten. Sie bleiben außerhalb der Geldbilanz. Alle Beträge sind virtuell.</p>
+</details></section>
+<script>
+(()=>{
+const daten=KONTODATEN;
+const el=id=>document.getElementById('wk-'+id),art=el('art'),start=el('start'),satz=el('satz'),regler=el('regler');
+const euro=c=>(c/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const datum=t=>new Date(t).toLocaleString('de-DE',{timeZone:'Europe/Berlin',dateStyle:'short',timeStyle:'short'});
+const text=(box,typ,s)=>{const n=document.createElement(typ);n.textContent=s;box.append(n);return n};
+const fertig=x=>x.status==='abgerechnet';
+for(const name of Object.keys(daten.gruppen))art.add(new Option(name,name));
+art.value=Object.keys(daten.gruppen).find(k=>daten.gruppen[k].some(fertig))||art.value;
+start.value=daten.start;satz.value=daten.einsatz;
+// Dezimalquoten erst nach der Multiplikation kaufmännisch auf Cent runden.
+function auszahlung(cent,quote){
+  const [a,b='']=quote.split('.'),teiler=10n**BigInt(b.length);
+  return Number((BigInt(cent)*BigInt(a+b)+teiler/2n)/teiler);
+}
+function bilanz(liste,kapital,einsatz){
+  let hoch=kapital,tief=0,plus=0,minus=0,gewinn=0,verlust=0,saldo=kapital;
+  const punkte=[{saldo,zeit:'',spiele:[]}];
+  for(const x of liste){
+    const betrag=(x.sieg?auszahlung(einsatz,x.quote):0)-einsatz;
+    saldo+=betrag;
+    plus=x.sieg?plus+1:0;minus=x.sieg?0:minus+1;
+    gewinn=Math.max(gewinn,plus);verlust=Math.max(verlust,minus);
+    if(punkte.at(-1).zeit!==x.zeit)punkte.push({zeit:x.zeit,spiele:[]});
+    const p=punkte.at(-1);p.saldo=saldo;p.spiele.push({...x,betrag});
+  }
+  for(const p of punkte){hoch=Math.max(hoch,p.saldo);tief=Math.max(tief,hoch-p.saldo)}
+  return {punkte,saldo,tief,gewinn,verlust};
+}
+function diagramm(punkte){
+  let min=punkte[0].saldo,max=min;
+  for(const p of punkte){min=Math.min(min,p.saldo);max=Math.max(max,p.saldo)}
+  const n=punkte.length-1,y=p=>max===min?85:158-146*(p.saldo-min)/(max-min);
+  el('spanne').textContent=euro(min)+' – '+euro(max);
+  el('null').setAttribute('d','M0 '+y(punkte[0])+' H1000');
+  el('linie').setAttribute('d',punkte.map((p,i)=>(i?'L':'M')+1000*i/n+' '+y(p)).join(' '));
+  function zeige(i){
+    const p=punkte[i];regler.value=i;
+    el('punkt').style.left=100*i/n+'%';el('punkt').style.top=100*y(p)/170+'%';
+    el('datum').textContent=i?datum(p.zeit):'Startkapital';
+    el('wert').textContent=euro(p.saldo);
+    el('info').textContent=i?p.spiele.map(x=>x.name+' · '+euro(x.betrag)).join(' / '):'Vor der ersten Buchung';
+    regler.setAttribute('aria-valuetext',el('datum').textContent+' · '+euro(p.saldo));
+  }
+  regler.max=n;regler.oninput=()=>zeige(+regler.value);
+  const plot=el('plot');
+  plot.onpointerdown=plot.onpointermove=e=>{
+    const r=plot.getBoundingClientRect();
+    zeige(Math.max(0,Math.min(n,Math.round(n*(e.clientX-r.left)/r.width))));
+  };
+  zeige(n);
+}
+function aktualisieren(){
+  const alle=daten.gruppen[art.value],liste=alle.filter(fertig);
+  el('hinweis').textContent=art.value.includes('Altbestand')?'Rückrechnung mit gespeicherten Quoten ohne belegten Tippzeitpunkt. Diese Spiele bleiben getrennt von den Ersttipps.':
+    art.value.includes('Kombi')?'Modellrechnung mit dem Produkt der Einzelquoten. Jeder Schein zählt einmal. Kombis können sich überschneiden.':
+    'Erste vor Anpfiff gespeicherte Auswahl mit zugehöriger Winamax-Quote. Spätere Änderungen bleiben unberücksichtigt.';
+  el('bilanz').hidden=true;
+  const kapital=Math.round(start.valueAsNumber*100),einsatz=Math.round(satz.valueAsNumber*100);
+  if(![start,satz].every(x=>x.value&&x.validity.valid)||einsatz>kapital){
+    el('status').textContent='Bitte Beträge von 0,01 bis 1.000.000 € mit maximal zwei Nachkommastellen eingeben. Der Einsatz darf das Startkapital nicht übersteigen.';return;
+  }
+  const status=['abgerechnet','offen','ohne Quote','entfallen','unklar'].map(k=>[k,alle.filter(x=>x.status===k).length]);
+  el('status').textContent=alle.length?status.filter(([k,n])=>n||k==='abgerechnet').map(([k,n])=>n+' '+k).join(' · '):'Noch keine Tipps für diese Auswahl.';
+  if(!liste.length)return;
+  el('bilanz').hidden=false;
+  const {punkte,saldo,tief,gewinn,verlust}=bilanz(liste,kapital,einsatz),netto=saldo-kapital;
+  const box=el('zahlen');box.replaceChildren();
+  const roi=(100*netto/(einsatz*liste.length)).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+  for(const [name,wert] of [['Kontostand',euro(saldo)],['Nettoergebnis',euro(netto)],['Rendite (ROI)',roi+' %'],
+      ['Max. Rückgang',euro(tief)],['Längste Gewinnserie',gewinn],['Längste Verlustserie',verlust]]){
+    const block=text(box,'div','');text(block,'small',name);text(block,'strong',wert);
+  }
+  el('warnung').textContent=liste.filter(x=>x.sieg).length+' von '+liste.length+' getroffen · '+euro(einsatz*liste.length)+' eingesetzt'+
+    (punkte.some((p,i)=>i&&punkte[i-1].saldo<einsatz*p.spiele.length)?' · Das Guthaben hätte zeitweise nicht für die Einsätze gereicht.':'');
+  diagramm(punkte);
+  const log=el('log');log.replaceChildren();
+  for(const p of punkte.slice(1).reverse())for(const x of p.spiele){
+    const row=text(log,'div','');row.className='wk-zeile';
+    const name=text(row,'span',x.name);
+    text(name,'small',datum(p.zeit)+' · Quote '+x.quote.replace('.',','));
+    text(row,'b',euro(x.betrag));
+  }
+}
+art.onchange=start.oninput=satz.oninput=aktualisieren;
+aktualisieren();
+})();
+</script>
+</details>

@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 import backtest
 import aussenseiter
 import torverlauf
+import wettkonto
 import optimierung
 import paralleltest
 import kombis
@@ -1210,7 +1211,7 @@ def seite(treffer, geprueft, hinweis, h, weitere=(), analyse=None):
             f'{tag_pills}<p hidden id="leer">Keine Spiele für diese Suche.</p>{aktuell}</div>'
             f'{kombis.ansicht(h, BERLIN)}<div class="tab" hidden id="t-ergebnisse">{filteransicht.auswahl()}'
             f'<div data-bilanz="ueber">{ergebnisse_html}</div>{filteransicht.bilanz(h, BERLIN)}</div>'
-            f'<div class="tab" hidden id="t-auswertung">{auswertung}<h2 class="analysen">Weitere Analysen</h2>{torverlauf.ansicht(TAGE_VORAUS)}{analyse}{paralleltest.ansicht(h)}{optimierung.bericht(form, h2h, wilson)}{ruecktest()}</div>'
+            f'<div class="tab" hidden id="t-auswertung">{auswertung}{wettkonto.ansicht(h)}<h2 class="analysen">Weitere Analysen</h2>{torverlauf.ansicht(TAGE_VORAUS)}{analyse}{paralleltest.ansicht(h)}{optimierung.bericht(form, h2h, wilson)}{ruecktest()}</div>'
             f'<footer>Stand {stand}<button id="bewegung" aria-label="Animation"></button><button id="glas" aria-pressed="true">Glaseffekt an</button></footer>'
             f'</main><script>{SKRIPT}</script></body></html>')
 

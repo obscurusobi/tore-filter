@@ -42,3 +42,13 @@ Der [GitHub-Lauf](https://github.com/obscurusobi/tore-filter/actions/runs/503582
 [quotenprobe.py](quotenprobe.py) vergleicht den Zeitstempel jeder Meldung mit dem früheren der geplanten und tatsächlichen Anstoßzeit, soweit verfügbar. Die letzte Meldung davor muss eindeutig und aktiv sein und einen endlichen Preis größer als eins haben. Eine Sperre schließt ältere Preise aus. Vollständige Quotenverläufe bleiben im Arbeitsspeicher.
 
 Die Ersteinrichtung benötigte je einen Abruf für Marktkatalog und Spielplan. Beide sind im lokalen Monatszähler eingetragen. Die zehn [historischen Abfragen](https://oddspapi.io/en/docs/get-historical-odds) sind laut Anbieter kontingentfrei. Der manuelle Workflow verwendet für Wiederholungen ausschließlich die hinterlegten Spiel- und Markt-IDs. Sein Bericht ist sieben Tage als GitHub-Artefakt verfügbar. Es gibt keinen Zeitplan und keine automatische Änderung der Webseite.
+
+## Phase 6.2 · Virtuelles Wettkonto
+
+Unter Auswertung → Virtuelles Wettkonto wird jede Strategie separat mit 1.000 € Startkapital und 10 € Einsatz simuliert. Beide Werte sind frei einstellbar. Änderungen gelten lokal bis zum Neuladen. Es gibt keine Kontoverbindung und keinen zusätzlichen API-Abruf.
+
+- Ersttipps nutzen den ersten archivierten Preis und die damals erfasste Auswahl. Anstoß, Abrufzeit, Tippzeit, Anbieter, Linie und Spiel-ID müssen zusammenpassen. Fehlende Preise werden nicht nachträglich ersetzt. Die Preisänderungszeit des Anbieters kann fehlen, der Abruf vor Anpfiff muss belegt sein.
+- Der Altbestand ohne belegten Tippzeitpunkt wird getrennt zurückgerechnet. Bei Über 2,5 zählen nur Kandidaten. Kombinationen verwenden die archivierte Produktquote, jede Art und Länge hat eine eigene Bilanz. Es gibt keine Gesamtbilanz über sich überschneidende Strategien.
+- Dezimalquoten werden mit dem Einsatz in Cent multipliziert. Die Auszahlung wird kaufmännisch auf volle Cent gerundet. Der ROI ist das Nettoergebnis geteilt durch den gesamten abgerechneten Einsatz. Ein Rückgang wird vom bisherigen Höchststand einschließlich Startkapital gemessen.
+- Da keine Abrechnungszeiten vorliegen, dient der Anstoß als Zeitachse. Kombis werden erst nach Vorliegen aller Ergebnisse dem letzten Anstoß zugeordnet. Gleichzeitige Buchungen bilden einen Punkt. Für Serien gilt bei Gleichstand die alphabetische Reihenfolge der gespeicherten Kennungen.
+- Die Simulation hält den Einsatz konstant und warnt bei rechnerisch zu geringem Guthaben. Sie reserviert kein Geld für zeitlich überlappende Spiele. Prognosen und tatsächliche Auszahlungen lassen sich daraus nicht ableiten.
