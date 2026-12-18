@@ -225,7 +225,8 @@ def aktualisieren(h, jetzt):
     )
 
 
-def bauen(nur_nba):
+def bauen(nur_nba, nur_design=False):
+    from app import STIL
     ziel = Path("public")
     ziel.mkdir(exist_ok=True)
     index = ziel / "index.html"
@@ -244,7 +245,7 @@ def bauen(nur_nba):
         )
     index.write_text(html, encoding="utf8")
     h = json.loads(DATEI.read_text(encoding="utf8")) if DATEI.exists() else {}
-    if nur_nba:
+    if nur_nba and not nur_design:
         try:
             aktualisieren(h, datetime.now(timezone.utc))
         except Exception as e:
@@ -254,6 +255,7 @@ def bauen(nur_nba):
             h["meldung"] = "Aktualisierung fehlgeschlagen. Letzter verfügbarer Stand."
             print("::warning::NBA-Daten", type(e).__name__)
     inhalt = Path("nba.html").read_text(encoding="utf-8-sig")
+    inhalt = inhalt.replace("/* FUSSBALL_STIL */", STIL)
     (ziel / "nba.html").write_text(
         inhalt.replace("DATEN_JSON", json.dumps(h).replace("<", "\\u003c")),
         encoding="utf8",
@@ -261,4 +263,4 @@ def bauen(nur_nba):
 
 
 if __name__ == "__main__":
-    bauen("--nba" in sys.argv)
+    bauen("--nba" in sys.argv or "--design" in sys.argv, "--design" in sys.argv)

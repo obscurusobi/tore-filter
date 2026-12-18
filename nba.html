@@ -1,17 +1,58 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Torefilter · NBA</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:20px;background:#090c14;color:#e8e9e9;font:14px/1.55 system-ui;color-scheme:dark}header,nav,.row,.tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}a,b,h1 span,summary{color:#9fe4e9}h1{font-size:26px;margin:0}h2{font-size:18px;margin:6px 0}p,small,footer{color:#b0b7c8}button,input,select{background:#121927;border:1px solid #30394b;color:inherit;padding:10px;border-radius:8px;font:inherit;min-width:0}button,summary{cursor:pointer}button[aria-pressed=true]{background:#9fe4e9;color:#090c14;font-weight:700}nav{justify-content:flex-start;border-block:1px solid #273143;padding:14px 0}input{flex:1;min-width:150px}.tools{margin:14px 0}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start}article{padding:16px;border:1px solid #283142;border-radius:12px;background:linear-gradient(145deg,#141e2c,#0d111c)}.zahl{font:bold 20px monospace;color:#9fe4e9}.reihe{display:flex;gap:4px;margin:12px 0}.reihe i{width:9px;height:9px;border-radius:50%;background:#ff948b}.reihe .ja{background:#9fe4e9}summary{margin-top:12px}details .row{padding:5px 0;border-bottom:1px solid #252e40}footer{margin-top:30px;font-size:13px}#mehr{margin:16px auto}small{font-size:12px}#info{color:#9fe4e9}
-</style>
-<header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a></header>
-<p id="stand"></p>
-<nav id="tabs"></nav>
-<div class="tools"><input type="search" id="suche" placeholder="Spieler oder Team suchen" aria-label="Spieler oder Team"><select id="richtung" aria-label="Punkterichtung"><option>Alle Richtungen</option><option>Über</option><option>Unter</option></select></div>
-<p id="info"></p><main id="karten"></main><button hidden id="mehr">Weitere anzeigen</button>
+/* FUSSBALL_STIL */
+a{color:var(--tone)}
+header a{font-weight:bold;text-decoration:none}
+nav.switch{width:min(65%,650px);--i:0}
+nav.switch:before{width:calc((100% - 8px)/5)}
+nav.switch button{min-width:0;line-height:1.35}
+nav .kurz{display:none}
+#stand{margin-top:14px}
+#info{margin-bottom:13px}
+article{min-width:0;border-top:1px solid var(--border);padding:17px 0}
+article .teams h2{margin-bottom:3px}
+article .quote{font-size:20px}
+article .quote small{font-size:11px}
+article .row{padding:4px 0}
+article .werte{margin:12px 0}
+article .punkte{display:flex;gap:5px;margin:12px 0}
+article .punkte i{margin:0;background:#ef9c9c}
+article .punkte i.an{background:var(--tone)}
+article p{font-size:13px;color:var(--tone);margin:10px 0}
+article details{border:none}
+article details .row{margin-bottom:4px}
+summary{font-size:13px;color:var(--muted-foreground);padding:8px 0}
+summary:hover{color:var(--foreground)}
+summary:after{content:"⌄"}
+details[open] summary:after{content:"⌃"}
+#mehr{color:var(--tone);padding:14px 0}
+footer{display:block;line-height:1.65}
+footer details{border:none;margin-bottom:12px}
+@media(max-width:980px){
+ header{display:grid;grid-template-columns:1fr auto;gap:13px}
+ header h1{margin:0}
+ nav.switch{width:100%;grid-column:1/-1}
+}
+@media(max-width:650px){
+ nav .kurz{display:inline}
+ nav .lang{display:none}
+}
+@media(max-width:420px){
+ nav.switch{font-size:11px}
+ nav.switch button{padding:10px 0}
+}
+@media(prefers-reduced-motion:reduce){nav.switch:before{transition:none}}
+</style></head><body><main class="page">
+<header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
+<nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
+<p id="stand" class="leise"></p>
+<div class="filter"><input type="search" id="suche" placeholder="Spieler oder Team suchen" aria-label="Spieler oder Team"><select id="richtung" aria-label="Punkterichtung"><option>Alle Richtungen</option><option>Über</option><option>Unter</option></select></div>
+<p class="leise" id="info"></p><div class="spiele" id="karten"></div><button hidden id="mehr">Weitere anzeigen</button>
 <footer><details open><summary>Wie wird ausgewählt?</summary>
 <p>Auffällig ab 7 Treffern in 10 Einsätzen und mindestens 10 Prozentpunkten Abstand zwischen dem Anteil aus 20 Einsätzen und 1 geteilt durch die beste erfasste Quote. Letzter Einsatz höchstens 10 Tage vor Abruf. Die Balkenpunkte zeigen Treffer in Türkis und Fehlschläge in Rot, neueste links. Vergangene Häufigkeiten sind keine Prognose. Verletzungen werden nicht geprüft.</p>
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Ergebnisse erscheinen nach der nächsten Datenlieferung. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
-Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Vergleichsquoten von <a href="https://the-odds-api.com/">The Odds API</a>, keine bestätigten Winamax-DE-Quoten. Bis zu acht Spiele pro UTC-Tag, einmaliger Abruf je Spiel.</footer>
+Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Vergleichsquoten von <a href="https://the-odds-api.com/">The Odds API</a>, keine bestätigten Winamax-DE-Quoten. Bis zu acht Spiele pro UTC-Tag, einmaliger Abruf je Spiel.</footer></main>
 <script>
 const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse']
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -35,15 +76,17 @@ function karte(t){
  }
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=t.wert!==undefined
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
- return '<article><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2>'+zeile(ddMarkt?'Double-Double · Ja':t.markt+' '+zahl(t.linie)+' Punkte','<span class="zahl">'+zahl(quote(t),2)+'</span>')+
- '<div class="reihe">'+s.map(x=>'<i class="'+(x?'ja':'')+'"></i>').join('')+'</div>'+
- '<div class="row">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<span>'+sum(a)+'/'+a.length+' Treffer</span>'}).join('')+'</div>'+
+ const markt=ddMarkt?'Double-Double · Ja':t.markt+' '+zahl(t.linie)+' Punkte'
+ return '<article><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2>'+markt+'</div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
+ '<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
+ '<div class="punkte" aria-label="Trefferfolge, neueste links">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>'+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'<p>'+(t.alt?'Letzter Einsatz über 10 Tage her':s.length<20?'Weniger als 20 Einsätze':(t.abstand>0?'+':'')+zahl(t.abstand)+' Prozentpunkte Abstand')+'</p>')+
  '<details><summary>Quotenvergleich · '+Object.keys(t.kurse).length+' Anbieter</summary><small>Abruf '+datum(t.stand)+' Uhr</small>'+Object.entries(t.kurse).sort((a,b)=>b[1]-a[1]).map(([b,q])=>zeile(esc(b),zahl(q,2))).join('')+'</details>'+(tab===4?'':form(t))+'</article>'
 }
 function anzeigen(){
  const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  el('richtung').hidden=tab!==1
+ el('tabs').style.setProperty('--i',tab)
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
  let a=(tab===3?spieler:tipps).filter(t=>(t.name+' '+t.team+' '+(t.teams||[]).join(' ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))
  let text=''
@@ -57,8 +100,12 @@ function anzeigen(){
  el('karten').innerHTML=a.slice(0,limit).map(karte).join('')
  el('mehr').hidden=limit>=a.length
 }
-namen.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{tab=i;limit=24;anzeigen()};el('tabs').append(b)})
+namen.forEach((name,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',name)
+ const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz'][i]
+ if(kurz===name)b.textContent=name
+ else b.innerHTML='<span class="lang">'+name+'</span><span class="kurz">'+kurz+'</span>'
+ b.onclick=()=>{tab=i;limit=24;anzeigen()};el('tabs').append(b)})
 el('suche').oninput=el('richtung').onchange=()=>{limit=24;anzeigen()}
 el('mehr').onclick=()=>{limit+=24;anzeigen()}
 anzeigen()
-</script></html>
+</script></body></html>
