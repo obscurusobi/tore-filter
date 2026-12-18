@@ -48,3 +48,24 @@ class Probe(TestCase):
         with self.assertRaises(RuntimeError):
             q.vorbereiten({"oddspapi": {monat: q.app.OP_PRO_MONAT - 1}}, {})
         op.assert_not_called()
+
+    @patch("quotenprobe.time.sleep")
+    @patch("app.op")
+    def test_wiederholung_ohne_spielplansuche(self, op, pause):
+        import json
+        import tempfile
+        from pathlib import Path
+        from contextlib import redirect_stdout
+        import io
+
+        cache = Path(__file__).resolve().parents[1] / "data" / "quotenprobe.json"
+        op.side_effect = lambda pfad, **args: dict(fixtureId=args["fixtureId"], bookmakers={})
+        with tempfile.TemporaryDirectory() as verzeichnis, redirect_stdout(io.StringIO()), \
+                patch.object(q, "CACHE", cache), patch.object(q, "Path", return_value=Path(verzeichnis)/"probe.json"):
+            self.assertEqual(q.lauf(True), 0)
+            daten = json.loads((Path(verzeichnis)/"probe.json").read_bytes())
+        self.assertEqual(daten["budget"], 0)
+        self.assertEqual(op.call_count, 10)
+        self.assertEqual(pause.call_count, 9)
+        self.assertTrue(all(c.args == ("historical-odds",) for c in op.call_args_list))
+        self.assertTrue(all("maerkte" not in s for s in daten["spiele"].values()))

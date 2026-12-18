@@ -1,0 +1,180 @@
+{
+  "budget": 2,
+  "abrufe": 10,
+  "anbieter": "winamax.de",
+  "stand": "2026-12-18T18:14:56.693445+00:00",
+  "katalog": {
+    "1.5": [
+      [
+        "108",
+        "108"
+      ]
+    ],
+    "2.5": [
+      [
+        "1010",
+        "1010"
+      ]
+    ],
+    "1": [
+      [
+        "101",
+        "101"
+      ]
+    ],
+    "X": [
+      [
+        "101",
+        "102"
+      ]
+    ],
+    "2": [
+      [
+        "101",
+        "103"
+      ]
+    ]
+  },
+  "spiele": {
+    "567381": {
+      "fixtureId": "id1000023872531068",
+      "grenze": "2026-12-14T20:15:00+00:00",
+      "heim": "SL Benfica",
+      "gast": "SC Braga",
+      "status": "geprüft",
+      "maerkte": {
+        "1.5": "aktiv",
+        "2.5": "aktiv",
+        "1": "aktiv",
+        "X": "aktiv",
+        "2": "aktiv"
+      }
+    },
+    "558497": {
+      "fixtureId": "id1000002371945466",
+      "grenze": "2026-12-14T17:30:00+00:00",
+      "heim": "Atalanta BC",
+      "gast": "Genoa CFC",
+      "status": "geprüft",
+      "maerkte": {
+        "1.5": "aktiv",
+        "2.5": "aktiv",
+        "1": "aktiv",
+        "X": "aktiv",
+        "2": "aktiv"
+      }
+    },
+    "567382": {
+      "fixtureId": "id1000023872531066",
+      "grenze": "2026-12-13T20:30:00+00:00",
+      "heim": "FC Porto",
+      "gast": "Estrela Amadora",
+      "status": "geprüft",
+      "maerkte": {
+        "1.5": "aktiv",
+        "2.5": "aktiv",
+        "1": "aktiv",
+        "X": "aktiv",
+        "2": "aktiv"
+      }
+    },
+    "564780": {
+      "fixtureId": "id1000000872478780",
+      "grenze": "2026-12-13T20:00:00+00:00",
+      "heim": "Real Madrid",
+      "gast": "CA Osasuna",
+      "status": "geprüft",
+      "maerkte": {
+        "1.5": "aktiv",
+        "2.5": "aktiv",
+        "1": "aktiv",
+        "X": "aktiv",
+        "2": "aktiv"
+      }
+    },
+    "559594": {
+      "fixtureId": "id1000003472036356",
+      "grenze": "2026-12-13T19:45:00+00:00",
+      "heim": "Olympique Lyon",
+      "gast": "Olympique Marseille",
+      "status": "geprüft",
+      "maerkte": {
+        "1.5": "aktiv",
+        "2.5": "aktiv",
+        "1": "aktiv",
+        "X": "aktiv",
+        "2": "aktiv"
+      }
+    },
+    "558801": {
+      "fixtureId": "id1000003772041302",
+      "grenze": "2026-12-13T19:00:00+00:00",
+      "heim": "Ajax Amsterdam",
+      "gast": "SC Cambuur",
+      "status": "geprüft",
+      "maerkte": {
+        "1.5": "aktiv",
+        "2.5": "aktiv",
+        "1": "aktiv",
+        "X": "aktiv",
+        "2": "aktiv"
+      }
+    },
+    "560683": {
+      "fixtureId": "id1000001772221482",
+      "grenze": "2026-12-13T19:00:00+00:00",
+      "heim": "Crystal Palace",
+      "gast": "Manchester United",
+      "status": "geprüft",
+      "maerkte": {
+        "1.5": "aktiv",
+        "2.5": "aktiv",
+        "1": "aktiv",
+        "X": "aktiv",
+        "2": "aktiv"
+      }
+    },
+    "565885": {
+      "fixtureId": "id1000003572513378",
+      "grenze": "2026-12-13T18:30:00+00:00",
+      "heim": "Werder Bremen",
+      "gast": "Bayer Leverkusen",
+      "status": "geprüft",
+      "maerkte": {
+        "1.5": "aktiv",
+        "2.5": "aktiv",
+        "1": "aktiv",
+        "X": "aktiv",
+        "2": "aktiv"
+      }
+    },
+    "559600": {
+      "fixtureId": "id1000003472036362",
+      "grenze": "2026-12-13T16:15:00+00:00",
+      "heim": "Stade Rennais FC",
+      "gast": "AS Monaco",
+      "status": "geprüft",
+      "maerkte": {
+        "1.5": "aktiv",
+        "2.5": "aktiv",
+        "1": "aktiv",
+        "X": "aktiv",
+        "2": "aktiv"
+      }
+    },
+    "564787": {
+      "fixtureId": "id1000000872478766",
+      "grenze": "2026-12-13T13:00:00+00:00",
+      "heim": "Atletico Madrid",
+      "gast": "Valencia CF",
+      "status": "geprüft",
+      "maerkte": {
+        "1.5": "aktiv",
+        "2.5": "aktiv",
+        "1": "aktiv",
+        "X": "aktiv",
+        "2": "aktiv"
+      }
+    }
+  }
+}

@@ -13,7 +13,10 @@ jobs:
         with:
           persist-credentials: false
       - run: python -m unittest discover -s tests -p test_quotenprobe.py
-      - run: python quotenprobe.py
+      - name: Nur die zehn bereits zugeordneten Spiele prüfen
+        run: |
+          test -s data/quotenprobe.json
+          python quotenprobe.py --wiederholen
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
       - uses: actions/upload-artifact@v4

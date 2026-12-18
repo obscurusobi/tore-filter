@@ -1,4 +1,5 @@
 """Manuelle Stichprobe für abgeschlossene Fußballspiele. Keine Rohverläufe speichern."""
+import argparse
 import json
 import math
 import time
@@ -132,12 +133,17 @@ def vorbereiten(h, bericht):
                               and anzahl[x["fixtureId"]] > 1 else x) for k, x in zugeordnet.items()}
 
 
-def lauf():
+def lauf(wiederholen=False):
     bericht = dict(budget=0, abrufe=0, anbieter=ANBIETER, stand=datetime.now(timezone.utc).isoformat())
     try:
         if CACHE.exists():
             alt = json.loads(CACHE.read_text(encoding="utf-8"))
             bericht.update(katalog=alt["katalog"], spiele=alt["spiele"])
+            if wiederholen:
+                for spiel in bericht["spiele"].values():
+                    if spiel.get("fixtureId"):
+                        spiel.pop("status", None)
+                        spiel.pop("maerkte", None)
         else:
             vorbereiten(app.laden(), bericht)
         for k, spiel in list(bericht["spiele"].items())[:MAX_SPIELE]:
@@ -160,4 +166,6 @@ def lauf():
 
 
 if __name__ == "__main__":
-    raise SystemExit(lauf())
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--wiederholen", action="store_true", help="Gespeicherte IDs erneut prüfen")
+    raise SystemExit(lauf(parser.parse_args().wiederholen))
