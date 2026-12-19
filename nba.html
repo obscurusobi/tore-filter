@@ -66,6 +66,14 @@ footer details{border:none;margin-bottom:12px}
 .linien select{flex:0 1 auto;padding:7px;max-width:100%;font-size:13px}
 .linien small{color:var(--tone)}
 @media(max-width:380px){#karten article .punkte{gap:4px}.wettwahl button{font-size:11px}}
+#vergleich{padding:15px;margin-bottom:18px;border:1px solid var(--border);border-radius:12px;background:#9fe4e905}
+#vergleich table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin:12px 0}
+#vergleich th,#vergleich td{padding:7px 2px;border-bottom:1px solid var(--border);text-align:right}
+#vergleich th:first-child{text-align:left;font-weight:400;color:var(--muted-foreground)}
+#vergleich th:last-child{color:var(--tone)}
+#vergleich p{margin:8px 0}
+#vergleich select{width:100%;margin-top:10px;font-size:13px}
+@media(max-width:420px){#vergleich{padding:10px}#vergleich table{font-size:11px}}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
@@ -75,6 +83,14 @@ footer details{border:none;margin-bottom:12px}
 <section id="plus" hidden><h2>Mehr Minuten und Punkte bei Ausfall</h2>
 <p class="leise">Saisonvergleich für kommende Spiele · Spieler antippen für Details</p>
 <div id="plusliste"></div><button id="alleplus" hidden></button></section>
+<section id="vergleich" hidden>
+<h2>Welche Berechnung trifft besser?</h2>
+<div id="vergleichswerte"></div>
+<details><summary>Wie wird verglichen?</summary>
+<p class="leise">Alt nutzt die Treffer der letzten 20 Einsätze. Neu gewichtet Spielzeit und Ausfälle. Beide Methoden starten mit denselben Wettlinien und derselben Einsatzprüfung. Nur vor Spielbeginn gespeicherte Paare zählen. Die Trefferquote bezieht sich auf die jeweilige Auswahl mit Ergebnis.</p>
+<p class="leise">Der Brier-Score misst den mittleren quadratischen Fehler der Prozentwerte über alle identischen, ausgewerteten Linien. 0 ist optimal. Beispiel: 80 % und ein Treffer ergeben 0,04 Fehler, bei einem Fehlschlag 0,64. Mehrere Linien desselben Spiels hängen zusammen. Die Zahlen zeigen den bisherigen Stand und erlauben keine sichere Vorhersage.</p></details>
+<select id="bilanzfilter" aria-label="Ergebniskarten filtern"><option>Gesamte bisherige Bilanz</option><option>Auswahl · Alt</option><option>Auswahl · Neu</option><option>Nur von Alt ausgewählt</option><option>Nur von Neu ausgewählt</option><option>Von beiden ausgewählt</option></select>
+</section>
 <p class="leise" id="info"></p><aside id="pause" hidden role="status">
  <h2>Für kommende Spiele liegen noch keine Angebote vor.</h2>
  <p class="hit" id="termin"></p>
@@ -234,11 +250,12 @@ function karte(t,i){
  const r=t.tage
  return '<article><small>'+esc(t.team)+' · Letzter Einsatz '+esc(r[0][0])+'</small><h2>'+esc(t.name)+'</h2>'+hinweis+einsatz(t.id)+rollen(t)+[5,10,20].filter(n=>n<=r.length||n===5).map(n=>{const a=r.slice(0,n);return zeile(a.length+' Einsätze','Ø '+zahl(sum(a.map(x=>x[3]))/a.length)+' Pkt. · '+a.filter(dd).length+' DD')}).join('')+'<details><summary>Spiele · Punkte / Rebounds / Assists</summary>'+r.map(x=>zeile(esc(x[0]+' · '+x[2]),x.slice(3,6).join(' / '))).join('')+'</details></article>'
  }
- const ddMarkt=t.markt==='DD',s=t.serie, fertig=t.wert!==undefined
+ const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
  return '<article data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
  (tab===4?'':hinweis+einsatz(t.id))+untertabs(gruppen[i])+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  '<div class="punkte" aria-label="Trefferfolge, neueste links">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>'+
+ (tab===4&&paar(t)?'<small>'+(t.statistisch&&t.auffaellig?'Beide':t.statistisch?'Nur Alt':'Nur Neu')+' · Alt '+zahl(sum(t.serie)*5)+' % · Neu '+zahl(t.modell.wert)+' %</small>':'')+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+prozent(t)+
  (tab===4?'':rollen(t))+
  (!t.modell&&t.rolle&&(tab===4||!veraltet())?'<small>'+(t.rolle>0?'Vergleich stützt diese Auswahl':'Vergleich spricht gegen diese Auswahl')+'</small>':'')+
@@ -251,9 +268,40 @@ function naechsterLauf(jetzt){
  return 'Nächste geplante Aktualisierung am '+datum(zeit)+' Uhr (Berlin).'+
  (d.plan.erstes?' Erstes Spiel am '+datum(d.plan.erstes)+' Uhr.':'')
 }
+function getroffen(t){
+ return t.markt==='DD'?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
+}
+function paar(t){
+ return Number.isFinite(t.modell?.wert)&&typeof t.statistisch==='boolean'&&t.serie.length===20
+}
+function vergleich(liste){
+ const alle=liste.filter(paar),fertig=alle.filter(t=>Number.isFinite(t.wert))
+ const spiele=new Set(fertig.map(t=>t.spiel)).size
+ function bilanz(f,neu){
+  const auswahl=alle.filter(f),gewertet=fertig.filter(f),k=gewertet.filter(getroffen).length
+  const fehler=sum(fertig.map(t=>((neu?t.modell.wert/100:sum(t.serie)/20)-Number(getroffen(t)))**2))
+  return {n:auswahl.length,offen:auswahl.length-gewertet.length,k,anzahl:gewertet.length,
+   rate:gewertet.length?k/gewertet.length:null,score:fertig.length?fehler/fertig.length:null}
+ }
+ const alt=bilanz(t=>t.statistisch,false),neu=bilanz(t=>t.auffaellig,true)
+ const zeile=(name,f)=>'<tr><th scope="row">'+name+'</th><td>'+f(alt)+'</td><td>'+f(neu)+'</td></tr>'
+ const tabelle='<table><thead><tr><th>Auswahl</th><th>Alt</th><th>Neu</th></tr></thead><tbody>'+
+ zeile('Ausgewählt',x=>x.n)+zeile('Noch offen',x=>x.offen)+zeile('Treffer',x=>x.anzahl?x.k+' / '+x.anzahl:'–')+
+ zeile('Trefferquote',x=>x.rate===null?'–':zahl(x.rate*100)+' %')+
+ zeile('Brier-Score ↓',x=>x.score===null?'–':zahl(x.score,4))+'</tbody></table>'
+ const diff=alt.rate===null||neu.rate===null?null:Math.round((neu.rate-alt.rate)*1000)/10
+ const ergebnis=diff===null?'Für den Treffervergleich fehlen noch Ergebnisse.':diff===0?'Beide Trefferquoten sind gleich.':'Neu liegt bei der Trefferquote '+zahl(Math.abs(diff))+' Prozentpunkte '+(diff>0?'höher.':'niedriger.')
+ const delta=Math.round((neu.score-alt.score)*10000)
+ const genau=fertig.length?(delta===0?' Gleicher Prognosefehler.':(delta<0?' Neu':' Alt')+' schätzt die Prozentwerte bisher genauer.'):''
+ const nur=f=>alle.filter(f).length
+ return '<p class="leise">'+alle.length+' vergleichbare Linien · '+fertig.length+' ausgewertet aus '+spiele+' Spielen</p>'+tabelle+
+ '<p class="hit">'+ergebnis+genau+'</p><p class="leise">Nur Alt '+nur(t=>t.statistisch&&!t.auffaellig)+' · Nur Neu '+nur(t=>!t.statistisch&&t.auffaellig)+' · Beide '+nur(t=>t.statistisch&&t.auffaellig)+'</p>'
+}
+el('bilanzfilter').onchange=()=>{limit=24;anzeigen()}
 function anzeigen(){
  const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  ausfallPlus(q)
+ el('vergleich').hidden=tab!==4
  el('richtung').hidden=tab!==1
  el('tabs').style.setProperty('--i',tab)
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
@@ -261,9 +309,13 @@ function anzeigen(){
  let text=''
  if(tab===3)a.sort((x,y)=>x.name.localeCompare(y.name))
  else if(tab===4){
- a=a.filter(t=>t.auffaellig&&Date.parse(t.zeit)<=Date.now()).sort((x,y)=>y.zeit.localeCompare(x.zeit))
- const f=a.filter(t=>t.wert!==undefined),k=f.filter(t=>t.markt==='DD'?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie).length
- text='Auffällige Auswahlen · '+k+' von '+f.length+' getroffen '+(f.length?'('+zahl(k*100/f.length)+' %)':'')+' · '+(a.length-f.length)+' offen'
+ el('vergleichswerte').innerHTML=vergleich(a)
+ const modus=el('bilanzfilter').selectedIndex
+ const auswahl=[t=>t.auffaellig&&Date.parse(t.zeit)<=Date.now(),t=>t.statistisch,t=>t.auffaellig,
+  t=>t.statistisch&&!t.auffaellig,t=>!t.statistisch&&t.auffaellig,t=>t.statistisch&&t.auffaellig][modus]
+ a=a.filter(t=>(!modus||paar(t))&&auswahl(t)).sort((x,y)=>y.zeit.localeCompare(x.zeit))
+ const f=a.filter(t=>Number.isFinite(t.wert)),k=f.filter(getroffen).length
+ text=(modus?'Gefilterte Auswahl':'Gesamtbilanz ab Spielbeginn')+' · '+k+' von '+f.length+' getroffen '+(f.length?'('+zahl(k*100/f.length)+' %)':'')+' · '+(a.length-f.length)+' offen'
  }else a=a.filter(t=>Date.parse(t.zeit)>Date.now()&&(tab===0?t.auffaellig&&!veraltet():tab===2?t.markt==='DD':t.markt!=='DD'&&(!el('richtung').selectedIndex||t.markt===el('richtung').value))).sort((x,y)=>abstand(y)-abstand(x))
  const pause=tab<3&&!tipps.some(t=>Date.parse(t.zeit)>Date.now())
  el('pause').hidden=!pause
