@@ -74,6 +74,10 @@ footer details{border:none;margin-bottom:12px}
 #vergleich p{margin:8px 0}
 #vergleich select{width:100%;margin-top:10px;font-size:13px}
 @media(max-width:420px){#vergleich{padding:10px}#vergleich table{font-size:11px}}
+.chance{margin:9px 0;padding:8px 10px;border-radius:8px;background:#9fe4e90b;font-size:12px}
+.chance strong{color:var(--tone);font-size:18px;white-space:nowrap}
+.chance>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chance small{display:block;overflow-wrap:anywhere}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
@@ -101,7 +105,7 @@ footer details{border:none;margin-bottom:12px}
 <footer><details open><summary>Wie wird ausgewählt?</summary>
 <p>Auffällig ab 7 Treffern in 10 Einsätzen und mindestens 10 Prozentpunkten Abstand zwischen der gewichteten Schätzung und 1 geteilt durch die beste erfasste Quote. Letzter Einsatz höchstens 10 Tage vor Abruf. Die Balkenpunkte zeigen Treffer in Türkis und Fehlschläge in Rot, neueste links. Vergangene Häufigkeiten sind keine Prognose. In den letzten 40 Minuten vor jedem erfassten Spiel ist eine weitere ESPN-Prüfung vorgesehen. Gleichzeitige Spiele werden gemeinsam geprüft. Bei Verzögerungen kann die Prüfung entfallen. Spieler mit ESPN-Meldung oder unklarer Zuordnung erscheinen nur unter Punkte, Double-Double und Spieler. Fehlt der Bericht, werden keine neuen Auffälligkeiten ausgewiesen. Keine Meldung ist keine Einsatzbestätigung.</p>
 <p>Die Hervorhebung zeigt Spieler mit mindestens zwei zusätzlichen Minuten und zwei zusätzlichen Punkten im Schnitt bei mindestens drei Einsätzen je Gruppe. Sie ist unabhängig von der Wettlinie. Für die beiden besten Punktesammler pro Team (Ø Punkte, mindestens 10 Einsätze) vergleichen wir diese Saison mit und ohne ihren Einsatz. Gezählt werden eigene Einsätze seit dem ersten gemeinsamen Teamzeitraum mit mindestens acht erfassten Spielern des Teams. Ein fehlender Einsatz kann auch andere Gründe als eine Verletzung haben.</p>
-<p>Gewichtete Schätzung für 20 Einsätze im selben Team. Jedes Spiel zählt mit Gewicht 1. Pro Minute Unterschied zwischen dem Schnitt der letzten 5 und 20 Einsätze kommen bis zu 0,1 hinzu (maximal 0,5). Das Zusatzgewicht sinkt mit dem Abstand zum 5er-Schnitt und entfällt ab 10 Minuten Abweichung. Bei genau einem als ausgefallen gemeldeten Topscorer und mindestens 3 Einsätzen je Gruppe bekommen Spiele ohne ihn zusätzlich 0,1 pro Vergleichsspiel ohne ihn (maximal 0,5). Die Schätzung ist der Anteil der gewichteten Treffer. Sie ist keine geprüfte Gewinnwahrscheinlichkeit. Ohne passende Daten gilt der historische Anteil.</p>
+<p>Die geschätzte Wahrscheinlichkeit bezieht sich auf die ausgewählte Wette bei einem Einsatz des Spielers. Ohne Gewichtung zeigt sie die historische Trefferhäufigkeit. Auch 100 % in der Stichprobe garantieren keinen Treffer.</p><p>Gewichtete Schätzung für 20 Einsätze im selben Team. Jedes Spiel zählt mit Gewicht 1. Pro Minute Unterschied zwischen dem Schnitt der letzten 5 und 20 Einsätze kommen bis zu 0,1 hinzu (maximal 0,5). Das Zusatzgewicht sinkt mit dem Abstand zum 5er-Schnitt und entfällt ab 10 Minuten Abweichung. Bei genau einem als ausgefallen gemeldeten Topscorer und mindestens 3 Einsätzen je Gruppe bekommen Spiele ohne ihn zusätzlich 0,1 pro Vergleichsspiel ohne ihn (maximal 0,5). Die Schätzung ist der Anteil der gewichteten Treffer. Sie ist keine geprüfte Gewinnwahrscheinlichkeit. Ohne passende Daten gilt der historische Anteil.</p>
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Ergebnisse erscheinen nach der nächsten Datenlieferung. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
 Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Vergleichsquoten von <a href="https://the-odds-api.com/">The Odds API</a>, keine bestätigten Winamax-DE-Quoten. Bis zu acht Spiele pro UTC-Tag, einmaliger Abruf je Spiel.</footer></main>
 <script>
@@ -209,7 +213,7 @@ function untertabs(g){
  const maerkte=['Über','Unter','DD'].filter(m=>g.angebote.some(x=>x.markt===m))
  const tabs=maerkte.map(m=>'<button type="button" data-markt="'+m+'" aria-pressed="'+(m===t.markt)+'">'+(m==='DD'?'Double-Double':m)+'</button>').join('')
  const linien=g.angebote.filter(x=>x.markt===t.markt).sort((a,b)=>a.linie-b.linie)
- const auswahl=linien.length>1?'<select aria-label="Punktegrenze und beste Quote">'+linien.map(x=>'<option value="'+g.angebote.indexOf(x)+'" '+(t===x?'selected':'')+'>'+zahl(x.linie)+' Pkt. · '+zahl(quote(x),2)+(x.auffaellig&&!veraltet()?' ★':'')+'</option>').join('')+'</select>':(t.markt==='DD'?'Double-Double · Ja':zahl(t.linie)+' Punkte')
+ const auswahl=linien.length>1?'<select aria-label="Punktegrenze, beste Quote und geschätzte Wahrscheinlichkeit">'+linien.map(x=>'<option value="'+g.angebote.indexOf(x)+'" '+(t===x?'selected':'')+'>'+zahl(x.linie)+' Pkt. · '+zahl(quote(x),2)+' · '+chanceText(x)+(x.auffaellig&&!veraltet()?' ★':'')+'</option>').join('')+'</select>':(t.markt==='DD'?'Double-Double · Ja':zahl(t.linie)+' Punkte')
  return '<div class="wettwahl" role="group" aria-label="Wettart">'+tabs+'</div><div class="linien">'+auswahl+(tab!==4&&t.auffaellig&&!veraltet()?'<small>★ Auffällig</small>':tab===0?'<small>Weitere Wette</small>':'')+'</div>'
 }
 function wechseln(e){
@@ -230,19 +234,32 @@ function wechseln(e){
 el('karten').addEventListener('click',wechseln)
 el('karten').addEventListener('change',wechseln)
 function abstand(t){return !veraltet()&&t.modell?t.modell.abstand:t.abstand}
+function chance(t){
+ const modell=t.modell&&(tab===4||!veraltet())
+ if(modell)return t.modell.wert
+ return t.serie.length?100*sum(t.serie)/t.serie.length:null
+}
+function chanceText(t){
+ const wert=chance(t)
+ return wert===null?'Keine Daten':zahl(wert)+' %'
+}
 function prozent(t){
- const m=t.modell,roh=100*sum(t.serie)/t.serie.length
- if(tab!==4&&(t.alt||t.serie.length<20))return '<p>'+(t.alt?'Letzter Einsatz über 10 Tage her':'Weniger als 20 Einsätze')+'</p>'
+ const m=t.modell,n=t.serie.length
+ if(!n)return '<small>Zu wenig Daten für eine Schätzung</small>'
  const aktiv=m&&(tab===4||!veraltet())
- if(!aktiv&&tab===4)return ''
+ const basis=aktiv?'Gewichtet · '+n+' Einsätze':'Historisch · '+n+' Einsätze'
+ const warnung=t.alt?' · letzter Einsatz über 10 Tage her':n<20?' · kleine Stichprobe':''
  const a=aktiv?m.abstand:t.abstand
  const dist=(a>0?'+':'')+zahl(a)+' Prozentpunkte Abstand'
- if(!aktiv)return '<p>Historisch '+zahl(roh)+' % · '+dist+'</p><small>Keine aktuelle Anpassung verfügbar</small>'
- return '<p>Gewichtet '+zahl(m.wert)+' % · '+dist+'</p><details><summary>Historisch '+zahl(roh)+' % · Berechnung</summary>'+
+ const kopf='<div class="chance"><div><span>Geschätzte Wahrscheinlichkeit</span><strong>'+chanceText(t)+'</strong></div><small>'+basis+warnung+'</small></div>'
+ const details='<details><summary>'+dist+' · Berechnung</summary>'+zeile('Historisch · '+sum(t.serie)+' von '+n,zahl(100*sum(t.serie)/n)+' %')
+ const ende=zeile('Für Quote '+zahl(quote(t),2)+' benötigt',zahl(100/quote(t))+' %')+'</details>'
+ if(!aktiv)return kopf+details+'<small>Ohne Gewichtung für Spielzeit und Ausfälle.</small>'+ende
+ return kopf+details+
  zeile('Ø Minuten · 5 / 20',zahl(m.min5)+' / '+zahl(m.min20))+
  zeile('Mit Minutengewichtung',zahl(m.minutenwert)+' %')+
  (m.ohne?zeile('Ohne '+esc(d.spieler[m.star]?.name||'Mitspieler')+' ('+m.ohne+' Spiele)',zahl(m.wert)+' %'):'<small>Kein zusätzlicher Ausfallfaktor</small>')+
- zeile('Für Quote '+zahl(quote(t),2)+' benötigt',zahl(100/quote(t))+' %')+'</details>'
+ ende
 }
 function karte(t,i){
  const hinweis=tab!==4&&plus.has(t.id)?'<b class="vorteil">↑ Mehr Minuten und Punkte bei Ausfall'+(plus.get(t.id).every(x=>x.n<5)?' · kleine Stichprobe':'')+'</b>':''
@@ -254,10 +271,10 @@ function karte(t,i){
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
  return '<article data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
- (tab===4?'':hinweis+einsatz(t.id))+untertabs(gruppen[i])+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
+ (tab===4?'':hinweis+einsatz(t.id))+untertabs(gruppen[i])+prozent(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  '<div class="punkte" aria-label="Trefferfolge, neueste links">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>'+
  (tab===4&&paar(t)?'<small>'+(t.statistisch&&t.auffaellig?'Beide':t.statistisch?'Nur Alt':'Nur Neu')+' · Alt '+zahl(sum(t.serie)*5)+' % · Neu '+zahl(t.modell.wert)+' %</small>':'')+
- (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+prozent(t)+
+ (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+
  (tab===4?'':rollen(t))+
  (!t.modell&&t.rolle&&(tab===4||!veraltet())?'<small>'+(t.rolle>0?'Vergleich stützt diese Auswahl':'Vergleich spricht gegen diese Auswahl')+'</small>':'')+
  '<details><summary>Quotenvergleich · '+Object.keys(t.kurse).length+' Anbieter</summary><small>Abruf '+datum(t.stand)+' Uhr</small>'+Object.entries(t.kurse).sort((a,b)=>b[1]-a[1]).map(([b,q])=>zeile(esc(b),zahl(q,2))).join('')+'</details>'+(tab===4?'':form(t))+'</article>'
