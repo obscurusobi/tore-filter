@@ -143,3 +143,26 @@ class TestNBA(unittest.TestCase):
         h["einsatz"] = {}
         self.assertTrue(nba.einsatz_faellig(h, self.jetzt + timedelta(minutes=20)))
         self.assertFalse(nba.einsatz_faellig(h, self.jetzt + timedelta(minutes=42)))
+
+    def test_rollenvergleich(self):
+        spieler = {}
+        for i in range(10):
+            tage = []
+            for n in range(15,0,-1):
+                if i == 0 and n > 10:
+                    continue
+                punkte = 32 if i==0 else (16 if n>10 else 8)
+                tage.append([f"2026-11-{n:02}", "LAL", "BOS", punkte, 2, 1, 0, 0, 24 if n>10 else 16])
+            spieler[str(i)] = dict(team="LAL", tage=tage)
+        paar = nba.rollenvergleich(spieler)["1"]
+        self.assertEqual(len(paar["0"]["ohne"]), 5)
+        self.assertEqual(len(paar["0"]["mit"]), 10)
+        self.assertFalse(nba.doppelt([16,2,1,0,0,24]))
+        status = {"0":["aus",""]}
+        t = dict(markt="Über", linie=12.5)
+        self.assertEqual(nba.rollensignal(t,paar,status),1)
+        self.assertEqual(nba.rollensignal(t,paar,{"0":["fraglich",""]}),0)
+        t["markt"]="Unter"
+        self.assertEqual(nba.rollensignal(t,paar,status),-1)
+        paar["0"]["ohne"].pop()
+        self.assertEqual(nba.rollensignal(t,paar,status),0)
