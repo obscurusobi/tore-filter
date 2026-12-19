@@ -184,3 +184,22 @@ class TestNBA(unittest.TestCase):
         self.assertEqual(wert("aus")["wert"],0)
         tage[0][8]=0
         self.assertIsNone(wert("aus"))
+
+    def test_ausfallgewicht(self):
+        tage = [[str(i),"LAL","BOS",20,2,1,1,1,25] for i in range(20)]
+        t = dict(serie=[1]*20, markt="Über", linie=15.5, team="LAL", alt=False, kurse={"A":2})
+        rollen = {"a":{"ohne":[[15,8,0,"frueher"]]}}
+        status = {"a":["aus"]}
+        def modell():
+            return nba.schaetzung(t,dict(tage=tage),rollen,status)
+        self.assertEqual(modell()["wert"],75)
+        rollen["a"]["ohne"].extend([[25,20,0,str(i)] for i in range(2)])
+        self.assertEqual(modell()["gewicht"],50)
+        self.assertEqual(modell()["wert"],83.3)
+        rollen["b"]={"ohne":[[15,8,0,"frueher"]]}
+        status["b"]=["aus"]
+        self.assertEqual(modell()["ohne"],1)
+        self.assertEqual(modell()["wert"],75)
+        rollen["b"]["ohne"]=[]
+        self.assertEqual(modell()["wert"],100)
+        self.assertEqual(modell()["ohne"],0)

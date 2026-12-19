@@ -96,7 +96,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <div id="vergleichswerte"></div>
 <details><summary>Wie wird verglichen?</summary>
 <p class="leise">Simulation mit 1 € pro ausgewählter Wettlinie, auch bei mehreren Linien desselben Spielers. Jede Methode zählt ihre Auswahl einmal. Bei einem Treffer wird die beste vor Spielbeginn gespeicherte Dezimalquote ausgezahlt, inklusive Einsatz. Nettogewinn = Auszahlung minus abgerechnete Einsätze. Rendite = Nettogewinn geteilt durch abgerechnete Einsätze. Offene Wetten bleiben bis zum Ergebnis unberücksichtigt. Ohne Steuern und Gebühren. Die Vergleichsquoten können von Winamax abweichen.</p>
-<p class="leise">Alt nutzt die Treffer der letzten 20 Einsätze. Neu gewichtet Spielzeit und Ausfälle. Beide Methoden starten mit denselben Wettlinien und derselben Einsatzprüfung. Nur vor Spielbeginn gespeicherte Paare zählen. Die Trefferquote bezieht sich auf die jeweilige Auswahl mit Ergebnis.</p>
+<p class="leise">Alt nutzt die Treffer der letzten 20 Einsätze. Neu gewichtet Spielzeit und Ausfälle. Ab Version 2 erhalten passende Ausfallspiele mehr Gewicht. Frühere Prognosen bleiben erhalten. Beide Methoden starten mit denselben Wettlinien und derselben Einsatzprüfung. Nur vor Spielbeginn gespeicherte Paare zählen. Die Trefferquote bezieht sich auf die jeweilige Auswahl mit Ergebnis.</p>
 <p class="leise">Der Brier-Score misst den mittleren quadratischen Fehler der Prozentwerte über alle identischen, ausgewerteten Linien. 0 ist optimal. Beispiel: 80 % und ein Treffer ergeben 0,04 Fehler, bei einem Fehlschlag 0,64. Mehrere Linien desselben Spiels hängen zusammen. Die Zahlen zeigen den bisherigen Stand und erlauben keine sichere Vorhersage.</p></details>
 <select id="bilanzfilter" aria-label="Ergebniskarten filtern"><option>Gesamte bisherige Bilanz</option><option>Auswahl · Alt</option><option>Auswahl · Neu</option><option>Nur von Alt ausgewählt</option><option>Nur von Neu ausgewählt</option><option>Von beiden ausgewählt</option></select>
 </section>
@@ -109,7 +109,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <footer><details open><summary>Wie wird ausgewählt?</summary>
 <p>Auffällig ab 7 Treffern in 10 Einsätzen und mindestens 10 Prozentpunkten Abstand zwischen der gewichteten Schätzung und 1 geteilt durch die beste erfasste Quote. Letzter Einsatz höchstens 10 Tage vor Abruf. Ein Goldring markiert einen Einsatz ohne einen der beiden wichtigsten Punktesammler. Der Grund für das Fehlen ist unbekannt. ⚠ erscheint, wenn die Trefferquote ohne einen aktuell ausgefallenen Mitspieler in mindestens drei Saisonspielen mindestens zehn Prozentpunkte unter der Schätzung liegt. Die Balkenpunkte zeigen Treffer in Türkis und Fehlschläge in Rot, neueste links. Vergangene Häufigkeiten sind keine Prognose. In den letzten 40 Minuten vor jedem erfassten Spiel ist eine weitere ESPN-Prüfung vorgesehen. Gleichzeitige Spiele werden gemeinsam geprüft. Bei Verzögerungen kann die Prüfung entfallen. Spieler mit ESPN-Meldung oder unklarer Zuordnung erscheinen nur unter Punkte, Double-Double und Spieler. Fehlt der Bericht, werden keine neuen Auffälligkeiten ausgewiesen. Keine Meldung ist keine Einsatzbestätigung.</p>
 <p>Die Hervorhebung zeigt Spieler mit mindestens zwei zusätzlichen Minuten und zwei zusätzlichen Punkten im Schnitt bei mindestens drei Einsätzen je Gruppe. Sie ist unabhängig von der Wettlinie. Für die beiden besten Punktesammler pro Team (Ø Punkte, mindestens 10 Einsätze) vergleichen wir diese Saison mit und ohne ihren Einsatz. Gezählt werden eigene Einsätze seit dem ersten gemeinsamen Teamzeitraum mit mindestens acht erfassten Spielern des Teams. Ein fehlender Einsatz kann auch andere Gründe als eine Verletzung haben.</p>
-<p>Die geschätzte Wahrscheinlichkeit bezieht sich auf die ausgewählte Wette bei einem Einsatz des Spielers. Ohne Gewichtung zeigt sie die historische Trefferhäufigkeit. Auch 100 % in der Stichprobe garantieren keinen Treffer.</p><p>Gewichtete Schätzung für 20 Einsätze im selben Team. Jedes Spiel zählt mit Gewicht 1. Pro Minute Unterschied zwischen dem Schnitt der letzten 5 und 20 Einsätze kommen bis zu 0,1 hinzu (maximal 0,5). Das Zusatzgewicht sinkt mit dem Abstand zum 5er-Schnitt und entfällt ab 10 Minuten Abweichung. Bei genau einem als ausgefallen gemeldeten Topscorer und mindestens 3 Einsätzen je Gruppe bekommen Spiele ohne ihn zusätzlich 0,1 pro Vergleichsspiel ohne ihn (maximal 0,5). Die Schätzung ist der Anteil der gewichteten Treffer. Sie ist keine geprüfte Gewinnwahrscheinlichkeit. Ohne passende Daten gilt der historische Anteil.</p>
+<p>Die geschätzte Wahrscheinlichkeit bezieht sich auf die ausgewählte Wette bei einem Einsatz des Spielers. Ohne Gewichtung zeigt sie die historische Trefferhäufigkeit. Auch 100 % in der Stichprobe garantieren keinen Treffer.</p><p>Gewichtete Schätzung für 20 Einsätze im selben Team. Jedes Spiel zählt mit Gewicht 1. Pro Minute Unterschied zwischen dem Schnitt der letzten 5 und 20 Einsätze kommen bis zu 0,1 hinzu (maximal 0,5). Das Zusatzgewicht sinkt mit dem Abstand zum 5er-Schnitt und entfällt ab 10 Minuten Abweichung. Bei einem gemeldeten Ausfall zählen alle passenden Saisonspiele ohne den Topscorer als eigene Gruppe. Bei zwei Ausfällen zählen nur Spiele ohne beide. Ihr Gewicht beträgt mindestens n / (n + 3), wobei n die Zahl dieser Einsätze ist. Ein Spiel erhält damit 25 %, drei Spiele 50 %. Ein höherer bisheriger Gewichtsanteil bleibt erhalten. Der Rest stammt aus den übrigen Einsätzen der letzten 20. Kein Spiel zählt doppelt. Das Gewicht ist eine Modellannahme. Sie ist keine geprüfte Gewinnwahrscheinlichkeit. Ohne passende Daten gilt der historische Anteil.</p>
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Ergebnisse erscheinen nach der nächsten Datenlieferung. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
 Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Vergleichsquoten von <a href="https://the-odds-api.com/">The Odds API</a>, keine bestätigten Winamax-DE-Quoten. Bis zu acht Spiele pro UTC-Tag, einmaliger Abruf je Spiel.</footer></main>
 <script>
@@ -187,7 +187,7 @@ function rollen(t){
     (t.markt?zeile('Linie getroffen',k+'/'+r.length):'')
  }
  return '<details '+(code==='aus'&&tab===3?'open':'')+'><summary>'+esc(star.name)+label+' · Vergleich</summary>'+
- schnitt('Mit',g.mit)+schnitt('Ohne',g.ohne)+(klein?'<small>Wenige Einsätze · keine Änderung der Reihenfolge</small>':'')+'</details>'
+ schnitt('Mit',g.mit)+schnitt('Ohne',g.ohne)+(klein?'<small>Kleine Stichprobe · vorsichtig interpretieren</small>':'')+'</details>'
  }).join('')
 }
 let mehrPlus=false, plus=new Map()
@@ -286,14 +286,16 @@ function prozent(t){
  const a=aktiv?m.abstand:t.abstand
  const dist=(a>0?'+':'')+zahl(a)+' Prozentpunkte Abstand'
  const kontext=vergleichOhne(t).map(x=>'<small class="konflikt">'+(x.warn?'⚠ ':'')+'Ohne '+esc(x.name)+' · '+x.k+' von '+x.n+' getroffen ('+zahl(100*x.k/x.n)+' %)'+(x.n<5?' · kleine Stichprobe':'')+'</small>').join('')
- const kopf='<div class="chance"><div><span>'+ (warnung(t)?'Modellwert · unsicher':'Geschätzte Wahrscheinlichkeit') +'</span><strong>'+chanceText(t)+'</strong></div><small>'+basis+stichprobe+'</small>'+kontext+'</div>'
+ const faktor=aktiv&&m.gewicht?'<small class="konflikt">Ausfallgewicht '+zahl(m.gewicht)+' % · '+m.treffer+' von '+m.ohne+' getroffen'+(m.ohne<5?' · kleine Stichprobe':'')+'</small>':''
+ const kopf='<div class="chance"><div><span>'+ (warnung(t)?'Modellwert · unsicher':'Geschätzte Wahrscheinlichkeit') +'</span><strong>'+chanceText(t)+'</strong></div><small>'+basis+stichprobe+'</small>'+kontext+faktor+'</div>'
  const details='<details><summary>'+dist+' · Berechnung</summary>'+zeile('Historisch · '+sum(t.serie)+' von '+n,zahl(100*sum(t.serie)/n)+' %')
  const ende=zeile('Für Quote '+zahl(quote(t),2)+' benötigt',zahl(100/quote(t))+' %')+'</details>'
  if(!aktiv)return kopf+details+'<small>Ohne Gewichtung für Spielzeit und Ausfälle.</small>'+ende
  return kopf+details+
  zeile('Ø Minuten · 5 / 20',zahl(m.min5)+' / '+zahl(m.min20))+
- zeile('Mit Minutengewichtung',zahl(m.minutenwert)+' %')+
- (m.ohne?zeile('Ohne '+esc(d.spieler[m.star]?.name||'Mitspieler')+' ('+m.ohne+' Spiele)',zahl(m.wert)+' %'):'<small>Kein zusätzlicher Ausfallfaktor</small>')+
+ zeile('Nur Minuten · letzte 20',zahl(m.minutenwert)+' %')+
+ (m.restwert!=null?zeile('Übrige Einsätze',zahl(m.restwert)+' %'):'')+
+ (m.ohne?zeile('Ohne '+esc((m.stars||[m.star]).map(id=>d.spieler[id]?.name||'Mitspieler').join(' und '))+' ('+m.ohne+' Spiele)',m.gewicht?zahl(100*m.treffer/m.ohne)+' %':zahl(m.wert)+' %'):'<small>Kein zusätzlicher Ausfallfaktor</small>')+
  ende
 }
 function karte(t,i){

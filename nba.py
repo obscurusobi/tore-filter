@@ -291,8 +291,12 @@ def einsatz_faellig(h, jetzt):
     return False
 
 
+# Drei Vergleichsspiele ohne Topscorer erhalten zusammen 50 % Gewicht.
+BASISGEWICHT = 3
+
+
 def schaetzung(t, person, rollen, status):
-    """Jeder Einsatz zählt einmal, Zusatzgewicht höchstens 1 pro Einsatz."""
+    """Ausfallspiele und übrige Einsätze getrennt gewichten."""
     serie = t["serie"]
     tage = person["tage"][:20]
     if (len(serie) != 20 or len(tage) != 20 or t["alt"]
@@ -313,22 +317,30 @@ def schaetzung(t, person, rollen, status):
     gewichte = [1 + staerke * max(0, 1-abs(r[8]-aktuell)/10) for r in tage]
     minutenwert = anteil(gewichte)
     aus = [pid for pid in rollen if status.get(pid, [""])[0] == "aus"]
+    wert = minutenwert
+    info = {}
     n = 0
-    if len(aus) == 1:
-        vergleich = rollen[aus[0]]
-        ohne = {r[3] for r in vergleich["ohne"] if len(r)>3}
-        mit = {r[3] for r in vergleich["mit"] if len(r)>3}
-        n = sum(r[0] in ohne for r in tage)
-        if n >= 3 and sum(r[0] in mit for r in tage) >= 3:
-            for i,r in enumerate(tage):
-                if r[0] in ohne:
-                    gewichte[i] += min(0.5,n/10)
-        else:
-            n = 0
-    wert = anteil(gewichte)
+    if aus:
+        # Bei mehreren Ausfällen nur Spiele mit derselben Kombination zählen.
+        listen = [{r[3]: r for r in rollen[pid]["ohne"] if len(r) > 3} for pid in aus]
+        tage_ohne = set.intersection(*(set(liste) for liste in listen))
+        n = len(tage_ohne)
+        if n:
+            def passt(r):
+                if t["markt"] == "DD":
+                    return r[2]
+                return r[1] > t["linie"] if t["markt"] == "Über" else r[1] < t["linie"]
+            k = sum(passt(listen[0][tag]) for tag in tage_ohne)
+            rest = [w if r[0] not in tage_ohne else 0 for r,w in zip(tage,gewichte)]
+            # Die Ausfallspiele nicht nochmals im Rest einrechnen.
+            gewicht = max(n/(n+BASISGEWICHT), 1-sum(rest)/sum(gewichte))
+            restwert = anteil(rest) if sum(rest) else None
+            wert = gewicht*100*k/n + (1-gewicht)*(restwert or 0)
+            info = dict(stars=aus, gewicht=round(100*gewicht,1), treffer=k,
+                        restwert=round(restwert,1) if restwert is not None else None)
     return dict(wert=round(wert,1), minutenwert=round(minutenwert,1),
                 min5=round(aktuell,1), min20=round(basis,1), ohne=n,
-                star=aus[0] if n else None,
+                star=aus[0] if info else None, version=2, **info,
                 abstand=round(wert-100/max(t["kurse"].values()),1))
 
 
