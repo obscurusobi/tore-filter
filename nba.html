@@ -93,12 +93,14 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <div id="plusliste"></div><button id="alleplus" hidden></button></section>
 <section id="vergleich" hidden>
 <h2>Drei Methoden · 1 € pro Wette</h2>
+<select id="zeitraum" aria-label="Vergleichszeitraum"><option>Vorab gespeicherte Prognosen</option><option>Rücktest · 19.12.2026 · 7 Spiele</option></select>
+<p id="herkunft" class="leise" hidden>Rückwirkende Simulation für die Nacht zum 19.12. (Berlin). Quoten und ESPN-Meldungen aus dem Archiv vor Spielbeginn, Spielerdaten bis 17.12. Die Formeln wurden später entwickelt. Nur vollständige Vergleiche mit Ergebnis zählen. Mehrere Wettlinien gehören zum selben Spiel.</p>
 <p class="leise">Alt · letzte 20 Einsätze<br>Leicht · Minuten und geringe Ausfallgewichtung<br>Stark · Minuten und stärkere Ausfallgewichtung</p>
 <label class="leise"><input type="checkbox" id="nurAusfall"> Nur Linien mit Ausfallgewichtung</label>
 <div id="vergleichswerte"></div>
 <details><summary>Wie wird verglichen?</summary>
 <p class="leise">Simulation mit 1 € pro ausgewählter Wettlinie, auch bei mehreren Linien desselben Spielers. Jede Methode zählt ihre Auswahl einmal. Bei einem Treffer wird die beste vor Spielbeginn gespeicherte Dezimalquote ausgezahlt, inklusive Einsatz. Nettogewinn = Auszahlung minus abgerechnete Einsätze. Rendite = Nettogewinn geteilt durch abgerechnete Einsätze. Offene Wetten bleiben bis zum Ergebnis unberücksichtigt. Ohne Steuern und Gebühren. Die Vergleichsquoten können von Winamax abweichen.</p>
-<p class="leise">Alle drei Methoden nutzen dieselbe Einsatzprüfung und dieselben Quoten. Nur vor Spielbeginn gemeinsam gespeicherte Werte zählen. Der Ausfallfilter zeigt die Linien, bei denen die stärkere Methode Vergleichsspiele ohne wichtige Mitspieler berücksichtigt hat. Die Trefferquote bezieht sich auf die jeweilige Auswahl mit Ergebnis.</p>
+<p class="leise">Alle drei Methoden nutzen dieselbe Einsatzprüfung und dieselben Quoten. Im laufenden Vergleich zählen nur vor Spielbeginn gemeinsam gespeicherte Werte. Der Rücktest verwendet archivierte Ausgangsdaten. Der Ausfallfilter zeigt die Linien, bei denen die stärkere Methode Vergleichsspiele ohne wichtige Mitspieler berücksichtigt hat. Die Trefferquote bezieht sich auf die jeweilige Auswahl mit Ergebnis.</p>
 <p class="leise">Der Brier-Score misst den mittleren quadratischen Fehler der Prozentwerte über alle identischen, ausgewerteten Linien. 0 ist optimal. Beispiel: 80 % und ein Treffer ergeben 0,04 Fehler, bei einem Fehlschlag 0,64. Mehrere Linien desselben Spiels hängen zusammen. Die Zahlen zeigen den bisherigen Stand und erlauben keine sichere Vorhersage.</p></details>
 <select id="bilanzfilter" aria-label="Ergebniskarten filtern"><option>Gesamte bisherige Bilanz</option><option>Auswahl · Alt</option><option>Auswahl · Leicht</option><option>Auswahl · Stark</option><option>Nur Alt</option><option>Nur Leicht</option><option>Nur Stark</option><option>Alle drei</option><option>Leicht und Stark wählen unterschiedlich</option></select>
 </section>
@@ -249,7 +251,7 @@ function untertabs(g){
  const maerkte=['Über','Unter','DD'].filter(m=>g.angebote.some(x=>x.markt===m))
  const tabs=maerkte.map(m=>'<button type="button" data-markt="'+m+'" aria-pressed="'+(m===t.markt)+'">'+(m==='DD'?'Double-Double':m)+'</button>').join('')
  const linien=g.angebote.filter(x=>x.markt===t.markt).sort((a,b)=>tab<3&&el('sortierung').value==='chance'?sortiere(a,b):a.linie-b.linie)
- const auswahl=linien.length>1?'<select aria-label="Punktegrenze, beste Quote und geschätzte Wahrscheinlichkeit">'+linien.map(x=>'<option value="'+g.angebote.indexOf(x)+'" '+(t===x?'selected':'')+'>'+zahl(x.linie)+' Pkt. · '+zahl(quote(x),2)+' · '+chanceText(x)+(warnung(x)?' ⚠':x.auffaellig&&!veraltet()?' ★':'')+'</option>').join('')+'</select>':(t.markt==='DD'?'Double-Double · Ja':zahl(t.linie)+' Punkte')
+ const auswahl=linien.length>1?'<select aria-label="Punktegrenze, beste Quote und geschätzte Wahrscheinlichkeit">'+linien.map(x=>'<option value="'+g.angebote.indexOf(x)+'" '+(t===x?'selected':'')+'>'+zahl(x.linie)+' Pkt. · '+zahl(quote(x),2)+' · '+chanceText(x)+(warnung(x)?' ⚠':tab!==4&&x.auffaellig&&!veraltet()?' ★':'')+'</option>').join('')+'</select>':(t.markt==='DD'?'Double-Double · Ja':zahl(t.linie)+' Punkte')
  return '<div class="wettwahl" role="group" aria-label="Wettart">'+tabs+'</div><div class="linien">'+auswahl+(warnung(t)?'<small class="konflikt">⚠ Ausfall beachten</small>':tab!==4&&t.auffaellig&&!veraltet()?'<small>★ Auffällig</small>':tab===0?'<small>Weitere Wette</small>':'')+'</div>'
 }
 function wechseln(e){
@@ -378,6 +380,7 @@ function vergleich(liste){
   beste('netto','Höchster Nettogewinn')+saldo+beste('rate','Höchste Trefferquote')+beste('score','Geringster Prognosefehler',-1)+
   '<p class="leise">Leicht und Stark wählen bei '+anders+' Linien unterschiedlich. ★ markiert die Auswahl je Methode.</p>'
 }
+el('zeitraum').onchange=()=>{el('bilanzfilter').selectedIndex=0;limit=24;anzeigen()}
 el('nurAusfall').onchange=el('bilanzfilter').onchange=()=>{limit=24;anzeigen()}
 function anzeigen(){
  const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -387,7 +390,10 @@ function anzeigen(){
  el('richtung').hidden=tab!==1
  el('tabs').style.setProperty('--i',tab)
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
- let a=(tab===3?spieler:tipps).filter(t=>(t.name+' '+t.team+' '+(t.teams||[]).join(' ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))
+ const rueckblick=tab===4&&el('zeitraum').selectedIndex===1
+ el('herkunft').hidden=!rueckblick
+ el('bilanzfilter').options[0].textContent=rueckblick?'Alle ausgewählten Rücktest-Wetten':'Gesamte bisherige Bilanz'
+ let a=(tab===3?spieler:rueckblick?d.ruecktest:tipps).filter(t=>(t.name+' '+t.team+' '+(t.teams||[]).join(' ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))
  let text=''
  if(tab===3)a.sort((x,y)=>x.name.localeCompare(y.name))
  else if(tab===4){
@@ -395,7 +401,7 @@ function anzeigen(){
  el('vergleichswerte').innerHTML=vergleich(a)
  const modus=el('bilanzfilter').selectedIndex
  function auswahl(t){
-  if(!modus)return t.auffaellig&&Date.parse(t.zeit)<=Date.now()
+  if(!modus)return rueckblick?methoden.some(m=>m.wahl(t)):t.auffaellig&&Date.parse(t.zeit)<=Date.now()
   if(!trio(t))return false
   const w=methoden.map(m=>m.wahl(t))
   if(modus<=3)return w[modus-1]
@@ -404,7 +410,7 @@ function anzeigen(){
  }
  a=a.filter(auswahl).sort((x,y)=>y.zeit.localeCompare(x.zeit))
  const f=a.filter(t=>Number.isFinite(t.wert)),k=f.filter(getroffen).length
- text=(modus?'Gefilterte Auswahl':'Gesamtbilanz ab Spielbeginn')+' · '+k+' von '+f.length+' getroffen '+(f.length?'('+zahl(k*100/f.length)+' %)':'')+' · '+(a.length-f.length)+' offen'
+ text=(modus?'Gefilterte Auswahl':rueckblick?'Mindestens eine Methode':'Gesamtbilanz ab Spielbeginn')+' · '+k+' von '+f.length+' getroffen '+(f.length?'('+zahl(k*100/f.length)+' %)':'')+' · '+(a.length-f.length)+' offen'
  }else a=a.filter(t=>Date.parse(t.zeit)>Date.now()&&(tab===0?t.auffaellig&&!veraltet():tab===2?t.markt==='DD':t.markt!=='DD'&&(!el('richtung').selectedIndex||t.markt===el('richtung').value))).sort(sortiere)
  const pause=tab<3&&!tipps.some(t=>Date.parse(t.zeit)>Date.now())
  el('pause').hidden=!pause
