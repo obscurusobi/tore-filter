@@ -125,7 +125,7 @@ def rollenvergleich(spieler):
                     if r[0] < roster[star][-1][0] or anzahl[key] < 8:
                         continue
                     gruppe = "mit" if key in tage else "ohne"
-                    gruppen[gruppe].append([r[8], r[3], int(doppelt(r[3:8]))])
+                    gruppen[gruppe].append([r[8], r[3], int(doppelt(r[3:8])), r[0]])
                 vergleiche.setdefault(pid, {})[star] = gruppen
     return vergleiche
 
@@ -291,6 +291,47 @@ def einsatz_faellig(h, jetzt):
     return False
 
 
+def schaetzung(t, person, rollen, status):
+    """Jeder Einsatz zählt einmal, Zusatzgewicht höchstens 1 pro Einsatz."""
+    serie = t["serie"]
+    tage = person["tage"][:20]
+    if (len(serie) != 20 or len(tage) != 20 or t["alt"]
+            or any(len(r) < 9 or r[8] <= 0 or r[1] != t["team"] for r in tage)):
+        return None
+    # Bei aktualisierter Historie keine neuen Minuten mit alten Treffern mischen.
+    def trifft(r):
+        if t["markt"] == "DD":
+            return int(doppelt(r[3:8]))
+        return int(r[3] > t["linie"] if t["markt"] == "Über" else r[3] < t["linie"])
+    if [trifft(r) for r in tage] != serie:
+        return None
+    def anteil(gewichte):
+        return 100 * sum(k*w for k,w in zip(serie,gewichte)) / sum(gewichte)
+    aktuell = sum(r[8] for r in tage[:5])/5
+    basis = sum(r[8] for r in tage)/20
+    staerke = min(0.5, abs(aktuell-basis)/10)
+    gewichte = [1 + staerke * max(0, 1-abs(r[8]-aktuell)/10) for r in tage]
+    minutenwert = anteil(gewichte)
+    aus = [pid for pid in rollen if status.get(pid, [""])[0] == "aus"]
+    n = 0
+    if len(aus) == 1:
+        vergleich = rollen[aus[0]]
+        ohne = {r[3] for r in vergleich["ohne"] if len(r)>3}
+        mit = {r[3] for r in vergleich["mit"] if len(r)>3}
+        n = sum(r[0] in ohne for r in tage)
+        if n >= 3 and sum(r[0] in mit for r in tage) >= 3:
+            for i,r in enumerate(tage):
+                if r[0] in ohne:
+                    gewichte[i] += min(0.5,n/10)
+        else:
+            n = 0
+    wert = anteil(gewichte)
+    return dict(wert=round(wert,1), minutenwert=round(minutenwert,1),
+                min5=round(aktuell,1), min20=round(basis,1), ohne=n,
+                star=aus[0] if n else None,
+                abstand=round(wert-100/max(t["kurse"].values()),1))
+
+
 def pruefe_einsaetze(h, jetzt):
     try:
         bericht = einsatzbericht(json.loads(abruf(VERLETZUNGEN)), h["spieler"], jetzt)
@@ -306,7 +347,12 @@ def pruefe_einsaetze(h, jetzt):
         t["rolle"] = rollensignal(t, h.get("rollen", {}).get(t["id"], {}),
                                   bericht.get("status", {}))
         t.setdefault("statistisch", t["auffaellig"])
-        t["auffaellig"] = bool(bericht) and t["statistisch"] and t["id"] not in bericht["status"]
+        erlaubt = bool(bericht) and t["id"] not in bericht["status"]
+        modell = schaetzung(t, h["spieler"][t["id"]], h.get("rollen", {}).get(t["id"], {}),
+                            bericht["status"]) if erlaubt else None
+        t["modell"] = modell
+        t["auffaellig"] = erlaubt and (t["statistisch"] if not modell else
+                                      sum(t["serie"][:10]) >= 7 and modell["abstand"] >= 10)
 
 
 def spieltag(zeit):
@@ -346,6 +392,7 @@ def aktualisieren(h, jetzt):
     h.update(
         spieler={i: dict(p, tage=p["tage"][:20]) for i, p in spieler.items()},
         rollen=rollenvergleich(spieler),
+        minutenmodell=True,
         stand=max(tag for _, tag in daten),
         zusatz=zusatz,
         lauf=jetzt.isoformat(),
@@ -443,9 +490,19 @@ def bauen(nur_nba, nur_design=False):
             h["meldung"] = "Aktualisierung fehlgeschlagen. Letzter verfügbarer Stand."
             print("::warning::NBA-Daten", type(e).__name__)
     if (nur_nba and not nur_design) or "--einsatz" in sys.argv:
-        if "rollen" not in h:
-            daten, _ = statistik(datetime.now(timezone.utc))
-            h["rollen"] = rollenvergleich(gruppen(daten))
+        if not h.get("minutenmodell"):
+            try:
+                daten, _ = statistik(datetime.now(timezone.utc))
+                personen = gruppen(daten)
+                h["rollen"] = rollenvergleich(personen)
+                for pid,p in h["spieler"].items():
+                    minuten = {tuple(r[:3]):r[8] for r in personen.get(pid,{}).get("tage",[])}
+                    for r in p["tage"]:
+                        if len(r)==8:
+                            r.append(minuten.get(tuple(r[:3]),0))
+                h["minutenmodell"] = True
+            except Exception as e:
+                print("Minuten fehlen", type(e).__name__)
         pruefe_einsaetze(h, datetime.now(timezone.utc))
         DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     inhalt = Path("nba.html").read_text(encoding="utf-8-sig")

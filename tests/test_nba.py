@@ -166,3 +166,21 @@ class TestNBA(unittest.TestCase):
         self.assertEqual(nba.rollensignal(t,paar,status),-1)
         paar["0"]["ohne"].pop()
         self.assertEqual(nba.rollensignal(t,paar,status),0)
+
+    def test_schaetzung(self):
+        tage = [[str(i),"LAL","BOS",20 if i<10 else 8,1,1,0,0,30 if i<5 else 15] for i in range(20)]
+        t = dict(serie=[1]*10+[0]*10, markt="Über", linie=15.5, team="LAL", alt=False, kurse={"A":2})
+        rollen = {"star":dict(ohne=[[30,20,0,str(i)] for i in range(4)],
+                               mit=[[15,8,0,str(i)] for i in range(4,20)])}
+        def wert(code):
+            return nba.schaetzung(t,dict(tage=tage),rollen,{"star":[code]})
+        m = wert("aus")
+        self.assertGreater(m["minutenwert"],50)
+        self.assertGreater(m["wert"],m["minutenwert"])
+        self.assertEqual(wert("fraglich")["wert"],m["minutenwert"])
+        t.update(markt="Unter",serie=[0]*10+[1]*10)
+        self.assertAlmostEqual(wert("aus")["wert"]+m["wert"],100)
+        t.update(markt="DD",serie=[0]*20)
+        self.assertEqual(wert("aus")["wert"],0)
+        tage[0][8]=0
+        self.assertIsNone(wert("aus"))
