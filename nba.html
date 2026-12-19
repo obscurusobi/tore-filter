@@ -45,12 +45,23 @@ footer details{border:none;margin-bottom:12px}
  nav.switch button{padding:10px 0}
 }
 @media(prefers-reduced-motion:reduce){nav.switch:before{transition:none}}
+#plus{margin:18px 0 22px}
+#plus h2,.vorteil{color:#ffda90}
+#plusliste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin:10px 0}
+#plusliste button{background:linear-gradient(115deg,#ffd68312,#ffd68304);border:1px solid #ffd68335;border-radius:10px;text-align:left;padding:13px;line-height:1.55}
+#plusliste button:hover{border-color:#ffda90}
+#plusliste small,.vorteil{display:block}
+.vorteil{font-size:12px;margin:5px 0}
+#alleplus{color:var(--tone);padding:6px 0}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
 <p id="stand" class="leise"></p>
 <p class="leise" style="margin-top:7px"><span id="bericht"></span> · <a href="https://www.espn.com/nba/injuries">ESPN</a> · <a href="https://www.nba.com/players/injury-report" target="_blank" rel="noopener">Offizieller NBA-Verletzungsbericht ↗</a></p>
 <div class="filter"><input type="search" id="suche" placeholder="Spieler oder Team suchen" aria-label="Spieler oder Team"><select id="richtung" aria-label="Punkterichtung"><option>Alle Richtungen</option><option>Über</option><option>Unter</option></select></div>
+<section id="plus" hidden><h2>Mehr Minuten und Punkte bei Ausfall</h2>
+<p class="leise">Saisonvergleich für kommende Spiele · Spieler antippen für Details</p>
+<div id="plusliste"></div><button id="alleplus" hidden></button></section>
 <p class="leise" id="info"></p><aside id="pause" hidden role="status">
  <h2>Für kommende Spiele liegen noch keine Angebote vor.</h2>
  <p class="hit" id="termin"></p>
@@ -59,7 +70,7 @@ footer details{border:none;margin-bottom:12px}
 <div class="spiele" id="karten"></div><button hidden id="mehr">Weitere anzeigen</button>
 <footer><details open><summary>Wie wird ausgewählt?</summary>
 <p>Auffällig ab 7 Treffern in 10 Einsätzen und mindestens 10 Prozentpunkten Abstand zwischen dem Anteil aus 20 Einsätzen und 1 geteilt durch die beste erfasste Quote. Letzter Einsatz höchstens 10 Tage vor Abruf. Die Balkenpunkte zeigen Treffer in Türkis und Fehlschläge in Rot, neueste links. Vergangene Häufigkeiten sind keine Prognose. In den letzten 40 Minuten vor jedem erfassten Spiel ist eine weitere ESPN-Prüfung vorgesehen. Gleichzeitige Spiele werden gemeinsam geprüft. Bei Verzögerungen kann die Prüfung entfallen. Spieler mit ESPN-Meldung oder unklarer Zuordnung erscheinen nur unter Punkte, Double-Double und Spieler. Fehlt der Bericht, werden keine neuen Auffälligkeiten ausgewiesen. Keine Meldung ist keine Einsatzbestätigung.</p>
-<p>Für die beiden besten Punktesammler pro Team (Ø Punkte, mindestens 10 Einsätze) vergleichen wir diese Saison mit und ohne ihren Einsatz. Gezählt werden eigene Einsätze seit dem ersten gemeinsamen Teamzeitraum mit mindestens acht erfassten Spielern des Teams. Ein fehlender Einsatz kann auch andere Gründe als eine Verletzung haben.</p>
+<p>Die Hervorhebung zeigt Spieler mit mindestens zwei zusätzlichen Minuten und zwei zusätzlichen Punkten im Schnitt bei mindestens drei Einsätzen je Gruppe. Sie ist unabhängig von der Wettlinie. Für die beiden besten Punktesammler pro Team (Ø Punkte, mindestens 10 Einsätze) vergleichen wir diese Saison mit und ohne ihren Einsatz. Gezählt werden eigene Einsätze seit dem ersten gemeinsamen Teamzeitraum mit mindestens acht erfassten Spielern des Teams. Ein fehlender Einsatz kann auch andere Gründe als eine Verletzung haben.</p>
 <p>Bei genau einem gemeldeten Ausfall unter den verglichenen Spielern und mindestens fünf Einsätzen je Gruppe beeinflusst der Vergleich die Reihenfolge. Dafür müssen sich die Minuten um mindestens zwei, die Trefferanteile um zehn Prozentpunkte und bei Punktwetten die Punkte um zwei in passender Richtung ändern. Die Trefferquoten bleiben unverändert.</p>
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Ergebnisse erscheinen nach der nächsten Datenlieferung. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
 Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Vergleichsquoten von <a href="https://the-odds-api.com/">The Odds API</a>, keine bestätigten Winamax-DE-Quoten. Bis zu acht Spiele pro UTC-Tag, einmaliger Abruf je Spiel.</footer></main>
@@ -111,16 +122,58 @@ function rollen(t){
  schnitt('Mit',g.mit)+schnitt('Ohne',g.ohne)+(klein?'<small>Wenige Einsätze · keine Änderung der Reihenfolge</small>':'')+'</details>'
  }).join('')
 }
+let mehrPlus=false, plus=new Map()
+function ausfallPlus(q){
+ const aktiv=new Set(tipps.filter(t=>Date.parse(t.zeit)>Date.now()).map(t=>t.id))
+ plus=new Map()
+ if(!veraltet())for(const id of aktiv){
+  const p=d.spieler[id]
+  if(!p||bericht.status[id]||Date.parse(d.stand)-Date.parse(p.tage[0][0])>10*86400000)continue
+  for(const [star,g] of Object.entries(d.rollen?.[id]||{})){
+   const kollege=d.spieler[star],n=Math.min(g.mit.length,g.ohne.length)
+   if(n<3||kollege?.team!==p.team||bericht.status[star]?.[0]!=='aus')continue
+   const diff=i=>sum(g.ohne.map(x=>x[i]))/g.ohne.length-sum(g.mit.map(x=>x[i]))/g.mit.length
+   const min=diff(0),pkt=diff(1)
+   if(min<2||pkt<2)continue
+   if(!plus.has(id))plus.set(id,[])
+   plus.get(id).push({p,kollege,n,min,pkt,g})
+  }
+ }
+ const liste=[...plus.values()].flat().filter(x=>(x.p.name+' '+x.p.team).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q))
+ liste.sort((a,b)=>Number(b.n>=5)-Number(a.n>=5)||b.pkt-a.pkt)
+ el('plus').hidden=tab!==0||!liste.length
+ if(el('plus').hidden)return
+ el('plusliste').replaceChildren()
+ for(const x of liste.slice(0,mehrPlus?liste.length:3)){
+  const b=document.createElement('button')
+  b.innerHTML='<strong>'+esc(x.p.name)+' · '+esc(x.p.team)+'</strong> ↗'+
+   (x.n<5?'<small class="vorteil">Kleine Stichprobe</small>':'')+
+   '<small>Ohne '+esc(x.kollege.name)+'</small><b class="vorteil">+'+zahl(x.min)+' Min. · +'+zahl(x.pkt)+' Punkte</b>'+
+   '<small>Einsätze mit / ohne: '+x.g.mit.length+' / '+x.g.ohne.length+'</small>'
+  b.onclick=()=>{el('suche').value=x.p.name;tab=3;limit=24;anzeigen();el('suche').focus()}
+  el('plusliste').append(b)
+ }
+ if(!mehrPlus&&liste.length>3){
+  const rest=document.createElement('small')
+  rest.textContent='Weitere Spieler · '+[...new Set(liste.slice(3).map(x=>x.p.name))].join(', ')
+  el('plusliste').append(rest)
+ }
+ el('alleplus').hidden=liste.length<=3
+ el('alleplus').textContent=mehrPlus?'Weniger anzeigen':'Alle '+liste.length+' Vergleiche anzeigen'
+}
+el('alleplus').onclick=()=>{mehrPlus=!mehrPlus;anzeigen()}
 function karte(t){
+ const hinweis=tab!==4&&plus.has(t.id)?'<b class="vorteil">↑ Mehr Minuten und Punkte bei Ausfall'+(plus.get(t.id).every(x=>x.n<5)?' · kleine Stichprobe':'')+'</b>':''
+
  if(tab===3){
  const r=t.tage
- return '<article><small>'+esc(t.team)+' · Letzter Einsatz '+esc(r[0][0])+'</small><h2>'+esc(t.name)+'</h2>'+einsatz(t.id)+rollen(t)+[5,10,20].filter(n=>n<=r.length||n===5).map(n=>{const a=r.slice(0,n);return zeile(a.length+' Einsätze','Ø '+zahl(sum(a.map(x=>x[3]))/a.length)+' Pkt. · '+a.filter(dd).length+' DD')}).join('')+'<details><summary>Spiele · Punkte / Rebounds / Assists</summary>'+r.map(x=>zeile(esc(x[0]+' · '+x[2]),x.slice(3,6).join(' / '))).join('')+'</details></article>'
+ return '<article><small>'+esc(t.team)+' · Letzter Einsatz '+esc(r[0][0])+'</small><h2>'+esc(t.name)+'</h2>'+hinweis+einsatz(t.id)+rollen(t)+[5,10,20].filter(n=>n<=r.length||n===5).map(n=>{const a=r.slice(0,n);return zeile(a.length+' Einsätze','Ø '+zahl(sum(a.map(x=>x[3]))/a.length)+' Pkt. · '+a.filter(dd).length+' DD')}).join('')+'<details><summary>Spiele · Punkte / Rebounds / Assists</summary>'+r.map(x=>zeile(esc(x[0]+' · '+x[2]),x.slice(3,6).join(' / '))).join('')+'</details></article>'
  }
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=t.wert!==undefined
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
  const markt=ddMarkt?'Double-Double · Ja':t.markt+' '+zahl(t.linie)+' Punkte'
  return '<article><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2>'+markt+'</div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
- (tab===4?'':einsatz(t.id))+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
+ (tab===4?'':hinweis+einsatz(t.id))+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  '<div class="punkte" aria-label="Trefferfolge, neueste links">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>'+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'<p>'+(t.alt?'Letzter Einsatz über 10 Tage her':s.length<20?'Weniger als 20 Einsätze':(t.abstand>0?'+':'')+zahl(t.abstand)+' Prozentpunkte Abstand')+'</p>')+
  (tab===4?'':rollen(t))+
@@ -136,6 +189,7 @@ function naechsterLauf(jetzt){
 }
 function anzeigen(){
  const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ ausfallPlus(q)
  el('richtung').hidden=tab!==1
  el('tabs').style.setProperty('--i',tab)
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
@@ -167,6 +221,7 @@ el('mehr').onclick=()=>{limit+=24;anzeigen()}
 anzeigen()
 setInterval(()=>{
  berichtText()
+ if(plus.size&&veraltet()){anzeigen();return}
  if(tab>=3)return
  if(!el('pause').hidden)el('termin').textContent=naechsterLauf(Date.now())
  else if(tab===0&&veraltet()&&el('karten').children.length)anzeigen()
