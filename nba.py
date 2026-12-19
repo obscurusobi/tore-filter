@@ -534,6 +534,7 @@ def bauen(nur_nba, nur_design=False):
     h["ruecktest"] = json.loads(Path("data/nba-ruecktest.json").read_text(encoding="utf8"))
     inhalt = Path("nba.html").read_text(encoding="utf-8-sig")
     inhalt = inhalt.replace("/* FUSSBALL_STIL */", STIL)
+    inhalt = inhalt.replace("/* VALIDIERUNG */", Path("validierung.js").read_text(encoding="utf-8-sig"))
     (ziel / "nba.html").write_text(
         inhalt.replace("DATEN_JSON", json.dumps(h).replace("<", "\\u003c")),
         encoding="utf8",

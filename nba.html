@@ -98,6 +98,17 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p class="leise">Alt · letzte 20 Einsätze<br>Leicht · Minuten und geringe Ausfallgewichtung<br>Stark · Minuten und stärkere Ausfallgewichtung</p>
 <label class="leise"><input type="checkbox" id="nurAusfall"> Nur Linien mit Ausfallgewichtung</label>
 <div id="vergleichswerte"></div>
+<details id="validierung"><summary class="hit">Statistische Validierung · Einzelwetten und Prognosen</summary>
+<p id="unsicherheit" class="vorteil"></p>
+<div id="einzelbilanz"></div>
+<p class="leise">Die Validierung folgt dem Zeitraum, der Suche und dem Ausfallfilter. Jede Methode nimmt unter ihren ausgewählten Linien je Spieler und Partie nur die mit dem größten Abstand zur benötigten Trefferquote. Bei Gleichstand entscheidet die feste Reihenfolge von Wettart und Linie. Offene Wetten werden nicht ersetzt.</p>
+<label for="pruefmethode">Detailanalyse für</label>
+<select id="pruefmethode"><option>Alt</option><option>Leicht</option><option selected>Stark</option></select>
+<div id="modelltest"></div>
+<details><summary>Wie wird die Unsicherheit geprüft?</summary>
+<p>Die letzten drei Zeilen zeigen den verbleibenden Nettogewinn, wenn jeweils die erfolgreichste Partie, der erfolgreichste Spieler oder der erfolgreichste Spieltag entfällt. Ein Strich bedeutet, dass es zu wenige Daten gibt.</p>
+<p>Ab 20 abgerechneten Spieltagen je Methode wird die Rendite 2.000-mal neu berechnet. Dabei werden ganze Spieltage nach New Yorker Datum mit Zurücklegen gezogen. So bleiben zusammenhängende Wetten eines Tages beieinander. Gezeigt werden die mittleren 95 % dieser Ergebnisse. Abhängigkeiten über mehrere Tage und nachträgliche Modelländerungen können die Aussagekraft einschränken.</p></details>
+</details>
 <details><summary>Wie wird verglichen?</summary>
 <p class="leise">Simulation mit 1 € pro ausgewählter Wettlinie, auch bei mehreren Linien desselben Spielers. Jede Methode zählt ihre Auswahl einmal. Bei einem Treffer wird die beste vor Spielbeginn gespeicherte Dezimalquote ausgezahlt, inklusive Einsatz. Nettogewinn = Auszahlung minus abgerechnete Einsätze. Rendite = Nettogewinn geteilt durch abgerechnete Einsätze. Offene Wetten bleiben bis zum Ergebnis unberücksichtigt. Ohne Steuern und Gebühren. Die Vergleichsquoten können von Winamax abweichen.</p>
 <p class="leise">Alle drei Methoden nutzen dieselbe Einsatzprüfung und dieselben Quoten. Im laufenden Vergleich zählen nur vor Spielbeginn gemeinsam gespeicherte Werte. Der Rücktest verwendet archivierte Ausgangsdaten. Der Ausfallfilter zeigt die Linien, bei denen die stärkere Methode Vergleichsspiele ohne wichtige Mitspieler berücksichtigt hat. Die Trefferquote bezieht sich auf die jeweilige Auswahl mit Ergebnis.</p>
@@ -382,6 +393,8 @@ function vergleich(liste){
 }
 el('zeitraum').onchange=()=>{el('bilanzfilter').selectedIndex=0;limit=24;anzeigen()}
 el('nurAusfall').onchange=el('bilanzfilter').onchange=()=>{limit=24;anzeigen()}
+/* VALIDIERUNG */
+el('pruefmethode').onchange=anzeigen
 function anzeigen(){
  const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  ausfallPlus(q)
@@ -399,6 +412,7 @@ function anzeigen(){
  else if(tab===4){
  if(el('nurAusfall').checked)a=a.filter(t=>trio(t)&&t.modell.ohne>0)
  el('vergleichswerte').innerHTML=vergleich(a)
+ validierung(a)
  const modus=el('bilanzfilter').selectedIndex
  function auswahl(t){
   if(!modus)return rueckblick?methoden.some(m=>m.wahl(t)):t.auffaellig&&Date.parse(t.zeit)<=Date.now()
