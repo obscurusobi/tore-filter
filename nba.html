@@ -78,12 +78,16 @@ footer details{border:none;margin-bottom:12px}
 .chance strong{color:var(--tone);font-size:18px;white-space:nowrap}
 .chance>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .chance small{display:block;overflow-wrap:anywhere}
+article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
+.ohne{display:block;color:#ffda90;font-size:11px;overflow-wrap:anywhere}
+.chance .konflikt,.linien .konflikt{color:#ffda90}
+.chance .konflikt{margin-top:5px}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
 <p id="stand" class="leise"></p>
 <p class="leise" style="margin-top:7px"><span id="bericht"></span> · <a href="https://www.espn.com/nba/injuries">ESPN</a> · <a href="https://www.nba.com/players/injury-report" target="_blank" rel="noopener">Offizieller NBA-Verletzungsbericht ↗</a></p>
-<div class="filter"><input type="search" id="suche" placeholder="Spieler oder Team suchen" aria-label="Spieler oder Team"><select id="richtung" aria-label="Punkterichtung"><option>Alle Richtungen</option><option>Über</option><option>Unter</option></select></div>
+<div class="filter"><input type="search" id="suche" placeholder="Spieler oder Team suchen" aria-label="Spieler oder Team"><select id="sortierung" aria-label="Wetten sortieren"><option value="chance">Höchste Wahrscheinlichkeit</option><option value="abstand">Größter Quotenabstand</option></select><select id="richtung" aria-label="Punkterichtung"><option>Alle Richtungen</option><option>Über</option><option>Unter</option></select></div>
 <section id="plus" hidden><h2>Mehr Minuten und Punkte bei Ausfall</h2>
 <p class="leise">Saisonvergleich für kommende Spiele · Spieler antippen für Details</p>
 <div id="plusliste"></div><button id="alleplus" hidden></button></section>
@@ -103,7 +107,7 @@ footer details{border:none;margin-bottom:12px}
 </aside>
 <div class="spiele" id="karten"></div><button hidden id="mehr">Weitere anzeigen</button>
 <footer><details open><summary>Wie wird ausgewählt?</summary>
-<p>Auffällig ab 7 Treffern in 10 Einsätzen und mindestens 10 Prozentpunkten Abstand zwischen der gewichteten Schätzung und 1 geteilt durch die beste erfasste Quote. Letzter Einsatz höchstens 10 Tage vor Abruf. Die Balkenpunkte zeigen Treffer in Türkis und Fehlschläge in Rot, neueste links. Vergangene Häufigkeiten sind keine Prognose. In den letzten 40 Minuten vor jedem erfassten Spiel ist eine weitere ESPN-Prüfung vorgesehen. Gleichzeitige Spiele werden gemeinsam geprüft. Bei Verzögerungen kann die Prüfung entfallen. Spieler mit ESPN-Meldung oder unklarer Zuordnung erscheinen nur unter Punkte, Double-Double und Spieler. Fehlt der Bericht, werden keine neuen Auffälligkeiten ausgewiesen. Keine Meldung ist keine Einsatzbestätigung.</p>
+<p>Auffällig ab 7 Treffern in 10 Einsätzen und mindestens 10 Prozentpunkten Abstand zwischen der gewichteten Schätzung und 1 geteilt durch die beste erfasste Quote. Letzter Einsatz höchstens 10 Tage vor Abruf. Ein Goldring markiert einen Einsatz ohne einen der beiden wichtigsten Punktesammler. Der Grund für das Fehlen ist unbekannt. ⚠ erscheint, wenn die Trefferquote ohne einen aktuell ausgefallenen Mitspieler in mindestens drei Saisonspielen mindestens zehn Prozentpunkte unter der Schätzung liegt. Die Balkenpunkte zeigen Treffer in Türkis und Fehlschläge in Rot, neueste links. Vergangene Häufigkeiten sind keine Prognose. In den letzten 40 Minuten vor jedem erfassten Spiel ist eine weitere ESPN-Prüfung vorgesehen. Gleichzeitige Spiele werden gemeinsam geprüft. Bei Verzögerungen kann die Prüfung entfallen. Spieler mit ESPN-Meldung oder unklarer Zuordnung erscheinen nur unter Punkte, Double-Double und Spieler. Fehlt der Bericht, werden keine neuen Auffälligkeiten ausgewiesen. Keine Meldung ist keine Einsatzbestätigung.</p>
 <p>Die Hervorhebung zeigt Spieler mit mindestens zwei zusätzlichen Minuten und zwei zusätzlichen Punkten im Schnitt bei mindestens drei Einsätzen je Gruppe. Sie ist unabhängig von der Wettlinie. Für die beiden besten Punktesammler pro Team (Ø Punkte, mindestens 10 Einsätze) vergleichen wir diese Saison mit und ohne ihren Einsatz. Gezählt werden eigene Einsätze seit dem ersten gemeinsamen Teamzeitraum mit mindestens acht erfassten Spielern des Teams. Ein fehlender Einsatz kann auch andere Gründe als eine Verletzung haben.</p>
 <p>Die geschätzte Wahrscheinlichkeit bezieht sich auf die ausgewählte Wette bei einem Einsatz des Spielers. Ohne Gewichtung zeigt sie die historische Trefferhäufigkeit. Auch 100 % in der Stichprobe garantieren keinen Treffer.</p><p>Gewichtete Schätzung für 20 Einsätze im selben Team. Jedes Spiel zählt mit Gewicht 1. Pro Minute Unterschied zwischen dem Schnitt der letzten 5 und 20 Einsätze kommen bis zu 0,1 hinzu (maximal 0,5). Das Zusatzgewicht sinkt mit dem Abstand zum 5er-Schnitt und entfällt ab 10 Minuten Abweichung. Bei genau einem als ausgefallen gemeldeten Topscorer und mindestens 3 Einsätzen je Gruppe bekommen Spiele ohne ihn zusätzlich 0,1 pro Vergleichsspiel ohne ihn (maximal 0,5). Die Schätzung ist der Anteil der gewichteten Treffer. Sie ist keine geprüfte Gewinnwahrscheinlichkeit. Ohne passende Daten gilt der historische Anteil.</p>
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Ergebnisse erscheinen nach der nächsten Datenlieferung. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
@@ -129,12 +133,42 @@ function einsatz(id){
  return '<div class="leise" style="margin:6px 0;color:'+(code==='aus'?'#ef9c9c':code?'#f6ce86':'var(--muted-foreground)')+'">'+text+(tag?' · '+esc(tag):'')+'</div>'
 }
 function zeile(a,b){return '<div class="row"><span>'+a+'</span><b>'+b+'</b></div>'}
+function fehlende(id,tag){
+ return Object.entries(d.rollen?.[id]||{}).filter(([,g])=>g.ohne.some(r=>r[3]===tag)).map(([pid])=>d.spieler[pid]?.name).filter(Boolean)
+}
+function spieleListe(id,r){
+ return r.map(x=>{
+  const fehlt=fehlende(id,x[0])
+  return zeile(esc(x[0]+' · '+x[2])+(fehlt.length?'<span class="ohne">Ohne '+esc(fehlt.join(' und '))+'</span>':''),x.slice(3,6).join(' / '))
+ }).join('')
+}
+function folge(t){
+ const tage=d.spieler[t.id]?.tage||[]
+ let markiert=false
+ const punkte=t.serie.map((x,i)=>{
+  const fehlt=tage[i]?fehlende(t.id,tage[i][0]):[]
+  if(fehlt.length)markiert=true
+  return '<i class="'+(x?'an ':'')+(fehlt.length?'fehlt':'')+'" title="'+esc((tage[i]?.[0]||'')+(fehlt.length?' · Ohne '+fehlt.join(' und '):''))+'"></i>'
+ }).join('')
+ return '<div class="punkte" aria-label="Trefferfolge, neueste links">'+punkte+'</div>'+(markiert?'<small class="ohne">Goldring · wichtiger Mitspieler fehlte</small>':'')
+}
+function vergleichOhne(t){
+ if(tab===4||veraltet())return []
+ return Object.entries(d.rollen?.[t.id]||{}).filter(([id,g])=>bericht.status[id]?.[0]==='aus'&&g.ohne.length).map(([id,g])=>{
+  const n=g.ohne.length,k=g.ohne.filter(x=>t.markt==='DD'?x[2]:t.markt==='Über'?x[1]>t.linie:x[1]<t.linie).length
+  return {name:d.spieler[id]?.name,n,k,warn:n>=3&&chance(t)-100*k/n>=10}
+ })
+}
+function warnung(t){return vergleichOhne(t).some(x=>x.warn)}
+function sortiere(a,b){
+ return (el('sortierung').value==='chance'?((chance(b)??-1)-(chance(a)??-1)):0)||abstand(b)-abstand(a)
+}
 function form(t){
  const p=d.spieler[t.id]
  if(!p)return ''
- const r=p.tage.filter(x=>x[0]<t.zeit.slice(0,10)).slice(0,10)
+ const r=p.tage.filter(x=>x[0]<t.zeit.slice(0,10)).slice(0,20)
  if(!r.length)return ''
- return '<details><summary>Letzte Einsätze · Punkte / Rebounds / Assists</summary>'+r.map(x=>zeile(esc(x[0]+' · '+x[2]),x.slice(3,6).join(' / '))).join('')+'</details>'
+ return '<details><summary>Letzte Einsätze · Punkte / Rebounds / Assists</summary>'+spieleListe(t.id,r)+'</details>'
 }
 function rollen(t){
  const paare=Object.entries(d.rollen?.[t.id]||{})
@@ -212,9 +246,9 @@ function untertabs(g){
  const t=g.wahl
  const maerkte=['Über','Unter','DD'].filter(m=>g.angebote.some(x=>x.markt===m))
  const tabs=maerkte.map(m=>'<button type="button" data-markt="'+m+'" aria-pressed="'+(m===t.markt)+'">'+(m==='DD'?'Double-Double':m)+'</button>').join('')
- const linien=g.angebote.filter(x=>x.markt===t.markt).sort((a,b)=>a.linie-b.linie)
- const auswahl=linien.length>1?'<select aria-label="Punktegrenze, beste Quote und geschätzte Wahrscheinlichkeit">'+linien.map(x=>'<option value="'+g.angebote.indexOf(x)+'" '+(t===x?'selected':'')+'>'+zahl(x.linie)+' Pkt. · '+zahl(quote(x),2)+' · '+chanceText(x)+(x.auffaellig&&!veraltet()?' ★':'')+'</option>').join('')+'</select>':(t.markt==='DD'?'Double-Double · Ja':zahl(t.linie)+' Punkte')
- return '<div class="wettwahl" role="group" aria-label="Wettart">'+tabs+'</div><div class="linien">'+auswahl+(tab!==4&&t.auffaellig&&!veraltet()?'<small>★ Auffällig</small>':tab===0?'<small>Weitere Wette</small>':'')+'</div>'
+ const linien=g.angebote.filter(x=>x.markt===t.markt).sort((a,b)=>tab<3&&el('sortierung').value==='chance'?sortiere(a,b):a.linie-b.linie)
+ const auswahl=linien.length>1?'<select aria-label="Punktegrenze, beste Quote und geschätzte Wahrscheinlichkeit">'+linien.map(x=>'<option value="'+g.angebote.indexOf(x)+'" '+(t===x?'selected':'')+'>'+zahl(x.linie)+' Pkt. · '+zahl(quote(x),2)+' · '+chanceText(x)+(warnung(x)?' ⚠':x.auffaellig&&!veraltet()?' ★':'')+'</option>').join('')+'</select>':(t.markt==='DD'?'Double-Double · Ja':zahl(t.linie)+' Punkte')
+ return '<div class="wettwahl" role="group" aria-label="Wettart">'+tabs+'</div><div class="linien">'+auswahl+(warnung(t)?'<small class="konflikt">⚠ Ausfall beachten</small>':tab!==4&&t.auffaellig&&!veraltet()?'<small>★ Auffällig</small>':tab===0?'<small>Weitere Wette</small>':'')+'</div>'
 }
 function wechseln(e){
  const feld=e.target.closest('[data-markt],.linien select')
@@ -224,7 +258,7 @@ function wechseln(e){
  if(markt===g.wahl.markt)return
  g.zuletzt??={}
  g.zuletzt[g.wahl.markt]=g.wahl
- g.wahl=markt?(g.zuletzt[markt]||g.angebote.filter(t=>t.markt===markt).sort((a,b)=>Number(b.auffaellig)-Number(a.auffaellig)||abstand(b)-abstand(a))[0]):g.angebote[Number(feld.value)]
+ g.wahl=markt?(g.zuletzt[markt]||g.angebote.filter(t=>t.markt===markt).sort(sortiere)[0]):g.angebote[Number(feld.value)]
  const offen=Array.from(alt.querySelectorAll('details'),x=>x.open)
  alt.outerHTML=karte(g.wahl,i)
  const neu=el('karten').children[i]
@@ -248,10 +282,11 @@ function prozent(t){
  if(!n)return '<small>Zu wenig Daten für eine Schätzung</small>'
  const aktiv=m&&(tab===4||!veraltet())
  const basis=aktiv?'Gewichtet · '+n+' Einsätze':'Historisch · '+n+' Einsätze'
- const warnung=t.alt?' · letzter Einsatz über 10 Tage her':n<20?' · kleine Stichprobe':''
+ const stichprobe=t.alt?' · letzter Einsatz über 10 Tage her':n<20?' · kleine Stichprobe':''
  const a=aktiv?m.abstand:t.abstand
  const dist=(a>0?'+':'')+zahl(a)+' Prozentpunkte Abstand'
- const kopf='<div class="chance"><div><span>Geschätzte Wahrscheinlichkeit</span><strong>'+chanceText(t)+'</strong></div><small>'+basis+warnung+'</small></div>'
+ const kontext=vergleichOhne(t).map(x=>'<small class="konflikt">'+(x.warn?'⚠ ':'')+'Ohne '+esc(x.name)+' · '+x.k+' von '+x.n+' getroffen ('+zahl(100*x.k/x.n)+' %)'+(x.n<5?' · kleine Stichprobe':'')+'</small>').join('')
+ const kopf='<div class="chance"><div><span>'+ (warnung(t)?'Modellwert · unsicher':'Geschätzte Wahrscheinlichkeit') +'</span><strong>'+chanceText(t)+'</strong></div><small>'+basis+stichprobe+'</small>'+kontext+'</div>'
  const details='<details><summary>'+dist+' · Berechnung</summary>'+zeile('Historisch · '+sum(t.serie)+' von '+n,zahl(100*sum(t.serie)/n)+' %')
  const ende=zeile('Für Quote '+zahl(quote(t),2)+' benötigt',zahl(100/quote(t))+' %')+'</details>'
  if(!aktiv)return kopf+details+'<small>Ohne Gewichtung für Spielzeit und Ausfälle.</small>'+ende
@@ -266,13 +301,13 @@ function karte(t,i){
 
  if(tab===3){
  const r=t.tage
- return '<article><small>'+esc(t.team)+' · Letzter Einsatz '+esc(r[0][0])+'</small><h2>'+esc(t.name)+'</h2>'+hinweis+einsatz(t.id)+rollen(t)+[5,10,20].filter(n=>n<=r.length||n===5).map(n=>{const a=r.slice(0,n);return zeile(a.length+' Einsätze','Ø '+zahl(sum(a.map(x=>x[3]))/a.length)+' Pkt. · '+a.filter(dd).length+' DD')}).join('')+'<details><summary>Spiele · Punkte / Rebounds / Assists</summary>'+r.map(x=>zeile(esc(x[0]+' · '+x[2]),x.slice(3,6).join(' / '))).join('')+'</details></article>'
+ return '<article><small>'+esc(t.team)+' · Letzter Einsatz '+esc(r[0][0])+'</small><h2>'+esc(t.name)+'</h2>'+hinweis+einsatz(t.id)+rollen(t)+[5,10,20].filter(n=>n<=r.length||n===5).map(n=>{const a=r.slice(0,n);return zeile(a.length+' Einsätze','Ø '+zahl(sum(a.map(x=>x[3]))/a.length)+' Pkt. · '+a.filter(dd).length+' DD')}).join('')+'<details><summary>Spiele · Punkte / Rebounds / Assists</summary>'+spieleListe(t.id,r)+'</details></article>'
  }
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
  return '<article data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
  (tab===4?'':hinweis+einsatz(t.id))+untertabs(gruppen[i])+prozent(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
- '<div class="punkte" aria-label="Trefferfolge, neueste links">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>'+
+ (tab===4?'<div class="punkte">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>':folge(t))+
  (tab===4&&paar(t)?'<small>'+(t.statistisch&&t.auffaellig?'Beide':t.statistisch?'Nur Alt':'Nur Neu')+' · Alt '+zahl(sum(t.serie)*5)+' % · Neu '+zahl(t.modell.wert)+' %</small>':'')+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+
  (tab===4?'':rollen(t))+
@@ -336,6 +371,7 @@ function anzeigen(){
  const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  ausfallPlus(q)
  el('vergleich').hidden=tab!==4
+ el('sortierung').hidden=tab>=3
  el('richtung').hidden=tab!==1
  el('tabs').style.setProperty('--i',tab)
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
@@ -350,7 +386,7 @@ function anzeigen(){
  a=a.filter(t=>(!modus||paar(t))&&auswahl(t)).sort((x,y)=>y.zeit.localeCompare(x.zeit))
  const f=a.filter(t=>Number.isFinite(t.wert)),k=f.filter(getroffen).length
  text=(modus?'Gefilterte Auswahl':'Gesamtbilanz ab Spielbeginn')+' · '+k+' von '+f.length+' getroffen '+(f.length?'('+zahl(k*100/f.length)+' %)':'')+' · '+(a.length-f.length)+' offen'
- }else a=a.filter(t=>Date.parse(t.zeit)>Date.now()&&(tab===0?t.auffaellig&&!veraltet():tab===2?t.markt==='DD':t.markt!=='DD'&&(!el('richtung').selectedIndex||t.markt===el('richtung').value))).sort((x,y)=>abstand(y)-abstand(x))
+ }else a=a.filter(t=>Date.parse(t.zeit)>Date.now()&&(tab===0?t.auffaellig&&!veraltet():tab===2?t.markt==='DD':t.markt!=='DD'&&(!el('richtung').selectedIndex||t.markt===el('richtung').value))).sort(sortiere)
  const pause=tab<3&&!tipps.some(t=>Date.parse(t.zeit)>Date.now())
  el('pause').hidden=!pause
  el('info').hidden=pause
@@ -374,7 +410,7 @@ namen.forEach((name,i)=>{const b=document.createElement('button');b.setAttribute
  if(kurz===name)b.textContent=name
  else b.innerHTML='<span class="lang">'+name+'</span><span class="kurz">'+kurz+'</span>'
  b.onclick=()=>{tab=i;limit=24;anzeigen()};el('tabs').append(b)})
-el('suche').oninput=el('richtung').onchange=()=>{limit=24;anzeigen()}
+el('suche').oninput=el('sortierung').onchange=el('richtung').onchange=()=>{limit=24;anzeigen()}
 el('mehr').onclick=()=>{limit+=24;zeichnen(limit-24)}
 anzeigen()
 setInterval(()=>{
