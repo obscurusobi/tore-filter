@@ -8,6 +8,7 @@ from itertools import combinations
 from math import isfinite
 
 BERLIN = ZoneInfo("Europe/Berlin")
+ZIELQUOTE = Decimal("2.00")
 MAX_ABSTAND = timedelta(hours=3)
 ARTEN = ("Über 1,5", "Über 2,5", "Gemischt")
 
@@ -28,8 +29,12 @@ def preis(tipps):
     return str(gesamt.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
+def abweichung(quote):
+    return abs(Decimal(quote) - ZIELQUOTE)
+
+
 def bilden(h, treffer, stand=None):
-    """Je Spieltag, Typ und Länge zuerst enge Anstoßzeiten, dann die Statistik bevorzugen."""
+    """Je Spieltag, Typ und Länge Zielquote, enge Anstoßzeiten und Statistik berücksichtigen."""
     jetzt = datetime.now(timezone.utc)
     tage = defaultdict(lambda: {2: [], 3: []})
     for s in treffer:
@@ -67,12 +72,12 @@ def bilden(h, treffer, stand=None):
                         if len(teams) != 2*n or len({t["id"] for t in tipps}) != n:
                             continue
                         key = "|".join(sorted(f'{t["id"]}-{t["grenze"]}' for t in tipps))
-                        rang = (-abstand, sum(t["wert"] for t in tipps), key)
+                        rang = (-abweichung(preis(tipps)), -abstand, sum(t["wert"] for t in tipps), key)
                         if beste is None or rang > beste[0]:
                             beste = rang, tipps
                 if beste:
                     rang, tipps = beste
-                    archiv.setdefault(rang[2], {"art": art, "stand": jetzt.isoformat(), "datenstand": stand or jetzt.isoformat(),
+                    archiv.setdefault(rang[-1], {"art": art, "stand": jetzt.isoformat(), "datenstand": stand or jetzt.isoformat(),
                         "tipps": sorted(tipps, key=lambda x: datetime.fromisoformat(x["anstoss"])), "quote": preis(tipps)})
 
 
@@ -115,13 +120,15 @@ def ansicht(h, zone):
     zahlen = Counter(status(h, k) for k in liste)
     fertig = zahlen["Getroffen"] + zahlen["Verfehlt"]
     rate = f'{zahlen["Getroffen"]/fertig:.0%}' if fertig else "–"
+    ziel = str(ZIELQUOTE).replace(".", ",")
     teile = [f'<div class="werte"><div><span>Offen</span>{zahlen["Offen"]}</div>'
              f'<div><span>Getroffen</span>{zahlen["Getroffen"]}/{fertig}</div>'
              f'<div><span>Trefferquote</span>{rate}</div></div>',
-             '<p class="leise">Gleicher Spieltag · höchstens 3 Stunden zwischen den Anpfiffen · Berliner Zeit</p>',
+             f'<p class="leise"><strong class="hit">Zielquote {ziel}</strong> · Gleicher Spieltag · höchstens 3 Stunden zwischen den Anpfiffen · Berliner Zeit</p>',
              '<details><summary>Wie wird ausgewählt?<b></b></summary>'
-             '<p>Pro Tag, Lauf und Typ zählt zuerst der kleinste Abstand zwischen erstem und letztem Anpfiff. '
-             'Bei Gleichstand entscheidet die Statistik. Kein Team kommt doppelt vor.</p>'
+             f'<p>Je Spieltag, Lauf, Typ und Länge wählen wir die Gesamtquote, die {ziel} am nächsten liegt. '
+             'Abweichungen nach oben und unten zählen gleich. Bei gleichem Abstand zählen zuerst die engeren '
+             'Anstoßzeiten, dann die Statistik. Kein Team kommt doppelt vor.</p>'
              '<p>Zweier und Dreier können reine oder gemischte Kombis sein. Gemischte enthalten einmal Über 2,5. '
              'Vierer enthalten zweimal Über 1,5 und zweimal Über 2,5. Nur Spiele mit passenden Quoten zählen.</p>'
              '<p>Die Gesamtquote ist das Produkt der gespeicherten Einzelquoten. Keine Live-Quote. '
@@ -150,7 +157,7 @@ def ansicht(h, zone):
                          f'{e(s["heim"])} – {e(s["gast"])}.</p>')
     if not liste:
         teile.append('<p>Noch keine passenden Kombinationen mit Quoten.</p>')
-    for titel, gruppe in (("Offene Kombis", sorted(aktuell, key=zeiten)),
+    for titel, gruppe in (("Offene Kombis", sorted(aktuell, key=lambda k: (zeiten(k)[0].date(), abweichung(k["quote"]), zeiten(k)))),
                           ("Verlauf", [k for k in liste if status(h, k) != "Offen"]),
                           ("Frühere Auswahl", alt)):
         if not gruppe:

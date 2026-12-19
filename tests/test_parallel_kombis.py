@@ -1,4 +1,5 @@
 """Keine Netzaufrufe. Ergebnisse und Quoten sind simuliert."""
+from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from unittest import TestCase
 from unittest.mock import patch
@@ -87,10 +88,14 @@ class Kombis(TestCase):
             if k["art"] == "Gemischt":
                 self.assertEqual(sum(t["grenze"] == 3 for t in k["tipps"]), 1)
         self.assertEqual(kombis.preis([{"quote": 1.15}, {"quote": 1.75}]), "2.01")
-        original = str(self.h["kombis"])
+        original = deepcopy(self.h["kombis"])
+        kombis.bilden(self.h, self.spiele[::-1])
+        self.assertEqual(self.h["kombis"], original)
         self.spiele[0]["quote"] = 1.99
         kombis.bilden(self.h, self.spiele[::-1])
-        self.assertEqual(str(self.h["kombis"]), original)
+        # Neue Quoten können andere Kombinationen ergänzen, alte bleiben unverändert.
+        for key, eintrag in original.items():
+            self.assertEqual(self.h["kombis"][key], eintrag)
 
     def test_keine_altquoten_oder_doppelten_teams(self):
         for s in self.spiele:
@@ -149,3 +154,20 @@ class Kombis(TestCase):
         self.assertEqual(sorted(t["grenze"] for t in vierer[0]["tipps"]), [2,2,3,3])
         vierer[0]["tipps"][0] = dict(vierer[0]["tipps"][0], anstoss=(spiele[0]["anstoss"] + timedelta(days=1)).isoformat())
         self.assertIn("Frühere Auswahl (1)", kombis.ansicht(self.h, app.BERLIN))
+
+    def test_zielquote_und_zeitabstand(self):
+        basis = (datetime.now(app.BERLIN) + timedelta(days=2)).replace(hour=12, minute=0)
+        for s, minuten, q in zip(self.spiele, (0, 0, 90), (1.25, 1.20, 1.60)):
+            s.update(anstoss=basis + timedelta(minutes=minuten), quote=q, kandidat25=False)
+        self.h = {"spiele": {}}
+        app.merken(self.h, self.spiele)
+        kombis.bilden(self.h, self.spiele)
+        self.assertEqual(self.h["kombis"]["0-2|2-2"]["quote"], "2.00")
+        self.assertNotIn("0-2|1-2", self.h["kombis"])
+        self.assertEqual(kombis.abweichung("1.98"), kombis.abweichung("2.02"))
+        self.assertIn("Zielquote 2,00", kombis.ansicht(self.h, app.BERLIN))
+        self.spiele[2]["anstoss"] = basis + timedelta(minutes=181)
+        self.h = {"spiele": {}}
+        app.merken(self.h, self.spiele)
+        kombis.bilden(self.h, self.spiele)
+        self.assertEqual(list(self.h["kombis"]), ["0-2|1-2"])
