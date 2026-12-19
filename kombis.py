@@ -7,6 +7,8 @@ from html import escape as e
 from itertools import combinations
 from math import isfinite
 
+import quotentest
+
 BERLIN = ZoneInfo("Europe/Berlin")
 ZIELQUOTE = Decimal("2.00")
 MAX_ABSTAND = timedelta(hours=3)
@@ -55,7 +57,11 @@ def bilden(h, treffer, stand=None):
                 "duelle": round(s["h2h"]["schnitt"], 2), "anstoss": s["anstoss"].isoformat()})
 
     archiv = h.setdefault("kombis", {})
-    for optionen in tage.values():
+    test = h.setdefault("quotentest", {})
+    for tag, optionen in tage.items():
+        gespeichert = test.setdefault(tag.isoformat(), {})
+        belegt = {k["key"] for k in gespeichert.values()}
+        auswahl = {}
         for n in (2, 3, 4):
             for art, anzahl25 in zip(ARTEN, (0, n, n//2)):
                 if n == 4 and art != "Gemischt":
@@ -72,13 +78,27 @@ def bilden(h, treffer, stand=None):
                         if len(teams) != 2*n or len({t["id"] for t in tipps}) != n:
                             continue
                         key = "|".join(sorted(f'{t["id"]}-{t["grenze"]}' for t in tipps))
-                        rang = (-abweichung(preis(tipps)), -abstand, sum(t["wert"] for t in tipps), key)
+                        quote = preis(tipps)
+                        staerken = sum(t["wert"] for t in tipps)
+                        # Parallelvergleich ohne Bevorzugung der regulären Zielquote.
+                        band = quotentest.bereich(quote)
+                        if band and band not in gespeichert and key not in belegt:
+                            prioritaet = (-abstand, staerken / n, key)
+                            if band not in auswahl or prioritaet > auswahl[band][0]:
+                                auswahl[band] = prioritaet, quote, tipps
+                        rang = (-abweichung(quote), -abstand, staerken, key)
                         if beste is None or rang > beste[0]:
                             beste = rang, tipps
                 if beste:
                     rang, tipps = beste
                     archiv.setdefault(rang[-1], {"art": art, "stand": jetzt.isoformat(), "datenstand": stand or jetzt.isoformat(),
                         "tipps": sorted(tipps, key=lambda x: datetime.fromisoformat(x["anstoss"])), "quote": preis(tipps)})
+
+        for band, (rang, quote, tipps) in auswahl.items():
+            gespeichert[band] = {"key": rang[-1], "quote": quote, "stand": jetzt.isoformat(),
+                                 "tipps": [{"id": t["id"], "grenze": t["grenze"]} for t in tipps]}
+        if not gespeichert:
+            del test[tag.isoformat()]
 
 
 def status(h, kombi):
@@ -137,6 +157,7 @@ def ansicht(h, zone):
              'mit 25 %, die Summe der Gegentorschnitte mit 20 % und die Torhäufigkeit mit 15 %. '
              'Die drei Torschnitte zählen bis maximal fünf. Die Gewichtung ist eine Annahme, keine '
              'Erfolgswahrscheinlichkeit. Die erste gespeicherte Auswahl bleibt erhalten.</p></details>']
+    teile.append(quotentest.ansicht(h))
     if fertig:
         teile.append('<details><summary>Bilanz nach Kombiart<b></b></summary>')
         for art in ARTEN:
