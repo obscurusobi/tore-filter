@@ -4,6 +4,7 @@ from collections import defaultdict
 from decimal import Decimal
 from html import escape
 from random import Random
+import tore25
 import backtest
 import wettkonto
 
@@ -75,6 +76,7 @@ def archiv(h, zone, poisson):
                     tag=str(start.astimezone(zone).date()),
                     liga=s["liga"],
                     p=p,
+                    neu=t.get("p25_neu") if i else None,
                     q=float(q) if q else None,
                     hit=None if erg is None else int(sum(erg) >= 2 + i),
                 )
@@ -265,8 +267,60 @@ def historisch(app):
     )
 
 
+def modellvergleich(historie, live):
+    def mittel(g, key):
+        return sum(x[key] for x in g) / len(g)
+
+    def score(g, key):
+        return sum((x[key] - x["hit"]) ** 2 for x in g) / len(g)
+
+    def werte(g):
+        return tabelle(
+            ["Ø Modell", "Alt", "Neu", "Ergebnis"],
+            [
+                (
+                    "Über 2,5",
+                    prozent(mittel(g, "p")),
+                    prozent(mittel(g, "neu")),
+                    prozent(mittel(g, "hit")),
+                ),
+                ("Brier ↓", zahl(score(g, "p"), 4), zahl(score(g, "neu"), 4), "–"),
+            ],
+        )
+
+    paare = [x for x in live if x["p"] is not None and x["neu"] is not None]
+    fertig = [x for x in paare if x["hit"] is not None]
+    html = "<h3>Über 2,5 · Alt gegen Neu</h3><p>Alt nutzt die Poisson-Formel. Neu passt deren Niveau und Steigung an frühere Treffer an. Je kleiner der Brier-Score, desto geringer der mittlere Prognosefehler.</p>"
+    html += f"<p>Vor Anpfiff gespeichert · {len(fertig)} ausgewertet, {len(paare) - len(fertig)} offen.</p>"
+    if fertig:
+        html += werte(fertig)
+        zeilen = []
+        for key, label in (("p", "Alt"), ("neu", "Neu")):
+            auswahl = [x for x in fertig if x["q"] and x[key] * x["q"] > 1]
+            v = statistik(auswahl)
+            zeilen.append((label, len(auswahl), v[6], v[7]))
+        html += (
+            "<p>Zusatztest mit 1 € je Tipp, wenn die Prognose über 1 geteilt durch die Erstquote liegt.</p>"
+            + tabelle(["Modell", "Tipps", "Netto", "Rendite"], zeilen)
+        )
+    if not historie:
+        return html
+    html += f"<h3>Rücktest · {len(historie)} identische Kandidaten</h3>" + werte(
+        historie
+    )
+    zeilen = []
+    for jahr in sorted({x["saison"] for x in historie}):
+        g = [x for x in historie if x["saison"] == jahr]
+        zeilen.append((jahr, len(g), zahl(score(g, "p"), 4), zahl(score(g, "neu"), 4)))
+    html += tabelle(["Saison", "Tipps", "Brier alt", "Brier neu"], zeilen)
+    html += "<p>Training ab 2022/23 jeweils nur mit früheren Spielzeiten aus fünf Ligen. Die Steigung wird auf 0 bis 1 begrenzt. Bei 0 zählt der bisherige Trefferanteil der Kandidaten. Der Test ist rückwirkend und keine Gewinnprognose. Für weitere Ligen ist die Übertragbarkeit ungeprüft.</p>"
+    html += f"<p>Zum Vergleich · Nur der frühere Durchschnitt erreicht einen Brier-Score von {zahl(score(historie, 'basis'), 4)}.</p>"
+    return html
+
+
 def ansicht(h, app):
     g = archiv(h, app.BERLIN, app.p_ueber)
+    _, historie = tore25.archiv(app.form, app.h2h, app.auswahl, app.p_ueber)
     return (
         """<!-- fussballtest --><style>
 #fussballtest{margin:18px 0;padding:0 12px 10px;border:1px solid var(--border);border-radius:10px}
@@ -277,7 +331,9 @@ def ansicht(h, app):
 #fussballtest p{font-size:13px;color:var(--muted-foreground)}
 </style><details id="fussballtest"><summary>Statistische Validierung · Fußball</summary>
 <p>Eine Einzelwette pro Partie und Markt, nach 90 Minuten. Beide Märkte überschneiden sich und werden getrennt ausgewertet. Für die Trefferquote zählen alle Endstände. Für die Simulation zählt nur ein verfügbarer Preis je abgerechnetem Tipp.</p>
-<h3>Vor Anpfiff gespeicherte Ersttipps</h3>"""
+"""
+        + modellvergleich(historie, g[False])
+        + """<h3>Vor Anpfiff gespeicherte Ersttipps</h3>"""
         + bilanz(g[False])
         + """
 <details><summary>Altbestand · eingeschränkte Aussagekraft</summary>

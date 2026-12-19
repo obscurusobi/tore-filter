@@ -72,7 +72,10 @@ class TestApp(unittest.TestCase):
         self.assertEqual(len(s["statistik"]["heim"]["spiele"]), 5)
         self.assertEqual(len(s["statistik"]["gast"]["spiele"]), 5)
         self.assertEqual(s["statistik"]["direkte_duelle"]["anzahl"], 1)
-        self.assertTrue(s["kandidat25"])
+        self.assertTrue(s['kandidat25'])
+        tipp = s['erste_tipps']['quote25']
+        self.assertEqual(tipp['p25_neu'], app.kalibriert25(tipp['p25']))
+        self.assertIn('Kalibrierte Schätzung', Path('public/index.html').read_text(encoding='utf8'))
         self.assertEqual(s["quote"], 1.8)
         self.assertIsNone(s["quote25"])
         self.assertIn("Quote inaktiv", self.log.getvalue())

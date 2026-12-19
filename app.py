@@ -7,6 +7,7 @@ from difflib import SequenceMatcher
 from zoneinfo import ZoneInfo
 
 import backtest
+import tore25
 import aussenseiter
 import torverlauf
 import wettkonto
@@ -162,6 +163,11 @@ def auswahl(a, b, d, vorpruefung=None):
     return ueber, kandidat, tipps
 
 
+def kalibriert25(p):
+    modell, _ = tore25.archiv(form, h2h, auswahl, p_ueber)
+    return tore25.anwenden(p, modell)
+
+
 def ruecktest():
     gruppen = backtest.berechnen(backtest.laden(), form, h2h, auswahl)
     return backtest.ansicht(gruppen)
@@ -212,9 +218,10 @@ def suche(schatten=None):
             weitere.append({**basis, "tipps": tipps, "ort": ort})
         if ueber:
             summe = a["schnitt"] + b["schnitt"]
+            p25 = p_ueber(summe, 2.5)
             treffer.append({**basis, "summe": summe,
                             "kandidat25": kandidat,
-                            "p25": p_ueber(summe, 2.5), "quote": None, "quote25": None})
+                            "p25": p25, "p25_neu": kalibriert25(p25) if kandidat else None, "quote": None, "quote25": None})
             print("Treffer:", heim["name"], "-", gast["name"])
     print("Zusatzfilter | Spiele:", len(weitere), "| Tipps:", dict(Counter(
         k for s in weitere for k in s["tipps"].keys())))
@@ -416,7 +423,7 @@ def merken(h, treffer):
         alt = alt or {}
         stand = jetzt.isoformat()
         statistik = {"stand": stand, "heim": s["a"], "gast": s["b"],
-                     "direkte_duelle": s["h2h"], "p25": s["p25"]}
+                     "direkte_duelle": s["h2h"], "p25": s["p25"], "p25_neu": s.get("p25_neu")}
         eintrag = {
             "liga": s["liga"], "heim": s["heim"], "gast": s["gast"], "anstoss": s["anstoss"].isoformat(),
             "summe": round(s["summe"], 2), "h2h": round(s["h2h"]["schnitt"], 2),
@@ -436,6 +443,7 @@ def merken(h, treffer):
                 tipps[feld] = (dict(zeit=None, preis=alt.get(feld), quelle=None, altbestand=True)
                                if bestand else dict(zeit=stand, preis=s[feld], quelle=quelle if frisch else None,
                                                     p25=s["p25"] if feld=="quote25" else None,
+                                                    p25_neu=s.get("p25_neu") if feld=="quote25" else None,
                                                     anstoss=eintrag["anstoss"], fixtureId=s.get("fixtureId")))
         h["spiele"][str(s["id"])] = eintrag
 
@@ -1076,9 +1084,12 @@ def seite(treffer, geprueft, hinweis, h, weitere=(), analyse=None):
         extra = ""
         if s["kandidat25"]:
             q25 = z(s["quote25"]) if s["quote25"] else "–"
+            neu = s.get("p25_neu")
+            if neu is None:
+                neu = kalibriert25(s["p25"])
             extra = (f'<div class="k25"><b>Über 2,5 möglich</b> · Quote <b>{q25}</b><br>'
                      f'<span class="leise">Ø-Summe {z(s["summe"])} · H2H Ø {z(s["h2h"]["schnitt"])} · '
-                     f'grobe Poisson-Schätzung {pr(s["p25"])}</span></div>')
+                     f'Poisson {pr(s["p25"])}</span><br><b>Kalibrierte Schätzung {pr(neu)}</b></div>')
         tage.setdefault(tag_id, (tagname(zeit), f"{wochenkurz[zeit.weekday()]} {zeit:%d.%m.}", []))[2].append(
             f'<article data-art="ueber" data-liga="{e(s["liga"])}" data-tag="{tag_id}" data-text="{e((s["heim"] + " " + s["gast"]).lower())}">'
             f'<details><summary><span class="teams"><small>{zeit:%H:%M} Uhr · {e(s["liga"])}</small>'
