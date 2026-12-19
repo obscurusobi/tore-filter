@@ -435,6 +435,7 @@ def merken(h, treffer):
                 bestand = bool(alt) and (feld == "quote" or alt.get("kandidat25"))
                 tipps[feld] = (dict(zeit=None, preis=alt.get(feld), quelle=None, altbestand=True)
                                if bestand else dict(zeit=stand, preis=s[feld], quelle=quelle if frisch else None,
+                                                    p25=s["p25"] if feld=="quote25" else None,
                                                     anstoss=eintrag["anstoss"], fixtureId=s.get("fixtureId")))
         h["spiele"][str(s["id"])] = eintrag
 

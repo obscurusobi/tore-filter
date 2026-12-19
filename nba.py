@@ -504,6 +504,11 @@ def bauen(nur_nba, nur_design=False):
     ansicht = Path("auswertung.js").read_text(encoding="utf-8-sig")
     html = re.sub(r'<script id="auswertungsansicht">.*?</script>', '', html, flags=re.S)
     html = html.replace("</body>", f'<script id="auswertungsansicht">{ansicht}</script></body>', 1)
+    import app
+    import fussballtest
+    html = re.sub(r"<!-- fussballtest -->.*?<!-- /fussballtest -->", "", html, flags=re.S)
+    position = html.index('id="t-ergebnisse">') + len('id="t-ergebnisse">')
+    html = html[:position] + fussballtest.ansicht(app.laden(),app) + html[position:]
     index.write_text(html, encoding="utf8")
     h = json.loads(DATEI.read_text(encoding="utf8")) if DATEI.exists() else {}
     if nur_nba and not nur_design:
