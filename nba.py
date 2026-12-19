@@ -353,6 +353,13 @@ def bauen(nur_nba, nur_design=False):
                 + '<h2 class="analysen">Weitere Analysen</h2>'
                 + html[start:diagramm] + html[ende:])
     # Auch gespeicherte Seiten erhalten dieselbe Anordnung wie ein neuer Lauf.
+    if nur_design:
+        # Nur die Darstellung des vorhandenen Kombiarchivs aktualisieren.
+        from app import BERLIN, laden
+        import kombis
+        start = html.index('<div class="tab" hidden id="t-kombis">')
+        ende = html.index('<div class="tab" hidden id="t-ergebnisse">', start)
+        html = html[:start] + kombis.ansicht(laden(), BERLIN) + html[ende:]
     ansicht = Path("auswertung.js").read_text(encoding="utf-8-sig")
     html = re.sub(r'<script id="auswertungsansicht">.*?</script>', '', html, flags=re.S)
     html = html.replace("</body>", f'<script id="auswertungsansicht">{ansicht}</script></body>', 1)

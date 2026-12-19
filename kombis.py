@@ -1,11 +1,14 @@
-"""Statistische Zweier- und Dreierkombinationen. Keine Buchmacheranfragen."""
-from collections import Counter
-from datetime import datetime, timezone
+"""Statistische Tageskombinationen. Keine Buchmacheranfragen."""
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from decimal import Decimal, ROUND_HALF_UP
 from html import escape as e
 from itertools import combinations
 from math import isfinite
 
+BERLIN = ZoneInfo("Europe/Berlin")
+MAX_ABSTAND = timedelta(hours=3)
 ARTEN = ("Über 1,5", "Über 2,5", "Gemischt")
 
 
@@ -26,15 +29,16 @@ def preis(tipps):
 
 
 def bilden(h, treffer, stand=None):
-    """Pro Lauf die am höchsten bewertete gültige Auswahl je Typ und Länge archivieren."""
+    """Je Spieltag, Typ und Länge zuerst enge Anstoßzeiten, dann die Statistik bevorzugen."""
     jetzt = datetime.now(timezone.utc)
-    optionen = {2: [], 3: []}
+    tage = defaultdict(lambda: {2: [], 3: []})
     for s in treffer:
         key = str(s["id"])
         alt = h["spiele"].get(key)
         if (not alt or alt.get("ergebnis") is not None or alt.get("ausgefallen")
                 or s["anstoss"] <= jetzt or datetime.fromisoformat(alt["anstoss"]) <= jetzt):
             continue
+        optionen = tage[s["anstoss"].astimezone(BERLIN).date()]
         for grenze, feld in ((2, "quote"), (3, "quote25")):
             q = s.get(feld)
             if grenze == 3 and not s["kandidat25"]:
@@ -46,23 +50,30 @@ def bilden(h, treffer, stand=None):
                 "duelle": round(s["h2h"]["schnitt"], 2), "anstoss": s["anstoss"].isoformat()})
 
     archiv = h.setdefault("kombis", {})
-    for n in (2, 3):
-        for art, anzahl25 in zip(ARTEN, (0, n, 1)):
-            beste = None
-            for a in combinations(optionen[2], n - anzahl25):
-                for b in combinations(optionen[3], anzahl25):
-                    tipps = a + b
-                    teams = {h["spiele"][t["id"]][seite] for t in tipps for seite in ("heim", "gast")}
-                    if len(teams) != 2*n or len({t["id"] for t in tipps}) != n:
-                        continue
-                    wert = sum(t["wert"] for t in tipps)
-                    schluessel = "|".join(sorted(f'{t["id"]}-{t["grenze"]}' for t in tipps))
-                    if beste is None or (wert, schluessel) > beste[:2]:
-                        beste = (wert, schluessel, tipps)
-            if beste:
-                _, key, tipps = beste
-                archiv.setdefault(key, {"art": art, "stand": jetzt.isoformat(), "datenstand": stand or jetzt.isoformat(),
-                    "quote": preis(tipps), "tipps": sorted(tipps, key=lambda x: x["anstoss"])})
+    for optionen in tage.values():
+        for n in (2, 3, 4):
+            for art, anzahl25 in zip(ARTEN, (0, n, n//2)):
+                if n == 4 and art != "Gemischt":
+                    continue
+                beste = None
+                for a in combinations(optionen[2], n - anzahl25):
+                    for b in combinations(optionen[3], anzahl25):
+                        tipps = a + b
+                        zeiten = [datetime.fromisoformat(t["anstoss"]) for t in tipps]
+                        abstand = max(zeiten) - min(zeiten)
+                        if abstand > MAX_ABSTAND:
+                            continue
+                        teams = {h["spiele"][t["id"]][seite] for t in tipps for seite in ("heim", "gast")}
+                        if len(teams) != 2*n or len({t["id"] for t in tipps}) != n:
+                            continue
+                        key = "|".join(sorted(f'{t["id"]}-{t["grenze"]}' for t in tipps))
+                        rang = (-abstand, sum(t["wert"] for t in tipps), key)
+                        if beste is None or rang > beste[0]:
+                            beste = rang, tipps
+                if beste:
+                    rang, tipps = beste
+                    archiv.setdefault(rang[2], {"art": art, "stand": jetzt.isoformat(), "datenstand": stand or jetzt.isoformat(),
+                        "tipps": sorted(tipps, key=lambda x: datetime.fromisoformat(x["anstoss"])), "quote": preis(tipps)})
 
 
 def status(h, kombi):
@@ -85,18 +96,36 @@ def ansicht(h, zone):
     def datum(utc):
         return datetime.fromisoformat(utc).astimezone(zone).strftime("%d.%m.%Y %H:%M")
 
+    def zeiten(k):
+        return sorted(datetime.fromisoformat(t["anstoss"]).astimezone(zone) for t in k["tipps"])
+
+    def zeitfenster(k):
+        start, *_, ende = zeiten(k)
+        if start.date() != ende.date():
+            return f"{start:%d.%m. %H:%M} bis {ende:%d.%m. %H:%M}"
+        return f"{start:%d.%m.%Y · %H:%M}" + (f"–{ende:%H:%M}" if start != ende else " · zeitgleich")
+
+    def passt(k):
+        start, *_, ende = zeiten(k)
+        return start.date() == ende.date() and ende.astimezone(timezone.utc) - start.astimezone(timezone.utc) <= MAX_ABSTAND
+
     liste = sorted(h.get("kombis", {}).values(), key=lambda k: k["stand"], reverse=True)
+    alt = [k for k in liste if not passt(k)]
+    liste = [k for k in liste if passt(k)]
     zahlen = Counter(status(h, k) for k in liste)
     fertig = zahlen["Getroffen"] + zahlen["Verfehlt"]
     rate = f'{zahlen["Getroffen"]/fertig:.0%}' if fertig else "–"
     teile = [f'<div class="werte"><div><span>Offen</span>{zahlen["Offen"]}</div>'
              f'<div><span>Getroffen</span>{zahlen["Getroffen"]}/{fertig}</div>'
              f'<div><span>Trefferquote</span>{rate}</div></div>',
-             '<p class="leise">Gesamtquote = Produkt der gespeicherten Einzelquoten. '
-             'Keine Live-Quote. Alle Spiele müssen nach 90 Minuten passen. Kombis können sich überschneiden.</p>',
+             '<p class="leise">Gleicher Spieltag · höchstens 3 Stunden zwischen den Anpfiffen · Berliner Zeit</p>',
              '<details><summary>Wie wird ausgewählt?<b></b></summary>'
-             '<p>Je Lauf höchstens eine Zweier- und Dreierkombi je Typ. Nur Einzeltipps mit Quote. '
-             'Gemischt enthält genau einen Über-2,5-Kandidaten. Kein Team kommt in einer Kombi doppelt vor.</p>'
+             '<p>Pro Tag, Lauf und Typ zählt zuerst der kleinste Abstand zwischen erstem und letztem Anpfiff. '
+             'Bei Gleichstand entscheidet die Statistik. Kein Team kommt doppelt vor.</p>'
+             '<p>Zweier und Dreier können reine oder gemischte Kombis sein. Gemischte enthalten einmal Über 2,5. '
+             'Vierer enthalten zweimal Über 1,5 und zweimal Über 2,5. Nur Spiele mit passenden Quoten zählen.</p>'
+             '<p>Die Gesamtquote ist das Produkt der gespeicherten Einzelquoten. Keine Live-Quote. '
+             'Alle Tipps müssen nach 90 Minuten passen. Kombis können sich überschneiden.</p>'
              '<p>Die Rangfolge gewichtet die Summe der Torschnitte mit 40 %, den Schnitt direkter Duelle '
              'mit 25 %, die Summe der Gegentorschnitte mit 20 % und die Torhäufigkeit mit 15 %. '
              'Die drei Torschnitte zählen bis maximal fünf. Die Gewichtung ist eine Annahme, keine '
@@ -104,7 +133,7 @@ def ansicht(h, zone):
     if fertig:
         teile.append('<details><summary>Bilanz nach Kombiart<b></b></summary>')
         for art in ARTEN:
-            for n in (2, 3):
+            for n in (2, 3, 4):
                 gruppe = [k for k in liste if k["art"] == art and len(k["tipps"]) == n]
                 bilanz = Counter(status(h, k) for k in gruppe)
                 k = bilanz["Getroffen"]
@@ -121,14 +150,19 @@ def ansicht(h, zone):
                          f'{e(s["heim"])} – {e(s["gast"])}.</p>')
     if not liste:
         teile.append('<p>Noch keine passenden Kombinationen mit Quoten.</p>')
-    for offen in (True, False):
-        gruppe = [k for k in liste if (status(h, k) == "Offen") == offen]
+    for titel, gruppe in (("Offene Kombis", sorted(aktuell, key=zeiten)),
+                          ("Verlauf", [k for k in liste if status(h, k) != "Offen"]),
+                          ("Frühere Auswahl", alt)):
         if not gruppe:
             continue
-        teile.append('<h3>Offene Kombis</h3>' if offen else '<h3>Verlauf</h3>')
+        if gruppe is alt:
+            teile.append(f'<details><summary>Frühere Auswahl ({len(alt)})<b></b></summary>'
+                         '<p class="leise">Außerhalb des neuen Zeitfensters. Separat archiviert und oben nicht mitgezählt.</p>')
+        else:
+            teile.append(f'<h3>{titel}</h3>')
         for k in gruppe:
             teile.append(f'<details><summary><span class="teams">{len(k["tipps"])}er · {e(k["art"])}'
-                         f'<small>{status(h, k)} · ab {datum(k["tipps"][0]["anstoss"])}</small></span>'
+                         f'<small>{status(h, k)} · {zeitfenster(k)}</small></span>'
                          f'<b class="quote"><small>Gesamtquote</small>{k["quote"].replace(".", ",")}</b></summary>')
             for t in k["tipps"]:
                 s = h["spiele"][t["id"]]
@@ -143,4 +177,6 @@ def ansicht(h, zone):
                              f'<span class="hit">{text}</span> · {info}<br><small>{werte}</small></p>')
             teile.append(f'<p class="leise">Datenstand {datum(k["datenstand"])} · '
                          f'Gespeichert {datum(k["stand"])}</p></details>')
+        if gruppe is alt:
+            teile.append('</details>')
     return '<div class="tab" hidden id="t-kombis">' + "".join(teile) + '</div>'

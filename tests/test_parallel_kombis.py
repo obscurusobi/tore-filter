@@ -114,3 +114,38 @@ class Kombis(TestCase):
         self.assertEqual(kombis.status(self.h, k), "Verfehlt")
         self.h["spiele"]["1"]["ausgefallen"] = True
         self.assertEqual(kombis.status(self.h, k), "Entfallen")
+
+    def test_tagesfenster(self):
+        basis = (datetime.now(app.BERLIN) + timedelta(days=2)).replace(hour=20, minute=0)
+        self.spiele = [spiel(i) for i in range(5)]
+        for s, minuten in zip(self.spiele, (0, 0, 180, 181, 240)):
+            s["anstoss"] = (basis + timedelta(minutes=minuten)).astimezone(timezone.utc)
+        self.h = {"spiele": {}}
+        app.merken(self.h, self.spiele)
+        kombis.bilden(self.h, self.spiele)
+        for k in self.h["kombis"].values():
+            ids = {t["id"] for t in k["tipps"]}
+            self.assertEqual(ids, {"0", "1"} if len(ids) == 2 else {"0", "1", "2"})
+        self.assertEqual(len(self.h["kombis"]), 6)
+        self.assertIn("zeitgleich", kombis.ansicht(self.h, app.BERLIN))
+
+    def test_mitternacht_und_mehrere_tage(self):
+        basis = (datetime.now(app.BERLIN) + timedelta(days=2)).replace(hour=23, minute=45)
+        for s, minuten in zip(self.spiele, (0, 30, 45)):
+            s["anstoss"] = (basis + timedelta(minutes=minuten)).astimezone(timezone.utc)
+        self.h = {"spiele": {}}
+        app.merken(self.h, self.spiele)
+        kombis.bilden(self.h, self.spiele)
+        self.assertEqual(len(self.h["kombis"]), 3)
+        self.assertTrue(all({t["id"] for t in k["tipps"]} == {"1","2"} for k in self.h["kombis"].values()))
+
+    def test_vierer_und_altbestand(self):
+        spiele = [spiel(i) for i in range(4)]
+        self.h = {"spiele": {}}
+        app.merken(self.h, spiele)
+        kombis.bilden(self.h, spiele)
+        vierer = [k for k in self.h["kombis"].values() if len(k["tipps"]) == 4]
+        self.assertEqual(len(vierer), 1)
+        self.assertEqual(sorted(t["grenze"] for t in vierer[0]["tipps"]), [2,2,3,3])
+        vierer[0]["tipps"][0] = dict(vierer[0]["tipps"][0], anstoss=(spiele[0]["anstoss"] + timedelta(days=1)).isoformat())
+        self.assertIn("Frühere Auswahl (1)", kombis.ansicht(self.h, app.BERLIN))
