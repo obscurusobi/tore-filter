@@ -67,7 +67,7 @@ footer details{border:none;margin-bottom:12px}
 .linien small{color:var(--tone)}
 @media(max-width:380px){#karten article .punkte{gap:4px}.wettwahl button{font-size:11px}}
 #vergleich{padding:15px;margin-bottom:18px;border:1px solid var(--border);border-radius:12px;background:#9fe4e905}
-#vergleich table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin:12px 0}
+#vergleich table{width:100%;overflow-wrap:anywhere;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin:12px 0}
 #vergleich th,#vergleich td{padding:7px 2px;border-bottom:1px solid var(--border);text-align:right}
 #vergleich th:first-child{text-align:left;font-weight:400;color:var(--muted-foreground)}
 #vergleich th:last-child{color:var(--tone)}
@@ -84,9 +84,10 @@ footer details{border:none;margin-bottom:12px}
 <p class="leise">Saisonvergleich für kommende Spiele · Spieler antippen für Details</p>
 <div id="plusliste"></div><button id="alleplus" hidden></button></section>
 <section id="vergleich" hidden>
-<h2>Welche Berechnung trifft besser?</h2>
+<h2>Alt und Neu · 1 € pro Wette</h2>
 <div id="vergleichswerte"></div>
 <details><summary>Wie wird verglichen?</summary>
+<p class="leise">Simulation mit 1 € pro ausgewählter Wettlinie, auch bei mehreren Linien desselben Spielers. Jede Methode zählt ihre Auswahl einmal. Bei einem Treffer wird die beste vor Spielbeginn gespeicherte Dezimalquote ausgezahlt, inklusive Einsatz. Nettogewinn = Auszahlung minus abgerechnete Einsätze. Rendite = Nettogewinn geteilt durch abgerechnete Einsätze. Offene Wetten bleiben bis zum Ergebnis unberücksichtigt. Ohne Steuern und Gebühren. Die Vergleichsquoten können von Winamax abweichen.</p>
 <p class="leise">Alt nutzt die Treffer der letzten 20 Einsätze. Neu gewichtet Spielzeit und Ausfälle. Beide Methoden starten mit denselben Wettlinien und derselben Einsatzprüfung. Nur vor Spielbeginn gespeicherte Paare zählen. Die Trefferquote bezieht sich auf die jeweilige Auswahl mit Ergebnis.</p>
 <p class="leise">Der Brier-Score misst den mittleren quadratischen Fehler der Prozentwerte über alle identischen, ausgewerteten Linien. 0 ist optimal. Beispiel: 80 % und ein Treffer ergeben 0,04 Fehler, bei einem Fehlschlag 0,64. Mehrere Linien desselben Spiels hängen zusammen. Die Zahlen zeigen den bisherigen Stand und erlauben keine sichere Vorhersage.</p></details>
 <select id="bilanzfilter" aria-label="Ergebniskarten filtern"><option>Gesamte bisherige Bilanz</option><option>Auswahl · Alt</option><option>Auswahl · Neu</option><option>Nur von Alt ausgewählt</option><option>Nur von Neu ausgewählt</option><option>Von beiden ausgewählt</option></select>
@@ -274,13 +275,21 @@ function getroffen(t){
 function paar(t){
  return Number.isFinite(t.modell?.wert)&&typeof t.statistisch==='boolean'&&t.serie.length===20
 }
+function euro(cent){
+ return zahl(cent/100,2)+' €'
+}
+function gewinnbilanz(wetten){
+ const einsatz=100*wetten.length
+ const auszahlung=sum(wetten.map(t=>getroffen(t)?Math.round(quote(t)*100):0))
+ return {einsatz,auszahlung,netto:auszahlung-einsatz}
+}
 function vergleich(liste){
  const alle=liste.filter(paar),fertig=alle.filter(t=>Number.isFinite(t.wert))
  const spiele=new Set(fertig.map(t=>t.spiel)).size
  function bilanz(f,neu){
   const auswahl=alle.filter(f),gewertet=fertig.filter(f),k=gewertet.filter(getroffen).length
   const fehler=sum(fertig.map(t=>((neu?t.modell.wert/100:sum(t.serie)/20)-Number(getroffen(t)))**2))
-  return {n:auswahl.length,offen:auswahl.length-gewertet.length,k,anzahl:gewertet.length,
+  return {...gewinnbilanz(gewertet),n:auswahl.length,offen:auswahl.length-gewertet.length,k,anzahl:gewertet.length,
    rate:gewertet.length?k/gewertet.length:null,score:fertig.length?fehler/fertig.length:null}
  }
  const alt=bilanz(t=>t.statistisch,false),neu=bilanz(t=>t.auffaellig,true)
@@ -288,14 +297,22 @@ function vergleich(liste){
  const tabelle='<table><thead><tr><th>Auswahl</th><th>Alt</th><th>Neu</th></tr></thead><tbody>'+
  zeile('Ausgewählt',x=>x.n)+zeile('Noch offen',x=>x.offen)+zeile('Treffer',x=>x.anzahl?x.k+' / '+x.anzahl:'–')+
  zeile('Trefferquote',x=>x.rate===null?'–':zahl(x.rate*100)+' %')+
- zeile('Brier-Score ↓',x=>x.score===null?'–':zahl(x.score,4))+'</tbody></table>'
+  zeile('Einsatz abgerechnet',x=>euro(x.einsatz))+
+  zeile('Auszahlung',x=>x.einsatz?euro(x.auszahlung):'–')+
+  zeile('Nettogewinn',x=>x.einsatz?'<strong class="'+(x.netto<0?'nein':'hit')+'">'+(x.netto>0?'+':'')+euro(x.netto)+'</strong>':'–')+
+  zeile('Rendite',x=>x.einsatz?zahl(100*x.netto/x.einsatz)+' %':'–')+
+  zeile('Brier-Score ↓',x=>x.score===null?'–':zahl(x.score,4))+'</tbody></table>'
+ const vorsprung=neu.netto-alt.netto
+ const geld=!alt.einsatz||!neu.einsatz?'Gewinnvergleich offen, bis für beide Methoden Ergebnisse vorliegen.':
+  vorsprung===0?'Beide Methoden haben denselben Nettosaldo.':
+  (vorsprung>0?'Neu':'Alt')+' liegt bei 1 € pro Wette um '+euro(Math.abs(vorsprung))+' vorn.'
  const diff=alt.rate===null||neu.rate===null?null:Math.round((neu.rate-alt.rate)*1000)/10
  const ergebnis=diff===null?'Für den Treffervergleich fehlen noch Ergebnisse.':diff===0?'Beide Trefferquoten sind gleich.':'Neu liegt bei der Trefferquote '+zahl(Math.abs(diff))+' Prozentpunkte '+(diff>0?'höher.':'niedriger.')
  const delta=Math.round((neu.score-alt.score)*10000)
  const genau=fertig.length?(delta===0?' Gleicher Prognosefehler.':(delta<0?' Neu':' Alt')+' schätzt die Prozentwerte bisher genauer.'):''
  const nur=f=>alle.filter(f).length
  return '<p class="leise">'+alle.length+' vergleichbare Linien · '+fertig.length+' ausgewertet aus '+spiele+' Spielen</p>'+tabelle+
- '<p class="hit">'+ergebnis+genau+'</p><p class="leise">Nur Alt '+nur(t=>t.statistisch&&!t.auffaellig)+' · Nur Neu '+nur(t=>!t.statistisch&&t.auffaellig)+' · Beide '+nur(t=>t.statistisch&&t.auffaellig)+'</p>'
+ '<p class="hit">'+geld+'</p><p>'+ergebnis+genau+'</p><p class="leise">Nur Alt '+nur(t=>t.statistisch&&!t.auffaellig)+' · Nur Neu '+nur(t=>!t.statistisch&&t.auffaellig)+' · Beide '+nur(t=>t.statistisch&&t.auffaellig)+'</p>'
 }
 el('bilanzfilter').onchange=()=>{limit=24;anzeigen()}
 function anzeigen(){
