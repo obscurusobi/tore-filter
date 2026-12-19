@@ -211,9 +211,25 @@ def einsatzbericht(daten, spieler, jetzt):
     return dict(stand=stand.isoformat(), status=status, teams=len(teams))
 
 
+EINSATZ_FENSTER = timedelta(minutes=40)
+
+
+def einsatz_faellig(h, jetzt):
+    """Ein gemeinsamer ESPN-Abruf für alle zeitnah beginnenden Spiele."""
+    stand = h.get("einsatz", {}).get("geprueft")
+    letzte = datetime.fromisoformat(stand) if stand else None
+    for zeit in {t["zeit"] for t in h.get("tipps", [])}:
+        start = datetime.fromisoformat(zeit)
+        if jetzt < start <= jetzt + EINSATZ_FENSTER:
+            if letzte is None or letzte < start - EINSATZ_FENSTER:
+                return True
+    return False
+
+
 def pruefe_einsaetze(h, jetzt):
     try:
         bericht = einsatzbericht(json.loads(abruf(VERLETZUNGEN)), h["spieler"], jetzt)
+        bericht["geprueft"] = jetzt.isoformat()
         print("ESPN-Teams", bericht["teams"], "Spieler mit Hinweis", len(bericht["status"]))
     except Exception as e:
         print("::warning::Einsatzprüfung nicht verfügbar", type(e).__name__)
@@ -365,7 +381,13 @@ def bauen(nur_nba, nur_design=False):
 if __name__ == "__main__":
     if "--pruefen" in sys.argv:
         h = json.loads(DATEI.read_text(encoding="utf8"))
-        print("start=" + str(faellig(h, datetime.now(timezone.utc))).lower())
+        jetzt = datetime.now(timezone.utc)
+        if faellig(h, jetzt):
+            print("start=nba")
+        elif einsatz_faellig(h, jetzt):
+            print("start=einsatz")
+        else:
+            print("start=pause")
     else:
         if "--plan" in sys.argv:
             h = json.loads(DATEI.read_text(encoding="utf8"))

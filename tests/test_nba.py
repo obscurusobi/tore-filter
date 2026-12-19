@@ -128,3 +128,18 @@ class TestNBA(unittest.TestCase):
             nba.pruefe_einsaetze(h,self.jetzt)
         self.assertFalse(h["einsatz"])
         self.assertFalse(any(t["auffaellig"] for t in h["tipps"]))
+
+    def test_vor_spielbeginn(self):
+        def spiel(minuten):
+            return {"zeit": (self.jetzt + timedelta(minutes=minuten)).isoformat()}
+
+        h = {"tipps": [spiel(-5), spiel(0), spiel(41)]}
+        self.assertFalse(nba.einsatz_faellig(h, self.jetzt))
+        h["tipps"].extend([spiel(30), spiel(30)])
+        self.assertTrue(nba.einsatz_faellig(h, self.jetzt))
+        h["einsatz"] = {"geprueft": self.jetzt.isoformat()}
+        self.assertFalse(nba.einsatz_faellig(h, self.jetzt))
+        self.assertTrue(nba.einsatz_faellig(h, self.jetzt + timedelta(minutes=20)))
+        h["einsatz"] = {}
+        self.assertTrue(nba.einsatz_faellig(h, self.jetzt + timedelta(minutes=20)))
+        self.assertFalse(nba.einsatz_faellig(h, self.jetzt + timedelta(minutes=42)))

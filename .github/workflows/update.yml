@@ -2,7 +2,7 @@ name: Spiele suchen
 on:
   schedule:
     - cron: "0 5 * * 1,4"    # montags und donnerstags (UTC)
-    - cron: "15 0-2,13-23 * * *"
+    - cron: "15,35,55 0-5,13-23 * * *"
   workflow_dispatch:
     inputs:
       einsatz:
@@ -37,13 +37,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: zeit
-        if: github.event.schedule == '15 0-2,13-23 * * *'
+        if: github.event.schedule == '15,35,55 0-5,13-23 * * *'
         run: python nba.py --pruefen >> "$GITHUB_OUTPUT"
   suche:
     needs: termin
-    if: github.event.schedule != '15 0-2,13-23 * * *' || needs.termin.outputs.start == 'true'
+    if: github.event.schedule != '15,35,55 0-5,13-23 * * *' || needs.termin.outputs.start == 'nba' || needs.termin.outputs.start == 'einsatz'
     env:
-      NBA: ${{ github.event.schedule == '15 0-2,13-23 * * *' || inputs.nba == true || inputs.design == true || inputs.plan == true || inputs.einsatz == true }}
+      EINSATZ: ${{ inputs.einsatz == true || needs.termin.outputs.start == 'einsatz' }}
+      NBA: ${{ github.event.schedule == '15,35,55 0-5,13-23 * * *' || inputs.nba == true || inputs.design == true || inputs.plan == true || inputs.einsatz == true }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -62,12 +63,12 @@ jobs:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
       - name: NBA aktualisieren und Fußballseite übernehmen
-        if: env.NBA == 'true' && inputs.design != true && inputs.plan != true && inputs.einsatz != true
+        if: env.NBA == 'true' && inputs.design != true && inputs.plan != true && env.EINSATZ != 'true'
         run: python nba.py --nba
         env:
           THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
       - name: Nur Einsatzstatus aktualisieren
-        if: inputs.einsatz == true
+        if: env.EINSATZ == 'true'
         run: python nba.py --einsatz
       - name: Nur NBA-Spielplan laden
         if: inputs.plan == true
