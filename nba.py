@@ -317,6 +317,20 @@ def schaetzung(t, person, rollen, status):
     gewichte = [1 + staerke * max(0, 1-abs(r[8]-aktuell)/10) for r in tage]
     minutenwert = anteil(gewichte)
     aus = [pid for pid in rollen if status.get(pid, [""])[0] == "aus"]
+    # Erste Gewichtung parallel auf exakt derselben Momentaufnahme.
+    leicht = gewichte.copy()
+    if len(aus) == 1:
+        vergleich = rollen[aus[0]]
+        fehltage = {r[3] for r in vergleich["ohne"] if len(r)>3}
+        gemeinsam = {r[3] for r in vergleich.get("mit",[]) if len(r)>3}
+        anzahl = sum(r[0] in fehltage for r in tage)
+        if anzahl >= 3 and sum(r[0] in gemeinsam for r in tage) >= 3:
+            for i, r in enumerate(tage):
+                if r[0] in fehltage:
+                    leicht[i] += min(0.5, anzahl/10)
+    vorher = anteil(leicht)
+    vergleichswert = dict(wert=round(vorher,1), auffaellig=sum(serie[:10]) >= 7 and
+                          round(vorher-100/max(t["kurse"].values()),1) >= 10)
     wert = minutenwert
     info = {}
     n = 0
@@ -340,7 +354,7 @@ def schaetzung(t, person, rollen, status):
                         restwert=round(restwert,1) if restwert is not None else None)
     return dict(wert=round(wert,1), minutenwert=round(minutenwert,1),
                 min5=round(aktuell,1), min20=round(basis,1), ohne=n,
-                star=aus[0] if info else None, version=2, **info,
+                star=aus[0] if info else None, version=2, vorher=vergleichswert, **info,
                 abstand=round(wert-100/max(t["kurse"].values()),1))
 
 

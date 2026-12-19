@@ -193,6 +193,7 @@ class TestNBA(unittest.TestCase):
         def modell():
             return nba.schaetzung(t,dict(tage=tage),rollen,status)
         self.assertEqual(modell()["wert"],75)
+        self.assertEqual(modell()["vorher"]["wert"],100)
         rollen["a"]["ohne"].extend([[25,20,0,str(i)] for i in range(2)])
         self.assertEqual(modell()["gewicht"],50)
         self.assertEqual(modell()["wert"],83.3)
@@ -200,6 +201,7 @@ class TestNBA(unittest.TestCase):
         status["b"]=["aus"]
         self.assertEqual(modell()["ohne"],1)
         self.assertEqual(modell()["wert"],75)
+        self.assertEqual(modell()["vorher"]["wert"],100)
         rollen["b"]["ohne"]=[]
         self.assertEqual(modell()["wert"],100)
         self.assertEqual(modell()["ohne"],0)
