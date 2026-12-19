@@ -53,6 +53,19 @@ footer details{border:none;margin-bottom:12px}
 #plusliste small,.vorteil{display:block}
 .vorteil{font-size:12px;margin:5px 0}
 #alleplus{color:var(--tone);padding:6px 0}
+#karten.spiele{gap:12px}
+#karten article{border:1px solid var(--border);border-radius:12px;background:#ffffff03;padding:13px;margin:0 0 10px}
+#karten article .werte{margin:8px 0;font-size:15px}
+#karten article summary{padding:6px 0}
+#karten article .punkte{margin:8px 0}
+.wettwahl{display:flex;align-items:center;gap:4px;background:#ffffff07;border-radius:9px;padding:3px;margin:9px 0}
+.wettwahl button{flex:1;padding:7px 2px;color:var(--muted-foreground);font-size:12px;border-radius:7px}
+.wettwahl button[aria-pressed=true]{background:#9fe4e91c;color:var(--tone);box-shadow:inset 0 0 0 1px #9fe4e92a}
+.wettwahl button:focus-visible{outline:2px solid var(--tone)}
+.linien{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:13px}
+.linien select{flex:0 1 auto;padding:7px;max-width:100%;font-size:13px}
+.linien small{color:var(--tone)}
+@media(max-width:380px){#karten article .punkte{gap:4px}.wettwahl button{font-size:11px}}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
@@ -118,7 +131,7 @@ function rollen(t){
   return zeile(titel+' ('+r.length+')',mittel(0)+' Min. · '+mittel(1)+' Pkt.')+
     (t.markt?zeile('Linie getroffen',k+'/'+r.length):'')
  }
- return '<details '+(code==='aus'?'open':'')+'><summary>'+esc(star.name)+label+' · Vergleich</summary>'+
+ return '<details '+(code==='aus'&&tab===3?'open':'')+'><summary>'+esc(star.name)+label+' · Vergleich</summary>'+
  schnitt('Mit',g.mit)+schnitt('Ohne',g.ohne)+(klein?'<small>Wenige Einsätze · keine Änderung der Reihenfolge</small>':'')+'</details>'
  }).join('')
 }
@@ -162,7 +175,44 @@ function ausfallPlus(q){
  el('alleplus').textContent=mehrPlus?'Weniger anzeigen':'Alle '+liste.length+' Vergleiche anzeigen'
 }
 el('alleplus').onclick=()=>{mehrPlus=!mehrPlus;anzeigen()}
-function karte(t){
+let gruppen=[],spielerliste=[]
+const schluessel=t=>t.spiel+'|'+t.id
+function gruppieren(a){
+ const liste=new Map()
+ for(const t of a){
+  const key=schluessel(t)
+  if(!liste.has(key))liste.set(key,{wahl:t,angebote:[]})
+  if(tab===4)liste.get(key).angebote.push(t)
+ }
+ if(tab!==4)for(const t of tipps)liste.get(schluessel(t))?.angebote.push(t)
+ return Array.from(liste.values())
+}
+function untertabs(g){
+ const t=g.wahl
+ const maerkte=['Über','Unter','DD'].filter(m=>g.angebote.some(x=>x.markt===m))
+ const tabs=maerkte.map(m=>'<button type="button" data-markt="'+m+'" aria-pressed="'+(m===t.markt)+'">'+(m==='DD'?'Double-Double':m)+'</button>').join('')
+ const linien=g.angebote.filter(x=>x.markt===t.markt).sort((a,b)=>a.linie-b.linie)
+ const auswahl=linien.length>1?'<select aria-label="Punktegrenze und beste Quote">'+linien.map(x=>'<option value="'+g.angebote.indexOf(x)+'" '+(t===x?'selected':'')+'>'+zahl(x.linie)+' Pkt. · '+zahl(quote(x),2)+(x.auffaellig&&!veraltet()?' ★':'')+'</option>').join('')+'</select>':(t.markt==='DD'?'Double-Double · Ja':zahl(t.linie)+' Punkte')
+ return '<div class="wettwahl" role="group" aria-label="Wettart">'+tabs+'</div><div class="linien">'+auswahl+(tab!==4&&t.auffaellig&&!veraltet()?'<small>★ Auffällig</small>':tab===0?'<small>Weitere Wette</small>':'')+'</div>'
+}
+function wechseln(e){
+ const feld=e.target.closest('[data-markt],.linien select')
+ if(!feld||((feld.tagName==='SELECT')!==(e.type==='change')))return
+ const alt=feld.closest('article'),i=Number(alt.dataset.gruppe),g=gruppen[i]
+ const markt=feld.dataset.markt
+ if(markt===g.wahl.markt)return
+ g.zuletzt??={}
+ g.zuletzt[g.wahl.markt]=g.wahl
+ g.wahl=markt?(g.zuletzt[markt]||g.angebote.filter(t=>t.markt===markt).sort((a,b)=>Number(b.auffaellig)-Number(a.auffaellig)||b.abstand-a.abstand)[0]):g.angebote[Number(feld.value)]
+ const offen=Array.from(alt.querySelectorAll('details'),x=>x.open)
+ alt.outerHTML=karte(g.wahl,i)
+ const neu=el('karten').children[i]
+ neu.querySelectorAll('details').forEach((x,j)=>x.open=!!offen[j])
+ neu.querySelector(markt?'.wettwahl button[aria-pressed=true]':'.linien select')?.focus({preventScroll:true})
+}
+el('karten').addEventListener('click',wechseln)
+el('karten').addEventListener('change',wechseln)
+function karte(t,i){
  const hinweis=tab!==4&&plus.has(t.id)?'<b class="vorteil">↑ Mehr Minuten und Punkte bei Ausfall'+(plus.get(t.id).every(x=>x.n<5)?' · kleine Stichprobe':'')+'</b>':''
 
  if(tab===3){
@@ -171,9 +221,8 @@ function karte(t){
  }
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=t.wert!==undefined
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
- const markt=ddMarkt?'Double-Double · Ja':t.markt+' '+zahl(t.linie)+' Punkte'
- return '<article><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2>'+markt+'</div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
- (tab===4?'':hinweis+einsatz(t.id))+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
+ return '<article data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
+ (tab===4?'':hinweis+einsatz(t.id))+untertabs(gruppen[i])+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  '<div class="punkte" aria-label="Trefferfolge, neueste links">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>'+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'<p>'+(t.alt?'Letzter Einsatz über 10 Tage her':s.length<20?'Weniger als 20 Einsätze':(t.abstand>0?'+':'')+zahl(t.abstand)+' Prozentpunkte Abstand')+'</p>')+
  (tab===4?'':rollen(t))+
@@ -207,9 +256,17 @@ function anzeigen(){
  if(pause)el('termin').textContent=naechsterLauf(Date.now())
  if(tab===0&&veraltet())text='Keine aktuelle Einsatzprüfung. Alle Angebote findest du unter Punkte und Double-Double.'
  if(!a.length&&!text&&q)text='Keine Treffer für diese Suche.'
+ gruppen=tab===3?[]:gruppieren(a)
+ if(a.length&&tab<3)text=gruppen.length+' Kacheln · '+a.length+' passende Auswahlen · ★ Auffällig'
  el('info').textContent=text||(a.length?a.length+(tab===3?' Spieler':' Auswahlen · nach Ausfallvergleich und Abstand'):tab===0?'Keine passenden Auffälligkeiten. Alle verfügbaren Linien unter Punkte und Double-Double.':'Keine passenden Einträge.')
- el('karten').innerHTML=a.slice(0,limit).map(karte).join('')
- el('mehr').hidden=limit>=a.length
+ if(tab===3)spielerliste=a
+ zeichnen(0)
+}
+function zeichnen(von){
+ if(!von)el('karten').replaceChildren()
+ const liste=tab===3?spielerliste:gruppen
+ el('karten').insertAdjacentHTML('beforeend',liste.slice(von,limit).map((g,j)=>karte(tab===3?g:g.wahl,von+j)).join(''))
+ el('mehr').hidden=limit>=liste.length
 }
 namen.forEach((name,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',name)
  const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz'][i]
@@ -217,7 +274,7 @@ namen.forEach((name,i)=>{const b=document.createElement('button');b.setAttribute
  else b.innerHTML='<span class="lang">'+name+'</span><span class="kurz">'+kurz+'</span>'
  b.onclick=()=>{tab=i;limit=24;anzeigen()};el('tabs').append(b)})
 el('suche').oninput=el('richtung').onchange=()=>{limit=24;anzeigen()}
-el('mehr').onclick=()=>{limit+=24;anzeigen()}
+el('mehr').onclick=()=>{limit+=24;zeichnen(limit-24)}
 anzeigen()
 setInterval(()=>{
  berichtText()
