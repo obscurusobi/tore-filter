@@ -1,0 +1,18 @@
+name: NBA-Archiv
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: nba-archiv
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python dunk.py
+        env:
+          DUNKAPI_KEY: ${{ secrets.DUNKAPI_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archiv
+          path: probe.json
+          retention-days: 1
