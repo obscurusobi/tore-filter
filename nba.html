@@ -72,6 +72,13 @@ footer details{border:none;margin-bottom:12px}
 @media(max-width:380px){#karten article .punkte{gap:4px}.wettwahl button{font-size:11px}}
 #vergleich{padding:15px;margin-bottom:18px;border:1px solid var(--border);border-radius:12px;background:#9fe4e905}
 #vergleich table{width:100%;overflow-wrap:anywhere;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin:12px 0}
+#profilbilanz{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:12px;background:#9fe4e90b}
+#profilbilanz h3{margin:0;color:var(--tone)}
+#profilbilanz .kennzahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:10px;margin:12px 0}
+#profilbilanz .kennzahlen b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+#profilbilanz details{overflow-x:auto}
+#profilbilanz td{white-space:nowrap}
+#profilkarten{margin-top:8px;color:var(--tone);font-weight:bold;padding:6px 0}
 #vergleichswerte,#einzelbilanz{overflow-x:auto}
 #vergleichswerte td,#einzelbilanz td{white-space:nowrap}
 #vergleich th,#vergleich td{padding:7px 2px;border-bottom:1px solid var(--border);text-align:right}
@@ -106,6 +113,12 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </div>
 <p class="leise">Alt · letzte 20 Einsätze<br>Leicht · Minuten und geringe Ausfallgewichtung<br>Stark · Minuten und stärkere Ausfallgewichtung</p>
 <label class="leise"><input type="checkbox" id="nurAusfall"> Nur Linien mit Ausfallgewichtung</label>
+<section id="profilbilanz">
+<h3>◆ Profilwetten · 1 € je Wette</h3>
+<div id="profilstand"></div>
+<details id="profildetails"><summary>Nach Wettart und Spieltag</summary><div id="profilgruppen"></div></details>
+<button type="button" id="profilkarten">Nur Profilwetten anzeigen ↓</button>
+</section>
 <div id="vergleichswerte"></div>
 <details id="gegenbilanz"><summary>Stark gegen Gegnerprofil</summary><div id="gegnerwerte"></div><h3>Quotenanalyse · Gegnerprofil</h3><p class="leise">Eine Auswahl pro Spieler und Partie mit dem größten Abstand zur benötigten Trefferquote. Nur gemeinsame Prognosen mit Ergebnis.</p><div id="gegnerquoten"></div></details>
 <details id="validierung"><summary class="hit">Quotenanalyse und statistische Validierung</summary>
@@ -126,7 +139,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p class="leise">Simulation mit 1 € pro ausgewählter Wettlinie, auch bei mehreren Linien desselben Spielers. Jede Methode zählt ihre Auswahl einmal. Bei einem Treffer wird die beste vor Spielbeginn gespeicherte Dezimalquote ausgezahlt, inklusive Einsatz. Nettogewinn = Auszahlung minus abgerechnete Einsätze. Rendite = Nettogewinn geteilt durch abgerechnete Einsätze. Offene Wetten bleiben bis zum Ergebnis unberücksichtigt. Ohne Steuern und Gebühren. Die Vergleichsquoten können von Winamax abweichen.</p>
 <p class="leise">Alle Methoden nutzen dieselbe Einsatzprüfung und dieselben Quoten. Im laufenden Vergleich zählen nur vor Spielbeginn gemeinsam gespeicherte Werte. Der Rücktest verwendet archivierte Ausgangsdaten. Der Ausfallfilter zeigt die Linien, bei denen die stärkere Methode Vergleichsspiele ohne wichtige Mitspieler berücksichtigt hat. Die Trefferquote bezieht sich auf die jeweilige Auswahl mit Ergebnis.</p>
 <p class="leise">Der Brier-Score misst den mittleren quadratischen Fehler der Prozentwerte über alle identischen, ausgewerteten Linien. 0 ist optimal. Beispiel: 80 % und ein Treffer ergeben 0,04 Fehler, bei einem Fehlschlag 0,64. Mehrere Linien desselben Spiels hängen zusammen. Die Zahlen zeigen den bisherigen Stand und erlauben keine sichere Vorhersage.</p></details>
-<select id="bilanzfilter" aria-label="Ergebniskarten filtern"><option>Gesamte bisherige Bilanz</option><option>Auswahl · Alt</option><option>Auswahl · Leicht</option><option>Auswahl · Stark</option><option>Nur Alt</option><option>Nur Leicht</option><option>Nur Stark</option><option>Alle drei</option><option>Leicht und Stark wählen unterschiedlich</option><option>Auswahl · Gegnerprofil</option></select>
+<select id="bilanzfilter" aria-label="Ergebniskarten filtern"><option>Gesamte bisherige Bilanz</option><option>Auswahl · Alt</option><option>Auswahl · Leicht</option><option>Auswahl · Stark</option><option>Nur Alt</option><option>Nur Leicht</option><option>Nur Stark</option><option>Alle drei</option><option>Leicht und Stark wählen unterschiedlich</option><option>Gegnerprofil · alle auffälligen Linien</option><option>Profilwetten · eine je Spieler und Partie</option></select>
 </section>
 <p class="leise" id="info"></p><aside id="pause" hidden role="status">
  <h2>Für kommende Spiele liegen noch keine Angebote vor.</h2>
@@ -271,6 +284,9 @@ function profilHinweis(g){
   '<span>'+markt+' · '+chanceText(t)+' · Quote '+zahl(quote(t),2)+'</span>'+
   '<span>+'+zahl(t.matchup.abstand)+' Prozentpunkte'+(warnung(t)?' · ⚠ Ausfall beachten':'')+'</span>'+(tab===PROFIL?'</div>':'</button>')
 }
+function profilAuswahl(liste){
+ return einzelwahl(liste.filter(t=>trio(t)&&Number.isFinite(t.matchup?.wert)),vier[3])
+}
 function gruppieren(a){
  const liste=new Map()
  for(const t of a){
@@ -282,9 +298,9 @@ function gruppieren(a){
  // Vor den Marktfiltern auswählen, damit pro Partie immer dieselbe Linie markiert ist.
  const basis=tab===4?(el('zeitraum').selectedIndex===1?ruecktest:tipps):tipps
  if(tab===4||!veraltet()){
-  const kandidaten=basis.filter(t=>liste.has(schluessel(t))&&trio(t)&&Number.isFinite(t.matchup?.wert)&&
+  const kandidaten=basis.filter(t=>liste.has(schluessel(t))&&
    (tab===4||(!bericht.status?.[t.id]&&Date.parse(t.zeit)>Date.now())))
-  for(const t of einzelwahl(kandidaten,vier[3])){
+  for(const t of profilAuswahl(kandidaten)){
    const g=liste.get(schluessel(t))
    if(!g.angebote.includes(t))continue
    g.profil=t
@@ -423,6 +439,37 @@ function gewinnbilanz(wetten){
  const auszahlung=sum(wetten.map(t=>getroffen(t)?Math.round(quote(t)*100):0))
  return {einsatz,auszahlung,netto:auszahlung-einsatz}
 }
+function profilBilanz(liste,rueckblick){
+ const fertig=liste.filter(t=>Number.isFinite(t.wert)), n=fertig.length
+ const v=gewinnbilanz(fertig), k=fertig.filter(getroffen).length
+ const saldo=x=>(x>0?'+':'')+euro(x)
+ const kennzahl=(name,wert)=>'<div><small>'+name+'</small><b>'+wert+'</b></div>'
+ el('profilstand').innerHTML=liste.length?
+  '<p class="leise">'+(rueckblick?'Rücktest':'Ab Spielbeginn')+' · Eine Auswahl pro Spieler und Partie · '+(liste.length-n)+' offen</p>'+
+  '<div class="kennzahlen">'+kennzahl('Treffer',k+' / '+n)+kennzahl('Trefferquote',n?proz(100*k/n):'–')+
+  kennzahl('Nettogewinn',n?saldo(v.netto):'–')+kennzahl('Rendite',n?proz(100*v.netto/v.einsatz):'–')+'</div>'+
+  '<small>Einsatz '+euro(v.einsatz)+' · Auszahlung '+euro(v.auszahlung)+'</small>':
+  '<p class="leise">'+(rueckblick?'Keine Profilwetten in dieser Auswahl.':'Noch keine Profilwetten für gestartete Spiele in dieser Auswahl. Historische Ergebnisse findest du im Rücktest.')+'</p>'
+ el('profilkarten').hidden=!liste.length
+ el('profildetails').hidden=!n
+ function tabelle(titel,key,label){
+  return pruefTabelle(titel,[titel,'Treffer','Treffer %','Netto','Rendite'],zusammen(fertig,key).map(a=>{
+   const b=gewinnbilanz(a),treffer=a.filter(getroffen).length
+   return [label(a[0]),treffer+'/'+a.length,proz(100*treffer/a.length),saldo(b.netto),proz(100*b.netto/b.einsatz)]
+  }))
+ }
+ fertig.sort((a,b)=>Date.parse(b.zeit)-Date.parse(a.zeit))
+ el('profilgruppen').innerHTML=n?tabelle('Wettart',t=>t.markt,t=>t.markt==='DD'?'Double-Double':esc(t.markt))+
+  tabelle('Spieltag',spieltag,t=>spieltag(t).split('-').reverse().join('.'))+
+  '<small>Nur abgerechnete Wetten. Spieltage nach New Yorker Zeit.</small>':''
+}
+el('profilkarten').onclick=()=>{
+ el('bilanzfilter').selectedIndex=10
+ limit=24
+ anzeigen()
+ el('bilanzfilter').focus({preventScroll:true})
+ el('bilanzfilter').scrollIntoView({block:'start'})
+}
 function gegnerbilanz(liste){
  const alle=liste.filter(t=>trio(t)&&t.matchup),fertig=alle.filter(t=>Number.isFinite(t.wert))
  if(!alle.length)return '<p>Noch keine gemeinsamen Prognosen in dieser Auswahl.</p>'
@@ -518,11 +565,15 @@ function anzeigen(){
   testtag.value==='dunk'?!!t.erfasst:testtag.value==='basis'?archivSpiele.has(t.spiel)&&!t.erfasst:
   testtag.value==='vorab'?!archivSpiele.has(t.spiel):spieltag(t)===testtag.value)
  if(el('nurAusfall').checked)a=a.filter(t=>trio(t)&&t.modell.ohne>0)
+ const profilSet=new Set(profilAuswahl(rueckblick?ruecktest:tipps))
+ const profilwetten=new Set(a.filter(t=>profilSet.has(t)&&(rueckblick||Date.parse(t.zeit)<=Date.now())))
+ profilBilanz([...profilwetten],rueckblick)
  el('vergleichswerte').innerHTML=vergleich(a)
  el('gegnerwerte').innerHTML=gegnerbilanz(a)
  validierung(a)
  const modus=el('bilanzfilter').selectedIndex
  function auswahl(t){
+  if(modus===10)return profilwetten.has(t)
   if(modus===9)return !!t.matchup?.auffaellig
   if(!modus)return rueckblick?methoden.some(m=>m.wahl(t)):auffaellig(t)&&Date.parse(t.zeit)<=Date.now()
   if(!trio(t))return false
@@ -533,7 +584,7 @@ function anzeigen(){
  }
  a=a.filter(auswahl).sort((x,y)=>y.zeit.localeCompare(x.zeit))
  const f=a.filter(t=>Number.isFinite(t.wert)),k=f.filter(getroffen).length
- text=(modus?'Gefilterte Auswahl':rueckblick?'Mindestens eine Methode':'Gesamtbilanz ab Spielbeginn')+' · '+k+' von '+f.length+' getroffen '+(f.length?'('+zahl(k*100/f.length)+' %)':'')+' · '+(a.length-f.length)+' offen'
+ text=(modus===10?'Profilwetten':modus?'Gefilterte Auswahl':rueckblick?'Mindestens eine Methode':'Gesamtbilanz ab Spielbeginn')+' · '+k+' von '+f.length+' getroffen '+(f.length?'('+zahl(k*100/f.length)+' %)':'')+' · '+(a.length-f.length)+' offen'
  }else if(tab===PROFIL)a=a.filter(t=>Date.parse(t.zeit)>Date.now())
  else a=a.filter(t=>Date.parse(t.zeit)>Date.now()&&(tab===0?auffaellig(t)&&!veraltet():tab===2?t.markt==='DD':t.markt!=='DD'&&(!el('richtung').selectedIndex||t.markt===el('richtung').value))).sort(sortiere)
  const pause=(tab<3||tab===PROFIL)&&!tipps.some(t=>Date.parse(t.zeit)>Date.now())
