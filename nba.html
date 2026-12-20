@@ -76,7 +76,7 @@ footer details{border:none;margin-bottom:12px}
 #profilbilanz h3{margin:0;color:var(--tone)}
 #profilbilanz .kennzahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:10px;margin:12px 0}
 #profilbilanz .kennzahlen b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
-#profilbilanz details{overflow-x:auto}
+#profilbilanz details,#profilquoten{overflow-x:auto}
 #profilbilanz td{white-space:nowrap}
 #profilkarten{margin-top:8px;color:var(--tone);font-weight:bold;padding:6px 0}
 #vergleichswerte,#einzelbilanz{overflow-x:auto}
@@ -116,6 +116,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <section id="profilbilanz">
 <h3>◆ Profilwetten · 1 € je Wette</h3>
 <div id="profilstand"></div>
+<div id="profilquoten"></div>
 <details id="profildetails"><summary>Nach Wettart und Spieltag</summary><div id="profilgruppen"></div></details>
 <button type="button" id="profilkarten">Nur Profilwetten anzeigen ↓</button>
 </section>
@@ -413,7 +414,7 @@ function karte(t,i){
 function naechsterLauf(jetzt){
  if(!d.plan)return 'Der nächste Abruf richtet sich nach dem ersten Spiel des NBA-Spieltags.'
  const zeit=Date.parse(d.plan.termin)
- if(jetzt>=zeit)return 'Der geplante Termin ist erreicht. Bitte lade die Seite für den neuesten Stand neu.'
+ if(jetzt>=zeit)return 'Der Abruf war für '+datum(zeit)+' Uhr (Berlin) geplant. Noch keine neuen Angebote gespeichert. GitHub kann den Lauf verzögert starten.'
  return 'Nächste geplante Aktualisierung am '+datum(zeit)+' Uhr (Berlin).'+
  (d.plan.erstes?' Erstes Spiel am '+datum(d.plan.erstes)+' Uhr.':'')
 }
@@ -452,6 +453,17 @@ function profilBilanz(liste,rueckblick){
   '<p class="leise">'+(rueckblick?'Keine Profilwetten in dieser Auswahl.':'Noch keine Profilwetten für gestartete Spiele in dieser Auswahl. Historische Ergebnisse findest du im Rücktest.')+'</p>'
  el('profilkarten').hidden=!liste.length
  el('profildetails').hidden=!n
+ const bereiche=quotenGruppen(fertig).filter(([,wetten])=>wetten.length).map(([name,wetten])=>{
+  const b=gewinnbilanz(wetten)
+  return {name,n:wetten.length,k:wetten.filter(getroffen).length,netto:b.netto,roi:100*b.netto/b.einsatz}
+ }).sort((a,b)=>b.netto-a.netto)
+ const beste=bereiche.filter(b=>b.netto===bereiche[0].netto)
+ const spitze=n&&bereiche[0].netto>0?'Höchster Nettogewinn · '+beste.map(b=>b.name+' ('+b.n+' Wetten)').join(' und ')+
+  ' · '+saldo(bereiche[0].netto):'Kein Quotenbereich im Plus.'
+ el('profilquoten').innerHTML=n?'<p class="hit">'+spitze+'</p>'+
+  pruefTabelle('Beste gespeicherte Quote',['Quote','Treffer','Treffer %','Netto','Rendite'],
+   bereiche.map(b=>[b.name,b.k+'/'+b.n,proz(100*b.k/b.n),saldo(b.netto),proz(b.roi)]))+
+  '<small>Nach Nettogewinn sortiert. Je 1 € pro abgerechneter Profilwette. Wenige Wetten können das Ergebnis stark verzerren.</small>':''
  function tabelle(titel,key,label){
   return pruefTabelle(titel,[titel,'Treffer','Treffer %','Netto','Rendite'],zusammen(fertig,key).map(a=>{
    const b=gewinnbilanz(a),treffer=a.filter(getroffen).length
@@ -597,6 +609,7 @@ function anzeigen(){
  if(tab===PROFIL){
   if(veraltet())text='Die Einsatzprüfung fehlt oder ist veraltet. Profilwetten erscheinen nach der nächsten Prüfung.'
   else if(gruppen.length)text=gruppen.length+(gruppen.length===1?' Profilwette':' Profilwetten')+' · Pro Spieler und Partie zählt die auffällige Wette mit dem größten Abstand zwischen Profilchance und benötigter Trefferquote.'
+  else if(a.length&&!a.some(t=>Number.isFinite(t.matchup?.wert)))text='Quoten sind vorhanden, aber für diese Auswahl liegt noch kein auswertbares Gegnerprofil vor.'
   else if(!q||a.length)text='Aktuell erfüllt keine Wette die Kriterien des Gegnerprofils.'
  }
  if(a.length&&tab<3)text=gruppen.length+' Kacheln · '+a.length+' passende Auswahlen · ★ Auffällig'

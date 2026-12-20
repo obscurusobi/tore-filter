@@ -154,6 +154,14 @@ function quotenKarte(t){
  return html+'<small>Ein Abruf vor Spielbeginn · keine Schlussquote.</small></details>'
 }
 
+function quotenGruppen(liste){
+ const grenzen=[1,1.5,1.8,2,2.5,3]
+ return grenzen.map((a,i)=>{
+  const b=grenzen[i+1]??Infinity
+  return [b===Infinity?'ab 3,00':zahl(a,2)+'–<'+zahl(b,2),liste.filter(t=>quote(t)>=a&&quote(t)<b)]
+ })
+}
+
 function quotenBilanz(liste,m){
  if(!liste.length)return '<p class="leise">Noch keine abgerechnete Einzelwahl für diese Auswahl.</p>'
  function tabelle(titel,gruppen){
@@ -166,11 +174,7 @@ function quotenBilanz(liste,m){
   }
   return pruefTabelle(titel,['Gruppe','Tipps','Treffer','Ø EW','Rendite'],zeilen)
  }
- const grenzen=[1,1.5,1.8,2,2.5,3]
- const gruppen=grenzen.map((a,i)=>{
-  const b=grenzen[i+1]??Infinity
-  return [b===Infinity?'ab 3,00':zahl(a,2)+'–<'+zahl(b,2),liste.filter(t=>quote(t)>=a&&quote(t)<b)]
- })
+ const gruppen=quotenGruppen(liste)
  const maerkte=['Über','Unter','DD'].map(k=>[k==='DD'?'Double-Double':'Punkte '+k,liste.filter(t=>t.markt===k)])
  const paare=liste.filter(t=>marktPaar(t))
  let html=tabelle('Nach Quotenbereich · '+m.name,gruppen)+tabelle('Nach Wettart',maerkte)+

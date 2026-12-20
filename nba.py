@@ -405,7 +405,16 @@ def planen(h, spiele, tag):
     mittag = datetime.combine(tag, datetime.min.time(), timezone.utc) + timedelta(hours=12)
     starts = [datetime.fromisoformat(s["commence_time"]) for s in spiele]
     erste = min((z for z in starts if spieltag(z) == tag), default=None)
-    # Stündliche Prüftermine bei Minute 15. Mindestens 75 Minuten Puffer.
+    if erste is None:
+        # Der Quotenanbieter listet den nächsten Spieltag teils noch nicht.
+        try:
+            url = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates="
+            events = json.loads(abruf(url + tag.strftime("%Y%m%d")))["events"]
+            zeiten = [datetime.fromisoformat(e["date"]) for e in events if e.get("date")]
+            erste = min((z for z in zeiten if spieltag(z) == tag), default=None)
+        except Exception as e:
+            print("NBA-Ersatzspielplan fehlt", type(e).__name__)
+    # Prüfungen zur Minute 15 mit Puffer vor dem ersten Spiel.
     termin = mittag + timedelta(hours=9, minutes=15)
     if erste:
         termin = (erste - timedelta(minutes=90)).replace(minute=15, second=0, microsecond=0)
