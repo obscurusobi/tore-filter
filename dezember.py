@@ -1,5 +1,6 @@
-﻿"""Einmalige Archivergänzung. Termine aus dem ESPN-Spielplan, Uhrzeit UTC."""
+"""Einmalige Archivergänzung. Termine aus dem ESPN-Spielplan, Uhrzeit UTC."""
 import dunk as d
+import time
 
 spiele = [
     ('401910120', '2026-12-17T00:00Z', 'Indiana Pacers', 'Golden State Warriors'),
@@ -16,9 +17,9 @@ spiele = [
 
 def main():
     h = d.json.loads(d.DATEI.read_text(encoding="utf8"))
-    if h.get("zusatzDezember") or d.datetime.now(d.timezone.utc).strftime("%Y-%m") != "2026-12":
+    if h.get("zusatzDezember2") or d.datetime.now(d.timezone.utc).strftime("%Y-%m") != "2026-12":
         return
-    d.reserve, d.rest = 0, 176
+    d.reserve, d.rest = 0, 88
     resultate = d.nba.gruppen(d.test.spiellog(d.test.csv_archiv(
         "a736cbeee75084c5381e38da8c72cfdcc526ae77","2026-12-20"),"2026-12-19"))
     termine = {s[:10]:(s,k) for s,k in (r.split() for r in d.Path("data/dunk-stand.tsv").read_text().splitlines())}
@@ -34,6 +35,7 @@ def main():
         spiel = dict(game_id=sid,date=tag,starts_at=beginn,home=dict(name=heim),away=dict(name=gast))
         try:
             log = d.test.csv_archiv(commit,tag)
+            time.sleep(15)
             bericht = d.hole("get_injuries",at=at.isoformat())
             if not d.ausfaelle(bericht,sid,{}) or not at-d.timedelta(hours=3)<=d.zeit(bericht["report_at"])<=at:
                 continue
@@ -48,7 +50,7 @@ def main():
         except Exception as e:
             print("::warning::",tag,type(e).__name__,getattr(e,"code",""))
             break
-    h["zusatzDezember"] = True
+    h["zusatzDezember2"] = True
     d.speichern(h)
 
 
