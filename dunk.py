@@ -20,14 +20,13 @@ def hole(tool, **params):
     with urlopen(req, timeout=50) as r:
         print(tool, r.headers.get("X-Credits-Used"), r.headers.get("X-Credits-Remaining"))
         if kosten:
-            rest = min(rest, int(r.headers["X-Credits-Remaining"]) - reserve)
+            rest = min(rest, int(r.headers["X-Credits-Remaining"]) - 60)
         return json.load(r)["data"]
 
 
 
 DATEI = Path("data/dunk.json")
 rest = 384
-reserve = 60
 
 
 def zeit(s):
