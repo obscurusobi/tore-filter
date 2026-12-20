@@ -65,6 +65,27 @@ class TestApp(unittest.TestCase):
             raise self.preise
         return {"markets": self.markt, "fixtures": self.plan, "odds": self.preise}[pfad]
 
+    def test_quotenanalyse_ohne_zusatzabruf(self):
+        self.markt[0]["outcomes"].append(dict(outcomeName="Under", outcomeId=9))
+        markt = self.preise["bookmakerOdds"][app.BOOKMAKER]["markets"]["1"]["outcomes"]
+        markt["1"]["players"]["0"]["price"] = 1.2
+        markt["9"] = {"players": {"0": {"price": 4.5}}}
+        app.main()
+        self.assertEqual(self.aufrufe, ["markets", "fixtures", "odds", "odds"])
+        t = app.laden()["spiele"]["10"]["erste_tipps"]["quote"]
+        self.assertEqual(t["unter"], 4.5)
+        self.assertAlmostEqual(t["modell_v1"], (1 + app.p_ueber(4, 1.5))/2)
+        html = Path("public/index.html").read_text(encoding="utf8")
+        for text in ("Benötigt 83,33 %", "ohne Marge 78,95 %", "Aufschlag 5,56 %", "Brier"):
+            self.assertIn(text, html)
+        markt["1"]["players"]["0"]["price"] = 1.3
+        markt["9"]["players"]["0"]["active"] = False
+        app.main()
+        html = Path("public/index.html").read_text(encoding="utf8")
+        self.assertIn("Erste Quote 1,20 → letzter Abruf 1,30", html)
+        self.assertNotIn("Marktschätzung ohne Marge", html)
+        self.assertEqual(app.laden()["spiele"]["10"]["erste_tipps"]["quote"], t)
+
     def test_verlauf_und_ergebnis(self):
         app.main()
         h = app.laden()

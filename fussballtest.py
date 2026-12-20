@@ -76,6 +76,7 @@ def archiv(h, zone, poisson):
                     tag=str(start.astimezone(zone).date()),
                     liga=s["liga"],
                     p=p,
+                    v1=t.get("modell_v1"),
                     neu=t.get("p25_neu") if i else None,
                     q=float(q) if q else None,
                     hit=None if erg is None else int(sum(erg) >= 2 + i),
@@ -345,5 +346,5 @@ def ansicht(h, app):
         + historisch(app)
         + """</details>
 <details><summary>Was bedeuten die Werte?</summary><p>Die letzten beiden Zeilen zeigen den Nettogewinn ohne den erfolgreichsten Kalendertag bzw. die erfolgreichste Liga. Ab 20 abgerechneten Tagen werden ganze Tage 2.000-mal mit Zurücklegen gezogen. Angezeigt sind die mittleren 95 % der simulierten Renditen. Ein Strich steht für fehlende Daten.</p>
-<p>Abstand = Poisson-Schätzung minus 1 geteilt durch die Quote. Für Über 1,5 wird keine Modellprognose erstellt. Die Simulation zählt 1 € Einsatz je Wette, ohne Steuern und Gebühren. Sie ist vom virtuellen Wettkonto getrennt.</p></details></details><!-- /fussballtest -->"""
+<p>Abstand = Poisson-Schätzung minus 1 geteilt durch die Quote. Das Testmodell für Über 1,5 steht getrennt in der Quotenanalyse. Die Simulation zählt 1 € Einsatz je Wette, ohne Steuern und Gebühren. Sie ist vom virtuellen Wettkonto getrennt.</p></details></details><!-- /fussballtest -->"""
     )

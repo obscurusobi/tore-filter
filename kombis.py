@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 from decimal import Decimal, ROUND_HALF_UP
 from html import escape as e
 from itertools import combinations
-from math import isfinite
+from math import isfinite, prod
 
 import quotentest
 
@@ -53,6 +53,7 @@ def bilden(h, treffer, stand=None):
             if type(q) not in (int, float) or not isfinite(q) or q <= 1:
                 continue
             optionen[grenze].append({"id": key, "grenze": grenze, "quote": q,
+                "modell_v1": s.get("modell", {}).get(feld),
                 "wert": round(staerke(s), 2), "summe": round(s["summe"], 2),
                 "duelle": round(s["h2h"]["schnitt"], 2), "anstoss": s["anstoss"].isoformat()})
 
@@ -117,6 +118,12 @@ def status(h, kombi):
     return "Offen" if offen else "Getroffen"
 
 
+def passt(k, zone):
+    zeiten = [datetime.fromisoformat(t["anstoss"]).astimezone(zone) for t in k["tipps"]]
+    start, ende = min(zeiten), max(zeiten)
+    return start.date() == ende.date() and ende.astimezone(timezone.utc) - start.astimezone(timezone.utc) <= MAX_ABSTAND
+
+
 def ansicht(h, zone):
     def datum(utc):
         return datetime.fromisoformat(utc).astimezone(zone).strftime("%d.%m.%Y %H:%M")
@@ -130,13 +137,9 @@ def ansicht(h, zone):
             return f"{start:%d.%m. %H:%M} bis {ende:%d.%m. %H:%M}"
         return f"{start:%d.%m.%Y · %H:%M}" + (f"–{ende:%H:%M}" if start != ende else " · zeitgleich")
 
-    def passt(k):
-        start, *_, ende = zeiten(k)
-        return start.date() == ende.date() and ende.astimezone(timezone.utc) - start.astimezone(timezone.utc) <= MAX_ABSTAND
-
     liste = sorted(h.get("kombis", {}).values(), key=lambda k: k["stand"], reverse=True)
-    alt = [k for k in liste if not passt(k)]
-    liste = [k for k in liste if passt(k)]
+    alt = [k for k in liste if not passt(k, zone)]
+    liste = [k for k in liste if passt(k, zone)]
     zahlen = Counter(status(h, k) for k in liste)
     fertig = zahlen["Getroffen"] + zahlen["Verfehlt"]
     rate = f'{zahlen["Getroffen"]/fertig:.0%}' if fertig else "–"
@@ -192,6 +195,11 @@ def ansicht(h, zone):
             teile.append(f'<details><summary><span class="teams">{len(k["tipps"])}er · {e(k["art"])}'
                          f'<small>{status(h, k)} · {zeitfenster(k)}</small></span>'
                          f'<b class="quote"><small>Gesamtquote</small>{k["quote"].replace(".", ",")}</b></summary>')
+            info = f'Benötigt {100/float(k["quote"]):.2f} %'
+            if all(t.get("modell_v1") for t in k["tipps"]):
+                p = prod(t["modell_v1"] for t in k["tipps"])
+                info += f' · Testmodell {100*p:.2f} % bei unabhängigen Spielen'
+            teile.append('<p class="leise">' + info.replace(".", ",") + '</p>')
             for t in k["tipps"]:
                 s = h["spiele"][t["id"]]
                 erg = s["ergebnis"]

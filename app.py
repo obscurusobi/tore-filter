@@ -7,6 +7,7 @@ from difflib import SequenceMatcher
 from zoneinfo import ZoneInfo
 
 import backtest
+import quotenanalyse
 import tore25
 import aussenseiter
 import torverlauf
@@ -219,7 +220,9 @@ def suche(schatten=None):
         if ueber:
             summe = a["schnitt"] + b["schnitt"]
             p25 = p_ueber(summe, 2.5)
-            treffer.append({**basis, "summe": summe,
+            prognose = quotenanalyse.modell(team(heim["id"]), team(gast["id"]), heim["id"], gast["id"],
+                                             beendet, tore, p_ueber)
+            treffer.append({**basis, "summe": summe, "modell": prognose,
                             "kandidat25": kandidat,
                             "p25": p25, "p25_neu": kalibriert25(p25) if kandidat else None, "quote": None, "quote25": None})
             print("Treffer:", heim["name"], "-", gast["name"])
@@ -316,10 +319,13 @@ def quoten(treffer, h):
             print("OddsPapi-Limit | Budget reicht nicht für Märkte, Spielplan und eine Quote.")
             return "· Quotenlimit erreicht"
         ids = {1.5: {}, 2.5: {}}
+        unter = {1.5: {}, 2.5: {}}
         for m in abruf("markets"):
             if (m.get("sportId") == 10 and m.get("marketType") == "totals" and m.get("period") == "fulltime"
                     and m.get("handicap") in ids and not m.get("playerProp")):
                 for o in m["outcomes"]:
+                    if o["outcomeName"].lower() == "under":
+                        unter[m["handicap"]][str(m["marketId"])] = str(o["outcomeId"])
                     if o["outcomeName"].lower() == "over":
                         ids[m["handicap"]][str(m["marketId"])] = str(o["outcomeId"])
         print(f"OddsPapi-Märkte | Über 1,5: {len(ids[1.5])} | Über 2,5: {len(ids[2.5])}")
@@ -365,6 +371,9 @@ def quoten(treffer, h):
                 for linie, feld in ((1.5, "quote"), (2.5, "quote25")):
                     spiel[feld], quelle, grund = lies_quote(anbieter["markets"], ids[linie], zeit)
                     if quelle:
+                        mid = quelle["markt"]
+                        if mid in unter[linie]:
+                            spiel[feld + "_unter"] = lies_quote(anbieter["markets"], {mid: unter[linie][mid]}, zeit)[0]
                         spiel[feld + "_quelle"] = dict(quelle, fixtureId=f["fixtureId"], linie=linie)
                     if grund:
                         print(f"Keine Quote | {paar} | Über {str(linie).replace('.', ',')} | {grund}")
@@ -442,9 +451,19 @@ def merken(h, treffer):
                 bestand = bool(alt) and (feld == "quote" or alt.get("kandidat25"))
                 tipps[feld] = (dict(zeit=None, preis=alt.get(feld), quelle=None, altbestand=True)
                                if bestand else dict(zeit=stand, preis=s[feld], quelle=quelle if frisch else None,
+                                                    modell_v1=s.get("modell", {}).get(feld),
+                                                    unter=s.get(feld+"_unter"),
                                                     p25=s["p25"] if feld=="quote25" else None,
                                                     p25_neu=s.get("p25_neu") if feld=="quote25" else None,
                                                     anstoss=eintrag["anstoss"], fixtureId=s.get("fixtureId")))
+            erster = tipps.get(feld, {})
+            if (frisch and quelle and erster.get("preis") and erster.get("fixtureId")
+                    and erster["fixtureId"] == s.get("fixtureId")
+                    and erster.get("anstoss") == eintrag["anstoss"]
+                    and erster.get("zeit") != stand and erster.get("quelle")
+                    and erster["quelle"].get("anbieter") == quelle.get("anbieter")
+                    and erster["quelle"].get("abruf", "") < quelle.get("abruf", "")):
+                s[feld+"_erstpreis"] = erster["preis"]
         h["spiele"][str(s["id"])] = eintrag
 
 
@@ -1098,7 +1117,7 @@ def seite(treffer, geprueft, hinweis, h, weitere=(), analyse=None):
             f'<div class="werte"><div><span>Ø {e(s["heim"])}</span>{z(s["a"]["schnitt"])}</div>'
             f'<div><span>Ø {e(s["gast"])}</span>{z(s["b"]["schnitt"])}</div>'
             f'<div><span>Ø H2H ({s["h2h"]["anzahl"]})</span>{z(s["h2h"]["schnitt"])}</div></div>{extra}'
-            f'{teams}<p><b>Direkte Duelle</b></p><ul>{duelle}</ul>'
+            f'{quotenanalyse.karte(s)}{teams}<p><b>Direkte Duelle</b></p><ul>{duelle}</ul>'
             f'</details></article>')
         ligen.add(s["liga"])
         anzahl += 1
@@ -1223,7 +1242,7 @@ def seite(treffer, geprueft, hinweis, h, weitere=(), analyse=None):
             f'{tag_pills}<p hidden id="leer">Keine Spiele für diese Suche.</p>{aktuell}</div>'
             f'{kombis.ansicht(h, BERLIN)}<div class="tab" hidden id="t-ergebnisse">{filteransicht.auswahl()}'
             f'<div data-bilanz="ueber">{ergebnisse_html}</div>{filteransicht.bilanz(h, BERLIN)}</div>'
-            f'<div class="tab" hidden id="t-auswertung">{auswertung}{wettkonto.ansicht(h)}<h2 class="analysen">Weitere Analysen</h2>{torverlauf.ansicht(TAGE_VORAUS)}{analyse}{paralleltest.ansicht(h)}{optimierung.bericht(form, h2h, wilson)}{ruecktest()}</div>'
+            f'<div class="tab" hidden id="t-auswertung">{auswertung}{quotenanalyse.ansicht(h, BERLIN, form, h2h, auswahl, beendet, tore, p_ueber)}{wettkonto.ansicht(h)}<h2 class="analysen">Weitere Analysen</h2>{torverlauf.ansicht(TAGE_VORAUS)}{analyse}{paralleltest.ansicht(h)}{optimierung.bericht(form, h2h, wilson)}{ruecktest()}</div>'
             f'<footer>Stand {stand}<button id="bewegung" aria-label="Animation"></button><button id="glas" aria-pressed="true">Glaseffekt an</button></footer>'
             f'</main><script>{SKRIPT}</script></body></html>')
 
