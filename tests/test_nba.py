@@ -78,6 +78,7 @@ class TestNBA(unittest.TestCase):
             ] + [nba.json.dumps(self.s)] * 8
             with (
                 patch.object(nba, "DATEI"),
+                patch.object(nba, "abruf", return_value="{}"),
                 patch.object(
                     nba,
                     "statistik",
@@ -103,7 +104,17 @@ class TestNBA(unittest.TestCase):
                 nba.aktualisieren({}, self.jetzt)
                 self.assertEqual(api.call_count, anzahl + 1)
 
-    def test_planung(self):
+    def test_ersatzspielplan(self):
+        h = {}
+        daten = {"events": [{"date": "2026-12-18T20:00Z"}]}
+        with patch.object(nba, "abruf", return_value=nba.json.dumps(daten)) as abruf:
+            nba.planen(h, [], self.jetzt.date())
+            self.assertEqual(h["plan"]["termin"], "2026-12-18T18:15:00+00:00")
+            nba.planen(h, [{"commence_time": "2026-12-18T19:00Z"}], self.jetzt.date())
+            self.assertEqual(abruf.call_count, 1)
+
+    @patch.object(nba, "abruf", return_value="{}")
+    def test_planung(self, abruf):
         tag = self.jetzt.date()
         for start, soll in [
             ("2026-12-19T00:10:00Z", "2026-12-18T22:15:00+00:00"),
