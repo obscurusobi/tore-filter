@@ -12,6 +12,10 @@ nav .kurz{display:none}
 #pause{margin:18px 0;padding:20px 0;border-block:1px solid var(--border)}
 #termin{margin:8px 0}
 #info{margin-bottom:13px}
+.profilwahl{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;text-align:left;padding:9px 11px;margin:6px 0 10px;border-radius:9px;border:1px solid var(--border);color:var(--tone);font-size:12px;line-height:1.45}
+.profilwahl[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 10%,transparent);border-color:color-mix(in srgb,var(--tone) 55%,transparent)}
+.profilwahl:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+.profilwahl span{font-variant-numeric:tabular-nums}
 article{min-width:0;border-top:1px solid var(--border);padding:17px 0}
 article .teams h2{margin-bottom:3px}
 article .quote{font-size:20px}
@@ -256,6 +260,16 @@ function ausfallPlus(q){
 el('alleplus').onclick=()=>{mehrPlus=!mehrPlus;anzeigen()}
 let gruppen=[],spielerliste=[]
 const schluessel=t=>t.spiel+'|'+t.id
+function profilHinweis(g){
+ const t=g.profil
+ if(!t)return ''
+ const aktiv=g.wahl===t
+ const markt=t.markt==='DD'?'Double-Double · Ja':t.markt+' '+zahl(t.linie)+' Punkte'
+ return '<button type="button" class="profilwahl" aria-pressed="'+aktiv+'" title="Größter Abstand zwischen Modellchance und benötigter Trefferquote unter den auffälligen Profilwetten">'+
+  '<b>◆ Gegnerprofil · '+(aktiv?'Beste Wette':'Zur besten Wette →')+'</b>'+
+  '<span>'+markt+' · '+chanceText(t)+' · Quote '+zahl(quote(t),2)+'</span>'+
+  '<span>+'+zahl(t.matchup.abstand)+' Prozentpunkte'+(warnung(t)?' · ⚠ Ausfall beachten':'')+'</span></button>'
+}
 function gruppieren(a){
  const liste=new Map()
  for(const t of a){
@@ -264,7 +278,20 @@ function gruppieren(a){
   if(tab===4)liste.get(key).angebote.push(t)
  }
  if(tab!==4)for(const t of tipps)liste.get(schluessel(t))?.angebote.push(t)
- return Array.from(liste.values())
+ // Vor den Marktfiltern auswählen, damit pro Partie immer dieselbe Linie markiert ist.
+ const basis=tab===4?(el('zeitraum').selectedIndex===1?ruecktest:tipps):tipps
+ if(tab===4||!veraltet()){
+  const kandidaten=basis.filter(t=>liste.has(schluessel(t))&&trio(t)&&Number.isFinite(t.matchup?.wert)&&
+   (tab===4||(!bericht.status?.[t.id]&&Date.parse(t.zeit)>Date.now())))
+  for(const t of einzelwahl(kandidaten,vier[3])){
+   const g=liste.get(schluessel(t))
+   if(!g.angebote.includes(t))continue
+   g.profil=t
+   if(tab===0)g.wahl=t
+  }
+ }
+ const kacheln=Array.from(liste.values())
+ return tab===0?kacheln.sort((a,b)=>sortiere(a.wahl,b.wahl)):kacheln
 }
 function untertabs(g){
  const t=g.wahl
@@ -275,19 +302,21 @@ function untertabs(g){
  return '<div class="wettwahl" role="group" aria-label="Wettart">'+tabs+'</div><div class="linien">'+auswahl+(warnung(t)?'<small class="konflikt">⚠ Ausfall beachten</small>':tab!==4&&auffaellig(t)&&!veraltet()?'<small>★ Auffällig</small>':tab===0?'<small>Weitere Wette</small>':'')+'</div>'
 }
 function wechseln(e){
- const feld=e.target.closest('[data-markt],.linien select')
+ const feld=e.target.closest('[data-markt],.linien select,.profilwahl')
  if(!feld||((feld.tagName==='SELECT')!==(e.type==='change')))return
  const alt=feld.closest('article'),i=Number(alt.dataset.gruppe),g=gruppen[i]
  const markt=feld.dataset.markt
- if(markt===g.wahl.markt)return
+ const profil=feld.matches('.profilwahl')
+ if(profil&&tab!==4&&(veraltet()||Date.parse(g.wahl.zeit)<=Date.now()))return anzeigen()
+ if(markt===g.wahl.markt||(profil&&g.wahl===g.profil))return
  g.zuletzt??={}
  g.zuletzt[g.wahl.markt]=g.wahl
- g.wahl=markt?(g.zuletzt[markt]||g.angebote.filter(t=>t.markt===markt).sort(sortiere)[0]):g.angebote[Number(feld.value)]
+ g.wahl=profil?g.profil:markt?(g.zuletzt[markt]||g.angebote.filter(t=>t.markt===markt).sort(sortiere)[0]):g.angebote[Number(feld.value)]
  const offen=Array.from(alt.querySelectorAll('details'),x=>x.open)
  alt.outerHTML=karte(g.wahl,i)
  const neu=el('karten').children[i]
  neu.querySelectorAll('details').forEach((x,j)=>x.open=!!offen[j])
- neu.querySelector(markt?'.wettwahl button[aria-pressed=true]':'.linien select')?.focus({preventScroll:true})
+ neu.querySelector(profil?'.profilwahl':markt?'.wettwahl button[aria-pressed=true]':'.linien select')?.focus({preventScroll:true})
 }
 el('karten').addEventListener('click',wechseln)
 el('karten').addEventListener('change',wechseln)
@@ -355,7 +384,7 @@ function karte(t,i){
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
  return '<article data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
- (tab===4?'':hinweis+einsatz(t.id))+untertabs(gruppen[i])+prozent(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
+ (tab===4?'':hinweis+einsatz(t.id))+profilHinweis(gruppen[i])+untertabs(gruppen[i])+prozent(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  (tab===4?'<div class="punkte">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>':folge(t))+
  (tab===4&&trio(t)?'<small>'+methoden.map(m=>m.name+' '+zahl(m.wert(t))+' %'+(m.wahl(t)?' ★':'')).join(' · ')+'</small>':'')+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+
@@ -512,6 +541,7 @@ function anzeigen(){
  if(!a.length&&!text&&q)text='Keine Treffer für diese Suche.'
  gruppen=tab===3?[]:gruppieren(a)
  if(a.length&&tab<3)text=gruppen.length+' Kacheln · '+a.length+' passende Auswahlen · ★ Auffällig'
+ if(tab<3&&gruppen.some(g=>g.profil))text+=' · ◆ Beste Wette je Spieler und Partie nach Quotenabstand im Gegnerprofil'
  el('info').textContent=text||(a.length?a.length+(tab===3?' Spieler':' Auswahlen · nach Ausfallvergleich und Abstand'):tab===0?'Keine passenden Auffälligkeiten. Alle verfügbaren Linien unter Punkte und Double-Double.':'Keine passenden Einträge.')
  if(tab===3)spielerliste=a
  zeichnen(0)
@@ -534,6 +564,7 @@ setInterval(()=>{
  berichtText()
  if(plus.size&&veraltet()){anzeigen();return}
  if(tab>=3)return
+ if(gruppen.some(g=>g.profil&&(veraltet()||Date.parse(g.profil.zeit)<=Date.now())))return anzeigen()
  if(!el('pause').hidden)el('termin').textContent=naechsterLauf(Date.now())
  else if(tab===0&&veraltet()&&el('karten').children.length)anzeigen()
  else if(!tipps.some(t=>Date.parse(t.zeit)>Date.now()))anzeigen()
