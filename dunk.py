@@ -17,5 +17,6 @@ def hole(tool, **params):
 if __name__ == "__main__":
     spiel = "401937105"
     preis = hole("get_player_props", game_id=spiel, estimate_only=True)
-    meldung = hole("get_injuries", at="2026-12-08T00:00:00Z")
-    Path("probe.json").write_text(json.dumps([preis, meldung]))
+    if preis["credits"] <= 20:
+        daten = hole("get_player_props", game_id=spiel, limit=2000)
+        Path("probe.json").write_text(json.dumps(daten))
