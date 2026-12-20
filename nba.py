@@ -3,6 +3,7 @@
 import matchup
 import csv
 import json
+from math import isfinite
 import os
 import re
 import sys
@@ -184,12 +185,18 @@ def analysieren(event, spieler, jetzt):
     for pid, p in spieler.items():
         if p["team"] in teams:
             lookup.setdefault(norm(p["name"]), []).append(pid)
-    preise = {}
+    preise, nein = {}, {}
     for b in event["bookmakers"]:
         for m in b["markets"]:
             for o in m["outcomes"]:
                 ids = lookup.get(norm(o.get("description", "")), [])
-                if len(ids) != 1 or o["name"] not in ("Yes", "Over", "Under"):
+                preis = o.get("price")
+                if len(ids) != 1 or not isinstance(preis, (int, float)) or not isfinite(preis) or preis <= 1:
+                    continue
+                if o["name"] == "No" and m.get("key") == "player_double_double":
+                    nein.setdefault(ids[0], {})[b["title"]] = preis
+                    continue
+                if o["name"] not in ("Yes", "Over", "Under"):
                     continue
                 markt = {"Yes": "DD", "Over": "Über", "Under": "Unter"}[o["name"]]
                 linie = o.get("point") if markt != "DD" else None
@@ -223,6 +230,7 @@ def analysieren(event, spieler, jetzt):
             zeit=event["commence_time"],
             spiel=event["id"],
             kurse=kurse,
+            **({"nein": nein[pid]} if markt == "DD" and pid in nein else {}),
             serie=serie,
             alt=alt,
             abstand=abstand,

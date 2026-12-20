@@ -83,6 +83,10 @@ function validierung(liste){
   tage<20?'Ausgewertete NBA-Spieltage: '+tage+'. Ein langfristiger Vorteil lässt sich daraus noch nicht ableiten.':
   'Auch ein positiver Zeitraum garantiert keine künftigen Gewinne. Ein Bereich über null ist ein Hinweis, kein Beweis.'
  const i=el('pruefmethode').selectedIndex,m=methoden[i],einzeln=bilanzen[i].fertig
+ const profil={name:'Gegnerprofil',wahl:t=>t.matchup.auffaellig,wert:t=>t.matchup.wert}
+ const mitProfil=einzelwahl(daten.filter(t=>Number.isFinite(t.matchup?.wert)),profil)
+ el('gegnerquoten').innerHTML=quotenBilanz(mitProfil.filter(t=>Number.isFinite(t.wert)),profil)
+ el('quotenbilanz').innerHTML=quotenBilanz(einzeln,m)
  const kalibrierung=[]
  for(let start=0;start<100;start+=10){
   const g=alle.filter(t=>m.wert(t)>=start&&(start===90||m.wert(t)<start+10))
@@ -100,4 +104,83 @@ function validierung(liste){
  '<p class="leise">Alle abgerechneten Vergleichslinien. Liegt der Modellwert über der Trefferquote, hat die Methode in dieser Gruppe zu hoch geschätzt.</p>'+
  (renditen.length?pruefTabelle('Lohnt sich ein größerer Abstand?',['Abstand','Wetten','Netto','Rendite'],renditen)+
  '<p class="leise">Nur Einzelwahl. Abstand in Prozentpunkten zwischen Modell und benötigter Trefferquote, aus den angezeigten Werten berechnet.</p>':'<p>Keine abgerechnete Einzelwahl.</p>'):'<p class="leise">Die Tabellen erscheinen nach den ersten Ergebnissen.</p>'
+}
+
+// Gegenquoten nur aus demselben Abruf und demselben Datenbestand zuordnen.
+const gegenkurse=new WeakMap()
+for(const liste of [tipps,d.ruecktest||[]]){
+ const schluessel=t=>JSON.stringify([t.spiel,t.id,t.linie,t.stand,t.zeit])
+ const punkte=new Map()
+ for(const t of liste){
+  if(t.markt==='DD'||!t.stand)continue
+  const key=schluessel(t)
+  if(!punkte.has(key))punkte.set(key,{})
+  punkte.get(key)[t.markt]=t.kurse
+ }
+ for(const t of liste){
+  const kurse=t.markt==='DD'?t.nein:punkte.get(schluessel(t))?.[t.markt==='Über'?'Unter':'Über']
+  if(kurse)gegenkurse.set(t,kurse)
+ }
+}
+
+function marktPaar(t){
+ const q=quote(t),gegen=gegenkurse.get(t)
+ // Bei gleicher Bestquote den ersten Anbieter mit passender Gegenseite nehmen.
+ for(const [name,preis] of Object.entries(t.kurse)){
+  const u=gegen?.[name]
+  if(preis!==q||!Number.isFinite(u)||u<=1)continue
+  const faktor=1/q+1/u
+  return {name,u,marge:faktor-1,p:1/q/faktor}
+ }
+ return null
+}
+
+function quotenKarte(t){
+ const q=quote(t),p=chance(t),paar=marktPaar(t)
+ const anbieter=paar?.name??Object.keys(t.kurse).find(name=>t.kurse[name]===q)
+ let html='<details><summary>Quotenanalyse · benötigt '+proz(100/q)+'</summary>'+
+  zeile(esc(anbieter),zahl(q,2))
+ if(Number.isFinite(p)){
+  html+=zeile('Rechnerisch faire Quote',p>0?zahl(100/p,2):'–')+
+   zeile('Geschätzter Erwartungswert',proz(p*q-100))+
+   '<small>Basis · '+(aktuellModell(t)?(t.matchup?'mit Gegnerprofil':'gewichtete Schätzung'):'bisherige Trefferhäufigkeit')+
+   '. Schätzung bei Einsatz des Spielers, ohne Gebühren. Auch 100 % in der Stichprobe sind keine Garantie.</small>'
+ }
+ if(paar){
+  html+=zeile('Gegenquote · '+(t.markt==='DD'?'Nein':t.markt==='Über'?'Unter':'Über'),zahl(paar.u,2))+
+   zeile('Quotenaufschlag',proz(100*paar.marge))+zeile('Markt ohne Marge',proz(100*paar.p))+
+   '<small>Beide Seiten beim selben Anbieter, proportional bereinigt.</small>'
+ }else html+='<small>Zur Bestquote fehlt die Gegenquote desselben Anbieters.</small>'
+ return html+'<small>Ein Abruf vor Spielbeginn · keine Schlussquote.</small></details>'
+}
+
+function quotenBilanz(liste,m){
+ if(!liste.length)return '<p class="leise">Noch keine abgerechnete Einzelwahl für diese Auswahl.</p>'
+ function tabelle(titel,gruppen){
+  const zeilen=[]
+  for(const [name,g] of gruppen){
+   if(!g.length)continue
+   const v=gewinnbilanz(g)
+   const erwartung=sum(g.map(t=>m.wert(t)*quote(t)-100))/g.length
+   zeilen.push([name,g.length,proz(100*g.filter(getroffen).length/g.length),proz(erwartung),proz(100*v.netto/v.einsatz)])
+  }
+  return pruefTabelle(titel,['Gruppe','Tipps','Treffer','Ø EW','Rendite'],zeilen)
+ }
+ const grenzen=[1,1.5,1.8,2,2.5,3]
+ const gruppen=grenzen.map((a,i)=>{
+  const b=grenzen[i+1]??Infinity
+  return [b===Infinity?'ab 3,00':zahl(a,2)+'–<'+zahl(b,2),liste.filter(t=>quote(t)>=a&&quote(t)<b)]
+ })
+ const maerkte=['Über','Unter','DD'].map(k=>[k==='DD'?'Double-Double':'Punkte '+k,liste.filter(t=>t.markt===k)])
+ const paare=liste.filter(t=>marktPaar(t))
+ let html=tabelle('Nach Quotenbereich · '+m.name,gruppen)+tabelle('Nach Wettart',maerkte)+
+  '<p class="leise">Ø EW ist der durchschnittliche geschätzte Erwartungswert aus Wahrscheinlichkeit × Quote minus 1. Die Rendite zeigt das simulierte Ergebnis.</p>'+
+  '<h3>Modell und Markt im Vergleich</h3><p class="leise">Passende Gegenquote zur Bestquote bei '+paare.length+' von '+liste.length+' Tipps.</p>'
+ if(paare.length){
+  const fehler=f=>zahl(sum(paare.map(t=>(f(t)-Number(getroffen(t)))**2))/paare.length,4)
+  html+=zeile('Brier · '+m.name,fehler(t=>m.wert(t)/100))+
+   zeile('Brier · Markt ohne Marge',fehler(t=>marktPaar(t).p))+
+   '<p class="leise">Kleinere Werte bedeuten geringere Prognosefehler. Beide Werte verwenden dieselben Tipps mit vollständigem Quotenpaar.</p>'
+ }
+ return html
 }

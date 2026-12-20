@@ -47,6 +47,18 @@ class TestNBA(unittest.TestCase):
         self.assertEqual([t["wert"] for t in tipps], [24, 24, 1])
         self.assertFalse(nba.doppelt([20, 9, 8, 7, 6]))
 
+    def test_gegenquote(self):
+        markt = self.s["bookmakers"][0]["markets"][0]
+        markt["key"] = "player_double_double"
+        markt["outcomes"] = [dict(description="Nikola Jokic", name=k, price=q)
+                             for k, q in [("Yes", 1.4), ("No", 3.0)]]
+        tipps = list(nba.analysieren(self.s, self.p, self.jetzt))
+        self.assertEqual(len(tipps), 1)
+        self.assertEqual(tipps[0]["nein"], {"A": 3.0})
+        self.assertEqual(tipps[0]["kurse"], {"A": 1.4})
+        markt["outcomes"][1]["price"] = None
+        self.assertNotIn("nein", next(nba.analysieren(self.s, self.p, self.jetzt)))
+
     def test_alt(self):
         self.assertFalse(
             any(

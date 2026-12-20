@@ -98,13 +98,16 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p class="leise">Alt · letzte 20 Einsätze<br>Leicht · Minuten und geringe Ausfallgewichtung<br>Stark · Minuten und stärkere Ausfallgewichtung</p>
 <label class="leise"><input type="checkbox" id="nurAusfall"> Nur Linien mit Ausfallgewichtung</label>
 <div id="vergleichswerte"></div>
-<details id="gegenbilanz"><summary>Stark gegen Gegnerprofil</summary><div id="gegnerwerte"></div></details>
-<details id="validierung"><summary class="hit">Statistische Validierung · Einzelwetten und Prognosen</summary>
+<details id="gegenbilanz"><summary>Stark gegen Gegnerprofil</summary><div id="gegnerwerte"></div><h3>Quotenanalyse · Gegnerprofil</h3><p class="leise">Eine Auswahl pro Spieler und Partie mit dem größten Abstand zur benötigten Trefferquote. Nur gemeinsame Vorabprognosen mit Ergebnis.</p><div id="gegnerquoten"></div></details>
+<details id="validierung"><summary class="hit">Quotenanalyse und statistische Validierung</summary>
 <p id="unsicherheit" class="vorteil"></p>
 <div id="einzelbilanz"></div>
 <p class="leise">Die Validierung folgt dem Zeitraum, der Suche und dem Ausfallfilter. Jede Methode nimmt unter ihren ausgewählten Linien je Spieler und Partie nur die mit dem größten Abstand zur benötigten Trefferquote. Bei Gleichstand entscheidet die feste Reihenfolge von Wettart und Linie. Offene Wetten werden nicht ersetzt.</p>
 <label for="pruefmethode">Detailanalyse für</label>
 <select id="pruefmethode"><option>Alt</option><option>Leicht</option><option selected>Stark</option></select>
+<details id="quotenanalyse" open><summary class="hit">Quotenanalyse · NBA</summary>
+<p class="leise">Pro Spieler und Partie zählt nur die Einzelwahl der Methode oben. Die Spielerkarten zeigen weiterhin die gewichtete Schätzung, sofern vorhanden. Die Simulation nutzt je 1 € und die beste gespeicherte Quote. Nur abgeschlossene Tipps zählen. Kleine Gruppen können stark schwanken.</p>
+<div id="quotenbilanz"></div></details>
 <div id="modelltest"></div>
 <details><summary>Wie wird die Unsicherheit geprüft?</summary>
 <p>Die letzten drei Zeilen zeigen den verbleibenden Nettogewinn, wenn jeweils die erfolgreichste Partie, der erfolgreichste Spieler oder der erfolgreichste Spieltag entfällt. Ein Strich bedeutet, dass es zu wenige Daten gibt.</p>
@@ -347,7 +350,7 @@ function karte(t,i){
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
  return '<article data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
- (tab===4?'':hinweis+einsatz(t.id))+untertabs(gruppen[i])+prozent(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
+ (tab===4?'':hinweis+einsatz(t.id))+untertabs(gruppen[i])+prozent(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  (tab===4?'<div class="punkte">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>':folge(t))+
  (tab===4&&trio(t)?'<small>'+methoden.map(m=>m.name+' '+zahl(m.wert(t))+' %'+(m.wahl(t)?' ★':'')).join(' · ')+'</small>':'')+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+
