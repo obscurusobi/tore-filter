@@ -4,8 +4,8 @@
 /* FUSSBALL_STIL */
 a{color:var(--tone)}
 header a{font-weight:bold;text-decoration:none}
-nav.switch{width:min(65%,650px);--i:0}
-nav.switch:before{width:calc((100% - 8px)/5)}
+nav.switch{width:min(68%,740px);--i:0}
+nav.switch:before{width:calc((100% - 8px)/6)}
 nav.switch button{min-width:0;line-height:1.35}
 nav .kurz{display:none}
 #stand{margin-top:14px}
@@ -13,7 +13,7 @@ nav .kurz{display:none}
 #termin{margin:8px 0}
 #info{margin-bottom:13px}
 .profilwahl{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;text-align:left;padding:9px 11px;margin:6px 0 10px;border-radius:9px;border:1px solid var(--border);color:var(--tone);font-size:12px;line-height:1.45}
-.profilwahl[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 10%,transparent);border-color:color-mix(in srgb,var(--tone) 55%,transparent)}
+div.profilwahl,.profilwahl[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 10%,transparent);border-color:color-mix(in srgb,var(--tone) 55%,transparent)}
 .profilwahl:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
 .profilwahl span{font-variant-numeric:tabular-nums}
 article{min-width:0;border-top:1px solid var(--border);padding:17px 0}
@@ -46,7 +46,7 @@ footer details{border:none;margin-bottom:12px}
 }
 @media(max-width:420px){
  nav.switch{font-size:11px}
- nav.switch button{padding:10px 0}
+ nav.switch button{padding:10px 0;font-size:11px;letter-spacing:-.9px}
 }
 @media(prefers-reduced-motion:reduce){nav.switch:before{transition:none}}
 #plus{margin:18px 0 22px}
@@ -141,7 +141,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Ergebnisse erscheinen nach der nächsten Datenlieferung. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
 Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Vergleichsquoten von <a href="https://the-odds-api.com/">The Odds API</a>, keine bestätigten Winamax-DE-Quoten. Bis zu acht Spiele pro UTC-Tag, einmaliger Abruf je Spiel.</footer></main>
 <script>
-const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse']
+const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten']
+const PROFIL=5, reihenfolge=[0,PROFIL,1,2,3,4]
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const zahl=(x,n=1)=>x.toFixed(n).replace('.',','), datum=x=>new Date(x).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
 const sum=a=>a.reduce((s,x)=>s+x,0), dd=r=>r.slice(3,8).filter(x=>x>=10).length>=2
@@ -265,10 +266,10 @@ function profilHinweis(g){
  if(!t)return ''
  const aktiv=g.wahl===t
  const markt=t.markt==='DD'?'Double-Double · Ja':t.markt+' '+zahl(t.linie)+' Punkte'
- return '<button type="button" class="profilwahl" aria-pressed="'+aktiv+'" title="Größter Abstand zwischen Modellchance und benötigter Trefferquote unter den auffälligen Profilwetten">'+
-  '<b>◆ Gegnerprofil · '+(aktiv?'Beste Wette':'Zur besten Wette →')+'</b>'+
+ const start=tab===PROFIL?'<div class="profilwahl">':'<button type="button" class="profilwahl" aria-pressed="'+aktiv+'" title="Größter Abstand zwischen Modellchance und benötigter Trefferquote unter den auffälligen Profilwetten">'
+ return start+'<b>◆ Gegnerprofil · '+(aktiv?'Beste Wette':'Zur besten Wette →')+'</b>'+
   '<span>'+markt+' · '+chanceText(t)+' · Quote '+zahl(quote(t),2)+'</span>'+
-  '<span>+'+zahl(t.matchup.abstand)+' Prozentpunkte'+(warnung(t)?' · ⚠ Ausfall beachten':'')+'</span></button>'
+  '<span>+'+zahl(t.matchup.abstand)+' Prozentpunkte'+(warnung(t)?' · ⚠ Ausfall beachten':'')+'</span>'+(tab===PROFIL?'</div>':'</button>')
 }
 function gruppieren(a){
  const liste=new Map()
@@ -287,10 +288,11 @@ function gruppieren(a){
    const g=liste.get(schluessel(t))
    if(!g.angebote.includes(t))continue
    g.profil=t
-   if(tab===0)g.wahl=t
+   if(tab===0||tab===PROFIL)g.wahl=t
   }
  }
  const kacheln=Array.from(liste.values())
+ if(tab===PROFIL)return kacheln.filter(g=>g.profil).sort((a,b)=>sortiere(a.wahl,b.wahl))
  return tab===0?kacheln.sort((a,b)=>sortiere(a.wahl,b.wahl)):kacheln
 }
 function untertabs(g){
@@ -384,7 +386,7 @@ function karte(t,i){
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
  return '<article data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
- (tab===4?'':hinweis+einsatz(t.id))+profilHinweis(gruppen[i])+untertabs(gruppen[i])+prozent(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
+ (tab===4?'':hinweis+einsatz(t.id))+profilHinweis(gruppen[i])+(tab===PROFIL?'':untertabs(gruppen[i]))+prozent(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  (tab===4?'<div class="punkte">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>':folge(t))+
  (tab===4&&trio(t)?'<small>'+methoden.map(m=>m.name+' '+zahl(m.wert(t))+' %'+(m.wahl(t)?' ★':'')).join(' · ')+'</small>':'')+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+
@@ -495,10 +497,10 @@ function anzeigen(){
  const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  ausfallPlus(q)
  el('vergleich').hidden=tab!==4
- el('sortierung').hidden=tab>=3
+ el('sortierung').hidden=tab===3||tab===4
  el('richtung').hidden=tab!==1
- el('tabs').style.setProperty('--i',tab)
- Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
+ el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
+ Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
  const rueckblick=tab===4&&el('zeitraum').selectedIndex===1
  methoden=rueckblick?vier:drei
  el('anzahlMethoden').textContent=rueckblick?'Vier':'Drei'
@@ -532,14 +534,20 @@ function anzeigen(){
  a=a.filter(auswahl).sort((x,y)=>y.zeit.localeCompare(x.zeit))
  const f=a.filter(t=>Number.isFinite(t.wert)),k=f.filter(getroffen).length
  text=(modus?'Gefilterte Auswahl':rueckblick?'Mindestens eine Methode':'Gesamtbilanz ab Spielbeginn')+' · '+k+' von '+f.length+' getroffen '+(f.length?'('+zahl(k*100/f.length)+' %)':'')+' · '+(a.length-f.length)+' offen'
- }else a=a.filter(t=>Date.parse(t.zeit)>Date.now()&&(tab===0?auffaellig(t)&&!veraltet():tab===2?t.markt==='DD':t.markt!=='DD'&&(!el('richtung').selectedIndex||t.markt===el('richtung').value))).sort(sortiere)
- const pause=tab<3&&!tipps.some(t=>Date.parse(t.zeit)>Date.now())
+ }else if(tab===PROFIL)a=a.filter(t=>Date.parse(t.zeit)>Date.now())
+ else a=a.filter(t=>Date.parse(t.zeit)>Date.now()&&(tab===0?auffaellig(t)&&!veraltet():tab===2?t.markt==='DD':t.markt!=='DD'&&(!el('richtung').selectedIndex||t.markt===el('richtung').value))).sort(sortiere)
+ const pause=(tab<3||tab===PROFIL)&&!tipps.some(t=>Date.parse(t.zeit)>Date.now())
  el('pause').hidden=!pause
  el('info').hidden=pause
  if(pause)el('termin').textContent=naechsterLauf(Date.now())
  if(tab===0&&veraltet())text='Keine aktuelle Einsatzprüfung. Alle Angebote findest du unter Punkte und Double-Double.'
  if(!a.length&&!text&&q)text='Keine Treffer für diese Suche.'
  gruppen=tab===3?[]:gruppieren(a)
+ if(tab===PROFIL){
+  if(veraltet())text='Die Einsatzprüfung fehlt oder ist veraltet. Profilwetten erscheinen nach der nächsten Prüfung.'
+  else if(gruppen.length)text=gruppen.length+(gruppen.length===1?' Profilwette':' Profilwetten')+' · Pro Spieler und Partie zählt die auffällige Wette mit dem größten Abstand zwischen Profilchance und benötigter Trefferquote.'
+  else if(!q||a.length)text='Aktuell erfüllt keine Wette die Kriterien des Gegnerprofils.'
+ }
  if(a.length&&tab<3)text=gruppen.length+' Kacheln · '+a.length+' passende Auswahlen · ★ Auffällig'
  if(tab<3&&gruppen.some(g=>g.profil))text+=' · ◆ Beste Wette je Spieler und Partie nach Quotenabstand im Gegnerprofil'
  el('info').textContent=text||(a.length?a.length+(tab===3?' Spieler':' Auswahlen · nach Ausfallvergleich und Abstand'):tab===0?'Keine passenden Auffälligkeiten. Alle verfügbaren Linien unter Punkte und Double-Double.':'Keine passenden Einträge.')
@@ -552,8 +560,8 @@ function zeichnen(von){
  el('karten').insertAdjacentHTML('beforeend',liste.slice(von,limit).map((g,j)=>karte(tab===3?g:g.wahl,von+j)).join(''))
  el('mehr').hidden=limit>=liste.length
 }
-namen.forEach((name,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',name)
- const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz'][i]
+reihenfolge.forEach(i=>{const name=namen[i],b=document.createElement('button');b.setAttribute('aria-label',name)
+ const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil'][i]
  if(kurz===name)b.textContent=name
  else b.innerHTML='<span class="lang">'+name+'</span><span class="kurz">'+kurz+'</span>'
  b.onclick=()=>{tab=i;limit=24;anzeigen()};el('tabs').append(b)})
@@ -563,7 +571,7 @@ anzeigen()
 setInterval(()=>{
  berichtText()
  if(plus.size&&veraltet()){anzeigen();return}
- if(tab>=3)return
+ if(tab===3||tab===4)return
  if(gruppen.some(g=>g.profil&&(veraltet()||Date.parse(g.profil.zeit)<=Date.now())))return anzeigen()
  if(!el('pause').hidden)el('termin').textContent=naechsterLauf(Date.now())
  else if(tab===0&&veraltet()&&el('karten').children.length)anzeigen()
