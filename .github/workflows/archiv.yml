@@ -1,18 +1,28 @@
 name: NBA-Archiv
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "12 9 2 * *"
 permissions:
-  contents: read
+  contents: write
 concurrency: nba-archiv
 jobs:
   import:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - run: python dunk.py
         env:
           DUNKAPI_KEY: ${{ secrets.DUNKAPI_KEY }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: archiv
-          path: probe.json
-          retention-days: 1
+      - name: Archiv speichern
+        run: |
+          git add data/dunk.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "NBA-Archiv erweitert"
+          git pull --rebase origin main
+          git push origin HEAD:main
