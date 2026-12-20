@@ -98,7 +98,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <select id="zeitraum" aria-label="Vergleichszeitraum"><option>Vorab gespeicherte Prognosen</option><option>Rücktest · alle Spieltage</option></select>
 <div hidden id="herkunft">
 <select id="testtag" aria-label="NBA-Spieltag nach New Yorker Zeit"></select>
-<p class="leise">Spieltag nach New Yorker Zeit. Das Profil kombiniert 60 % Stark mit 40 % Gegnerprognose. Vom 17. bis 19.12.2026 wurden alle vier Methoden nachträglich mit Vorabdaten berechnet. Für Atlanta gegen Denver gilt der <a href="https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-17_08_30PM.pdf">NBA-Bericht vom 17.12.</a>, sonst ESPN. Spätere Spieltage verwenden vorab gespeicherte Prognosen. Nur gemeinsame Linien mit Ergebnis zählen. Viele Linien gehören zum selben Spiel. Wenige Spieltage erlauben keine zuverlässige Rangfolge.</p>
+<p class="leise">Spieltag nach New Yorker Zeit. Das Profil kombiniert 60 % Stark mit 40 % Gegnerprognose. Für November und Dezember 2026 liefern die <a href="https://dunkapi.com/data/player-props">DunkAPI</a>-Spiele historische Quoten verschiedener Anbieter und offizielle NBA-Meldungen vor Spielbeginn. Die besten Einzelquoten können zu unterschiedlichen Zeiten verfügbar gewesen sein. Vom 17. bis 19.12.2026 wurden alle vier Methoden nachträglich mit Vorabdaten berechnet. Für Atlanta gegen Denver gilt der <a href="https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-17_08_30PM.pdf">NBA-Bericht vom 17.12.</a>, für die übrigen Spiele dieser drei Tage ESPN. Spätere Spieltage verwenden vorab gespeicherte Prognosen. Nur gemeinsame Linien mit Ergebnis zählen. Viele Linien gehören zum selben Spiel. Wenige Spieltage erlauben keine zuverlässige Rangfolge.</p>
 </div>
 <p class="leise">Alt · letzte 20 Einsätze<br>Leicht · Minuten und geringe Ausfallgewichtung<br>Stark · Minuten und stärkere Ausfallgewichtung</p>
 <label class="leise"><input type="checkbox" id="nurAusfall"> Nur Linien mit Ausfallgewichtung</label>
@@ -361,7 +361,7 @@ function karte(t,i){
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+
  (tab===4?'':rollen(t))+
  (!t.modell&&t.rolle&&(tab===4||!veraltet())?'<small>'+(t.rolle>0?'Vergleich stützt diese Auswahl':'Vergleich spricht gegen diese Auswahl')+'</small>':'')+
- '<details><summary>Quotenvergleich · '+Object.keys(t.kurse).length+' Anbieter</summary><small>Abruf '+datum(t.stand)+' Uhr</small>'+Object.entries(t.kurse).sort((a,b)=>b[1]-a[1]).map(([b,q])=>zeile(esc(b),zahl(q,2))).join('')+'</details>'+(tab===4?'':form(t))+'</article>'
+ '<details><summary>Quotenvergleich · '+Object.keys(t.kurse).length+' Anbieter</summary><small>'+(t.erfasst?'DunkAPI · Verletzungsbericht '+datum(t.bericht):'Abruf '+datum(t.stand))+' Uhr</small>'+Object.entries(t.kurse).sort((a,b)=>b[1]-a[1]).map(([b,q])=>zeile(esc(b)+(t.erfasst?' · '+datum(t.erfasst[b]):''),zahl(q,2))).join('')+'</details>'+(tab===4?'':form(t))+'</article>'
 }
 function naechsterLauf(jetzt){
  if(!d.plan)return 'Der nächste Abruf richtet sich nach dem ersten Spiel des NBA-Spieltags.'
@@ -451,6 +451,10 @@ const testtag=el('testtag')
 const tageTest=[...new Set(ruecktest.map(spieltag))].sort().reverse()
 el('zeitraum').options[1].textContent='Rücktest · '+tageTest.length+' Spieltage'
 testtag.add(new Option('Alle Spieltage · '+new Set(ruecktest.map(t=>t.spiel)).size+' Spiele',''))
+if(archiv.some(t=>t.erfasst)){
+ testtag.add(new Option('Nur DunkAPI','dunk'))
+ testtag.add(new Option('Nur bisheriges Archiv','basis'))
+}
 if(vorab.length){
  testtag.add(new Option('Nur nachträglich berechnet','archiv'))
  testtag.add(new Option('Nur vorab gespeichert','vorab'))
@@ -480,6 +484,7 @@ function anzeigen(){
  if(tab===3)a.sort((x,y)=>x.name.localeCompare(y.name))
  else if(tab===4){
  if(rueckblick&&testtag.value)a=a.filter(t=>testtag.value==='archiv'?archivSpiele.has(t.spiel):
+  testtag.value==='dunk'?!!t.erfasst:testtag.value==='basis'?archivSpiele.has(t.spiel)&&!t.erfasst:
   testtag.value==='vorab'?!archivSpiele.has(t.spiel):spieltag(t)===testtag.value)
  if(el('nurAusfall').checked)a=a.filter(t=>trio(t)&&t.modell.ohne>0)
  el('vergleichswerte').innerHTML=vergleich(a)

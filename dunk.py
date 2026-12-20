@@ -67,6 +67,7 @@ def berechnen(spiel, daten, bericht, log, resultate):
         if not dd and markt != "player_points":
             continue
         if (str(r["game_id"]) != spiel["game_id"] or not r.get("captured_at")
+                or zeit(r["captured_at"]) < zeit(bericht["report_at"])
                 or r.get("is_pregame") is False or zeit(r["captured_at"]) >= start):
             continue
         buch = r["bookmaker"]
@@ -124,6 +125,13 @@ def main():
                 if zeit(stand) >= at or rest < 22:
                     continue
                 log = test.csv_archiv(commit,tag)
+                # Vor einem kostenpflichtigen Abruf die 20 Einsätze prüfen.
+                teams = {nba.TEAMS[s[x]["name"].split()[-1]] for x in ("home","away")}
+                bis = str(datetime.fromisoformat(tag).date() - timedelta(days=1))
+                personen = nba.gruppen(test.spiellog(log, bis))
+                if not any(p["team"] in teams and len(p["tage"]) >= 20 and
+                           all(r[1] == p["team"] for r in p["tage"][:20]) for p in personen.values()):
+                    continue
                 bericht = hole("get_injuries", at=at.isoformat())
                 if not ausfaelle(bericht,sid,{}) or not at-timedelta(hours=3)<=zeit(bericht["report_at"])<=at:
                     break

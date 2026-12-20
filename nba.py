@@ -554,6 +554,9 @@ def bauen(nur_nba, nur_design=False):
         pruefe_einsaetze(h, datetime.now(timezone.utc))
         DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     h["ruecktest"] = json.loads(Path("data/nba-ruecktest.json").read_text(encoding="utf8"))
+    archiv = json.loads(Path("data/dunk.json").read_text(encoding="utf8"))
+    for linien in archiv["spiele"].values():
+        h["ruecktest"].extend(linien)
     inhalt = Path("nba.html").read_text(encoding="utf-8-sig")
     inhalt = inhalt.replace("/* FUSSBALL_STIL */", STIL)
     inhalt = inhalt.replace("/* VALIDIERUNG */", Path("validierung.js").read_text(encoding="utf-8-sig"))
