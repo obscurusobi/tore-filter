@@ -1,5 +1,6 @@
 """NBA-Tagesübersicht und Auswertung, unabhängig vom Fußballabruf."""
 
+import matchup
 import csv
 import json
 import os
@@ -50,6 +51,8 @@ def statistik(jetzt):
             r["matchup"].split()[-1],
             *[int(r[k]) for k in ("pts", "reb", "ast", "stl", "blk")],
             float(r["min"] or 0),
+            *[int(r[k] or 0) for k in ("fga","fg3a","fta","oreb","tov")], "", int(r["fg3m"]), int(r["ftm"]),
+
         ]
     if not daten:
         raise ValueError("Keine Spielerdaten")
@@ -61,6 +64,8 @@ def statistik(jetzt):
         link = basis + "csv/" + datei
         for r in csv.DictReader(abruf(link).splitlines()):
             key = r["ID"], r["Date"]
+            if key in daten:
+                daten[key][14] = r["Pos"]
             if key not in daten and float(r["Minutes"]) > 0:
                 daten[key] = [
                     r["Player"],
@@ -71,6 +76,7 @@ def statistik(jetzt):
                         for k in ("Points", "Rebounds", "Assists", "Steals", "Blocks")
                     ],
                     float(r["Minutes"]),
+                    *[int(r[k] or 0) for k in ("FGA","3PA","FTA","Off Reb","Turnovers")],r["Pos"], int(r["3PM"]), int(r["FTM"]),
                 ]
                 zusatz += 1
     except Exception as e:
@@ -377,6 +383,7 @@ def pruefe_einsaetze(h, jetzt):
         modell = schaetzung(t, h["spieler"][t["id"]], h.get("rollen", {}).get(t["id"], {}),
                             bericht["status"]) if erlaubt else None
         t["modell"] = modell
+        t["matchup"] = matchup.prognose(t,h["spieler"][t["id"]],h.get("rollen",{}).get(t["id"],{}),h.get("profile")) if modell else None
         t["auffaellig"] = erlaubt and (t["statistisch"] if not modell else
                                       sum(t["serie"][:10]) >= 7 and modell["abstand"] >= 10)
 
@@ -419,6 +426,7 @@ def aktualisieren(h, jetzt):
         spieler={i: dict(p, tage=p["tage"][:20]) for i, p in spieler.items()},
         rollen=rollenvergleich(spieler),
         minutenmodell=True,
+        profile=matchup.profile(spieler),
         stand=max(tag for _, tag in daten),
         zusatz=zusatz,
         lauf=jetzt.isoformat(),
@@ -521,16 +529,17 @@ def bauen(nur_nba, nur_design=False):
             h["meldung"] = "Aktualisierung fehlgeschlagen. Letzter verfügbarer Stand."
             print("::warning::NBA-Daten", type(e).__name__)
     if (nur_nba and not nur_design) or "--einsatz" in sys.argv:
-        if not h.get("minutenmodell"):
+        if "profile" not in h:
             try:
                 daten, _ = statistik(datetime.now(timezone.utc))
                 personen = gruppen(daten)
                 h["rollen"] = rollenvergleich(personen)
+                h["profile"] = matchup.profile(personen)
                 for pid,p in h["spieler"].items():
-                    minuten = {tuple(r[:3]):r[8] for r in personen.get(pid,{}).get("tage",[])}
+                    minuten = {tuple(r[:3]):r[8:] for r in personen.get(pid,{}).get("tage",[])}
                     for r in p["tage"]:
-                        if len(r)==8:
-                            r.append(minuten.get(tuple(r[:3]),0))
+                        if tuple(r[:3]) in minuten:
+                            r[8:] = minuten[tuple(r[:3])]
                 h["minutenmodell"] = True
             except Exception as e:
                 print("Minuten fehlen", type(e).__name__)

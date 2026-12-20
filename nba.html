@@ -98,6 +98,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p class="leise">Alt · letzte 20 Einsätze<br>Leicht · Minuten und geringe Ausfallgewichtung<br>Stark · Minuten und stärkere Ausfallgewichtung</p>
 <label class="leise"><input type="checkbox" id="nurAusfall"> Nur Linien mit Ausfallgewichtung</label>
 <div id="vergleichswerte"></div>
+<details id="gegenbilanz"><summary>Stark gegen Gegnerprofil</summary><div id="gegnerwerte"></div></details>
 <details id="validierung"><summary class="hit">Statistische Validierung · Einzelwetten und Prognosen</summary>
 <p id="unsicherheit" class="vorteil"></p>
 <div id="einzelbilanz"></div>
@@ -113,7 +114,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p class="leise">Simulation mit 1 € pro ausgewählter Wettlinie, auch bei mehreren Linien desselben Spielers. Jede Methode zählt ihre Auswahl einmal. Bei einem Treffer wird die beste vor Spielbeginn gespeicherte Dezimalquote ausgezahlt, inklusive Einsatz. Nettogewinn = Auszahlung minus abgerechnete Einsätze. Rendite = Nettogewinn geteilt durch abgerechnete Einsätze. Offene Wetten bleiben bis zum Ergebnis unberücksichtigt. Ohne Steuern und Gebühren. Die Vergleichsquoten können von Winamax abweichen.</p>
 <p class="leise">Alle drei Methoden nutzen dieselbe Einsatzprüfung und dieselben Quoten. Im laufenden Vergleich zählen nur vor Spielbeginn gemeinsam gespeicherte Werte. Der Rücktest verwendet archivierte Ausgangsdaten. Der Ausfallfilter zeigt die Linien, bei denen die stärkere Methode Vergleichsspiele ohne wichtige Mitspieler berücksichtigt hat. Die Trefferquote bezieht sich auf die jeweilige Auswahl mit Ergebnis.</p>
 <p class="leise">Der Brier-Score misst den mittleren quadratischen Fehler der Prozentwerte über alle identischen, ausgewerteten Linien. 0 ist optimal. Beispiel: 80 % und ein Treffer ergeben 0,04 Fehler, bei einem Fehlschlag 0,64. Mehrere Linien desselben Spiels hängen zusammen. Die Zahlen zeigen den bisherigen Stand und erlauben keine sichere Vorhersage.</p></details>
-<select id="bilanzfilter" aria-label="Ergebniskarten filtern"><option>Gesamte bisherige Bilanz</option><option>Auswahl · Alt</option><option>Auswahl · Leicht</option><option>Auswahl · Stark</option><option>Nur Alt</option><option>Nur Leicht</option><option>Nur Stark</option><option>Alle drei</option><option>Leicht und Stark wählen unterschiedlich</option></select>
+<select id="bilanzfilter" aria-label="Ergebniskarten filtern"><option>Gesamte bisherige Bilanz</option><option>Auswahl · Alt</option><option>Auswahl · Leicht</option><option>Auswahl · Stark</option><option>Nur Alt</option><option>Nur Leicht</option><option>Nur Stark</option><option>Alle drei</option><option>Leicht und Stark wählen unterschiedlich</option><option>Auswahl · Gegnerprofil</option></select>
 </section>
 <p class="leise" id="info"></p><aside id="pause" hidden role="status">
  <h2>Für kommende Spiele liegen noch keine Angebote vor.</h2>
@@ -122,7 +123,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </aside>
 <div class="spiele" id="karten"></div><button hidden id="mehr">Weitere anzeigen</button>
 <footer><details open><summary>Wie wird ausgewählt?</summary>
-<p>Auffällig ab 7 Treffern in 10 Einsätzen und mindestens 10 Prozentpunkten Abstand zwischen der gewichteten Schätzung und 1 geteilt durch die beste erfasste Quote. Letzter Einsatz höchstens 10 Tage vor Abruf. Ein Goldring markiert einen Einsatz ohne einen der beiden wichtigsten Punktesammler. Der Grund für das Fehlen ist unbekannt. ⚠ erscheint, wenn die Trefferquote ohne einen aktuell ausgefallenen Mitspieler in mindestens drei Saisonspielen mindestens zehn Prozentpunkte unter der Schätzung liegt. Die Balkenpunkte zeigen Treffer in Türkis und Fehlschläge in Rot, neueste links. Vergangene Häufigkeiten sind keine Prognose. In den letzten 40 Minuten vor jedem erfassten Spiel ist eine weitere ESPN-Prüfung vorgesehen. Gleichzeitige Spiele werden gemeinsam geprüft. Bei Verzögerungen kann die Prüfung entfallen. Spieler mit ESPN-Meldung oder unklarer Zuordnung erscheinen nur unter Punkte, Double-Double und Spieler. Fehlt der Bericht, werden keine neuen Auffälligkeiten ausgewiesen. Keine Meldung ist keine Einsatzbestätigung.</p>
+<p>Gegnerprofil · Testmodell. Bei ausreichenden Daten fließen 60 % der starken Gewichtung und 40 % der Gegnerprognose in die Anzeige ein. Schätzungen zu Minuten, Wurfvolumen, Trefferquoten, Tempo, Team- und Positionsdefensive sowie direkten Duellen ergeben eine Punkteprognose mit historischer Streuung. Für Double-Doubles werden Punkte, Rebounds und Assists in den letzten 20 Spielen an die Prognose angepasst. Ohne Profil gilt die bisherige Methode. Der Vergleich unter Ergebnisse prüft diese Gewichtung künftig separat.</p><p>Auffällig ab 7 Treffern in 10 Einsätzen und mindestens 10 Prozentpunkten Abstand zwischen der gewichteten Schätzung und 1 geteilt durch die beste erfasste Quote. Letzter Einsatz höchstens 10 Tage vor Abruf. Ein Goldring markiert einen Einsatz ohne einen der beiden wichtigsten Punktesammler. Der Grund für das Fehlen ist unbekannt. ⚠ erscheint, wenn die Trefferquote ohne einen aktuell ausgefallenen Mitspieler in mindestens drei Saisonspielen mindestens zehn Prozentpunkte unter der Schätzung liegt. Die Balkenpunkte zeigen Treffer in Türkis und Fehlschläge in Rot, neueste links. Vergangene Häufigkeiten sind keine Prognose. In den letzten 40 Minuten vor jedem erfassten Spiel ist eine weitere ESPN-Prüfung vorgesehen. Gleichzeitige Spiele werden gemeinsam geprüft. Bei Verzögerungen kann die Prüfung entfallen. Spieler mit ESPN-Meldung oder unklarer Zuordnung erscheinen nur unter Punkte, Double-Double und Spieler. Fehlt der Bericht, werden keine neuen Auffälligkeiten ausgewiesen. Keine Meldung ist keine Einsatzbestätigung.</p>
 <p>Die Hervorhebung zeigt Spieler mit mindestens zwei zusätzlichen Minuten und zwei zusätzlichen Punkten im Schnitt bei mindestens drei Einsätzen je Gruppe. Sie ist unabhängig von der Wettlinie. Für die beiden besten Punktesammler pro Team (Ø Punkte, mindestens 10 Einsätze) vergleichen wir diese Saison mit und ohne ihren Einsatz. Gezählt werden eigene Einsätze seit dem ersten gemeinsamen Teamzeitraum mit mindestens acht erfassten Spielern des Teams. Ein fehlender Einsatz kann auch andere Gründe als eine Verletzung haben.</p>
 <p>Die geschätzte Wahrscheinlichkeit bezieht sich auf die ausgewählte Wette bei einem Einsatz des Spielers. Ohne Gewichtung zeigt sie die historische Trefferhäufigkeit. Auch 100 % in der Stichprobe garantieren keinen Treffer.</p><p>Gewichtete Schätzung für 20 Einsätze im selben Team. Jedes Spiel zählt mit Gewicht 1. Pro Minute Unterschied zwischen dem Schnitt der letzten 5 und 20 Einsätze kommen bis zu 0,1 hinzu (maximal 0,5). Das Zusatzgewicht sinkt mit dem Abstand zum 5er-Schnitt und entfällt ab 10 Minuten Abweichung. Bei einem gemeldeten Ausfall zählen alle passenden Saisonspiele ohne den Topscorer als eigene Gruppe. Bei zwei Ausfällen zählen nur Spiele ohne beide. Ihr Gewicht beträgt mindestens n / (n + 3), wobei n die Zahl dieser Einsätze ist. Ein Spiel erhält damit 25 %, drei Spiele 50 %. Ein höherer bisheriger Gewichtsanteil bleibt erhalten. Der Rest stammt aus den übrigen Einsätzen der letzten 20. Kein Spiel zählt doppelt. Das Gewicht ist eine Modellannahme. Sie ist keine geprüfte Gewinnwahrscheinlichkeit. Ohne passende Daten gilt der historische Anteil.</p>
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Ergebnisse erscheinen nach der nächsten Datenlieferung. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
@@ -262,8 +263,8 @@ function untertabs(g){
  const maerkte=['Über','Unter','DD'].filter(m=>g.angebote.some(x=>x.markt===m))
  const tabs=maerkte.map(m=>'<button type="button" data-markt="'+m+'" aria-pressed="'+(m===t.markt)+'">'+(m==='DD'?'Double-Double':m)+'</button>').join('')
  const linien=g.angebote.filter(x=>x.markt===t.markt).sort((a,b)=>tab<3&&el('sortierung').value==='chance'?sortiere(a,b):a.linie-b.linie)
- const auswahl=linien.length>1?'<select aria-label="Punktegrenze, beste Quote und geschätzte Wahrscheinlichkeit">'+linien.map(x=>'<option value="'+g.angebote.indexOf(x)+'" '+(t===x?'selected':'')+'>'+zahl(x.linie)+' Pkt. · '+zahl(quote(x),2)+' · '+chanceText(x)+(warnung(x)?' ⚠':tab!==4&&x.auffaellig&&!veraltet()?' ★':'')+'</option>').join('')+'</select>':(t.markt==='DD'?'Double-Double · Ja':zahl(t.linie)+' Punkte')
- return '<div class="wettwahl" role="group" aria-label="Wettart">'+tabs+'</div><div class="linien">'+auswahl+(warnung(t)?'<small class="konflikt">⚠ Ausfall beachten</small>':tab!==4&&t.auffaellig&&!veraltet()?'<small>★ Auffällig</small>':tab===0?'<small>Weitere Wette</small>':'')+'</div>'
+ const auswahl=linien.length>1?'<select aria-label="Punktegrenze, beste Quote und geschätzte Wahrscheinlichkeit">'+linien.map(x=>'<option value="'+g.angebote.indexOf(x)+'" '+(t===x?'selected':'')+'>'+zahl(x.linie)+' Pkt. · '+zahl(quote(x),2)+' · '+chanceText(x)+(warnung(x)?' ⚠':tab!==4&&auffaellig(x)&&!veraltet()?' ★':'')+'</option>').join('')+'</select>':(t.markt==='DD'?'Double-Double · Ja':zahl(t.linie)+' Punkte')
+ return '<div class="wettwahl" role="group" aria-label="Wettart">'+tabs+'</div><div class="linien">'+auswahl+(warnung(t)?'<small class="konflikt">⚠ Ausfall beachten</small>':tab!==4&&auffaellig(t)&&!veraltet()?'<small>★ Auffällig</small>':tab===0?'<small>Weitere Wette</small>':'')+'</div>'
 }
 function wechseln(e){
  const feld=e.target.closest('[data-markt],.linien select')
@@ -282,10 +283,24 @@ function wechseln(e){
 }
 el('karten').addEventListener('click',wechseln)
 el('karten').addEventListener('change',wechseln)
-function abstand(t){return !veraltet()&&t.modell?t.modell.abstand:t.abstand}
+function aktuellModell(t){return tab===4||!veraltet()?t.matchup||t.modell:null}
+function auffaellig(t){return t.matchup?.auffaellig??t.auffaellig}
+function abstand(t){return aktuellModell(t)?.abstand??t.abstand}
+function gegnerprofil(t){
+ const g=t.matchup
+ if(!g||tab!==4&&veraltet())return ''
+ const delta=x=>(x>=1?'+':'')+zahl(100*(x-1))+' %'
+ return '<details><summary>Gegen '+esc(g.gegner)+' · '+zahl(g.punkte)+' Pkt. · '+zahl(g.wuerfe)+' Würfe</summary>'+
+ zeile('Minuten',zahl(g.minuten))+zeile('Feldwürfe · davon Dreier',zahl(g.wuerfe)+' · '+zahl(g.dreier))+
+ zeile('Freiwürfe',zahl(g.frei))+zeile('Rebounds · Assists',zahl(g.reb)+' · '+zahl(g.ast))+
+ zeile('Tempo relativ zur Liga',delta(g.tempo))+zeile('Zugelassene Punkte je 100 Angriffe',zahl(g.defense))+
+ zeile('Liga · je 100 Angriffe',zahl(g.liga))+zeile('Positionsvergleich '+esc(g.position||''),g.faktor==null?'Nur Teamdaten':delta(g.faktor))+
+ '<small>'+g.spiele+' Gegnerspiele · '+g.direkt+' direkte Duelle in den letzten 20. Der Positionsvergleich zeigt die gedämpfte Abweichung der zugelassenen Punkte je Minute. Kein bestätigter Einzelverteidiger.</small>'+
+ zeile('Stark · Gewicht 60 %',zahl(t.modell.wert)+' %')+zeile('Gegnerprofil · Gewicht 40 %',zahl(g.anteil)+' %')+'</details>'
+}
 function chance(t){
- const modell=t.modell&&(tab===4||!veraltet())
- if(modell)return t.modell.wert
+ const modell=aktuellModell(t)
+ if(modell)return modell.wert
  return t.serie.length?100*sum(t.serie)/t.serie.length:null
 }
 function chanceText(t){
@@ -296,9 +311,9 @@ function prozent(t){
  const m=t.modell,n=t.serie.length
  if(!n)return '<small>Zu wenig Daten für eine Schätzung</small>'
  const aktiv=m&&(tab===4||!veraltet())
- const basis=aktiv?'Gewichtet · '+n+' Einsätze':'Historisch · '+n+' Einsätze'
+ const basis=aktiv?(t.matchup?'Mit Gegnerprofil · ':'Ohne Gegnerprofil · ')+n+' Einsätze':'Historisch · '+n+' Einsätze'
  const stichprobe=t.alt?' · letzter Einsatz über 10 Tage her':n<20?' · kleine Stichprobe':''
- const a=aktiv?m.abstand:t.abstand
+ const a=abstand(t)
  const dist=(a>0?'+':'')+zahl(a)+' Prozentpunkte Abstand'
  const kontext=vergleichOhne(t).map(x=>'<small class="konflikt">'+(x.warn?'⚠ ':'')+'Ohne '+esc(x.name)+' · '+x.k+' von '+x.n+' getroffen ('+zahl(100*x.k/x.n)+' %)'+(x.n<5?' · kleine Stichprobe':'')+'</small>').join('')
  const faktor=aktiv&&m.gewicht?'<small class="konflikt">Ausfallgewicht '+zahl(m.gewicht)+' % · '+m.treffer+' von '+m.ohne+' getroffen'+(m.ohne<5?' · kleine Stichprobe':'')+'</small>':''
@@ -306,19 +321,28 @@ function prozent(t){
  const details='<details><summary>'+dist+' · Berechnung</summary>'+zeile('Historisch · '+sum(t.serie)+' von '+n,zahl(100*sum(t.serie)/n)+' %')
  const ende=zeile('Für Quote '+zahl(quote(t),2)+' benötigt',zahl(100/quote(t))+' %')+'</details>'
  if(!aktiv)return kopf+details+'<small>Ohne Gewichtung für Spielzeit und Ausfälle.</small>'+ende
- return kopf+details+
+ return kopf+gegnerprofil(t)+details+
  zeile('Ø Minuten · 5 / 20',zahl(m.min5)+' / '+zahl(m.min20))+
  zeile('Nur Minuten · letzte 20',zahl(m.minutenwert)+' %')+
  (m.restwert!=null?zeile('Übrige Einsätze',zahl(m.restwert)+' %'):'')+
  (m.ohne?zeile('Ohne '+esc((m.stars||[m.star]).map(id=>d.spieler[id]?.name||'Mitspieler').join(' und '))+' ('+m.ohne+' Spiele)',m.gewicht?zahl(100*m.treffer/m.ohne)+' %':zahl(m.wert)+' %'):'<small>Kein zusätzlicher Ausfallfaktor</small>')+
  ende
 }
+function wurfprofil(r){
+ const a=r.filter(x=>x.length>=17)
+ if(!a.length)return ''
+ const mittel=i=>zahl(sum(a.map(x=>x[i]))/a.length)
+ return '<details><summary>Wurfprofil · '+mittel(9)+' Feldwürfe pro Spiel</summary>'+
+ zeile('Einsätze',a.length)+zeile('Ø Minuten',mittel(8))+zeile('Ø Dreier versucht',mittel(10))+
+ zeile('Ø Freiwürfe versucht',mittel(11))+zeile('Ø Offensivrebounds',mittel(12))+
+ zeile('Ø Ballverluste',mittel(13))+'</details>'
+}
 function karte(t,i){
  const hinweis=tab!==4&&plus.has(t.id)?'<b class="vorteil">↑ Mehr Minuten und Punkte bei Ausfall'+(plus.get(t.id).every(x=>x.n<5)?' · kleine Stichprobe':'')+'</b>':''
 
  if(tab===3){
  const r=t.tage
- return '<article><small>'+esc(t.team)+' · Letzter Einsatz '+esc(r[0][0])+'</small><h2>'+esc(t.name)+'</h2>'+hinweis+einsatz(t.id)+rollen(t)+[5,10,20].filter(n=>n<=r.length||n===5).map(n=>{const a=r.slice(0,n);return zeile(a.length+' Einsätze','Ø '+zahl(sum(a.map(x=>x[3]))/a.length)+' Pkt. · '+a.filter(dd).length+' DD')}).join('')+'<details><summary>Spiele · Punkte / Rebounds / Assists</summary>'+spieleListe(t.id,r)+'</details></article>'
+ return '<article><small>'+esc(t.team)+' · Letzter Einsatz '+esc(r[0][0])+'</small><h2>'+esc(t.name)+'</h2>'+hinweis+einsatz(t.id)+wurfprofil(r)+rollen(t)+[5,10,20].filter(n=>n<=r.length||n===5).map(n=>{const a=r.slice(0,n);return zeile(a.length+' Einsätze','Ø '+zahl(sum(a.map(x=>x[3]))/a.length)+' Pkt. · '+a.filter(dd).length+' DD')}).join('')+'<details><summary>Spiele · Punkte / Rebounds / Assists</summary>'+spieleListe(t.id,r)+'</details></article>'
  }
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
@@ -357,6 +381,20 @@ function gewinnbilanz(wetten){
  const einsatz=100*wetten.length
  const auszahlung=sum(wetten.map(t=>getroffen(t)?Math.round(quote(t)*100):0))
  return {einsatz,auszahlung,netto:auszahlung-einsatz}
+}
+function gegnerbilanz(liste){
+ const alle=liste.filter(t=>trio(t)&&t.matchup),fertig=alle.filter(t=>Number.isFinite(t.wert))
+ if(!alle.length)return '<p>Noch keine gemeinsamen Vorabprognosen in dieser Auswahl.</p>'
+ const werte=[t=>t.modell,t=>t.matchup].map((modell,i)=>{
+  const auswahl=alle.filter(t=>i?modell(t).auffaellig:t.auffaellig)
+  const tipps=auswahl.filter(t=>Number.isFinite(t.wert))
+  const v=gewinnbilanz(tipps)
+  return [auswahl.length,auswahl.length-tipps.length,tipps.length?tipps.filter(getroffen).length+' / '+tipps.length:'–',
+    v.einsatz?euro(v.netto):'–',v.einsatz?proz(100*v.netto/v.einsatz):'–',
+    fertig.length?zahl(sum(fertig.map(t=>(modell(t).wert/100-Number(getroffen(t)))**2))/fertig.length,4):'–']
+ })
+ return pruefTabelle(fertig.length+' von '+alle.length+' gemeinsamen Linien ausgewertet',['1 € je Tipp','Stark','Gegnerprofil'],
+ ['Auswahl','Offen','Treffer','Netto','Rendite','Brier ↓'].map((name,i)=>[name,werte[0][i],werte[1][i]]))
 }
 function vergleich(liste){
  const alle=liste.filter(trio),fertig=alle.filter(t=>Number.isFinite(t.wert))
@@ -412,10 +450,12 @@ function anzeigen(){
  else if(tab===4){
  if(el('nurAusfall').checked)a=a.filter(t=>trio(t)&&t.modell.ohne>0)
  el('vergleichswerte').innerHTML=vergleich(a)
+ el('gegnerwerte').innerHTML=gegnerbilanz(a)
  validierung(a)
  const modus=el('bilanzfilter').selectedIndex
  function auswahl(t){
-  if(!modus)return rueckblick?methoden.some(m=>m.wahl(t)):t.auffaellig&&Date.parse(t.zeit)<=Date.now()
+  if(modus===9)return !!t.matchup?.auffaellig
+  if(!modus)return rueckblick?methoden.some(m=>m.wahl(t)):auffaellig(t)&&Date.parse(t.zeit)<=Date.now()
   if(!trio(t))return false
   const w=methoden.map(m=>m.wahl(t))
   if(modus<=3)return w[modus-1]
@@ -425,7 +465,7 @@ function anzeigen(){
  a=a.filter(auswahl).sort((x,y)=>y.zeit.localeCompare(x.zeit))
  const f=a.filter(t=>Number.isFinite(t.wert)),k=f.filter(getroffen).length
  text=(modus?'Gefilterte Auswahl':rueckblick?'Mindestens eine Methode':'Gesamtbilanz ab Spielbeginn')+' · '+k+' von '+f.length+' getroffen '+(f.length?'('+zahl(k*100/f.length)+' %)':'')+' · '+(a.length-f.length)+' offen'
- }else a=a.filter(t=>Date.parse(t.zeit)>Date.now()&&(tab===0?t.auffaellig&&!veraltet():tab===2?t.markt==='DD':t.markt!=='DD'&&(!el('richtung').selectedIndex||t.markt===el('richtung').value))).sort(sortiere)
+ }else a=a.filter(t=>Date.parse(t.zeit)>Date.now()&&(tab===0?auffaellig(t)&&!veraltet():tab===2?t.markt==='DD':t.markt!=='DD'&&(!el('richtung').selectedIndex||t.markt===el('richtung').value))).sort(sortiere)
  const pause=tab<3&&!tipps.some(t=>Date.parse(t.zeit)>Date.now())
  el('pause').hidden=!pause
  el('info').hidden=pause
