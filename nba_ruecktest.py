@@ -6,6 +6,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 import nba
+import matchup
 
 VORHER = "ff44d8caf9fe1fc212a2184217af58a28559098b"
 NACHHER = "3269a3f734603de4dab4b86ea9f47d8f1c9bae29"
@@ -30,12 +31,15 @@ def rechnen(h, csv_text):
         if r["Date"] <= "2026-12-17" and float(r["Minutes"]) > 0:
             daten[r["ID"],r["Date"]] = [r["Player"], r["Team"], r["Opp"].strip("@ "),
                 *[int(r[k]) for k in ("Points","Rebounds","Assists","Steals","Blocks")],
-                float(r["Minutes"])]
-    rollen = nba.rollenvergleich(nba.gruppen(daten))
+                float(r["Minutes"]), *[int(r[k] or 0) for k in ("FGA","3PA","FTA","Off Reb","Turnovers")],
+                r["Pos"],int(r["3PM"]),int(r["FTM"])]
+    personen = nba.gruppen(daten)
+    rollen = nba.rollenvergleich(personen)
+    profile = matchup.profile(personen)
     for pid,p in h["spieler"].items():
         for r in p["tage"]:
             quelle = daten.get((pid,r[0]))
-            r.append(quelle[-1] if quelle and quelle[1:3]==r[1:3] else 0)
+            r.extend(quelle[8:] if quelle and quelle[1:3]==r[1:3] else [0])
     ergebnis = []
     for t in h["tipps"]:
         start = datetime.fromisoformat(t["zeit"])
@@ -51,6 +55,7 @@ def rechnen(h, csv_text):
         t["modell"] = m
         t["statistisch"] = sum(t["serie"][:10])>=7 and t["abstand"]>=10
         t["auffaellig"] = sum(t["serie"][:10])>=7 and m["abstand"]>=10
+        t["matchup"] = matchup.prognose(t,h["spieler"][pid],rollen.get(pid,{}),profile)
         assert "wert" not in t
         ergebnis.append(t)
     return ergebnis
@@ -58,7 +63,7 @@ def rechnen(h, csv_text):
 
 def main():
     tipps = rechnen(archiv(VORHER), nba.abruf(URL))
-    # Ergebnisse erst nach Berechnung aller drei Vorhersagen lesen.
+    # Ergebnisse erst nach Berechnung aller vier Vorhersagen lesen.
     resultate = {key(t):t["wert"] for t in archiv(NACHHER)["tipps"] if "wert" in t}
     fertig = [dict(t,wert=resultate[key(t)]) for t in tipps if key(t) in resultate]
     print(len(tipps),len(fertig),Counter(t["zeit"] for t in fertig))
