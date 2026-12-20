@@ -95,8 +95,11 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <div id="plusliste"></div><button id="alleplus" hidden></button></section>
 <section id="vergleich" hidden>
 <h2><span id="anzahlMethoden">Drei</span> Methoden · 1 € pro Wette</h2>
-<select id="zeitraum" aria-label="Vergleichszeitraum"><option>Vorab gespeicherte Prognosen</option><option>Rücktest · 19.12.2026 · 7 Spiele</option></select>
-<p id="herkunft" class="leise" hidden>Profil · 60 % Stark und 40 % Gegnerprognose. Rückwirkende Simulation für die Nacht zum 19.12. (Berlin). Quoten und ESPN-Meldungen aus dem Archiv vor Spielbeginn, Spielerdaten bis 17.12. Die Formeln wurden später entwickelt. Nur vollständige Vergleiche mit Ergebnis zählen. Mehrere Wettlinien gehören zum selben Spiel. Ein Spieltag reicht für keine verlässliche Rangfolge.</p>
+<select id="zeitraum" aria-label="Vergleichszeitraum"><option>Vorab gespeicherte Prognosen</option><option>Rücktest · alle Spieltage</option></select>
+<div hidden id="herkunft">
+<select id="testtag" aria-label="NBA-Spieltag nach New Yorker Zeit"></select>
+<p class="leise">Spieltag nach New Yorker Zeit. Das Profil kombiniert 60 % Stark mit 40 % Gegnerprognose. Vom 17. bis 19.12.2026 wurden alle vier Methoden nachträglich mit Vorabdaten berechnet. Für Atlanta gegen Denver gilt der <a href="https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-17_08_30PM.pdf">NBA-Bericht vom 17.12.</a>, sonst ESPN. Spätere Spieltage verwenden vorab gespeicherte Prognosen. Nur gemeinsame Linien mit Ergebnis zählen. Viele Linien gehören zum selben Spiel. Wenige Spieltage erlauben keine zuverlässige Rangfolge.</p>
+</div>
 <p class="leise">Alt · letzte 20 Einsätze<br>Leicht · Minuten und geringe Ausfallgewichtung<br>Stark · Minuten und stärkere Ausfallgewichtung</p>
 <label class="leise"><input type="checkbox" id="nurAusfall"> Nur Linien mit Ausfallgewichtung</label>
 <div id="vergleichswerte"></div>
@@ -405,7 +408,7 @@ function gegnerbilanz(liste){
 }
 function vergleich(liste){
  const alle=liste.filter(trio),fertig=alle.filter(t=>Number.isFinite(t.wert))
- const spiele=new Set(fertig.map(t=>t.spiel)).size
+ const spiele=new Set(fertig.map(t=>t.spiel)).size, tage=new Set(fertig.map(spieltag)).size
  function bilanz({wahl:f,wert}){
   const auswahl=alle.filter(f),gewertet=fertig.filter(f),k=gewertet.filter(getroffen).length
   const fehler=sum(fertig.map(t=>((wert(t)/100)-Number(getroffen(t)))**2))
@@ -420,7 +423,7 @@ function vergleich(liste){
   zeile('Einsatz',x=>euro(x.einsatz))+
   zeile('Auszahlung',x=>x.einsatz?euro(x.auszahlung):'–')+
   zeile('Nettogewinn',x=>x.einsatz?'<strong class="'+(x.netto<0?'nein':'hit')+'">'+(x.netto>0?'+':'')+euro(x.netto)+'</strong>':'–')+
-  zeile('Rendite',x=>x.einsatz?zahl(100*x.netto/x.einsatz)+' %':'–')+
+  zeile('Rendite',x=>x.einsatz?zahl(100*x.netto/x.einsatz,2)+' %':'–')+
   zeile('Brier-Score ↓',x=>x.score===null?'–':zahl(x.score,4))+'</tbody></table>'
  function beste(feld,titel,richtung=1){
   if(bilanzen.some(x=>x[feld]===null||(feld==='netto'&&!x.einsatz)))return ''
@@ -432,13 +435,28 @@ function vergleich(liste){
  const saldo=bilanzen.every(x=>x.einsatz)?
   '<p>'+methoden.at(-1).name+' gegenüber '+methoden.slice(0,-1).map((m,i)=>m.name+' '+euro(bilanzen.at(-1).netto-bilanzen[i].netto)).join(' · ')+'</p>':
   '<p>Gewinnvergleich offen, bis für alle Methoden Ergebnisse vorliegen.</p>'
- return '<p class="leise">'+alle.length+' vergleichbare Linien · '+fertig.length+' ausgewertet aus '+spiele+' Spielen</p>'+tabelle+
+ return '<p class="leise">'+alle.length+' vergleichbare Linien · '+fertig.length+' ausgewertet · Spiele '+spiele+' · Spieltage '+tage+'</p>'+tabelle+
   beste('netto','Höchster Nettogewinn')+saldo+beste('rate','Höchste Trefferquote')+beste('score','Geringster Prognosefehler',-1)+
   '<p class="leise">Leicht und Stark wählen bei '+anders+' Linien unterschiedlich. ★ markiert die Auswahl je Methode.</p>'
 }
 el('zeitraum').onchange=()=>{el('bilanzfilter').selectedIndex=0;limit=24;anzeigen()}
 el('nurAusfall').onchange=el('bilanzfilter').onchange=()=>{limit=24;anzeigen()}
 /* VALIDIERUNG */
+const archivSpiele=new Set(d.ruecktest.map(t=>t.spiel))
+const vollstaendig=t=>trio(t)&&Number.isFinite(t.wert)&&Number.isFinite(t.matchup?.wert)&&typeof t.matchup.auffaellig==='boolean'
+const archiv=d.ruecktest.filter(vollstaendig)
+const vorab=tipps.filter(t=>vollstaendig(t)&&!archivSpiele.has(t.spiel)&&Date.parse(t.stand)<Date.parse(t.zeit))
+const ruecktest=[...archiv,...vorab]
+const testtag=el('testtag')
+const tageTest=[...new Set(ruecktest.map(spieltag))].sort().reverse()
+el('zeitraum').options[1].textContent='Rücktest · '+tageTest.length+' Spieltage'
+testtag.add(new Option('Alle Spieltage · '+new Set(ruecktest.map(t=>t.spiel)).size+' Spiele',''))
+if(vorab.length){
+ testtag.add(new Option('Nur nachträglich berechnet','archiv'))
+ testtag.add(new Option('Nur vorab gespeichert','vorab'))
+}
+for(const tag of tageTest)testtag.add(new Option(tag.split('-').reverse().join('.')+' · '+(tag<='2026-12-19'?'Rückrechnung':'Vorab'),tag))
+testtag.onchange=()=>{el('bilanzfilter').selectedIndex=0;limit=24;anzeigen()}
 el('pruefmethode').onchange=anzeigen
 function anzeigen(){
  const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -457,11 +475,12 @@ function anzeigen(){
  if(!rueckblick&&detail.selectedIndex===3)detail.selectedIndex=2
  el('herkunft').hidden=!rueckblick
  el('bilanzfilter').options[0].textContent=rueckblick?'Alle ausgewählten Rücktest-Wetten':'Gesamte bisherige Bilanz'
- let a=(tab===3?spieler:rueckblick?d.ruecktest:tipps).filter(t=>(t.name+' '+t.team+' '+(t.teams||[]).join(' ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))
+ let a=(tab===3?spieler:rueckblick?ruecktest:tipps).filter(t=>(t.name+' '+t.team+' '+(t.teams||[]).join(' ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))
  let text=''
  if(tab===3)a.sort((x,y)=>x.name.localeCompare(y.name))
  else if(tab===4){
- if(rueckblick)a=a.filter(t=>trio(t)&&Number.isFinite(t.matchup?.wert)&&typeof t.matchup.auffaellig==='boolean')
+ if(rueckblick&&testtag.value)a=a.filter(t=>testtag.value==='archiv'?archivSpiele.has(t.spiel):
+  testtag.value==='vorab'?!archivSpiele.has(t.spiel):spieltag(t)===testtag.value)
  if(el('nurAusfall').checked)a=a.filter(t=>trio(t)&&t.modell.ohne>0)
  el('vergleichswerte').innerHTML=vergleich(a)
  el('gegnerwerte').innerHTML=gegnerbilanz(a)
