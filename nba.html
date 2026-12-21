@@ -58,8 +58,15 @@ footer details{border:none;margin-bottom:12px}
 .vorteil{font-size:12px;margin:5px 0}
 #alleplus{color:var(--tone);padding:6px 0}
 #karten.spiele{gap:12px}
-#karten .spielkopf{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;padding:10px 12px;margin:6px 0 10px;background:#9fe4e90d;border-left:3px solid var(--tone);border-radius:4px 10px 10px 4px;font-size:15px}
+#karten .partie{grid-column:1/-1;min-width:0;margin-bottom:8px}
+#karten .spielkopf{width:100%;display:flex;align-items:center;text-align:left;gap:12px;padding:12px;background:#9fe4e90d;border-left:3px solid var(--tone);border-radius:4px 10px 10px 4px;font-size:15px}
+.spielkopf span{flex:1}
+.spielkopf small{display:block;color:var(--muted-foreground);margin-top:3px}
 .spielkopf time{color:var(--tone);font-size:14px;font-variant-numeric:tabular-nums}
+.spielkopf:after{content:"";width:7px;height:7px;border:solid var(--tone);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px 0}
+.spielkopf[aria-expanded=true]:after{transform:rotate(225deg);margin-top:7px}
+.partie .spiele{margin-top:10px;gap:12px}
+.partie .spiele[hidden]{display:none}
 #karten article{border:1px solid var(--border);border-radius:12px;background:#ffffff03;padding:13px;margin:0 0 10px}
 #karten article .werte{margin:8px 0;font-size:15px}
 #karten article summary{padding:6px 0}
@@ -626,15 +633,42 @@ function anzeigen(){
  if(tab===3)spielerliste=a
  zeichnen(0)
 }
+const offeneSpiele=new Set()
+function partienZeichnen(){
+ const spiele=zusammen(gruppen,g=>g.wahl.spiel)
+ let index=0
+ for(const spiel of spiele){
+  const t=spiel[0].wahl, von=index, id='partie-'+von
+  index+=spiel.length
+  const block=document.createElement('section')
+  block.className='partie'
+  block.innerHTML='<button type="button" class="spielkopf" aria-controls="'+id+'"><span><strong>'+
+   esc(t.teams.join(' – '))+'</strong><small>'+spiel.length+' Spieler</small></span><time datetime="'+esc(t.zeit)+'">'+
+   datum(t.zeit)+' Uhr</time></button><div class="spiele" id="'+id+'"></div>'
+  const knopf=block.firstElementChild, inhalt=block.lastElementChild
+  function zeigen(offen){
+   knopf.setAttribute('aria-expanded',String(offen))
+   inhalt.hidden=!offen
+   if(offen&&!inhalt.childElementCount)inhalt.innerHTML=spiel.map((g,j)=>karte(g.wahl,von+j)).join('')
+  }
+  knopf.onclick=()=>{
+   if(inhalt.hidden)offeneSpiele.add(t.spiel)
+   else offeneSpiele.delete(t.spiel)
+   zeigen(inhalt.hidden)
+  }
+  zeigen(offeneSpiele.has(t.spiel))
+  el('karten').append(block)
+ }
+}
 function zeichnen(von){
  if(!von)el('karten').replaceChildren()
+ if(nachSpiel()){
+  el('mehr').hidden=true
+  partienZeichnen()
+  return
+ }
  const liste=tab===3?spielerliste:gruppen
- el('karten').insertAdjacentHTML('beforeend',liste.slice(von,limit).map((g,j)=>{
-  const i=von+j,t=tab===3?g:g.wahl
-  const anfang=nachSpiel()&&(!i||liste[i-1].wahl.spiel!==t.spiel)
-  const kopf=anfang?'<h2 class="spielkopf"><span>'+esc(t.teams.join(' – '))+'</span><time datetime="'+esc(t.zeit)+'">'+datum(t.zeit)+' Uhr</time></h2>':''
-  return kopf+karte(t,i)
- }).join(''))
+ el('karten').insertAdjacentHTML('beforeend',liste.slice(von,limit).map((g,j)=>karte(tab===3?g:g.wahl,von+j)).join(''))
  el('mehr').hidden=limit>=liste.length
 }
 reihenfolge.forEach(i=>{const name=namen[i],b=document.createElement('button');b.setAttribute('aria-label',name)
