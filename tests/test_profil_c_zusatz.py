@@ -81,13 +81,21 @@ class ProfilCZusatzTest(unittest.TestCase):
     def test_profil_c_plus_archive(self):
         basis = Path(__file__).parents[1] / "data"
         gesehen = set()
-        for name, erwartet in [("2425", (93, 27, 17, 422)), ("archiv", (215, 83, 49, 733))]:
+        for name, erwartet in [("2425", (93, 27, 17, 422)), ("archiv", (215, 83, 49, 733)),
+                                   ("plus", (122, 122, 70, 627))]:
             tipps = json.loads((basis / f"profil-c-{name}.json").read_text(encoding="utf8"))["tipps"]
             anzahl = treffer = netto = 0
             for t in tipps:
                 key = t["tag"], t["name"]
                 self.assertNotIn(key, gesehen)
                 gesehen.add(key)
+                if name == "plus":
+                    self.assertEqual(len(t["serie"]), 10)
+                    self.assertGreaterEqual(sum(t["serie"]), 7)
+                    self.assertEqual(sum(t["serie"][:5]), t["form"])
+                    self.assertLessEqual(datetime.fromisoformat(t["bericht"]) + timedelta(minutes=15),
+                                         datetime.fromisoformat(t["start"]))
+                    self.assertNotIn("stand", t)
                 if name == "2425":
                     self.assertLessEqual(t["bericht"], t["stand"])
                     self.assertLessEqual(datetime.fromisoformat(t["stand"]) + timedelta(minutes=15),

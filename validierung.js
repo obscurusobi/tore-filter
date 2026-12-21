@@ -309,11 +309,19 @@ const archivPlus=t=>cPlusQuote(t.markt,t.quote)
 function plusHistorie(){
  const alt=d.profilCAlt.tipps.filter(archivPlus)
  const saison=d.profilCArchiv.tipps.filter(archivPlus)
- const zeilen=[['März 24 – Jan 25',alt],['2025/26',saison],['Zusammen',alt.concat(saison)]].map(([name,g])=>{
+ const neu=d.profilCPlus.tipps.filter(archivPlus)
+ const zeilen=[['März 24 – Jan 25',alt],['2025/26',saison],['Bisher',alt.concat(saison)],
+  ['Neu 23/24',neu.filter(t=>t.tag<'2024-09')],['Neu 24/25',neu.filter(t=>t.tag>='2024-09')],
+  ['Zusatztest',neu],['Zusammen',alt.concat(saison,neu)]].map(([name,g])=>{
   const netto=sum(g.map(t=>getroffen(t)?Math.round(t.quote*100)-100:-100))
   return [name,g.filter(getroffen).length+'/'+g.length,euro(netto),g.length?proz(netto/g.length):'–']
  })
  el('plusHistorie').innerHTML=pruefTabelle('Profil C+',['Zeitraum','Treffer','Netto','Rendite'],zeilen)
+ el('plusNeu').innerHTML=zusammen(neu,t=>t.tag).map(g=>'<h3>'+g[0].tag.split('-').reverse().join('.')+'</h3>'+
+  g.map(t=>'<details><summary>'+(getroffen(t)?'✓ ':'✗ ')+esc(t.name)+' · Unter '+zahl(t.linie)+' · '+t.wert+' Pkt.</summary>'+
+   zeile(esc(t.spiel),'Quote '+zahl(t.quote,2))+zeile('Form',t.form+'/5 · '+sum(t.serie)+'/10')+
+   zeile('Minutenprognose',zahl(t.minuten))+zeile('Profilchance',proz(t.prognose))+
+   zeile('Bericht · Berlin',datum(t.bericht))+'</details>').join('')).join('')
  zeigeZusatzC({tipps:alt},'altPlus')
 }
 if(d.profilCAlt?.tipps?.length&&d.profilCArchiv?.tipps?.length)plusHistorie()
