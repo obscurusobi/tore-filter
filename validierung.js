@@ -303,3 +303,34 @@ else el('zusatzC').hidden=true
 
 if(d.profilCVorsaison?.tipps?.length)zeigeZusatzC(d.profilCVorsaison,'vorsaison')
 else el('vorsaisonC').hidden=true
+
+function profilArchiv(){
+ const monat=el('archivMonat'),seite=el('archivSeite')
+ const daten=d.profilCArchiv.tipps
+ for(const m of [...new Set(daten.map(t=>t.tag.slice(0,7)))].sort()){
+  monat.add(new Option(m.split('-').reverse().join('/'),m))
+ }
+ function ausgabe(){
+  const liste=daten.filter(t=>t.tag.startsWith(monat.value)&&(!seite.value||t.markt===seite.value))
+  const netto=t=>getroffen(t)?Math.round(100*t.quote)-100:-100
+  const tage=zusammen(liste,t=>t.tag)
+  const n=liste.length,treffer=liste.filter(getroffen).length,betrag=sum(liste.map(netto))
+  el('archivBilanz').innerHTML=n?
+   zeile('Tipps · Partien · Tage',[n,new Set(liste.map(t=>t.tag+t.spiel)).size,tage.length].join(' · '))+
+   zeile('Treffer',treffer+' von '+n+' · '+proz(100*treffer/n))+
+   zeile('Ø Profilprognose',proz(sum(liste.map(t=>t.prognose))/n))+
+   zeile('Netto · Rendite',euro(betrag)+' · '+proz(betrag/n))+
+   pruefTabelle('Monatsbilanz',['Monat','Treffer','Netto','Rendite'],zusammen(liste,t=>t.tag.slice(0,7)).map(g=>{
+    const v=sum(g.map(netto))
+    return [g[0].tag.slice(0,7).split('-').reverse().join('/'),g.filter(getroffen).length+'/'+g.length,euro(v),proz(v/g.length)]
+   })):'<p>Keine passenden Tipps.</p>'
+  el('archivTipps').innerHTML=tage.map(g=>'<h3>'+g[0].tag.split('-').reverse().join('.')+' · '+euro(sum(g.map(netto)))+'</h3>'+
+   g.map(t=>'<details><summary>'+(getroffen(t)?'✓ ':'✗ ')+esc(t.name)+' · '+esc(t.markt)+' '+zahl(t.linie)+' · '+t.wert+' Pkt.</summary>'+
+    zeile(esc(t.spiel),'Quote '+zahl(t.quote,2))+zeile('Form · Minuten',t.form+'/5 · '+zahl(t.minuten))+
+    zeile('Profilchance',proz(t.prognose))+zeile('Bericht · Berlin',datum(t.bericht))+'</details>').join('')).join('')
+ }
+ monat.onchange=seite.onchange=ausgabe
+ ausgabe()
+}
+if(d.profilCArchiv?.tipps?.length)profilArchiv()
+else el('archivC').hidden=true
