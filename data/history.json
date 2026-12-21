@@ -3,7 +3,10 @@
  "filterspiele": {
   "560701": {
    "anstoss": "2026-12-21T20:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    0,
+    2
+   ],
    "gast": "Aston Villa FC",
    "heim": "Chelsea FC",
    "liga": "Premier League",
@@ -546,7 +549,10 @@
  "paralleltest": {
   "560701": {
    "anstoss": "2026-12-21T20:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    0,
+    2
+   ],
    "gast": "Aston Villa FC",
    "heim": "Chelsea FC",
    "liga": "Premier League",
@@ -755,7 +761,10 @@
   },
   "560701": {
    "anstoss": "2026-12-21T20:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    0,
+    2
+   ],
    "erste_tipps": {
     "quote": {
      "altbestand": true,
