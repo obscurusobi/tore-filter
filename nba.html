@@ -66,7 +66,20 @@ footer details{border:none;margin-bottom:12px}
 .spielkopf:after{content:"";width:7px;height:7px;border:solid var(--tone);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px 0}
 .spielkopf[aria-expanded=true]:after{transform:rotate(225deg);margin-top:7px}
 .partie .spiele{margin-top:10px;gap:12px}
-.partie .spiele[hidden]{display:none}
+.partie .spiele[hidden],.spielerkopf{display:none}
+@media(max-width:650px){
+ .partie .spiele{display:block;margin:4px 0 12px}
+ .spielerkopf{display:grid;grid-template-columns:minmax(0,1fr) auto 10px;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);font-size:14px}
+ .spielerkopf strong{overflow-wrap:anywhere}
+ .spielerkopf small{display:block;font-size:12px;color:var(--muted-foreground);margin-top:3px}
+ .spielerkopf .zahl{text-align:right;color:var(--tone);font-variant-numeric:tabular-nums}
+ .spielerkopf .signal{color:#ffda90}
+ .spielerkopf:after{content:"";width:6px;height:6px;border:solid var(--muted-foreground);border-width:0 2px 2px 0;transform:rotate(45deg)}
+ .spielerkopf[aria-expanded=true]{background:#9fe4e90d;border-radius:8px 8px 0 0}
+ .spielerkopf[aria-expanded=true]:after{transform:rotate(225deg)}
+ .spielerkopf[aria-expanded=false]+article,.spielerkopf+article>.row:first-child{display:none}
+ #karten .spielerkopf+article{border-radius:0 0 8px 8px;border-top:0;padding:9px}
+}
 #karten article{border:1px solid var(--border);border-radius:12px;background:#ffffff03;padding:13px;margin:0 0 10px}
 #karten article .werte{margin:8px 0;font-size:15px}
 #karten article summary{padding:6px 0}
@@ -334,6 +347,20 @@ function untertabs(g){
  const auswahl=linien.length>1?'<select aria-label="Punktegrenze, beste Quote und geschätzte Wahrscheinlichkeit">'+linien.map(x=>'<option value="'+g.angebote.indexOf(x)+'" '+(t===x?'selected':'')+'>'+zahl(x.linie)+' Pkt. · '+zahl(quote(x),2)+' · '+chanceText(x)+(warnung(x)?' ⚠':tab!==4&&auffaellig(x)&&!veraltet()?' ★':'')+'</option>').join('')+'</select>':(t.markt==='DD'?'Double-Double · Ja':zahl(t.linie)+' Punkte')
  return '<div class="wettwahl" role="group" aria-label="Wettart">'+tabs+'</div><div class="linien">'+auswahl+(warnung(t)?'<small class="konflikt">⚠ Ausfall beachten</small>':tab!==4&&auffaellig(t)&&!veraltet()?'<small>★ Auffällig</small>':tab===0?'<small>Weitere Wette</small>':'')+'</div>'
 }
+function spielerKurz(t,i){
+ const markt=t.markt==='DD'?'Double-Double':t.markt+' '+zahl(t.linie)+' Pkt.'
+ const status=bericht.status?.[t.id]?.[0]
+ const hinweis=veraltet()?'Einsatzprüfung fehlt':status?({aus:'Ausfall',fraglich:'Einsatz fraglich'}[status]||'Status unklar'):
+  warnung(t)?'Ausfall beachten':plus.has(t.id)?'↑ Mehr Minuten bei Ausfall':''
+ const marke=gruppen[i].profil===t?'◆ Profil':!veraltet()&&auffaellig(t)?'★ Auffällig':''
+ return '<span><strong>'+esc(t.name)+'</strong><small>'+esc(t.team)+' · '+markt+'</small>'+
+  (marke||hinweis?'<small class="signal">'+[marke,hinweis].filter(Boolean).join(' · ')+'</small>':'')+
+  '</span><span class="zahl"><strong>'+chanceText(t)+'</strong><small>Quote '+zahl(quote(t),2)+'</small></span>'
+}
+el('karten').addEventListener('click',e=>{
+ const knopf=e.target.closest('.spielerkopf')
+ if(knopf)knopf.setAttribute('aria-expanded',String(knopf.getAttribute('aria-expanded')!=='true'))
+})
 function wechseln(e){
  const feld=e.target.closest('[data-markt],.linien select,.profilwahl')
  if(!feld||((feld.tagName==='SELECT')!==(e.type==='change')))return
@@ -348,6 +375,8 @@ function wechseln(e){
  const offen=Array.from(alt.querySelectorAll('details'),x=>x.open)
  alt.outerHTML=karte(g.wahl,i)
  const neu=el('karten').querySelector('article[data-gruppe="'+i+'"]')
+ const kopf=neu.previousElementSibling
+ if(kopf?.matches('.spielerkopf'))kopf.innerHTML=spielerKurz(g.wahl,i)
  neu.querySelectorAll('details').forEach((x,j)=>x.open=!!offen[j])
  neu.querySelector(profil?'.profilwahl':markt?'.wettwahl button[aria-pressed=true]':'.linien select')?.focus({preventScroll:true})
 }
@@ -416,7 +445,7 @@ function karte(t,i){
  }
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
- return '<article data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
+ return '<article id="spielerkarte-'+i+'" data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
  (tab===4?'':hinweis+einsatz(t.id))+profilHinweis(gruppen[i])+(tab===PROFIL?'':untertabs(gruppen[i]))+prozent(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  (tab===4?'<div class="punkte">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>':folge(t))+
  (tab===4&&trio(t)?'<small>'+methoden.map(m=>m.name+' '+zahl(m.wert(t))+' %'+(m.wahl(t)?' ★':'')).join(' · ')+'</small>':'')+
@@ -649,7 +678,11 @@ function partienZeichnen(){
   function zeigen(offen){
    knopf.setAttribute('aria-expanded',String(offen))
    inhalt.hidden=!offen
-   if(offen&&!inhalt.childElementCount)inhalt.innerHTML=spiel.map((g,j)=>karte(g.wahl,von+j)).join('')
+   if(offen&&!inhalt.childElementCount)inhalt.innerHTML=spiel.map((g,j)=>{
+    const i=von+j
+    return '<button type="button" class="spielerkopf" aria-expanded="false" aria-controls="spielerkarte-'+i+'">'+spielerKurz(g.wahl,i)+'</button>'+karte(g.wahl,i)
+   }).join('')
+   if(!offen)inhalt.querySelectorAll('.spielerkopf').forEach(b=>b.setAttribute('aria-expanded','false'))
   }
   knopf.onclick=()=>{
    if(inhalt.hidden)offeneSpiele.add(t.spiel)
