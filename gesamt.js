@@ -56,10 +56,18 @@ function gesamtZeigen(q){
 
 function gesamtRuecktest(q){
  const ziel=el('gesamtbilanz')
- const basis=Object.values(d[el('gesamtgruppe').value]).flatMap(tag=>tag.spiele).filter(s=>
+ const stichprobe=id=>Object.values(d[id]).flatMap(tag=>tag.spiele).filter(s=>
   (!el('mitBericht').checked||s.bericht)&&s.teams.join(' ').toLowerCase().includes(q))
- function auswertung(key){
- const daten=key==='alt'?basis:basis.map(s=>({...s,...s.varianten[key]}))
+ const basis=stichprobe(el('gesamtgruppe').value)
+ const aktiv=wettfilter.map(id=>el(id).selectedIndex)
+ function passt(t,filter){
+  const [abstand,seite,bereich]=filter
+  const quote=t.quoten[t.i]
+  return (!abstand||t.abstand>=Number(el('gAbstand').options[abstand].value))&&
+   (!seite||t.i===seite-1)&&(!bereich||bereich===(quote<1.85?1:quote<1.90?2:quote<1.95?3:4))
+ }
+ function auswertung(key,basisdaten=basis){
+ const daten=key==='alt'?basisdaten:basisdaten.map(s=>({...s,...s.varianten[key]}))
  const wetten=[]
  for(const s of daten){
   // Pro Spiel höchstens ein Tipp. Entscheidung vor der Abrechnung.
@@ -68,12 +76,13 @@ function gesamtRuecktest(q){
   const i=ew[0]>=ew[1]?0:1
   if(ew[i]<=0)continue
   const diff=(sum(s.punkte)-s.linie)*(i===0?1:-1)
-  wetten.push({...s,i,netto:diff===0?0:diff>0?Math.round(s.quoten[i]*100)-100:-100})
+  const abstand=Math.round(1000*(s.modell-s.linie)*(i===0?1:-1))/1000
+  wetten.push({...s,i,abstand,netto:diff===0?0:diff>0?Math.round(s.quoten[i]*100)-100:-100})
  }
- return {daten,wetten}
+ return {daten,alle:wetten,wetten:wetten.filter(t=>passt(t,aktiv))}
  }
  const key=el('gesamtmethode').value
- const {daten,wetten}=auswertung(key)
+ const {daten,wetten,alle}=auswertung(key)
  if(!daten.length){ziel.innerHTML='<p>Keine passenden Spiele.</p>';return}
  const saldo=n=>(n>0?'+':'')+euro(n)
  const ergebnis=a=>({netto:sum(a.map(t=>t.netto)),einsatz:100*a.length})
@@ -86,16 +95,39 @@ function gesamtRuecktest(q){
   const v=ergebnis(a),k=a.filter(t=>t.netto>0).length,push=a.filter(t=>!t.netto).length
   return [name,a.length,k,push,a.length?saldo(v.netto):'–',a.length?proz(100*v.netto/v.einsatz):'–']
  }
+ function filterTabelle(id,j){
+  const feld=el(id)
+  const zeilen=Array.from(feld.options,(o,i)=>{
+   const f=aktiv.slice()
+   f[j]=i
+   const a=alle.filter(t=>passt(t,f)),r=reihe(esc(o.text),a)
+   return [r[0],r[1],r[2],r[4],r[5]]
+  })
+  const titel=['Abstand','Wettseite','Quote'][j]
+  return '<div class="tabscroll">'+pruefTabelle(titel,['Filter','Tipps','Treffer','Netto','Rendite'],zeilen)+'</div>'
+ }
+ const vergleich=wettfilter.map(filterTabelle).join('')
+ const grund=reihe('Ohne Wettfilter',alle)
  ziel.innerHTML='<p>'+daten.length+' Spiele · '+new Set(daten.map(spieltag)).size+' Spieltage · '+daten.filter(s=>s.bericht).length+' mit Verletzungsbericht</p>'+
-  pruefTabelle('Alle Modelle · 1 € pro Tipp',['Modell','Tipps','Treffer','Netto','Rendite','Fehler ↓'],
+  '<div class="tabscroll">'+pruefTabelle('Alle Modelle · 1 € pro Tipp',['Modell','Tipps','Treffer','Netto','Rendite','Fehler ↓'],
    Object.entries(gesamtNamen).map(([k,name])=>{
     const a=auswertung(k),r=reihe(name,a.wetten)
     return [name,r[1],r[2],r[4],r[5],zahl(sum(a.daten.map(s=>Math.abs(s.modell-sum(s.punkte))))/a.daten.length,2)]
    }))+
-  '<small>Fehler in Punkten über alle Spiele. Jede Methode entscheidet separat, ob sie eine Wette auswählt.</small>'+
-  pruefTabelle(gesamtNamen[key]+' · Details',['Seite','Tipps','Treffer','Zurück','Netto','Rendite'],
+  '</div><small>Fehler in Punkten über alle Spiele. Jede Methode entscheidet separat, ob sie eine Wette auswählt.</small>'+
+  '<h3>'+gesamtNamen[key]+' · Filtervergleich</h3>'+
+  '<p>Ohne die drei Wettfilter · '+grund[1]+' Tipps · '+grund[4]+' · '+grund[5]+'</p>'+
+  '<small>Jede Tabelle variiert einen Filter und behält die beiden anderen bei. Markiert ist die aktive Kombination. Die Abstandsgruppen überschneiden sich. Kleine Gruppen und viele Vergleiche können Zufallstreffer erzeugen.</small>'+
+  '<div id="filtertabellen">'+vergleich+'</div>'+
+  '<div class="tabscroll">'+pruefTabelle(gesamtNamen[key]+' · Gleiche Filter in allen Testgruppen',
+   ['Gruppe','Tipps','Treffer','Netto','Rendite'],
+   [['gesamttest','268 Spiele'],['vorjahr','147 Spiele'],['neu','8 Spiele'],['januar','Januar 2026']].map(([id,titel])=>{
+    const a=auswertung(key,stichprobe(id)),r=reihe(titel,a.wetten)
+    return [titel,r[1],r[2],r[4],r[5]]
+   }))+'</div><small>Die 233 Spiele aus Januar 2026 waren in den vorherigen Rücktests nicht enthalten. Die Teams können sich zwischen den Testgruppen wiederholen.</small>'+
+  '<div class="tabscroll">'+pruefTabelle(gesamtNamen[key]+' · Details',['Seite','Tipps','Treffer','Zurück','Netto','Rendite'],
     [reihe('Alle',wetten),reihe('Über',wetten.filter(t=>!t.i)),reihe('Unter',wetten.filter(t=>t.i))])+
-  '<p>95-%-Bereich für die Rendite · '+(intervall?intervall.map(proz).join(' bis '):'zu wenige Spieltage')+'</p>'+
+  '</div><p>95-%-Bereich für die Rendite · '+(intervall?intervall.map(proz).join(' bis '):'zu wenige Spieltage')+'</p>'+
   '<small>Wiederholte Stichproben ganzer Spieltage. Enthält der Bereich null, ist auch ein Ergebnis ohne Gewinn mit den Daten vereinbar.</small>'+
   '<h3>Durchschnittlicher absoluter Fehler in Punkten</h3>'+
   zeile(gesamtNamen[key],fehler('modell'))+zeile('Einfacher Punkteschnitt',fehler('einfach'))+zeile('DraftKings-Schlusslinie',fehler('linie'))+
@@ -106,7 +138,8 @@ function gesamtRuecktest(q){
   '<details><summary>Einzelwetten · '+wetten.length+'</summary>'+wetten.slice().reverse().map(t=>
    '<p><b>'+datum(t.zeit)+' · '+esc(t.teams.join(' – '))+'</b><br>'+
    (t.i?'Unter ':'Über ')+zahl(t.linie)+' · Quote '+zahl(t.quoten[t.i],2)+' · '+proz(t.chancen[t.i])+
-   '<br>Modell '+zahl(t.modell)+' · Ergebnis '+t.punkte.join(' : ')+' ('+sum(t.punkte)+') · '+(t.netto?saldo(t.netto):'Einsatz zurück')+
+   '<br>Abstand '+zahl(t.abstand,2)+' Pkt. · Modell '+zahl(t.modell)+' · Ergebnis '+t.punkte.join(' : ')+' ('+sum(t.punkte)+') · '+(t.netto?saldo(t.netto):'Einsatz zurück')+
    '<br><small>'+(t.bericht?'Berücksichtigte Ausfälle · '+(esc(t.fehlt.join(', '))||'keine'):'Ohne Ausfallkorrektur')+
    ' · <a href="https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/'+t.id+'/competitions/'+t.id+'/odds">Quoten</a></small></p>').join('')+'</details>'
+ el('filtertabellen').querySelectorAll('tbody').forEach((body,j)=>body.rows[aktiv[j]].classList.add('aktiv'))
 }

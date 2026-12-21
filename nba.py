@@ -580,7 +580,7 @@ def bauen(nur_nba, nur_design=False):
                         alt.update({k:r[k] for k in ("versuche","treffer3","trefferFrei")})
         gesamt.rechnen(h,datetime.now(timezone.utc))
     h.pop("teamform",None)
-    for name in ("neu","vorjahr"):
+    for name in ("neu","vorjahr","januar"):
         h[name]=json.loads(Path("data/gesamt-"+name+".json").read_text(encoding="utf8"))
     h["gesamttest"]=json.loads(Path("data/gesamt-test.json").read_text(encoding="utf8"))
     h["ruecktest"] = json.loads(Path("data/nba-ruecktest.json").read_text(encoding="utf8"))
