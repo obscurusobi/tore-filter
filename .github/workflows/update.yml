@@ -34,14 +34,17 @@ jobs:
       contents: read
     outputs:
       start: ${{ steps.zeit.outputs.start }}
+      fussball: ${{ steps.zeit.outputs.fussball }}
     steps:
       - uses: actions/checkout@v7
       - id: zeit
         if: github.event.schedule == '15,35,55 * * * *'
-        run: python nba.py --pruefen >> "$GITHUB_OUTPUT"
+        run: |
+          python nba.py --pruefen >> "$GITHUB_OUTPUT"
+          python app.py --pruefen >> "$GITHUB_OUTPUT"
   suche:
     needs: termin
-    if: github.event.schedule != '15,35,55 * * * *' || needs.termin.outputs.start == 'nba' || needs.termin.outputs.start == 'einsatz' || needs.termin.outputs.start == 'ergebnisse'
+    if: github.event.schedule != '15,35,55 * * * *' || needs.termin.outputs.start == 'nba' || needs.termin.outputs.start == 'einsatz' || needs.termin.outputs.start == 'ergebnisse' || needs.termin.outputs.fussball == 'ja'
     env:
       EINSATZ: ${{ inputs.einsatz == true || needs.termin.outputs.start == 'einsatz' }}
       NBA: ${{ github.event.schedule == '15,35,55 * * * *' || inputs.nba == true || inputs.design == true || inputs.plan == true || inputs.einsatz == true }}
@@ -62,8 +65,14 @@ jobs:
         env:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+      - name: Fußball-Endstände ohne Quotenabruf prüfen
+        if: needs.termin.outputs.fussball == 'ja'
+        continue-on-error: true
+        run: python app.py --endstaende
+        env:
+          FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
       - name: NBA aktualisieren und Fußballseite übernehmen
-        if: env.NBA == 'true' && inputs.design != true && inputs.plan != true && env.EINSATZ != 'true' && needs.termin.outputs.start != 'ergebnisse'
+        if: needs.termin.outputs.start == 'nba' || (inputs.nba == true && inputs.design != true && inputs.plan != true && env.EINSATZ != 'true')
         run: python nba.py --nba
         env:
           THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
@@ -84,6 +93,12 @@ jobs:
       - name: Gespeicherte NBA-Seite ergänzen
         if: env.NBA != 'true'
         run: python nba.py
+      - name: Neue Fußball-Ergebnisse mit bisheriger Vorschau veröffentlichen
+        if: needs.termin.outputs.fussball == 'ja'
+        run: |
+          if ! git diff --quiet -- data/history.json && ! test -f public/nba.html; then
+            python nba.py --design
+          fi
       - name: Verlauf speichern
         run: |
           git config user.name "github-actions[bot]"

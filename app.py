@@ -1,6 +1,6 @@
 """Sucht Fussballspiele nach deinen Ueber-1,5-Tore-Vorgaben, speichert sie samt Ergebnis
 (data/history.json) und erzeugt public/index.html."""
-import html, json, math, os, re, time, unicodedata, urllib.error, urllib.parse, urllib.request
+import html, json, math, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
@@ -467,28 +467,49 @@ def merken(h, treffer):
         h["spiele"][str(s["id"])] = eintrag
 
 
-def ergebnisse(h):
-    """Ergebnisse fuer gespeicherte Spiele nachtragen (je 8 Tage ein Abruf)."""
-    jetzt = datetime.now(timezone.utc)
-    faellig = [(k, v) for archiv in (h["spiele"], h.get("filterspiele", {}), h.get("paralleltest", {}))
-               for k, v in archiv.items() if v.get("ergebnis") is None and not v.get("ausgefallen")
-               and datetime.fromisoformat(v["anstoss"]) + timedelta(hours=3) < jetzt]
+def offene_spiele(h, jetzt, kurz=False):
+    """Häufige Prüfungen nur am Spieltag. Die Hauptläufe holen Nachmeldungen nach."""
+    for name in ("spiele", "filterspiele", "paralleltest"):
+        for key, spiel in h.get(name, {}).items():
+            if spiel.get("ergebnis") is not None or spiel.get("ausgefallen"):
+                continue
+            alter = jetzt - datetime.fromisoformat(spiel["anstoss"])
+            if alter >= timedelta(minutes=100) and (not kurz or alter < timedelta(hours=12)):
+                yield key, spiel
+
+
+def ergebnisse(h, kurz=False, jetzt=None):
+    """Nur abgeschlossene Partien übernehmen, je acht Tage ein gemeinsamer Abruf."""
+    jetzt = jetzt or datetime.now(timezone.utc)
+    faellig = list(offene_spiele(h, jetzt, kurz))
     if not faellig:
-        return
-    tag = min(datetime.fromisoformat(v["anstoss"]) for _, v in faellig).date()
-    ende = jetzt.date()
+        return 0
+    tage = {datetime.fromisoformat(v["anstoss"]).astimezone(timezone.utc).date() for _, v in faellig}
     fertig = {}
-    while tag <= ende:
+    while tage:
+        tag = min(tage)
+        ende = min(tag + timedelta(days=8), jetzt.date() + timedelta(days=1))
         for m in fd("/matches", status="FINISHED", dateFrom=tag.isoformat(),
-                    dateTo=(tag + timedelta(days=8)).isoformat())["matches"]:
-            if tore(m)[0] is not None:
-                fertig[str(m["id"])] = list(tore(m))
-        tag += timedelta(days=8)
+                    dateTo=ende.isoformat())["matches"]:
+            if m.get("status", "FINISHED") != "FINISHED":
+                continue
+            score = m.get("score") or {}
+            if score.get("duration") in ("EXTRA_TIME", "PENALTY_SHOOTOUT") and not score.get("regularTime"):
+                continue
+            if not (score.get("regularTime") or score.get("fullTime")):
+                continue
+            stand = tore(m)
+            if all(type(x) is int and x >= 0 for x in stand):
+                fertig[str(m["id"])] = list(stand)
+        tage = {t for t in tage if t >= ende}
+    neu = set()
     for k, v in faellig:
         if k in fertig:
             v["ergebnis"] = fertig[k]
+            neu.add(k)
         elif datetime.fromisoformat(v["anstoss"]) + timedelta(days=14) < jetzt:
             v["ausgefallen"] = True
+    return len(neu)
 
 
 def statistik(cache, namen):
@@ -1280,4 +1301,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--pruefen" in sys.argv:
+        offen = next(offene_spiele(laden(), datetime.now(timezone.utc), kurz=True), None)
+        print("fussball=" + ("ja" if offen else "nein"))
+    elif "--endstaende" in sys.argv:
+        h = laden()
+        anzahl = ergebnisse(h, kurz=True)
+        if anzahl:
+            speichern(h)
+        print("Neue Fußball-Endstände", anzahl)
+    else:
+        main()
