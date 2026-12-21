@@ -1,4 +1,348 @@
 {
+ "aussenseiter": {},
+ "filterspiele": {
+  "560701": {
+   "anstoss": "2026-12-21T20:00:00+00:00",
+   "ergebnis": null,
+   "gast": "Aston Villa FC",
+   "heim": "Chelsea FC",
+   "liga": "Premier League",
+   "staende": {
+    "2026-12-21T05:53:25.700532+00:00": {
+     "a": {
+      "mit_tor": 5,
+      "schnitt": 2.2,
+      "spiele": [
+       {
+        "datum": "2026-12-12",
+        "eigene": 3,
+        "fremde": 3,
+        "gegner": "Manchester City FC"
+       },
+       {
+        "datum": "2026-12-05",
+        "eigene": 3,
+        "fremde": 0,
+        "gegner": "Liverpool FC"
+       },
+       {
+        "datum": "2026-12-02",
+        "eigene": 2,
+        "fremde": 1,
+        "gegner": "Crystal Palace FC"
+       },
+       {
+        "datum": "2026-11-27",
+        "eigene": 2,
+        "fremde": 3,
+        "gegner": "Nottingham Forest FC"
+       },
+       {
+        "datum": "2026-11-21",
+        "eigene": 1,
+        "fremde": 4,
+        "gegner": "Leeds United FC"
+       }
+      ]
+     },
+     "b": {
+      "mit_tor": 5,
+      "schnitt": 2.8,
+      "spiele": [
+       {
+        "datum": "2026-12-13",
+        "eigene": 6,
+        "fremde": 0,
+        "gegner": "Coventry City FC"
+       },
+       {
+        "datum": "2026-12-08",
+        "eigene": 1,
+        "fremde": 1,
+        "gegner": "Paris Saint-Germain FC"
+       },
+       {
+        "datum": "2026-12-05",
+        "eigene": 3,
+        "fremde": 3,
+        "gegner": "Crystal Palace FC"
+       },
+       {
+        "datum": "2026-12-02",
+        "eigene": 2,
+        "fremde": 1,
+        "gegner": "Everton FC"
+       },
+       {
+        "datum": "2026-11-28",
+        "eigene": 2,
+        "fremde": 2,
+        "gegner": "Ipswich Town FC"
+       }
+      ]
+     },
+     "h2h": {
+      "anzahl": 8,
+      "schnitt": 2.875,
+      "spiele": [
+       "2026-03-04 Aston Villa FC 1:4 Chelsea FC",
+       "2025-12-27 Chelsea FC 1:2 Aston Villa FC",
+       "2025-02-22 Aston Villa FC 2:1 Chelsea FC",
+       "2024-12-01 Chelsea FC 3:0 Aston Villa FC",
+       "2024-04-27 Aston Villa FC 2:2 Chelsea FC",
+       "2023-09-24 Chelsea FC 0:1 Aston Villa FC",
+       "2023-04-01 Chelsea FC 0:2 Aston Villa FC",
+       "2022-10-16 Aston Villa FC 0:2 Chelsea FC"
+      ]
+     },
+     "ort": {
+      "gast": {
+       "mit_tor": 3,
+       "schnitt": 2.4,
+       "spiele": [
+        {
+         "datum": "2026-12-13",
+         "eigene": 6,
+         "fremde": 0,
+         "gegner": "Coventry City FC"
+        },
+        {
+         "datum": "2026-11-28",
+         "eigene": 2,
+         "fremde": 2,
+         "gegner": "Ipswich Town FC"
+        },
+        {
+         "datum": "2026-11-24",
+         "eigene": 0,
+         "fremde": 1,
+         "gegner": "Galatasaray SK"
+        },
+        {
+         "datum": "2026-11-08",
+         "eigene": 4,
+         "fremde": 4,
+         "gegner": "Manchester United FC"
+        },
+        {
+         "datum": "2026-11-03",
+         "eigene": 0,
+         "fremde": 3,
+         "gegner": "FC Barcelona"
+        }
+       ]
+      },
+      "heim": {
+       "mit_tor": 4,
+       "schnitt": 1.6,
+       "spiele": [
+        {
+         "datum": "2026-12-05",
+         "eigene": 3,
+         "fremde": 0,
+         "gegner": "Liverpool FC"
+        },
+        {
+         "datum": "2026-12-02",
+         "eigene": 2,
+         "fremde": 1,
+         "gegner": "Crystal Palace FC"
+        },
+        {
+         "datum": "2026-11-21",
+         "eigene": 1,
+         "fremde": 4,
+         "gegner": "Leeds United FC"
+        },
+        {
+         "datum": "2026-10-31",
+         "eigene": 2,
+         "fremde": 0,
+         "gegner": "Manchester United FC"
+        },
+        {
+         "datum": "2026-10-24",
+         "eigene": 0,
+         "fremde": 2,
+         "gegner": "Tottenham Hotspur FC"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "tipps": {
+    "gast": {
+     "stand": "2026-12-21T05:53:25.700532+00:00",
+     "stufe": "Standard"
+    }
+   }
+  },
+  "567387": {
+   "anstoss": "2026-12-21T20:45:00+00:00",
+   "ergebnis": null,
+   "gast": "FC Porto",
+   "heim": "FC Famalicão",
+   "liga": "Primeira Liga",
+   "staende": {
+    "2026-12-21T05:53:25.700532+00:00": {
+     "a": {
+      "mit_tor": 3,
+      "schnitt": 1.2,
+      "spiele": [
+       {
+        "datum": "2026-12-13",
+        "eigene": 2,
+        "fremde": 2,
+        "gegner": "Moreirense FC"
+       },
+       {
+        "datum": "2026-12-06",
+        "eigene": 3,
+        "fremde": 1,
+        "gegner": "Académico de Viseu FC"
+       },
+       {
+        "datum": "2026-11-30",
+        "eigene": 0,
+        "fremde": 4,
+        "gegner": "Sport Lisboa e Benfica"
+       },
+       {
+        "datum": "2026-11-06",
+        "eigene": 1,
+        "fremde": 0,
+        "gegner": "FC Arouca"
+       },
+       {
+        "datum": "2026-11-01",
+        "eigene": 0,
+        "fremde": 3,
+        "gegner": "Sporting Clube de Braga"
+       }
+      ]
+     },
+     "b": {
+      "mit_tor": 5,
+      "schnitt": 2.0,
+      "spiele": [
+       {
+        "datum": "2026-12-13",
+        "eigene": 3,
+        "fremde": 2,
+        "gegner": "CF Estrela da Amadora"
+       },
+       {
+        "datum": "2026-12-09",
+        "eigene": 2,
+        "fremde": 1,
+        "gegner": "Liverpool FC"
+       },
+       {
+        "datum": "2026-12-05",
+        "eigene": 2,
+        "fremde": 2,
+        "gegner": "CD Santa Clara"
+       },
+       {
+        "datum": "2026-11-29",
+        "eigene": 2,
+        "fremde": 0,
+        "gegner": "Sporting Clube de Portugal"
+       },
+       {
+        "datum": "2026-11-24",
+        "eigene": 1,
+        "fremde": 0,
+        "gegner": "Feyenoord Rotterdam"
+       }
+      ]
+     },
+     "h2h": null,
+     "ort": {
+      "gast": {
+       "mit_tor": 5,
+       "schnitt": 1.6,
+       "spiele": [
+        {
+         "datum": "2026-12-09",
+         "eigene": 2,
+         "fremde": 1,
+         "gegner": "Liverpool FC"
+        },
+        {
+         "datum": "2026-12-05",
+         "eigene": 2,
+         "fremde": 2,
+         "gegner": "CD Santa Clara"
+        },
+        {
+         "datum": "2026-11-24",
+         "eigene": 1,
+         "fremde": 0,
+         "gegner": "Feyenoord Rotterdam"
+        },
+        {
+         "datum": "2026-11-08",
+         "eigene": 2,
+         "fremde": 1,
+         "gegner": "Vitória SC"
+        },
+        {
+         "datum": "2026-10-24",
+         "eigene": 1,
+         "fremde": 0,
+         "gegner": "Gil Vicente FC"
+        }
+       ]
+      },
+      "heim": {
+       "mit_tor": 4,
+       "schnitt": 1.2,
+       "spiele": [
+        {
+         "datum": "2026-12-06",
+         "eigene": 3,
+         "fremde": 1,
+         "gegner": "Académico de Viseu FC"
+        },
+        {
+         "datum": "2026-11-06",
+         "eigene": 1,
+         "fremde": 0,
+         "gegner": "FC Arouca"
+        },
+        {
+         "datum": "2026-10-12",
+         "eigene": 1,
+         "fremde": 4,
+         "gegner": "FC Alverca"
+        },
+        {
+         "datum": "2026-09-13",
+         "eigene": 1,
+         "fremde": 1,
+         "gegner": "Sporting Clube de Portugal"
+        },
+        {
+         "datum": "2026-08-30",
+         "eigene": 0,
+         "fremde": 0,
+         "gegner": "Gil Vicente FC"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "tipps": {
+    "gast": {
+     "stand": "2026-12-21T05:53:25.700532+00:00",
+     "stufe": "Standard"
+    }
+   }
+  }
+ },
  "kombis": {
   "558792-2|560701-2|565896-2": {
    "art": "Über 1,5",
@@ -197,12 +541,59 @@
   }
  },
  "oddspapi": {
-  "2026-12": 2
+  "2026-12": 5
  },
+ "paralleltest": {
+  "560701": {
+   "anstoss": "2026-12-21T20:00:00+00:00",
+   "ergebnis": null,
+   "gast": "Aston Villa FC",
+   "heim": "Chelsea FC",
+   "liga": "Premier League",
+   "vergleich": {
+    "2": {
+     "original": [
+      "gast"
+     ],
+     "stand": "2026-12-21T05:52:14.998694+00:00",
+     "variante": [
+      "gast"
+     ]
+    },
+    "3": {
+     "original": [],
+     "stand": "2026-12-21T05:52:14.998694+00:00",
+     "variante": [
+      "gast"
+     ]
+    }
+   }
+  },
+  "567387": {
+   "anstoss": "2026-12-21T20:45:00+00:00",
+   "ergebnis": null,
+   "gast": "FC Porto",
+   "heim": "FC Famalicão",
+   "liga": "Primeira Liga",
+   "vergleich": {
+    "2": {
+     "original": [
+      "gast"
+     ],
+     "stand": "2026-12-21T05:52:44.052781+00:00",
+     "variante": []
+    }
+   }
+  }
+ },
+ "quotentest": {},
  "spiele": {
   "558482": {
    "anstoss": "2026-12-18T17:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    2,
+    6
+   ],
    "gast": "SS Lazio",
    "h2h": 4.5,
    "heim": "Frosinone Calcio",
@@ -229,7 +620,10 @@
   },
   "558792": {
    "anstoss": "2026-12-20T13:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    1,
+    2
+   ],
    "gast": "FC Groningen",
    "h2h": 2.5,
    "heim": "SC Cambuur-Leeuwarden",
@@ -241,7 +635,10 @@
   },
   "558799": {
    "anstoss": "2026-12-19T20:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    0,
+    0
+   ],
    "gast": "SC Heerenveen",
    "h2h": 2.7,
    "heim": "FC Utrecht",
@@ -328,7 +725,10 @@
   },
   "560695": {
    "anstoss": "2026-12-19T12:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    1,
+    4
+   ],
    "gast": "Newcastle United FC",
    "h2h": 4.0,
    "heim": "Brentford FC",
@@ -340,7 +740,10 @@
   },
   "560699": {
    "anstoss": "2026-12-20T16:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    3,
+    2
+   ],
    "gast": "Manchester United FC",
    "h2h": 2.86,
    "heim": "Arsenal FC",
@@ -353,18 +756,143 @@
   "560701": {
    "anstoss": "2026-12-21T20:00:00+00:00",
    "ergebnis": null,
+   "erste_tipps": {
+    "quote": {
+     "altbestand": true,
+     "preis": 1.17,
+     "quelle": null,
+     "zeit": null
+    }
+   },
+   "fixtureId": "id1000001772221504",
    "gast": "Aston Villa FC",
    "h2h": 2.88,
    "heim": "Chelsea FC",
    "kandidat25": false,
    "liga": "Premier League",
-   "quote": 1.17,
-   "quote25": 1.56,
+   "quote": 1.16,
+   "quote25": 1.54,
+   "quote25_quelle": {
+    "abruf": "2026-12-21T05:53:25.699878+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "1010",
+    "fixtureId": "id1000001772221504",
+    "linie": 2.5,
+    "markt": "1010",
+    "oddspapizeit": "2026-12-21T04:24:39.661000+00:00"
+   },
+   "quote25_stand": "2026-12-21T05:53:25.699878+00:00",
+   "quote_quelle": {
+    "abruf": "2026-12-21T05:53:25.699878+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "108",
+    "fixtureId": "id1000001772221504",
+    "linie": 1.5,
+    "markt": "108",
+    "oddspapizeit": "2026-12-21T05:51:07.861000+00:00"
+   },
+   "quote_stand": "2026-12-21T05:53:25.699878+00:00",
+   "statistik": {
+    "direkte_duelle": {
+     "anzahl": 8,
+     "schnitt": 2.875,
+     "spiele": [
+      "2026-03-04 Aston Villa FC 1:4 Chelsea FC",
+      "2025-12-27 Chelsea FC 1:2 Aston Villa FC",
+      "2025-02-22 Aston Villa FC 2:1 Chelsea FC",
+      "2024-12-01 Chelsea FC 3:0 Aston Villa FC",
+      "2024-04-27 Aston Villa FC 2:2 Chelsea FC",
+      "2023-09-24 Chelsea FC 0:1 Aston Villa FC",
+      "2023-04-01 Chelsea FC 0:2 Aston Villa FC",
+      "2022-10-16 Aston Villa FC 0:2 Chelsea FC"
+     ]
+    },
+    "gast": {
+     "mit_tor": 5,
+     "schnitt": 2.8,
+     "spiele": [
+      {
+       "datum": "2026-12-13",
+       "eigene": 6,
+       "fremde": 0,
+       "gegner": "Coventry City FC"
+      },
+      {
+       "datum": "2026-12-08",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "Paris Saint-Germain FC"
+      },
+      {
+       "datum": "2026-12-05",
+       "eigene": 3,
+       "fremde": 3,
+       "gegner": "Crystal Palace FC"
+      },
+      {
+       "datum": "2026-12-02",
+       "eigene": 2,
+       "fremde": 1,
+       "gegner": "Everton FC"
+      },
+      {
+       "datum": "2026-11-28",
+       "eigene": 2,
+       "fremde": 2,
+       "gegner": "Ipswich Town FC"
+      }
+     ]
+    },
+    "heim": {
+     "mit_tor": 5,
+     "schnitt": 2.2,
+     "spiele": [
+      {
+       "datum": "2026-12-12",
+       "eigene": 3,
+       "fremde": 3,
+       "gegner": "Manchester City FC"
+      },
+      {
+       "datum": "2026-12-05",
+       "eigene": 3,
+       "fremde": 0,
+       "gegner": "Liverpool FC"
+      },
+      {
+       "datum": "2026-12-02",
+       "eigene": 2,
+       "fremde": 1,
+       "gegner": "Crystal Palace FC"
+      },
+      {
+       "datum": "2026-11-27",
+       "eigene": 2,
+       "fremde": 3,
+       "gegner": "Nottingham Forest FC"
+      },
+      {
+       "datum": "2026-11-21",
+       "eigene": 1,
+       "fremde": 4,
+       "gegner": "Leeds United FC"
+      }
+     ]
+    },
+    "p25": 0.8753479805169189,
+    "p25_neu": null,
+    "stand": "2026-12-21T05:53:25.700503+00:00"
+   },
    "summe": 5.0
   },
   "562020": {
    "anstoss": "2026-12-19T15:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    3,
+    2
+   ],
    "gast": "Blackburn Rovers FC",
    "h2h": 2.5,
    "heim": "Southampton FC",
@@ -376,7 +904,10 @@
   },
   "562021": {
    "anstoss": "2026-12-18T20:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    2,
+    0
+   ],
    "gast": "Sheffield United FC",
    "h2h": 2.56,
    "heim": "West Bromwich Albion FC",
@@ -388,7 +919,10 @@
   },
   "562023": {
    "anstoss": "2026-12-19T12:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    1,
+    1
+   ],
    "gast": "Preston North End FC",
    "h2h": 2.6,
    "heim": "Swansea City AFC",
@@ -430,7 +964,10 @@
   },
   "564792": {
    "anstoss": "2026-12-19T17:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    1,
+    3
+   ],
    "gast": "Villarreal CF",
    "h2h": 3.2,
    "heim": "CA Osasuna",
@@ -442,7 +979,10 @@
   },
   "564793": {
    "anstoss": "2026-12-19T20:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    3,
+    0
+   ],
    "gast": "Real Sociedad de Fútbol",
    "h2h": 2.56,
    "heim": "FC Barcelona",
@@ -469,7 +1009,10 @@
   },
   "565896": {
    "anstoss": "2026-12-19T14:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    4,
+    1
+   ],
    "gast": "Eintracht Frankfurt",
    "h2h": 4.4,
    "heim": "Bayer 04 Leverkusen",
@@ -481,7 +1024,10 @@
   },
   "565898": {
    "anstoss": "2026-12-19T17:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    2,
+    0
+   ],
    "gast": "Borussia Dortmund",
    "h2h": 3.56,
    "heim": "RB Leipzig",
@@ -493,7 +1039,10 @@
   },
   "565899": {
    "anstoss": "2026-12-19T14:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    2,
+    2
+   ],
    "gast": "1. FC Köln",
    "h2h": 2.6,
    "heim": "1. FSV Mainz 05",
@@ -725,7 +1274,7 @@
    "n": 20,
    "name": "Sport Lisboa e Benfica",
    "serie": "1111011111",
-   "stand": "2026-12-17"
+   "stand": "2026-12-21"
   },
   "1909": {
    "k": 15,
@@ -997,7 +1546,15 @@
    "n": 20,
    "name": "Rio Ave FC",
    "serie": "1100111011",
-   "stand": "2026-12-17"
+   "stand": "2026-12-21"
+  },
+  "498": {
+   "k": 17,
+   "liga": "Primeira Liga",
+   "n": 20,
+   "name": "Sporting Clube de Portugal",
+   "serie": "1011100111",
+   "stand": "2026-12-21"
   },
   "5": {
    "k": 17,
@@ -1013,7 +1570,7 @@
    "n": 20,
    "name": "FC Porto",
    "serie": "1111011100",
-   "stand": "2026-12-17"
+   "stand": "2026-12-21"
   },
   "516": {
    "k": 17,
@@ -1071,6 +1628,14 @@
    "serie": "1111110111",
    "stand": "2026-12-12"
   },
+  "5527": {
+   "k": 11,
+   "liga": "Primeira Liga",
+   "n": 14,
+   "name": "Académico de Viseu FC",
+   "serie": "1110111110",
+   "stand": "2026-12-21"
+  },
   "5529": {
    "k": 14,
    "liga": "Primeira Liga",
@@ -1093,7 +1658,7 @@
    "n": 20,
    "name": "FC Famalicão",
    "serie": "1110111111",
-   "stand": "2026-12-17"
+   "stand": "2026-12-21"
   },
   "5533": {
    "k": 11,
@@ -1144,12 +1709,12 @@
    "stand": "2026-12-17"
   },
   "5613": {
-   "k": 13,
+   "k": 14,
    "liga": "Primeira Liga",
    "n": 20,
    "name": "Sporting Clube de Braga",
-   "serie": "1101011001",
-   "stand": "2026-12-14"
+   "serie": "1110101100",
+   "stand": "2026-12-21"
   },
   "563": {
    "k": 15,
@@ -1173,7 +1738,15 @@
    "n": 20,
    "name": "Aston Villa FC",
    "serie": "1111100111",
-   "stand": "2026-12-17"
+   "stand": "2026-12-21"
+  },
+  "582": {
+   "k": 15,
+   "liga": "Primeira Liga",
+   "n": 20,
+   "name": "GD Estoril Praia",
+   "serie": "1011111001",
+   "stand": "2026-12-21"
   },
   "583": {
    "k": 15,
@@ -1237,7 +1810,7 @@
    "n": 20,
    "name": "Chelsea FC",
    "serie": "1111101111",
-   "stand": "2026-12-17"
+   "stand": "2026-12-21"
   },
   "62": {
    "k": 16,
@@ -1525,7 +2098,7 @@
    "n": 20,
    "name": "Athletic Club",
    "serie": "1111011110",
-   "stand": "2026-12-17"
+   "stand": "2026-12-21"
   },
   "78": {
    "k": 18,
@@ -1613,7 +2186,7 @@
    "n": 20,
    "name": "Real Betis Balompié",
    "serie": "1010111110",
-   "stand": "2026-12-17"
+   "stand": "2026-12-21"
   },
   "9136": {
    "k": 15,

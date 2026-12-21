@@ -1309,16 +1309,16 @@ saison,id,anstoss,heim_id,gast_id,heim,gast,h,g,folge,minuten,pause
 2026,84914,2026-12-13T12:30:00Z,529,23,SG Sonnenhof Großaspach,Alemannia Aachen,0,1,G,29,1
 2026,84911,2026-12-13T15:30:00Z,171,1718,FC Ingolstadt 04,Fortuna Köln,2,0,HH,31;53,1
 2026,84907,2026-12-13T18:30:00Z,102,114,Hansa Rostock,SC Verl,1,1,HG,?,0
-2026,84920,2026-12-18T18:00:00Z,2199,553,Viktoria Köln,SV Waldhof Mannheim,,,,,
-2026,84915,2026-12-19T13:00:00Z,2396,174,TSG 1899 Hoffenheim II,SV Wehen Wiesbaden,,,,,
-2026,84917,2026-12-19T13:00:00Z,107,23,MSV Duisburg,Alemannia Aachen,,,,,
-2026,84918,2026-12-19T13:00:00Z,102,188,Hansa Rostock,Preußen Münster,,,,,
-2026,84921,2026-12-19T13:00:00Z,181,1718,Jahn Regensburg,Fortuna Köln,,,,,
-2026,84924,2026-12-19T13:00:00Z,398,529,Würzburger Kickers,SG Sonnenhof Großaspach,,,,,
-2026,84923,2026-12-19T15:30:00Z,599,171,SV Meppen,FC Ingolstadt 04,,,,,
-2026,84922,2026-12-20T12:30:00Z,184,417,VfB Stuttgart II,1. FC Saarbrücken,,,,,
-2026,84919,2026-12-20T15:30:00Z,114,126,SC Verl,TSV Havelse,,,,,
-2026,84916,2026-12-20T18:30:00Z,185,109,Fortuna Düsseldorf,Rot-Weiss Essen,,,,,
+2026,84920,2026-12-18T18:00:00Z,2199,553,Viktoria Köln,SV Waldhof Mannheim,1,0,H,?,0
+2026,84915,2026-12-19T13:00:00Z,2396,174,TSG 1899 Hoffenheim II,SV Wehen Wiesbaden,1,0,H,90,0
+2026,84917,2026-12-19T13:00:00Z,107,23,MSV Duisburg,Alemannia Aachen,3,3,HGHGHG,18;28;32;49;52;64,3
+2026,84918,2026-12-19T13:00:00Z,102,188,Hansa Rostock,Preußen Münster,0,1,G,16,1
+2026,84921,2026-12-19T13:00:00Z,181,1718,Jahn Regensburg,Fortuna Köln,1,3,GHGG,3;45;45;84,3
+2026,84924,2026-12-19T13:00:00Z,398,529,Würzburger Kickers,SG Sonnenhof Großaspach,1,3,HGGG,14;30;50;85,2
+2026,84923,2026-12-19T15:30:00Z,599,171,SV Meppen,FC Ingolstadt 04,0,2,GG,31;49,1
+2026,84922,2026-12-20T12:30:00Z,184,417,VfB Stuttgart II,1. FC Saarbrücken,0,2,GG,10;45,2
+2026,84919,2026-12-20T15:30:00Z,114,126,SC Verl,TSV Havelse,4,3,GHGHHHG,8;12;14;23;54;62;92,0
+2026,84916,2026-12-20T18:30:00Z,185,109,Fortuna Düsseldorf,Rot-Weiss Essen,2,1,GHH,?,2
 2026,84926,2027-01-15T18:00:00Z,23,2396,Alemannia Aachen,TSG 1899 Hoffenheim II,,,,,
 2026,84925,2027-01-16T13:00:00Z,109,184,Rot-Weiss Essen,VfB Stuttgart II,,,,,
 2026,84928,2027-01-16T13:00:00Z,553,599,SV Waldhof Mannheim,SV Meppen,,,,,
