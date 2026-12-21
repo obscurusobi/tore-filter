@@ -542,10 +542,8 @@ def aktualisieren(h, jetzt):
                 or s["id"] in abgefragt
             ):
                 continue
-            if h["rest"] < 2 or list(abgefragt.values()).count(str(jetzt.date())) >= 8:
-                h["meldung"] = (
-                    "Tages- oder Monatslimit erreicht. Auswahl unvollständig."
-                )
+            if h["rest"] < 2:
+                h["meldung"] = "Monatsguthaben für weitere Spielerquoten zu niedrig. Auswahl unvollständig."
                 break
             event = api(h,
                 "/" + s["id"] + "/odds",

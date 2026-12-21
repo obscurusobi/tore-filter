@@ -69,13 +69,13 @@ class TestNBA(unittest.TestCase):
             )
         )
 
-    def test_limit(self):
-        for rest, anzahl in [(1, 0), (500, 8)]:
+    def test_alle_spiele_ohne_doppelabruf_bis_zum_monatslimit(self):
+        for rest, vorhanden, anzahl in [(1, 0, 0), (500, 0, 15), (427, 8, 7)]:
             plan = MagicMock()
             plan.__enter__.return_value.headers = {"x-requests-remaining": str(rest)}
             plan.__enter__.return_value.read.side_effect = [
-                nba.json.dumps([dict(self.s, id=str(i)) for i in range(10)])
-            ] + [nba.json.dumps(self.s)] * 8
+                nba.json.dumps([dict(self.s, id=str(i)) for i in range(15)])
+            ] + [nba.json.dumps(self.s)] * anzahl
             with (
                 patch.object(nba, "DATEI"),
                 patch.object(nba, "abruf", return_value="{}"),
@@ -101,7 +101,10 @@ class TestNBA(unittest.TestCase):
                 patch.dict(nba.os.environ, THE_ODDS_API_KEY="test"),
                 patch.object(nba, "urlopen", return_value=plan) as api,
             ):
-                nba.aktualisieren({}, self.jetzt)
+                h = {"abfragen": {str(i): str(self.jetzt.date()) for i in range(vorhanden)}}
+                nba.aktualisieren(h, self.jetzt)
+                self.assertEqual(len(h["abfragen"]), vorhanden + anzahl)
+                self.assertEqual(bool(h["meldung"]), rest < 2)
                 self.assertEqual(api.call_count, anzahl + 1)
 
     def test_ersatzspielplan(self):
