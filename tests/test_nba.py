@@ -107,6 +107,41 @@ class TestNBA(unittest.TestCase):
                 self.assertEqual(bool(h["meldung"]), rest < 2)
                 self.assertEqual(api.call_count, anzahl + 1)
 
+    def test_punkte_bei_knappem_guthaben(self):
+        h = {"monat": "2026-12", "rest": 4}
+        spiele = [dict(self.s, id=str(i)) for i in range(2)]
+        with (patch.object(nba, "DATEI"), patch.object(nba, "statistik", return_value=({("1", "2026-12-15"): ["Spieler", "DEN", "BOS", 20, 2, 1, 0, 0]}, 0)),
+              patch.object(nba, "planen"), patch.object(nba, "monatsplan", return_value=(0, 0)),
+              patch.object(nba, "api", side_effect=[spiele, *spiele]) as api):
+            nba.aktualisieren(h, self.jetzt)
+        self.assertEqual([x.kwargs["markets"] for x in api.call_args_list[1:]],
+                         ["player_points,player_double_double", "player_points"])
+        self.assertEqual(h["ohneDD"], ["Atlanta Hawks – Denver Nuggets"])
+
+    def test_monatsbudget(self):
+        # 236 Partien plus 31 Tagesabrufe kosten mit beiden Märkten 503 Credits.
+        rest = 500
+        spiele = [6,10,8,6,9,5,12,8,6,8,6,8,7,9,8,6,8,7,7,10,4,11,6,7,8,7,9,8,6,8,8]
+        gespart = 0
+        for i, n in enumerate(spiele):
+            danach = spiele[i+1:]
+            dd = nba.dd_budget(rest, n, sum(danach), len(danach))
+            gespart += n - dd
+            rest -= n + dd + 1
+            self.assertGreaterEqual(rest, sum(danach) + len(danach))
+        self.assertEqual((rest, gespart), (0, 3))
+        self.assertEqual(nba.dd_budget(422, 3, 68, 9), 3)
+        self.assertEqual(nba.dd_budget(2, 1, 0, 0), 0)
+
+    def test_spielplan_cache_und_ausfall(self):
+        jetzt = datetime(2026, 12, 29, 22, tzinfo=timezone.utc)
+        h = {"rest": 30}
+        with patch.object(nba, "abruf", side_effect=['{"events":[{"id":"a"}]}', OSError(), '{"events":[]}']) as get:
+            self.assertEqual(nba.monatsplan(h, jetzt, 5), (16, 2))
+            self.assertEqual(nba.monatsplan(h, jetzt, 5), (1, 2))
+            self.assertEqual(get.call_count, 3)
+            self.assertEqual(nba.monatsplan(h, jetzt + timedelta(days=2), 5), (0, 0))
+
     def test_ersatzspielplan(self):
         h = {}
         daten = {"events": [{"date": "2026-12-18T20:00Z"}]}

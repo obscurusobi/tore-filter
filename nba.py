@@ -510,6 +510,40 @@ def faellig(h, jetzt):
     return (jetzt.hour < 12 or jetzt.hour >= 21)
 
 
+def monatsplan(h, jetzt, heute):
+    """Noch ausstehende Partien nach dem aktuellen NBA-Spieltag, bis zum UTC-Monatswechsel."""
+    tag = spieltag(jetzt) + timedelta(days=1)
+    tage = []
+    while tag.month == jetzt.month:
+        tage.append(tag.isoformat())
+        tag += timedelta(days=1)
+    # Wenn selbst 15 Spiele täglich ins Budget passen, ist kein Netzabruf nötig.
+    if h["rest"] >= 2 * heute + 1 + 31 * len(tage):
+        return 15 * len(tage), len(tage)
+    cache = h.get("spielzahlen", {})
+    h["spielzahlen"] = cache = {k: v for k, v in cache.items() if k in tage}
+    # Kostenlose Spielpläne nur einmal je Datum laden. Bei Störungen nicht
+    # für jedes weitere Datum auf eine Zeitüberschreitung warten.
+    for datum in tage:
+        if datum in cache:
+            continue
+        try:
+            url = ESPN_NBA + "scoreboard?dates=" + datum.replace("-", "")
+            events = json.loads(abruf(url))["events"]
+            cache[datum] = len({e["id"] for e in events})
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print("Spielplan unvollständig, Reserve mit 15 Spielen je fehlendem Tag", type(exc).__name__)
+            break
+    return sum(cache.get(k, 15) for k in tage), len(tage)
+
+
+def dd_budget(rest, heute, weitere, tage):
+    """Eine Gesamtquoten-Abfrage je Tag. Fehlende Credits anteilig auf Spieltage verteilen."""
+    spiele = heute + weitere
+    frei = max(0, rest - (tage + 1) - spiele)
+    return min(heute, frei * heute // spiele) if spiele else 0
+
+
 def aktualisieren(h, jetzt):
     daten, zusatz = statistik(jetzt)
     spieler = gruppen(daten)
@@ -534,24 +568,32 @@ def aktualisieren(h, jetzt):
         spiele = sorted(api(h), key=lambda s: s["commence_time"])
         planen(h, spiele, spieltag(jetzt) + timedelta(days=1))
         abgefragt = h.setdefault("abfragen", {})
+        offen = []
         for s in spiele:
             start = datetime.fromisoformat(s["commence_time"])
-            if (
-                start <= jetzt + timedelta(minutes=5)
-                or spieltag(start) != spieltag(jetzt)
-                or s["id"] in abgefragt
-            ):
-                continue
+            if (start > jetzt + timedelta(minutes=5) and spieltag(start) == spieltag(jetzt)
+                    and s["id"] not in abgefragt):
+                offen.append(s)
+        heute = str(spieltag(jetzt))
+        if h.get("ddTag") != heute:
+            h.update(ddTag=heute, ohneDD=[])
+        weitere, tage = monatsplan(h, jetzt, len(offen)) if offen and h["rest"] >= 2 else (0, 0)
+        budget = dd_budget(h["rest"], len(offen), weitere, tage)
+        for i, s in enumerate(offen):
+            # Den letzten Credit für die gemeinsame Gesamtpunkte-Abfrage freihalten.
             if h["rest"] < 2:
                 h["meldung"] = "Monatsguthaben für weitere Spielerquoten zu niedrig. Auswahl unvollständig."
                 break
+            mit_dd = i < budget and h["rest"] > 1 + tage + weitere + len(offen) - i
             event = api(h,
                 "/" + s["id"] + "/odds",
                 bookmakers=ANBIETER,
-                markets="player_points,player_double_double",
+                markets="player_points,player_double_double" if mit_dd else "player_points",
                 oddsFormat="decimal",
             )
             abgefragt[s["id"]] = str(jetzt.date())
+            if not mit_dd:
+                h["ohneDD"].append(s["away_team"] + " – " + s["home_team"])
             neu = list(analysieren(event, spieler, jetzt))
             print("Zugeordnete Angebote", len(neu))
             tipps.extend(neu)
