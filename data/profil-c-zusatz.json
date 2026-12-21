@@ -1,0 +1,403 @@
+{
+  "spiele": [
+    [
+      "2026-11-28",
+      "OKC@MIL"
+    ],
+    [
+      "2026-11-28",
+      "PHI@HOU"
+    ],
+    [
+      "2026-11-30",
+      "BOS@DAL"
+    ],
+    [
+      "2026-11-30",
+      "LAL@HOU"
+    ],
+    [
+      "2026-11-30",
+      "NOP@SAC"
+    ],
+    [
+      "2026-11-30",
+      "OKC@BKN"
+    ],
+    [
+      "2026-11-30",
+      "SAS@MIL"
+    ],
+    [
+      "2026-12-01",
+      "MEM@PHI"
+    ],
+    [
+      "2026-12-01",
+      "NYK@CHI"
+    ],
+    [
+      "2026-12-01",
+      "TOR@HOU"
+    ],
+    [
+      "2026-12-01",
+      "UTA@GSW"
+    ],
+    [
+      "2026-12-03",
+      "CLE@CHI"
+    ],
+    [
+      "2026-12-03",
+      "UTA@POR"
+    ],
+    [
+      "2026-12-04",
+      "SAS@DAL"
+    ],
+    [
+      "2026-12-05",
+      "MEM@POR"
+    ],
+    [
+      "2026-12-07",
+      "CHA@TOR"
+    ],
+    [
+      "2026-12-07",
+      "GSW@NOP"
+    ],
+    [
+      "2026-12-07",
+      "MIA@IND"
+    ],
+    [
+      "2026-12-08",
+      "SAS@MEM"
+    ],
+    [
+      "2026-12-14",
+      "ATL@PHX"
+    ],
+    [
+      "2026-12-14",
+      "BKN@DET"
+    ],
+    [
+      "2026-12-14",
+      "GSW@MEM"
+    ],
+    [
+      "2026-12-14",
+      "MIA@CHI"
+    ],
+    [
+      "2026-12-14",
+      "MIL@DAL"
+    ],
+    [
+      "2026-12-14",
+      "MIN@UTA"
+    ],
+    [
+      "2026-12-14",
+      "NOP@LAL"
+    ],
+    [
+      "2026-12-14",
+      "NYK@HOU"
+    ],
+    [
+      "2026-12-14",
+      "PHI@ORL"
+    ],
+    [
+      "2026-12-15",
+      "DEN@POR"
+    ],
+    [
+      "2026-12-16",
+      "DAL@BKN"
+    ],
+    [
+      "2026-12-16",
+      "LAL@MIN"
+    ],
+    [
+      "2026-12-16",
+      "MIA@MEM"
+    ],
+    [
+      "2026-12-16",
+      "MIL@HOU"
+    ],
+    [
+      "2026-12-16",
+      "NYK@NOP"
+    ],
+    [
+      "2026-12-16",
+      "SAC@OKC"
+    ],
+    [
+      "2026-12-16",
+      "SAS@TOR"
+    ],
+    [
+      "2026-12-16",
+      "UTA@CHI"
+    ],
+    [
+      "2026-12-17",
+      "DAL@PHI"
+    ],
+    [
+      "2026-12-17",
+      "POR@IND"
+    ],
+    [
+      "2026-12-18",
+      "HOU@MEM"
+    ],
+    [
+      "2026-12-18",
+      "LAC@MIA"
+    ],
+    [
+      "2026-12-18",
+      "LAL@MIN"
+    ],
+    [
+      "2026-12-18",
+      "PHX@MIL"
+    ],
+    [
+      "2026-12-18",
+      "SAC@NOP"
+    ]
+  ],
+  "tipps": [
+    {
+      "tag": "2026-12-07",
+      "spiel": "CHA@TOR",
+      "name": "Naz Reid",
+      "markt": "Über",
+      "linie": 15.5,
+      "quote": 1.87,
+      "anbieter": "Bovada",
+      "form": 4,
+      "prognose": 66.4,
+      "minuten": 32.81,
+      "wert": 24,
+      "stand": "2026-12-07T23:12:06Z",
+      "bericht": "2026-12-07T18:00:00-05:00",
+      "start": "2026-12-07T19:30:00-05:00",
+      "pdf": "Injury-Report_2026-12-07_06_00PM.pdf"
+    },
+    {
+      "tag": "2026-12-07",
+      "spiel": "GSW@NOP",
+      "name": "Zion Williamson",
+      "markt": "Über",
+      "linie": 20.5,
+      "quote": 1.85,
+      "anbieter": "DraftKings",
+      "form": 4,
+      "prognose": 73.0,
+      "minuten": 34.22,
+      "wert": 29,
+      "stand": "2026-12-07T23:12:06Z",
+      "bericht": "2026-12-07T18:00:00-05:00",
+      "start": "2026-12-07T20:00:00-05:00",
+      "pdf": "Injury-Report_2026-12-07_06_00PM.pdf"
+    },
+    {
+      "tag": "2026-12-14",
+      "spiel": "BKN@DET",
+      "name": "Ausar Thompson",
+      "markt": "Unter",
+      "linie": 12.5,
+      "quote": 1.81,
+      "anbieter": "BetRivers",
+      "form": 4,
+      "prognose": 71.7,
+      "minuten": 31.04,
+      "wert": 12,
+      "stand": "2026-12-14T23:36:49Z",
+      "bericht": "2026-12-14T18:30:00-05:00",
+      "start": "2026-12-14T19:00:00-05:00",
+      "pdf": "Injury-Report_2026-12-14_06_30PM.pdf"
+    },
+    {
+      "tag": "2026-12-14",
+      "spiel": "GSW@MEM",
+      "name": "Brandin Podziemski",
+      "markt": "Über",
+      "linie": 14.5,
+      "quote": 1.81,
+      "anbieter": "BetOnline.ag",
+      "form": 4,
+      "prognose": 68.4,
+      "minuten": 33.97,
+      "wert": 4,
+      "stand": "2026-12-14T23:36:49Z",
+      "bericht": "2026-12-14T18:30:00-05:00",
+      "start": "2026-12-14T20:00:00-05:00",
+      "pdf": "Injury-Report_2026-12-14_06_30PM.pdf"
+    },
+    {
+      "tag": "2026-12-14",
+      "spiel": "MIA@CHI",
+      "name": "Giannis Antetokounmpo",
+      "markt": "Unter",
+      "linie": 29.5,
+      "quote": 1.97,
+      "anbieter": "BetOnline.ag",
+      "form": 4,
+      "prognose": 62.3,
+      "minuten": 32.05,
+      "wert": 28,
+      "stand": "2026-12-14T23:36:49Z",
+      "bericht": "2026-12-14T18:30:00-05:00",
+      "start": "2026-12-14T20:00:00-05:00",
+      "pdf": "Injury-Report_2026-12-14_06_30PM.pdf"
+    },
+    {
+      "tag": "2026-12-14",
+      "spiel": "MIN@UTA",
+      "name": "Ace Bailey",
+      "markt": "Über",
+      "linie": 10.5,
+      "quote": 1.83,
+      "anbieter": "BetMGM",
+      "form": 4,
+      "prognose": 68.3,
+      "minuten": 30.79,
+      "wert": 17,
+      "stand": "2026-12-14T23:36:49Z",
+      "bericht": "2026-12-14T18:30:00-05:00",
+      "start": "2026-12-14T21:00:00-05:00",
+      "pdf": "Injury-Report_2026-12-14_06_30PM.pdf"
+    },
+    {
+      "tag": "2026-12-14",
+      "spiel": "NOP@LAL",
+      "name": "Walker Kessler",
+      "markt": "Unter",
+      "linie": 13.5,
+      "quote": 1.95,
+      "anbieter": "BetMGM",
+      "form": 5,
+      "prognose": 70.2,
+      "minuten": 31.12,
+      "wert": 10,
+      "stand": "2026-12-14T23:36:49Z",
+      "bericht": "2026-12-14T18:30:00-05:00",
+      "start": "2026-12-14T22:00:00-05:00",
+      "pdf": "Injury-Report_2026-12-14_06_30PM.pdf"
+    },
+    {
+      "tag": "2026-12-14",
+      "spiel": "NOP@LAL",
+      "name": "Zion Williamson",
+      "markt": "Über",
+      "linie": 21.5,
+      "quote": 1.91,
+      "anbieter": "Bovada",
+      "form": 4,
+      "prognose": 76.3,
+      "minuten": 34.34,
+      "wert": 24,
+      "stand": "2026-12-14T23:36:49Z",
+      "bericht": "2026-12-14T18:30:00-05:00",
+      "start": "2026-12-14T22:00:00-05:00",
+      "pdf": "Injury-Report_2026-12-14_06_30PM.pdf"
+    },
+    {
+      "tag": "2026-12-16",
+      "spiel": "SAS@TOR",
+      "name": "Victor Wembanyama",
+      "markt": "Über",
+      "linie": 30.5,
+      "quote": 1.91,
+      "anbieter": "BetRivers",
+      "form": 4,
+      "prognose": 64.8,
+      "minuten": 33.27,
+      "wert": 26,
+      "stand": "2026-12-17T00:20:40Z",
+      "bericht": "2026-12-16T19:15:00-05:00",
+      "start": "2026-12-16T19:30:00-05:00",
+      "pdf": "Injury-Report_2026-12-16_07_15PM.pdf"
+    },
+    {
+      "tag": "2026-12-16",
+      "spiel": "NYK@NOP",
+      "name": "Landry Shamet",
+      "markt": "Über",
+      "linie": 10.5,
+      "quote": 1.88,
+      "anbieter": "FanDuel",
+      "form": 4,
+      "prognose": 64.2,
+      "minuten": 30.33,
+      "wert": 17,
+      "stand": "2026-12-17T00:20:40Z",
+      "bericht": "2026-12-16T19:15:00-05:00",
+      "start": "2026-12-16T20:00:00-05:00",
+      "pdf": "Injury-Report_2026-12-16_07_15PM.pdf"
+    },
+    {
+      "tag": "2026-12-16",
+      "spiel": "NYK@NOP",
+      "name": "Zion Williamson",
+      "markt": "Über",
+      "linie": 20.5,
+      "quote": 1.87,
+      "anbieter": "FanDuel",
+      "form": 4,
+      "prognose": 77.8,
+      "minuten": 34.12,
+      "wert": 28,
+      "stand": "2026-12-17T00:20:40Z",
+      "bericht": "2026-12-16T19:15:00-05:00",
+      "start": "2026-12-16T20:00:00-05:00",
+      "pdf": "Injury-Report_2026-12-16_07_15PM.pdf"
+    },
+    {
+      "tag": "2026-12-18",
+      "spiel": "HOU@MEM",
+      "name": "Jabari Smith Jr.",
+      "markt": "Über",
+      "linie": 13.5,
+      "quote": 1.93,
+      "anbieter": "BetRivers",
+      "form": 4,
+      "prognose": 65.4,
+      "minuten": 31.91,
+      "wert": 13,
+      "stand": "2026-12-18T23:08:08Z",
+      "bericht": "2026-12-18T18:00:00-05:00",
+      "start": "2026-12-18T20:00:00-05:00",
+      "pdf": "Injury-Report_2026-12-18_06_00PM.pdf"
+    },
+    {
+      "tag": "2026-12-18",
+      "spiel": "SAC@NOP",
+      "name": "Zion Williamson",
+      "markt": "Über",
+      "linie": 23.5,
+      "quote": 1.93,
+      "anbieter": "FanDuel",
+      "form": 4,
+      "prognose": 62.4,
+      "minuten": 34.36,
+      "wert": 20,
+      "stand": "2026-12-18T23:08:08Z",
+      "bericht": "2026-12-18T18:00:00-05:00",
+      "start": "2026-12-18T20:00:00-05:00",
+      "pdf": "Injury-Report_2026-12-18_06_00PM.pdf"
+    }
+  ]
+}
