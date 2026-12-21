@@ -1,0 +1,367 @@
+{
+  "spiele": [
+    [
+      "2026-02-24",
+      "MIN@POR"
+    ],
+    [
+      "2026-02-24",
+      "ORL@LAL"
+    ],
+    [
+      "2026-02-25",
+      "SAC@HOU"
+    ],
+    [
+      "2026-02-25",
+      "SAS@TOR"
+    ],
+    [
+      "2026-02-27",
+      "CLE@DET"
+    ],
+    [
+      "2026-02-27",
+      "DEN@OKC"
+    ],
+    [
+      "2026-02-27",
+      "NYK@MIL"
+    ],
+    [
+      "2026-02-28",
+      "HOU@MIA"
+    ],
+    [
+      "2026-02-28",
+      "LAL@GSW"
+    ],
+    [
+      "2026-02-28",
+      "NOP@UTA"
+    ],
+    [
+      "2026-02-28",
+      "POR@CHA"
+    ],
+    [
+      "2026-02-28",
+      "TOR@WAS"
+    ],
+    [
+      "2026-03-01",
+      "CLE@BKN"
+    ],
+    [
+      "2026-03-01",
+      "DET@ORL"
+    ],
+    [
+      "2026-03-01",
+      "MEM@IND"
+    ],
+    [
+      "2026-03-01",
+      "MIL@CHI"
+    ],
+    [
+      "2026-03-01",
+      "MIN@DEN"
+    ],
+    [
+      "2026-03-01",
+      "NOP@LAC"
+    ],
+    [
+      "2026-03-01",
+      "OKC@DAL"
+    ],
+    [
+      "2026-03-01",
+      "PHI@BOS"
+    ],
+    [
+      "2026-03-01",
+      "POR@ATL"
+    ],
+    [
+      "2026-03-01",
+      "SAC@LAL"
+    ],
+    [
+      "2026-03-01",
+      "SAS@NYK"
+    ],
+    [
+      "2026-03-02",
+      "BOS@MIL"
+    ],
+    [
+      "2026-03-02",
+      "DEN@UTA"
+    ],
+    [
+      "2026-03-02",
+      "HOU@WAS"
+    ],
+    [
+      "2026-03-02",
+      "LAC@GSW"
+    ],
+    [
+      "2026-03-03",
+      "BKN@MIA"
+    ],
+    [
+      "2026-03-03",
+      "DET@CLE"
+    ],
+    [
+      "2026-03-03",
+      "NYK@TOR"
+    ],
+    [
+      "2026-03-03",
+      "OKC@CHI"
+    ],
+    [
+      "2026-03-03",
+      "SAS@PHI"
+    ],
+    [
+      "2026-03-26",
+      "NOP@DET"
+    ],
+    [
+      "2026-03-26",
+      "NYK@CHA"
+    ],
+    [
+      "2026-03-26",
+      "SAC@ORL"
+    ]
+  ],
+  "tipps": [
+    {
+      "tag": "2026-02-24",
+      "spiel": "ORL@LAL",
+      "name": "LeBron James",
+      "markt": "Über",
+      "linie": 19.5,
+      "quote": 1.82,
+      "anbieter": "DraftKings",
+      "form": 4,
+      "prognose": 71.8,
+      "minuten": 33.82,
+      "wert": 21,
+      "stand": "2026-02-24T21:23:32.306000-05:00",
+      "bericht": "2026-02-24T21:15:00-05:00",
+      "start": "2026-02-24T22:30:00-05:00",
+      "pdf": "Injury-Report_2026-02-24_09_15PM.pdf"
+    },
+    {
+      "tag": "2026-02-25",
+      "spiel": "SAC@HOU",
+      "name": "Alperen Sengun",
+      "markt": "Unter",
+      "linie": 20.5,
+      "quote": 1.9,
+      "anbieter": "DraftKings",
+      "form": 4,
+      "prognose": 67.1,
+      "minuten": 32.96,
+      "wert": 26,
+      "stand": "2026-02-25T12:45:55.509000-05:00",
+      "bericht": "2026-02-25T12:45:00-05:00",
+      "start": "2026-02-25T20:00:00-05:00",
+      "pdf": "Injury-Report_2026-02-25_12_45PM.pdf"
+    },
+    {
+      "tag": "2026-02-25",
+      "spiel": "SAC@HOU",
+      "name": "Tari Eason",
+      "markt": "Unter",
+      "linie": 14.5,
+      "quote": 1.96,
+      "anbieter": "DraftKings",
+      "form": 5,
+      "prognose": 68.8,
+      "minuten": 30.1,
+      "wert": 8,
+      "stand": "2026-02-25T12:45:55.509000-05:00",
+      "bericht": "2026-02-25T12:45:00-05:00",
+      "start": "2026-02-25T20:00:00-05:00",
+      "pdf": "Injury-Report_2026-02-25_12_45PM.pdf"
+    },
+    {
+      "tag": "2026-02-28",
+      "spiel": "TOR@WAS",
+      "name": "Immanuel Quickley",
+      "markt": "Über",
+      "linie": 16.5,
+      "quote": 1.9,
+      "anbieter": "DraftKings",
+      "form": 4,
+      "prognose": 72.7,
+      "minuten": 33.07,
+      "wert": 27,
+      "stand": "2026-02-28T18:20:55.340000-05:00",
+      "bericht": "2026-02-28T18:15:00-05:00",
+      "start": "2026-02-28T19:00:00-05:00",
+      "pdf": "Injury-Report_2026-02-28_06_15PM.pdf"
+    },
+    {
+      "tag": "2026-03-01",
+      "spiel": "CLE@BKN",
+      "name": "Jarrett Allen",
+      "markt": "Über",
+      "linie": 17.5,
+      "quote": 1.84,
+      "anbieter": "DraftKings",
+      "form": 4,
+      "prognose": 65.5,
+      "minuten": 30.6,
+      "wert": 20,
+      "stand": "2026-03-01T15:03:34.827000-05:00",
+      "bericht": "2026-03-01T15:00:00-05:00",
+      "start": "2026-03-01T15:30:00-05:00",
+      "pdf": "Injury-Report_2026-03-01_03_00PM.pdf"
+    },
+    {
+      "tag": "2026-03-01",
+      "spiel": "OKC@DAL",
+      "name": "Chet Holmgren",
+      "markt": "Unter",
+      "linie": 17.5,
+      "quote": 1.91,
+      "anbieter": "DraftKings",
+      "form": 5,
+      "prognose": 73.0,
+      "minuten": 30.41,
+      "wert": 19,
+      "stand": "2026-03-01T19:05:25.457000-05:00",
+      "bericht": "2026-03-01T19:00:00-05:00",
+      "start": "2026-03-01T20:00:00-05:00",
+      "pdf": "Injury-Report_2026-03-01_07_00PM.pdf"
+    },
+    {
+      "tag": "2026-03-02",
+      "spiel": "BOS@MIL",
+      "name": "Ryan Rollins",
+      "markt": "Über",
+      "linie": 12.5,
+      "quote": 1.87,
+      "anbieter": "DraftKings",
+      "form": 4,
+      "prognose": 70.1,
+      "minuten": 33.55,
+      "wert": 5,
+      "stand": "2026-03-02T19:20:08.876000-05:00",
+      "bericht": "2026-03-02T19:15:00-05:00",
+      "start": "2026-03-02T19:30:00-05:00",
+      "pdf": "Injury-Report_2026-03-02_07_15PM.pdf"
+    },
+    {
+      "tag": "2026-03-02",
+      "spiel": "HOU@WAS",
+      "name": "Alperen Sengun",
+      "markt": "Unter",
+      "linie": 19.5,
+      "quote": 1.97,
+      "anbieter": "DraftKings",
+      "form": 4,
+      "prognose": 65.3,
+      "minuten": 33.0,
+      "wert": 32,
+      "stand": "2026-03-02T18:50:11.973000-05:00",
+      "bericht": "2026-03-02T18:45:00-05:00",
+      "start": "2026-03-02T19:00:00-05:00",
+      "pdf": "Injury-Report_2026-03-02_06_45PM.pdf"
+    },
+    {
+      "tag": "2026-03-03",
+      "spiel": "DET@CLE",
+      "name": "Jarrett Allen",
+      "markt": "Über",
+      "linie": 17.5,
+      "quote": 1.81,
+      "anbieter": "DraftKings",
+      "form": 4,
+      "prognose": 65.7,
+      "minuten": 30.78,
+      "wert": 8,
+      "stand": "2026-03-02T23:50:07.238000-05:00",
+      "bericht": "2026-03-02T23:45:00-05:00",
+      "start": "2026-03-03T19:00:00-05:00",
+      "pdf": "Injury-Report_2026-03-02_11_45PM.pdf"
+    },
+    {
+      "tag": "2026-03-03",
+      "spiel": "NYK@TOR",
+      "name": "Immanuel Quickley",
+      "markt": "Über",
+      "linie": 16.5,
+      "quote": 1.8,
+      "anbieter": "DraftKings",
+      "form": 4,
+      "prognose": 70.5,
+      "minuten": 33.55,
+      "wert": 13,
+      "stand": "2026-03-02T23:50:07.238000-05:00",
+      "bericht": "2026-03-02T23:45:00-05:00",
+      "start": "2026-03-03T19:30:00-05:00",
+      "pdf": "Injury-Report_2026-03-02_11_45PM.pdf"
+    },
+    {
+      "tag": "2026-03-03",
+      "spiel": "OKC@CHI",
+      "name": "Chet Holmgren",
+      "markt": "Unter",
+      "linie": 19.5,
+      "quote": 1.82,
+      "anbieter": "DraftKings",
+      "form": 5,
+      "prognose": 85.2,
+      "minuten": 30.12,
+      "wert": 12,
+      "stand": "2026-03-02T23:50:07.238000-05:00",
+      "bericht": "2026-03-02T23:45:00-05:00",
+      "start": "2026-03-03T20:00:00-05:00",
+      "pdf": "Injury-Report_2026-03-02_11_45PM.pdf"
+    },
+    {
+      "tag": "2026-03-03",
+      "spiel": "OKC@CHI",
+      "name": "Matas Buzelis",
+      "markt": "Über",
+      "linie": 14.5,
+      "quote": 1.84,
+      "anbieter": "DraftKings",
+      "form": 5,
+      "prognose": 71.8,
+      "minuten": 30.52,
+      "wert": 11,
+      "stand": "2026-03-02T23:50:07.238000-05:00",
+      "bericht": "2026-03-02T23:45:00-05:00",
+      "start": "2026-03-03T20:00:00-05:00",
+      "pdf": "Injury-Report_2026-03-02_11_45PM.pdf"
+    },
+    {
+      "tag": "2026-03-26",
+      "spiel": "NOP@DET",
+      "name": "Saddiq Bey",
+      "markt": "Über",
+      "linie": 16.5,
+      "quote": 1.83,
+      "anbieter": "BetMGM",
+      "form": 5,
+      "prognose": 72.1,
+      "minuten": 33.09,
+      "wert": 17,
+      "stand": "2026-03-26T17:55:01.390701-04:00",
+      "bericht": "2026-03-26T17:45:00-04:00",
+      "start": "2026-03-26T19:00:00-04:00",
+      "pdf": "Injury-Report_2026-03-26_05_45PM.pdf"
+    }
+  ]
+}

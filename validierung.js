@@ -277,25 +277,29 @@ function filterVergleich(profil,kalibriert){
 }
 
 // Separater Datensatz mit einer Punktelinie pro Spieler. Bleibt außerhalb der Modellanpassung.
-function zeigeZusatzC({spiele,tipps}){
+function zeigeZusatzC({spiele,tipps},bereich){
  const netto=t=>getroffen(t)?Math.round(t.quote*100)-100:-100
  const betrag=sum(tipps.map(netto))
  const tage=zusammen(tipps,t=>t.tag)
  const bester=Math.max(...tage.map(g=>sum(g.map(netto))))
- el('zusatzWerte').innerHTML=zeile('Zusätzliche Partien geprüft',spiele.length)+
+ el(bereich+'Werte').innerHTML=zeile('Partien geprüft',spiele.length)+
   zeile('Partien mit Auswahl',new Set(tipps.map(t=>t.tag+t.spiel)).size)+
   zeile('Treffer',tipps.filter(getroffen).length+' von '+tipps.length+' · '+proz(100*tipps.filter(getroffen).length/tipps.length))+
   zeile('Netto · Rendite',euro(betrag)+' · '+proz(betrag/tipps.length))+
   zeile('Ohne besten Spieltag',euro(betrag-bester))
- el('zusatzTipps').innerHTML=tage.map(g=>{
+ el(bereich+'Tipps').innerHTML=tage.map(g=>{
   const t=g[0]
   const link='https://ak-static.cms.nba.com/referee/injury/'+encodeURIComponent(t.pdf)
   return '<h3><a href="'+link+'">'+t.tag.split('-').reverse().join('.')+'</a> · '+euro(sum(g.map(netto)))+'</h3>'+
    g.map(x=>'<details><summary>'+ (getroffen(x)?'✓ ':'✗ ')+esc(x.name)+' · '+esc(x.markt)+' '+zahl(x.linie)+' · '+x.wert+' Pkt.</summary>'+
     zeile(esc(x.spiel),esc(x.anbieter)+' · '+zahl(x.quote,2))+
     zeile('Letzte 5 · Minutenprognose',x.form+'/5 · '+zahl(x.minuten))+
-    zeile('Profilchance',proz(x.prognose))+zeile('Quotenstand · Berlin',datum(x.stand))+'</details>').join('')
+    zeile('Profilchance',proz(x.prognose))+zeile('Quotenstand · Berlin',datum(x.stand))+
+    '<a href="https://ak-static.cms.nba.com/referee/injury/'+encodeURIComponent(x.pdf)+'">NBA-Bericht</a></details>').join('')
  }).join('')
 }
-if(d.profilCZusatz?.tipps?.length)zeigeZusatzC(d.profilCZusatz)
+if(d.profilCZusatz?.tipps?.length)zeigeZusatzC(d.profilCZusatz,'zusatz')
 else el('zusatzC').hidden=true
+
+if(d.profilCVorsaison?.tipps?.length)zeigeZusatzC(d.profilCVorsaison,'vorsaison')
+else el('vorsaisonC').hidden=true

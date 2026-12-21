@@ -7,10 +7,16 @@ from pathlib import Path
 
 class ProfilCZusatzTest(unittest.TestCase):
     def test_quelle_und_regeln(self):
-        datei = Path(__file__).parents[1] / "data" / "profil-c-zusatz.json"
+        self.pruefen("profil-c-zusatz.json", 44, (13, 9, 394))
+
+    def test_vorsaison(self):
+        self.pruefen("profil-c-2526.json", 35, (13, 6, -183))
+
+    def pruefen(self, name, anzahl, bilanz):
+        datei = Path(__file__).parents[1] / "data" / name
         daten = json.loads(datei.read_text(encoding="utf8"))
         spiele = set(map(tuple, daten["spiele"]))
-        self.assertEqual(len(spiele), 44)
+        self.assertEqual(len(spiele), anzahl)
         auswahl = set()
         netto = 0
         treffer = 0
@@ -32,4 +38,4 @@ class ProfilCZusatzTest(unittest.TestCase):
             hit = (t["wert"] > t["linie"]) == (t["markt"] == "Über")
             treffer += hit
             netto += round(t["quote"]*100)*hit-100
-        self.assertEqual((len(auswahl), treffer, netto), (13, 9, 394))
+        self.assertEqual((len(auswahl), treffer, netto), bilanz)
