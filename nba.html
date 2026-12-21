@@ -130,6 +130,14 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 .sumseiten strong{display:block;color:var(--tone);font-size:20px;margin:4px 0}
 .sumseiten small{display:block;overflow-wrap:anywhere}
 #karten .gesamt select{width:100%;margin-top:8px}
+#gesamtarchiv{margin-bottom:12px;padding:0 12px 8px;border:1px solid var(--border);border-radius:12px}
+#gesamtarchiv p,#gesamtarchiv label{font-size:13px;margin:10px 0}
+#gesamtarchiv h3{margin:16px 0 6px;font-size:14px}
+#gesamtbilanz{overflow-x:auto}
+#gesamtbilanz table{font-variant-numeric:tabular-nums;width:100%;font-size:13px;border-collapse:collapse;white-space:nowrap}
+#gesamtbilanz th,#gesamtbilanz td{padding:7px 4px;border-bottom:1px solid var(--border);text-align:right}
+#gesamtbilanz th:first-child{text-align:left}
+@media(max-width:500px){#gesamtbilanz table{font-size:11px}}
 #gesamtinfo{margin-bottom:14px}
 #gesamtinfo p{margin:8px 0;font-size:13px}
 @media(min-width:651px) and (max-width:1150px){nav .kurz{display:inline}nav .lang{display:none}}
@@ -186,6 +194,15 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p class="leise">Der Brier-Score misst den mittleren quadratischen Fehler der Prozentwerte über alle identischen, ausgewerteten Linien. 0 ist optimal. Beispiel: 80 % und ein Treffer ergeben 0,04 Fehler, bei einem Fehlschlag 0,64. Mehrere Linien desselben Spiels hängen zusammen. Die Zahlen zeigen den bisherigen Stand und erlauben keine sichere Vorhersage.</p></details>
 <select id="bilanzfilter" aria-label="Ergebniskarten filtern"><option>Gesamte bisherige Bilanz</option><option>Auswahl · Alt</option><option>Auswahl · Leicht</option><option>Auswahl · Stark</option><option>Nur Alt</option><option>Nur Leicht</option><option>Nur Stark</option><option>Alle drei</option><option>Leicht und Stark wählen unterschiedlich</option><option>Gegnerprofil · alle auffälligen Linien</option><option>Profilwetten · eine je Spieler und Partie</option></select>
 </section>
+<details id="gesamtarchiv" hidden>
+<summary class="hit">Rücktest · 268 Spiele · −26,03 € bei 1 € je Tipp</summary>
+<p>Ungefilterte Archivbilanz oben, gefilterte Ergebnisse unten. 6. November bis 19. Dezember 2026 · Für jede Partie gilt die DraftKings-Schlusslinie bei ESPN. Die Simulation setzt 1 € auf die Seite mit dem höheren geschätzten Gewinn, sofern dieser positiv ist. Bei Gleichstand mit der Linie gibt es den Einsatz zurück.</p>
+<label><input id="mitBericht" type="checkbox"> Nur Spiele mit Verletzungsbericht</label>
+<div id="gesamtbilanz"></div>
+<details><summary>Daten und Grenzen des Rücktests</summary>
+<p>Nachträgliche Simulation mit vor Spielbeginn veröffentlichten <a href="https://github.com/xtheredshirtx/fanduel-player-data">Spielerstatistiken</a>, mindestens acht vollständigen Spielen pro Team und <a href="https://www.espn.com/nba/scoreboard">ESPN-Ergebnissen</a> inklusive Verlängerung. Der einfache Vergleich mittelt die bisherigen Gesamtpunkte in den Spielen beider Teams.</p>
+<p>Die <a href="https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-01_05_00PM.pdf">offiziellen NBA-Berichte</a> von 17 Uhr New Yorker Zeit werden nur bei späterem Spielbeginn und Meldungen beider Teams genutzt. Spieler ohne Namenszuordnung und spätere Änderungen können fehlen. Ohne passenden Bericht entfällt die Ausfallkorrektur. Die Schlussquote ist erst kurz vor Spielbeginn bekannt und kann von früheren Angeboten abweichen.</p>
+<p>Die <a href="https://www.nba.com/stats/help/glossary">NBA</a> misst Angriff und Verteidigung pro 100 Ballbesitze. Wir schätzen Ballbesitze aus Feldwurfversuchen plus 0,44 mal Freiwürfen minus Offensivrebounds plus Ballverlusten. Die Modellgewichte sind Annahmen. Dieser Rücktest ist kein Nachweis eines dauerhaften Vorteils.</p></details></details>
 <details id="gesamtinfo" hidden><summary>Gesamtpunkte · Wie wird gerechnet?</summary>
 <p>Beide Teams zusammen, einschließlich Verlängerung. Das Testmodell nutzt bis zu 20 Spiele je Team, mindestens acht. Die letzten fünf sowie Heimspiele des Heimteams und Auswärtsspiele des Gasts zählen doppelt, bei Überschneidung dreifach. Sechs Spiele mit Ligawerten dämpfen Ausreißer.</p>
 <p>Würfe, Freiwürfe, Offensivrebounds und Ballverluste bestimmen die geschätzten Ballbesitze. Wir kombinieren Tempo, Angriff und gegnerische Defensive relativ zum Ligamittel. Die durchschnittliche Verlängerungszeit der Liga ist eingerechnet. Ein Spiel am Vortag kostet pauschal einen Punkt. Bei gemeldeten Ausfällen ziehen wir 18 % des durchschnittlichen Beitrags über fünf Punkten ab, maximal sechs Punkte je Team. Fragliche Spieler bleiben ohne Abzug.</p>
@@ -622,6 +639,7 @@ if(vorab.length){
 for(const tag of tageTest)testtag.add(new Option(tag.split('-').reverse().join('.')+' · '+(tag<='2026-12-19'?'Rückrechnung':'Vorab'),tag))
 testtag.onchange=()=>{el('bilanzfilter').selectedIndex=0;limit=24;anzeigen()}
 el('pruefmethode').onchange=anzeigen
+el('mitBericht').onchange=anzeigen
 function anzeigen(){
  const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  ausfallPlus(q)
@@ -630,8 +648,8 @@ function anzeigen(){
  el('richtung').hidden=tab!==1
  el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
- el('gesamtinfo').hidden=tab!==GESAMT
- if(tab===GESAMT){gesamtZeigen(q);return}
+ el('gesamtarchiv').hidden=el('gesamtinfo').hidden=tab!==GESAMT
+ if(tab===GESAMT){gesamtRuecktest(q);gesamtZeigen(q);return}
  const rueckblick=tab===4&&el('zeitraum').selectedIndex===1
  methoden=rueckblick?vier:drei
  el('anzahlMethoden').textContent=rueckblick?'Vier':'Drei'

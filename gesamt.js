@@ -50,3 +50,48 @@ function gesamtZeigen(q){
   karten.append(karte)
  }
 }
+
+function gesamtRuecktest(q){
+ const ziel=el('gesamtbilanz')
+ const daten=Object.values(d.gesamttest).flatMap(tag=>tag.spiele).filter(s=>
+  (!el('mitBericht').checked||s.bericht)&&s.teams.join(' ').toLowerCase().includes(q))
+ const wetten=[]
+ for(const s of daten){
+  // Pro Spiel höchstens ein Tipp. Entscheidung vor der Abrechnung.
+  const rand=100-sum(s.chancen)
+  const ew=s.chancen.map((p,i)=>p*s.quoten[i]+rand-100)
+  const i=ew[0]>=ew[1]?0:1
+  if(ew[i]<=0)continue
+  const diff=(sum(s.punkte)-s.linie)*(i===0?1:-1)
+  wetten.push({...s,i,netto:diff===0?0:diff>0?Math.round(s.quoten[i]*100)-100:-100})
+ }
+ if(!daten.length){ziel.innerHTML='<p>Keine passenden Spiele.</p>';return}
+ const saldo=n=>(n>0?'+':'')+euro(n)
+ const ergebnis=a=>({netto:sum(a.map(t=>t.netto)),einsatz:100*a.length})
+ const tage=zusammen(wetten,spieltag).map(ergebnis)
+ const intervall=tagesIntervall(tage)
+ const fehler=k=>zahl(sum(daten.map(s=>Math.abs(s[k]-sum(s.punkte))))/daten.length,2)
+ const gewertet=daten.filter(s=>sum(s.punkte)!==s.linie)
+ const brier=f=>gewertet.length?zahl(sum(gewertet.map(s=>(f(s)-Number(sum(s.punkte)>s.linie))**2))/gewertet.length,4):'–'
+ const reihe=(name,a)=>{
+  const v=ergebnis(a),k=a.filter(t=>t.netto>0).length,push=a.filter(t=>!t.netto).length
+  return [name,a.length,k,push,a.length?saldo(v.netto):'–',a.length?proz(100*v.netto/v.einsatz):'–']
+ }
+ ziel.innerHTML='<p>'+daten.length+' Spiele · '+new Set(daten.map(spieltag)).size+' Spieltage · '+daten.filter(s=>s.bericht).length+' mit Verletzungsbericht</p>'+
+  pruefTabelle('Simulation · 1 € pro Tipp',['Seite','Tipps','Treffer','Zurück','Netto','Rendite'],
+    [reihe('Alle',wetten),reihe('Über',wetten.filter(t=>!t.i)),reihe('Unter',wetten.filter(t=>t.i))])+
+  '<p>95-%-Bereich für die Rendite · '+(intervall?intervall.map(proz).join(' bis '):'zu wenige Spieltage')+'</p>'+
+  '<small>Wiederholte Stichproben ganzer Spieltage. Enthält der Bereich null, ist auch ein Ergebnis ohne Gewinn mit den Daten vereinbar.</small>'+
+  '<h3>Durchschnittlicher absoluter Fehler in Punkten</h3>'+
+  zeile('Teammodell',fehler('modell'))+zeile('Einfacher Punkteschnitt',fehler('einfach'))+zeile('DraftKings-Schlusslinie',fehler('linie'))+
+  '<h3>Prognosefehler der Wahrscheinlichkeiten</h3>'+
+  zeile('Brier-Score · Modell',brier(s=>s.chancen[0]/sum(s.chancen)))+
+  zeile('Brier-Score · Markt ohne Marge',brier(s=>s.quoten[1]/sum(s.quoten)))+
+  '<small>Kleinere Fehler sind besser. Die Punkteschätzung wird an allen Spielen geprüft. Für den Brier-Score zählen nur Entscheidungen ohne Rückzahlung.</small>'+
+  '<details><summary>Einzelwetten · '+wetten.length+'</summary>'+wetten.slice().reverse().map(t=>
+   '<p><b>'+datum(t.zeit)+' · '+esc(t.teams.join(' – '))+'</b><br>'+
+   (t.i?'Unter ':'Über ')+zahl(t.linie)+' · Quote '+zahl(t.quoten[t.i],2)+' · '+proz(t.chancen[t.i])+
+   '<br>Modell '+zahl(t.modell)+' · Ergebnis '+t.punkte.join(' : ')+' ('+sum(t.punkte)+') · '+(t.netto?saldo(t.netto):'Einsatz zurück')+
+   '<br><small>'+(t.bericht?'Berücksichtigte Ausfälle · '+(esc(t.fehlt.join(', '))||'keine'):'Ohne Ausfallkorrektur')+
+   ' · <a href="https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/'+t.id+'/competitions/'+t.id+'/odds">Quoten</a></small></p>').join('')+'</details>'
+}
