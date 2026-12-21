@@ -290,7 +290,7 @@ def einsatzbericht(daten, spieler, jetzt):
             status[pid] = list(treffer[0][1:])
         elif name in meldungen or team not in teams:
             status[pid] = ["unklar", ""]
-    return dict(stand=stand.isoformat(), status=status, teams=len(teams))
+    return dict(stand=stand.isoformat(), status=status, teams=len(teams), abdeckung=sorted(teams))
 
 
 EINSATZ_FENSTER = timedelta(minutes=40)
@@ -568,6 +568,7 @@ def bauen(nur_nba, nur_design=False):
             gesamt.laden(h,datetime.now(timezone.utc),sys.modules[__name__])
         pruefe_einsaetze(h, datetime.now(timezone.utc))
         gesamt.rechnen(h,datetime.now(timezone.utc))
+        gesamt.strategien(h,datetime.now(timezone.utc),sys.modules[__name__])
         DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     # Bereits gespeicherte Spiele vor dem nächsten Statistikabruf ergänzen.
     if any("varianten" not in l for s in h.get("gesamt",{}).values()

@@ -223,3 +223,64 @@ def varianten(vor, liga, spiel, spieler, status, mittel, faktor, sigma):
             l["varianten"][name]=dict(modell=round(mu,3),chancen=[
                 round(100*(1-dist.cdf(grenze+rand)),5),round(100*dist.cdf(grenze-rand),5)])
     return werte
+
+
+def strategie_tipp(spiel,bericht):
+    """Erste DraftKings-Linie in der nach Anbieterzahl sortierten Liste."""
+    for l in spiel["linien"]:
+        paar=next((k for k in l["kurse"] if k[0]=="DraftKings"),None)
+        if not paar or not l.get("varianten"):
+            continue
+        form=l["varianten"]["form"]
+        p=form["chancen"]
+        ew=[p[i]*paar[i+1]-sum(p) for i in range(2)]
+        i=0 if ew[0]>=ew[1] else 1
+        if ew[i]<=0:
+            return None
+        quote=paar[i+1]
+        namen=[]
+        if bericht and 1.85<=quote<1.90:
+            namen.append("A")
+        if i==1 and round(l["linie"]-form["modell"],3)>=10:
+            namen.append("B")
+        if namen:
+            return dict(namen=namen,teams=spiel["teams"],zeit=spiel["zeit"],stand=spiel["stand"],
+                        berechnet=spiel["berechnet"],linie=l["linie"],quote=quote,i=i,
+                        chance=p[i],modell=form["modell"],bericht=bericht)
+        return None
+
+
+def strategien(h,jetzt,nba):
+    archiv=h.setdefault("strategien",{})
+    bericht=h.get("einsatz",{})
+    offen=defaultdict(list)
+    for t in archiv.values():
+        start=datetime.fromisoformat(t["zeit"])
+        if "punkte" not in t and start+timedelta(hours=2)<=jetzt<start+timedelta(days=14):
+            offen[start.astimezone(OST).date()].append(t)
+    for tag,tipps in offen.items():
+        try:
+            url="https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates="
+            for e in json.loads(nba.abruf(url+tag.strftime("%Y%m%d")))["events"]:
+                if e["status"]["type"]["name"]!="STATUS_FINAL":
+                    continue
+                seiten=sorted(e["competitions"][0]["competitors"],key=lambda x:x["homeAway"]!="home")
+                teams=[nba.TEAMS.get(x["team"]["displayName"].split()[-1]) for x in seiten]
+                for t in tipps:
+                    if teams==t["teams"] and abs(datetime.fromisoformat(e["date"])-datetime.fromisoformat(t["zeit"]))<timedelta(hours=4):
+                        t["punkte"]=[int(x["score"]) for x in seiten]
+        except Exception as exc:
+            print("Ergebnisse der Gesamtstrategien",type(exc).__name__)
+    for sid,s in h.get("gesamt",{}).items():
+        start=datetime.fromisoformat(s["zeit"])
+        if start<=jetzt or not s.get("modell") or not s.get("stand"):
+            continue
+        if sid in archiv and datetime.fromisoformat(archiv[sid]["zeit"])<=jetzt:
+            continue
+        abgedeckt=(bericht.get("stand") and all(k in bericht.get("abdeckung",[]) for k in s["teams"])
+                   and datetime.fromisoformat(bericht["stand"]).astimezone(OST).date()==start.astimezone(OST).date())
+        t=strategie_tipp(s,bericht.get("stand") if abgedeckt else None)
+        if t:
+            archiv[sid]=t
+        else:
+            archiv.pop(sid,None)

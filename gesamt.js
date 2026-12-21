@@ -1,3 +1,48 @@
+const abRegeln={A:'Über oder Unter · Quote 1,85–1,89 · mit Verletzungsbericht für beide Teams am Spieltag',B:'Unter · Formprognose mindestens 10 Punkte unter der Linie · alle Quoten'}
+function abText(t){
+ return esc(t.teams.join(' – '))+' · '+datum(t.zeit)+' Uhr<br>'+
+  (t.i?'Unter ':'Über ')+zahl(t.linie)+' · Quote '+zahl(t.quote,2)+
+  '<small>Formmodell '+zahl(t.modell)+' Punkte · '+proz(t.chance)+' für diese Seite</small>'
+}
+function abMarke(t){
+ return t.namen.map(k=>'<div class="abTipp ab'+k+'"><strong>Strategie '+k+'</strong> · DraftKings<br>'+abText(t)+'</div>').join('')
+}
+function abArchiv(s){
+ const m=s.varianten.form,p=m.chancen
+ const ew=p.map((v,i)=>v*s.quoten[i]-sum(p))
+ const i=ew[0]>=ew[1]?0:1,quote=s.quoten[i]
+ if(ew[i]<=0)return null
+ const namen=[]
+ if(s.bericht&&quote>=1.85&&quote<1.90)namen.push('A')
+ if(i===1&&Math.round(1000*(s.linie-m.modell))>=10000)namen.push('B')
+ return namen.length?{...s,namen,i,quote,chance:p[i],modell:m.modell}:null
+}
+function strategieBilanz(q){
+ const gruppe=el('abZeitraum').value
+ const live=gruppe==='live'
+ const listen=gruppe==='alle'?['gesamttest','vorjahr','neu','januar']:[gruppe]
+ const tipps=(live?Object.values(d.strategien||{}).filter(t=>Date.parse(t.zeit)<=Date.now()):
+  listen.flatMap(k=>Object.values(d[k]).flatMap(tag=>tag.spiele.map(abArchiv).filter(Boolean))))
+  .filter(t=>t.teams.join(' ').toLowerCase().includes(q)).sort((a,b)=>Date.parse(b.zeit)-Date.parse(a.zeit))
+ const saldo=n=>(n>0?'+':'')+euro(n)
+ function netto(t){
+  const diff=(sum(t.punkte)-t.linie)*(t.i?-1:1)
+  return diff===0?0:diff>0?Math.round(t.quote*100)-100:-100
+ }
+ el('abErgebnisse').innerHTML='<div class="abZeilen">'+Object.keys(abRegeln).map(k=>{
+  const a=tipps.filter(t=>t.namen.includes(k)),f=a.filter(t=>t.punkte)
+  const n=f.length,treffer=f.filter(t=>netto(t)>0).length,push=f.filter(t=>netto(t)===0).length
+  const gewinn=sum(f.map(netto))
+  return '<div class="abTipp ab'+k+'"><strong>Strategie '+k+'</strong><small>'+abRegeln[k]+'</small>'+
+   (a.length?zeile('Abgerechnet / offen',n+' / '+(a.length-n))+
+   zeile('Treffer / zurück',treffer+' / '+push)+zeile('Trefferquote',n>push?proz(100*treffer/(n-push)):'–')+
+   zeile('Einsatz',euro(n*100))+zeile('Netto',n?saldo(gewinn):'–')+zeile('Rendite',n?proz(gewinn/n):'–')+
+   '<details><summary>Einzelwetten · '+a.length+'</summary>'+a.map(t=>'<p>'+abText(t)+
+   (t.punkte?t.punkte.join(' : ')+' · '+(netto(t)?saldo(netto(t)):'Einsatz zurück'):'Ergebnis offen')+'</p>').join('')+'</details>':
+   '<p>'+ (live?'Noch keine gestarteten Tipps.':'Keine passenden Tipps.')+'</p>')+'</div>'
+ }).join('')+'</div>'
+}
+el('abZeitraum').onchange=anzeigen
 function gesamtDetails(m){
  const [a,b]=m.teams
  const zahlen=[['Spiele','n'],['Davon passend zum Spielort','ort'],['Ø Punkte','p'],['Ø Gegenpunkte','g'],['Tempo pro 48 Min.','tempo'],['Angriff pro 100','angriff'],['Zugelassen pro 100','abwehr'],['Effektive Feldwurfquote','wurf'],['Ø Dreierversuche','dreier'],['Ø Freiwürfe','frei'],['Ø Offensivrebounds','offreb'],['Ø Ballverluste','verlust'],['Freie Tage seit letztem Spiel','pause'],['Abzug für Ausfälle und Belastung','korrektur']]
@@ -23,7 +68,7 @@ function gesamtLinie(l){
 }
 function gesamtZeigen(q){
  const jetzt=Date.now(), karten=el('karten')
- const alle=Object.values(d.gesamt||{}).filter(s=>Date.parse(s.zeit)>jetzt)
+ const alle=Object.entries(d.gesamt||{}).map(([id,s])=>({...s,id})).filter(s=>Date.parse(s.zeit)>jetzt)
  const liste=alle.filter(s=>s.teams.join(' ').toLowerCase().includes(q)).sort((a,b)=>Date.parse(a.zeit)-Date.parse(b.zeit))
  karten.replaceChildren()
  el('mehr').hidden=true
@@ -31,11 +76,25 @@ function gesamtZeigen(q){
  if(!alle.length)el('termin').textContent=naechsterLauf(jetzt)
  el('info').hidden=false
  el('info').textContent=(d.gesamtHinweis||'')+' '+(liste.length?'Gesamtpunkte inkl. Verlängerung · Heimteam zuerst · Uhrzeit Berlin · Testmodell':alle.length?'Keine passenden Teams.':'Noch keine kommenden Partien im Gesamtpunkte-Archiv.')
+ const ab=d.strategien||{}
+ el('abHeute').innerHTML='<h2>Strategiewetten · Gesamtpunkte</h2><small>Formmodell · DraftKings · Nur bei positivem geschätztem Erwartungswert. Die Auswahl kann sich bis Spielbeginn ändern.</small>'+
+  '<div class="abZeilen">'+Object.keys(abRegeln).map(k=>{
+   const spiele=liste.filter(s=>ab[s.id]?.namen.includes(k))
+   return '<div class="abTipp ab'+k+'"><strong>Strategie '+k+' · '+spiele.length+'</strong><small>'+abRegeln[k]+'</small>'+
+    (spiele.length?spiele.map(s=>'<button type="button" class="abTipp" data-sprung="'+liste.indexOf(s)+'">'+abText(ab[s.id])+'Zum Spiel ↓</button>').join(''):'<p>Aktuell kein passender Tipp.</p>')+'</div>'
+  }).join('')+'</div><small>Die hervorgehobene Wette verwendet die angegebene DraftKings-Quote. Die Spielkarte zeigt zusätzlich das alte Modell und Bestquoten anderer Anbieter.</small>'
+ el('abHeute').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  const ziel=karten.children[Number(b.dataset.sprung)]
+  ziel.scrollIntoView({block:'start'})
+  ziel.querySelector('select')?.focus({preventScroll:true})
+ })
  for(const s of liste){
+  const tipp=ab[s.id]
   const karte=document.createElement('article'), m=s.modell
   karte.dataset.start=s.zeit
   karte.className='gesamt'
   karte.innerHTML='<small>'+datum(s.zeit)+' Uhr · '+esc(s.teams.join(' – '))+'</small>'
+  if(tipp)karte.innerHTML+=abMarke(tipp)
   if(!m)karte.innerHTML+='<p>Zu wenige vollständige Teamspiele für eine Schätzung.</p>'
   else {
    const meldungen=m.teams.map(x=>[x.aus.length?'Ausfall · '+x.aus.join(', '):'',x.fraglich.length?'Fraglich · '+x.fraglich.join(', '):''].filter(Boolean).map(y=>'<small class="vorteil">'+esc(x.team+' · '+y)+'</small>').join('')).join('')
@@ -46,6 +105,7 @@ function gesamtZeigen(q){
     gesamtDetails(m)
    const feld=karte.querySelector('select')
    if(feld){
+    if(tipp)feld.selectedIndex=Math.max(0,s.linien.findIndex(l=>l.linie===tipp.linie))
     feld.onchange=()=>{karte.querySelector('.sumlinie').innerHTML=gesamtLinie(s.linien[feld.selectedIndex])}
     feld.onchange()
    }
@@ -108,7 +168,7 @@ function gesamtRuecktest(q){
  }
  const vergleich=wettfilter.map(filterTabelle).join('')
  const grund=reihe('Ohne Wettfilter',alle)
- ziel.innerHTML='<p>'+daten.length+' Spiele · '+new Set(daten.map(spieltag)).size+' Spieltage · '+daten.filter(s=>s.bericht).length+' mit Verletzungsbericht</p>'+
+ ziel.innerHTML='<p>'+daten.length+' Spiele · '+new Set(daten.map(spieltag)).size+' Spieltage · '+daten.filter(s=>s.bericht).length+' mit Verletzungsbericht für beide Teams am Spieltag</p>'+
   '<div class="tabscroll">'+pruefTabelle('Alle Modelle · 1 € pro Tipp',['Modell','Tipps','Treffer','Netto','Rendite','Fehler ↓'],
    Object.entries(gesamtNamen).map(([k,name])=>{
     const a=auswertung(k),r=reihe(name,a.wetten)
