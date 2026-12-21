@@ -138,6 +138,10 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 .abTipp strong{color:var(--akzent)}
 .abTipp small{display:block;line-height:1.55;margin-top:5px}
 .abZeilen .abTipp{margin:0;min-width:0}
+.abEinsaetze{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.abEinsaetze label{flex:1 1 125px;font-size:13px;color:var(--akzent)}
+.abEinsaetze input{display:block;width:100%;margin-top:5px;border:1px solid var(--border);border-radius:8px;padding:8px;background:transparent;color:inherit;font-size:16px}
+.abEinsaetze input[aria-invalid=true]{border-color:#ff8585}
 #abHeute button:hover{outline:1px solid var(--akzent)}
 #gesamtarchiv select{max-width:100%;margin:5px 0 10px}
 #gesamtarchiv label{display:block}
@@ -177,8 +181,12 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <section id="abBilanz">
 <h2>Gesamtpunkte · Strategie A und B</h2>
 <select id="abZeitraum" aria-label="Zeitraum der Gesamtpunktstrategien"><option value="live">Vorab gespeichert · ab Spielbeginn</option><option value="alle">Rücktest · alle 656 Spiele</option><option value="gesamttest">Rücktest · 268 Spiele</option><option value="vorjahr">Rücktest · 147 Spiele</option><option value="neu">Rücktest · 8 Spiele</option><option value="januar">Rücktest · Januar 2026</option></select>
+<div class="abEinsaetze">
+<label class="abA">A · € pro Wette<input id="abBetragA" inputmode="decimal" value="1,00" maxlength="9"></label>
+<label class="abB">B · € pro Wette<input id="abBetragB" inputmode="decimal" value="1,00" maxlength="9"></label>
+</div>
 <div id="abErgebnisse"></div>
-<small>Je 1 € pro Tipp. Beide Strategien werden getrennt gezählt und können dieselbe Wette enthalten. Vorab gilt der letzte gespeicherte Stand vor Beginn, im Rücktest die Schlussquote. Die Regeln wurden anhand dieser 656 Spiele ausgewählt.</small>
+<small>Beide Strategien werden getrennt gezählt und können dieselbe Wette enthalten. Vorab gilt der letzte gespeicherte Stand vor Beginn, im Rücktest die Schlussquote. Die Regeln wurden anhand dieser 656 Spiele ausgewählt.</small>
 </section>
 <h3>Spielerwetten</h3>
 <h2><span id="anzahlMethoden">Drei</span> Methoden · 1 € pro Wette</h2>

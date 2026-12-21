@@ -17,7 +17,33 @@ function abArchiv(s){
  if(i===1&&Math.round(1000*(s.linie-m.modell))>=10000)namen.push('B')
  return namen.length?{...s,namen,i,quote,chance:p[i],modell:m.modell}:null
 }
+function abCent(wert){
+ if(!/^\d{1,6}([,.]\d{1,2})?$/.test(wert.trim()))return 0
+ return Math.round(Number(wert.replace(',','.'))*100)
+}
+let abSuche=''
+for(const k of Object.keys(abRegeln)){
+ const feld=el('abBetrag'+k),key='nba.gesamt.einsatz.'+k
+ let cent=100
+ try{cent=abCent(localStorage.getItem(key)||'')||100}catch{}
+ feld.value=zahl(cent/100,2)
+ feld.oninput=()=>{
+  const neu=abCent(feld.value)
+  feld.setAttribute('aria-invalid',String(!neu))
+  if(neu){
+   cent=neu
+   try{localStorage.setItem(key,feld.value.trim())}catch{}
+  }
+  strategieBilanz(abSuche)
+ }
+ feld.onblur=()=>{
+  feld.value=zahl(cent/100,2)
+  feld.removeAttribute('aria-invalid')
+  strategieBilanz(abSuche)
+ }
+}
 function strategieBilanz(q){
+ abSuche=q
  const gruppe=el('abZeitraum').value
  const live=gruppe==='live'
  const listen=gruppe==='alle'?['gesamttest','vorjahr','neu','januar']:[gruppe]
@@ -25,20 +51,21 @@ function strategieBilanz(q){
   listen.flatMap(k=>Object.values(d[k]).flatMap(tag=>tag.spiele.map(abArchiv).filter(Boolean))))
   .filter(t=>t.teams.join(' ').toLowerCase().includes(q)).sort((a,b)=>Date.parse(b.zeit)-Date.parse(a.zeit))
  const saldo=n=>(n>0?'+':'')+euro(n)
- function netto(t){
-  const diff=(sum(t.punkte)-t.linie)*(t.i?-1:1)
-  return diff===0?0:diff>0?Math.round(t.quote*100)-100:-100
- }
+ const offen=k=>el('abErgebnisse').querySelector('.ab'+k+' details[open]')
  el('abErgebnisse').innerHTML='<div class="abZeilen">'+Object.keys(abRegeln).map(k=>{
+  const cent=abCent(el('abBetrag'+k).value)
+  if(!cent)return '<div class="abTipp ab'+k+'">Strategie '+k+' · Bitte 0,01 bis 999999,99 € eingeben.</div>'
   const a=tipps.filter(t=>t.namen.includes(k)),f=a.filter(t=>t.punkte)
-  const n=f.length,treffer=f.filter(t=>netto(t)>0).length,push=f.filter(t=>netto(t)===0).length
+  const diff=t=>(sum(t.punkte)-t.linie)*(t.i?-1:1)
+  const netto=t=>diff(t)===0?0:diff(t)>0?Math.round(cent*Math.round(t.quote*100)/100)-cent:-cent
+  const n=f.length,treffer=f.filter(t=>diff(t)>0).length,push=f.filter(t=>diff(t)===0).length
   const gewinn=sum(f.map(netto))
   return '<div class="abTipp ab'+k+'"><strong>Strategie '+k+'</strong><small>'+abRegeln[k]+'</small>'+
    (a.length?zeile('Abgerechnet / offen',n+' / '+(a.length-n))+
    zeile('Treffer / zurück',treffer+' / '+push)+zeile('Trefferquote',n>push?proz(100*treffer/(n-push)):'–')+
-   zeile('Einsatz',euro(n*100))+zeile('Netto',n?saldo(gewinn):'–')+zeile('Rendite',n?proz(gewinn/n):'–')+
-   '<details><summary>Einzelwetten · '+a.length+'</summary>'+a.map(t=>'<p>'+abText(t)+
-   (t.punkte?t.punkte.join(' : ')+' · '+(netto(t)?saldo(netto(t)):'Einsatz zurück'):'Ergebnis offen')+'</p>').join('')+'</details>':
+   zeile('Gesamteinsatz',euro(n*cent))+zeile('Netto',n?saldo(gewinn):'–')+zeile('Rendite',n?proz(100*gewinn/(n*cent)):'–')+
+   '<details'+(offen(k)?' open':'')+'><summary>Einzelwetten · '+a.length+'</summary>'+a.map(t=>'<p>'+abText(t)+
+   (t.punkte?t.punkte.join(' : ')+' · '+(diff(t)?saldo(netto(t)):'Einsatz zurück'):'Ergebnis offen')+'</p>').join('')+'</details>':
    '<p>'+ (live?'Noch keine gestarteten Tipps.':'Keine passenden Tipps.')+'</p>')+'</div>'
  }).join('')+'</div>'
 }
@@ -195,7 +222,7 @@ function gesamtRuecktest(q){
   zeile('Brier-Score · Modell',brier(s=>s.chancen[0]/sum(s.chancen)))+
   zeile('Brier-Score · Markt ohne Marge',brier(s=>s.quoten[1]/sum(s.quoten)))+
   '<small>Kleinere Fehler sind besser. Die Punkteschätzung wird an allen Spielen geprüft. Für den Brier-Score zählen nur Entscheidungen ohne Rückzahlung.</small>'+
-  '<details><summary>Einzelwetten · '+wetten.length+'</summary>'+wetten.slice().reverse().map(t=>
+  '<details'+(offen(k)?' open':'')+'><summary>Einzelwetten · '+wetten.length+'</summary>'+wetten.slice().reverse().map(t=>
    '<p><b>'+datum(t.zeit)+' · '+esc(t.teams.join(' – '))+'</b><br>'+
    (t.i?'Unter ':'Über ')+zahl(t.linie)+' · Quote '+zahl(t.quoten[t.i],2)+' · '+proz(t.chancen[t.i])+
    '<br>Abstand '+zahl(t.abstand,2)+' Pkt. · Modell '+zahl(t.modell)+' · Ergebnis '+t.punkte.join(' : ')+' ('+sum(t.punkte)+') · '+(t.netto?saldo(t.netto):'Einsatz zurück')+
