@@ -1,7 +1,7 @@
 """Festes Zusatzarchiv, getrennt von den laufenden NBA-Prognosen."""
 import json
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 
@@ -52,3 +52,28 @@ class ProfilCZusatzTest(unittest.TestCase):
             treffer += hit
             netto += round(t["quote"]*100)*hit-100
         self.assertEqual((len(auswahl), treffer, netto), bilanz)
+
+    def test_zeitliche_kontrolle(self):
+        datei = Path(__file__).parents[1] / "data/profil-c-archiv.json"
+        daten = json.loads(datei.read_text(encoding="utf8"))
+        bilanz = [[0, 0, 0], [0, 0, 0]]
+        for t in daten["tipps"]:
+            grenze = (datetime.fromisoformat(t["tag"])-timedelta(days=1)).date()
+            z, h = .5, 1
+            # Pro Tag Anzahl, Summe x*y und Summe x² wie in nba_kalibrierung.
+            for tag, (_, xy, xx) in sorted(daten["training"].items()):
+                if tag < str(grenze):
+                    z += xy
+                    h += xx
+            m = t["gegenquote"]/(t["gegenquote"]+t["quote"])
+            wert = m + min(.75, max(0, z/h))*(t["rohwert"]-m)
+            self.assertEqual(round(round(100*wert, 10), 1), t["kalibriertTest"])
+            self.assertLess(round(t["kalibriertTest"]-100/t["quote"], 1), 10)
+            ueber = t["markt"] == "Über"
+            if (t["form"] == 5 if ueber else 1.8 <= t["quote"] < 1.9):
+                b = bilanz[int(t["tag"] >= "2026-02-01")]
+                hit = (t["wert"] > t["linie"]) == ueber
+                b[0] += 1
+                b[1] += hit
+                b[2] += round(t["quote"]*100)*hit-100
+        self.assertEqual(bilanz, [[61, 37, 759], [48, 28, 368]])

@@ -310,15 +310,49 @@ function profilArchiv(){
  for(const m of [...new Set(daten.map(t=>t.tag.slice(0,7)))].sort()){
   monat.add(new Option(m.split('-').reverse().join('/'),m))
  }
+ const netto=t=>getroffen(t)?Math.round(100*t.quote)-100:-100
+ const regeln=[
+  ['Ohne Zusatz',()=>true],
+  ['Ab 35 Min.',t=>t.minuten>=35],
+  ['Form 5/5',t=>t.form===5],
+  ['Unter 1,80',t=>t.quote<1.8],
+  ['1,80 bis <1,90',t=>t.quote>=1.8&&t.quote<1.9],
+  ['1,90 bis <2',t=>t.quote>=1.9&&t.quote<2],
+  ['Kalibriert ≈',t=>t.kalibriertTest-100/t.quote>=9.95]
+ ]
+ const regel=el('archivRegel')
+ regeln.forEach(([name],i)=>regel.add(new Option(name,i)))
+ const bilanz=g=>g.length?g.filter(getroffen).length+'/'+g.length+'<br>'+euro(sum(g.map(netto))):'–'
+ const auswahl={}
+ el('archivVarianten').innerHTML=['Über','Unter'].map(richtung=>{
+  const teil=daten.filter(t=>t.markt===richtung)
+  let best=0
+  const zeilen=regeln.map(([name,passt],i)=>{
+   const liste=teil.filter(passt)
+   const start=liste.filter(t=>t.tag<'2026-02-01')
+   const gewinn=sum(start.map(netto))
+   if(i&&start.length>=15&&gewinn>best){
+    best=gewinn
+    auswahl[richtung]=i
+   }
+   return [name,bilanz(start),bilanz(liste.filter(t=>t.tag>='2026-02-01'))]
+  })
+  const index=auswahl[richtung]
+  if(index)zeilen[index][0]='★ '+zeilen[index][0]
+  return pruefTabelle(richtung+' · Treffer/Tipps und Netto',['Regel','Dez–Jan','Feb–Apr'],zeilen)
+ }).join('')
+ regeln.push(['★ Je Richtung gewählt',t=>!!auswahl[t.markt]&&regeln[auswahl[t.markt]][1](t)])
+ regel.add(new Option(regeln.at(-1)[0],regeln.length-1))
+ regel.onchange=ausgabe
  function ausgabe(){
-  const liste=daten.filter(t=>t.tag.startsWith(monat.value)&&(!seite.value||t.markt===seite.value))
-  const netto=t=>getroffen(t)?Math.round(100*t.quote)-100:-100
+  const liste=daten.filter(t=>t.tag.startsWith(monat.value)&&(!seite.value||t.markt===seite.value)&&regeln[regel.selectedIndex][1](t))
   const tage=zusammen(liste,t=>t.tag)
   const n=liste.length,treffer=liste.filter(getroffen).length,betrag=sum(liste.map(netto))
   el('archivBilanz').innerHTML=n?
    zeile('Tipps · Partien · Tage',[n,new Set(liste.map(t=>t.tag+t.spiel)).size,tage.length].join(' · '))+
    zeile('Treffer',treffer+' von '+n+' · '+proz(100*treffer/n))+
    zeile('Ø Profilprognose',proz(sum(liste.map(t=>t.prognose))/n))+
+   zeile('Ø kalibriert (Näherung)',proz(sum(liste.map(t=>t.kalibriertTest))/n))+
    zeile('Netto · Rendite',euro(betrag)+' · '+proz(betrag/n))+
    pruefTabelle('Monatsbilanz',['Monat','Treffer','Netto','Rendite'],zusammen(liste,t=>t.tag.slice(0,7)).map(g=>{
     const v=sum(g.map(netto))
