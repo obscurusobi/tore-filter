@@ -35,9 +35,10 @@ function einsatzFeld(feld,key,aktualisieren){
   aktualisieren()
  }
  feld.onblur=()=>{
+  const ungueltig=!abCent(feld.value)
   feld.value=zahl(cent/100,2)
   feld.removeAttribute('aria-invalid')
-  aktualisieren()
+  if(ungueltig)aktualisieren()
  }
 }
 let abSuche=''
