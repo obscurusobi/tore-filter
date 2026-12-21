@@ -1,0 +1,145 @@
+﻿"""Experimentelles NBA-Teammodell für Spielpunkte einschließlich Verlängerung."""
+from collections import defaultdict
+from datetime import datetime, timedelta
+from statistics import mean, pstdev, NormalDist
+from zoneinfo import ZoneInfo
+import json
+
+OST = ZoneInfo("America/New_York")
+
+
+def teamform(daten):
+    gruppen = defaultdict(list)
+    for (pid, tag), r in daten.items():
+        if len(r) >= 17 and r[8] > 0:
+            gruppen[tag, r[1], r[2]].append((pid,r))
+    teams = defaultdict(list)
+    for (tag, team, gegner), a in gruppen.items():
+        b = gruppen.get((tag, gegner, team), [])
+        minuten = [sum(r[8] for _,r in g) for g in (a,b)]
+        if min(minuten) < 230 or abs(minuten[0]-minuten[1]) > 10:
+            continue
+        def summe(i):
+            return sum(r[i] for _,r in a)
+        besitz = sum(r[9]+.44*r[11]-r[12]+r[13] for _,r in a+b)/2
+        if not 70 < besitz < 160:
+            continue
+        punkte, gegen = summe(3), sum(r[3] for _,r in b)
+        teams[team].append(dict(tag=tag,gegner=gegner,p=punkte,g=gegen,
+            heim=a[0][1][17] if len(a[0][1])>17 else None,
+            tempo=besitz*240/mean(minuten),angriff=100*punkte/besitz,abwehr=100*gegen/besitz,
+            dreier=summe(10),frei=summe(11),verlust=summe(13),offreb=summe(12),
+            wurf=100*(punkte-summe(16))/max(2*summe(9),1),
+            spieler={pid:r[3] for pid,r in a}))
+    return {k:sorted(v,key=lambda x:x["tag"],reverse=True)[:30] for k,v in teams.items()}
+
+
+def prognose(form,spiel,spieler,status):
+    tag = datetime.fromisoformat(spiel["zeit"]).astimezone(OST).date()
+    vor = {k:[r for r in v if r["tag"]<str(tag)][:20] for k,v in form.items()}
+    liga = [r for v in vor.values() for r in v]
+    if len(liga)<150 or any(len(vor.get(k,[]))<8 for k in spiel["teams"]):
+        return None
+    mittel = {k:mean(r[k] for r in liga) for k in ("angriff","abwehr","tempo")}
+    def profil(team,heim):
+        a = vor[team]
+        ort = [r for r in a if r["heim"] is heim]
+        def wert(k):
+            # Die letzten fünf und passende Heim-/Auswärtsspiele stärker gewichten.
+            return (sum(r[k] for r in a+a[:5]+ort)+6*mittel[k])/(len(a)+5+len(ort)+6)
+        aus, fraglich, minus = [], [], 0
+        for pid,m in status.items():
+            p = spieler.get(pid)
+            if not p or p["team"]!=team:
+                continue
+            beitrag = mean(r["spieler"].get(pid,0) for r in a)
+            if beitrag < 5:
+                continue
+            if m[0]=="aus":
+                aus.append(p["name"])
+                minus += max(0,beitrag-5)*.18
+            elif m[0]=="fraglich":
+                fraglich.append(p["name"])
+        pause = (tag-datetime.fromisoformat(a[0]["tag"]).date()).days-1
+        return dict(team=team,n=len(a),ort=len(ort),pause=pause,aus=aus,fraglich=fraglich,
+            korrektur=-min(6,minus)-(1 if pause==0 else 0),
+            **{k:wert(k) for k in mittel},
+            **{k:mean(r[k] for r in a) for k in ("p","g","dreier","frei","verlust","offreb","wurf")},
+            letzte=[(r["tag"],r["gegner"],r["p"],r["g"]) for r in a[:5]])
+    a,b = [profil(k,i==0) for i,k in enumerate(spiel["teams"])]
+    # Durchschnittliche zusätzliche Spielzeit der Liga inklusive Verlängerungen.
+    tempo = (a["tempo"]+b["tempo"])/2
+    faktor = mean(r["p"] for r in liga)*100/(mittel["tempo"]*mittel["angriff"])
+    for x,y in ((a,b),(b,a)):
+        x["punkte"] = tempo*faktor*(x["angriff"]+y["abwehr"]-mittel["angriff"])/100+x["korrektur"]
+    mu = a["punkte"]+b["punkte"]
+    werte = [r["p"]+r["g"] for k in spiel["teams"] for r in vor[k]]
+    sigma = max(10, .5*pstdev(werte)+.5*pstdev(r["p"]+r["g"] for r in liga))
+    modell = NormalDist(mu,sigma)
+    for l in spiel["linien"]:
+        grenze = l["linie"]
+        rand = .5 if float(grenze).is_integer() else 0
+        l["unter"] = 100*modell.cdf(grenze-rand)
+        l["ueber"] = 100*(1-modell.cdf(grenze+rand))
+    return dict(teams=[a,b],wert=mu,tempo=tempo,streuung=sigma)
+
+
+def angebote(event):
+    linien = defaultdict(list)
+    for b in event.get("bookmakers",[]):
+        for m in b["markets"]:
+            if m["key"]!="totals":
+                continue
+            paare = defaultdict(dict)
+            for o in m["outcomes"]:
+                if o.get("point") and (o.get("price") or 0)>1:
+                    paare[o["point"]][o["name"]]=o["price"]
+            for grenze,p in paare.items():
+                if "Over" in p and "Under" in p:
+                    linien[grenze].append([b["title"],p["Over"],p["Under"]])
+    return sorted([dict(linie=k,kurse=v) for k,v in linien.items()],key=lambda x:(-len(x["kurse"]),x["linie"]))
+
+
+def laden(h,jetzt,nba):
+    alt = h.setdefault("gesamt",{})
+    h["gesamtHinweis"] = ""
+    if h.get("rest",0)<1:
+        h["gesamtHinweis"]="Quotenkontingent aufgebraucht."
+        return
+    try:
+        events = nba.api(h, "/odds", bookmakers=nba.ANBIETER, markets="totals", oddsFormat="decimal")
+        for e in events:
+            start=datetime.fromisoformat(e["commence_time"])
+            if not jetzt<start<=jetzt+timedelta(hours=36):
+                continue
+            teams=[nba.TEAMS.get(e[k].split()[-1]) for k in ("home_team","away_team")]
+            if all(teams):
+                alt[e["id"]]=dict(teams=teams,zeit=e["commence_time"],stand=jetzt.isoformat(),linien=angebote(e))
+    except Exception as exc:
+        h["gesamtHinweis"]="Gesamtquoten konnten nicht aktualisiert werden."
+        print("Gesamtquoten",type(exc).__name__)
+    # Spielplan auch dann anzeigen, wenn noch keine Linie angeboten wird.
+    for tag in (nba.spieltag(jetzt),nba.spieltag(jetzt)+timedelta(days=1)):
+        try:
+            url="https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates="
+            for e in json.loads(nba.abruf(url+tag.strftime("%Y%m%d")))["events"]:
+                start=datetime.fromisoformat(e["date"])
+                if not jetzt<start<=jetzt+timedelta(hours=36):
+                    continue
+                seiten={t["homeAway"]:nba.TEAMS.get(t["team"]["displayName"].split()[-1]) for t in e["competitions"][0]["competitors"]}
+                teams=[seiten["home"],seiten["away"]]
+                if all(teams) and not any(s["teams"]==teams and abs(datetime.fromisoformat(s["zeit"])-start)<timedelta(hours=4) for s in alt.values()):
+                    alt["espn"+e["id"]]=dict(teams=teams,zeit=e["date"],linien=[])
+        except Exception as exc:
+            print("Spielplan Gesamtpunkte",type(exc).__name__)
+    for key,s in list(alt.items()):
+        if key.startswith("espn") and any(not k.startswith("espn") and v["teams"]==s["teams"] and
+                abs(datetime.fromisoformat(v["zeit"])-datetime.fromisoformat(s["zeit"]))<timedelta(hours=4) for k,v in alt.items()):
+            del alt[key]
+
+
+def rechnen(h,jetzt):
+    for s in h.get("gesamt",{}).values():
+        if datetime.fromisoformat(s["zeit"])>jetzt:
+            s["modell"]=prognose(h.get("teamform",{}),s,h["spieler"],h.get("einsatz",{}).get("status",{}))
+            s["berechnet"]=jetzt.isoformat()

@@ -5,7 +5,7 @@
 a{color:var(--tone)}
 header a{font-weight:bold;text-decoration:none}
 nav.switch{width:min(68%,740px);--i:0}
-nav.switch:before{width:calc((100% - 8px)/6)}
+nav.switch:before{width:calc((100% - 8px)/7)}
 nav.switch button{min-width:0;line-height:1.35}
 nav .kurz{display:none}
 #stand{margin-top:14px}
@@ -123,6 +123,22 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 .ohne{display:block;color:#ffda90;font-size:11px;overflow-wrap:anywhere}
 .chance .konflikt,.linien .konflikt{color:#ffda90}
 .chance .konflikt{margin-top:5px}
+.sumkopf{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:9px 0}
+.sumkopf strong{color:var(--tone);font-size:23px}
+.sumseiten{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.sumseiten>div{background:#9fe4e90b;border-radius:9px;padding:10px;min-width:0}
+.sumseiten strong{display:block;color:var(--tone);font-size:20px;margin:4px 0}
+.sumseiten small{display:block;overflow-wrap:anywhere}
+#karten .gesamt select{width:100%;margin-top:8px}
+#gesamtinfo{margin-bottom:14px}
+#gesamtinfo p{margin:8px 0;font-size:13px}
+@media(min-width:651px) and (max-width:1150px){nav .kurz{display:inline}nav .lang{display:none}}
+@media(max-width:520px){
+ nav.switch{display:grid;grid-template-columns:repeat(4,1fr);border-radius:16px}
+ nav.switch:before{display:none}
+ nav.switch button{font-size:12px;letter-spacing:-.4px}
+ nav.switch button[aria-pressed=true]{background:#9fe4e91c;color:var(--tone)}
+}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
@@ -170,6 +186,10 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p class="leise">Der Brier-Score misst den mittleren quadratischen Fehler der Prozentwerte über alle identischen, ausgewerteten Linien. 0 ist optimal. Beispiel: 80 % und ein Treffer ergeben 0,04 Fehler, bei einem Fehlschlag 0,64. Mehrere Linien desselben Spiels hängen zusammen. Die Zahlen zeigen den bisherigen Stand und erlauben keine sichere Vorhersage.</p></details>
 <select id="bilanzfilter" aria-label="Ergebniskarten filtern"><option>Gesamte bisherige Bilanz</option><option>Auswahl · Alt</option><option>Auswahl · Leicht</option><option>Auswahl · Stark</option><option>Nur Alt</option><option>Nur Leicht</option><option>Nur Stark</option><option>Alle drei</option><option>Leicht und Stark wählen unterschiedlich</option><option>Gegnerprofil · alle auffälligen Linien</option><option>Profilwetten · eine je Spieler und Partie</option></select>
 </section>
+<details id="gesamtinfo" hidden><summary>Gesamtpunkte · Wie wird gerechnet?</summary>
+<p>Beide Teams zusammen, einschließlich Verlängerung. Das Testmodell nutzt bis zu 20 Spiele je Team, mindestens acht. Die letzten fünf sowie Heimspiele des Heimteams und Auswärtsspiele des Gasts zählen doppelt, bei Überschneidung dreifach. Sechs Spiele mit Ligawerten dämpfen Ausreißer.</p>
+<p>Würfe, Freiwürfe, Offensivrebounds und Ballverluste bestimmen die geschätzten Ballbesitze. Wir kombinieren Tempo, Angriff und gegnerische Defensive relativ zum Ligamittel. Die durchschnittliche Verlängerungszeit der Liga ist eingerechnet. Ein Spiel am Vortag kostet pauschal einen Punkt. Bei gemeldeten Ausfällen ziehen wir 18 % des durchschnittlichen Beitrags über fünf Punkten ab, maximal sechs Punkte je Team. Fragliche Spieler bleiben ohne Abzug.</p>
+<p>Eine Normalverteilung mit der historischen Streuung beider Teams und der Liga liefert die Chancen. Bei genau erreichter ganzer Linie wird der Einsatz zurückgezahlt. Die Gewichte sind noch nicht statistisch validiert. Quoten sind Momentaufnahmen. Die häufigste Linie erscheint zuerst.</p></details>
 <p class="leise" id="info"></p><aside id="pause" hidden role="status">
  <h2>Für kommende Spiele liegen noch keine Angebote vor.</h2>
  <p class="hit" id="termin"></p>
@@ -183,8 +203,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Ergebnisse erscheinen nach der nächsten Datenlieferung. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
 Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Vergleichsquoten von <a href="https://the-odds-api.com/">The Odds API</a>, keine bestätigten Winamax-DE-Quoten. Bis zu acht Spiele pro UTC-Tag, einmaliger Abruf je Spiel.</footer></main>
 <script>
-const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten']
-const PROFIL=5, reihenfolge=[0,PROFIL,1,2,3,4]
+const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte']
+const PROFIL=5, GESAMT=6, reihenfolge=[0,PROFIL,GESAMT,1,2,3,4]
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const zahl=(x,n=1)=>x.toFixed(n).replace('.',','), datum=x=>new Date(x).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
 const sum=a=>a.reduce((s,x)=>s+x,0), dd=r=>r.slice(3,8).filter(x=>x>=10).length>=2
@@ -580,6 +600,7 @@ function vergleich(liste){
 }
 el('zeitraum').onchange=()=>{el('bilanzfilter').selectedIndex=0;limit=24;anzeigen()}
 el('nurAusfall').onchange=el('bilanzfilter').onchange=()=>{limit=24;anzeigen()}
+/* GESAMT */
 /* VALIDIERUNG */
 const archivSpiele=new Set(d.ruecktest.map(t=>t.spiel))
 const vollstaendig=t=>trio(t)&&Number.isFinite(t.wert)&&Number.isFinite(t.matchup?.wert)&&typeof t.matchup.auffaellig==='boolean'
@@ -605,10 +626,12 @@ function anzeigen(){
  const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  ausfallPlus(q)
  el('vergleich').hidden=tab!==4
- el('sortierung').hidden=tab===3||tab===4
+ el('sortierung').hidden=tab===3||tab===4||tab===GESAMT
  el('richtung').hidden=tab!==1
  el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
+ el('gesamtinfo').hidden=tab!==GESAMT
+ if(tab===GESAMT){gesamtZeigen(q);return}
  const rueckblick=tab===4&&el('zeitraum').selectedIndex===1
  methoden=rueckblick?vier:drei
  el('anzahlMethoden').textContent=rueckblick?'Vier':'Drei'
@@ -711,7 +734,7 @@ function zeichnen(von){
  el('mehr').hidden=limit>=liste.length
 }
 reihenfolge.forEach(i=>{const name=namen[i],b=document.createElement('button');b.setAttribute('aria-label',name)
- const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil'][i]
+ const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil','Gesamt'][i]
  if(kurz===name)b.textContent=name
  else b.innerHTML='<span class="lang">'+name+'</span><span class="kurz">'+kurz+'</span>'
  b.onclick=()=>{tab=i;limit=24;anzeigen()};el('tabs').append(b)})
@@ -721,6 +744,10 @@ anzeigen()
 setInterval(()=>{
  berichtText()
  if(plus.size&&veraltet()){anzeigen();return}
+ if(tab===GESAMT){
+  if(Array.from(el('karten').children).some(x=>Date.parse(x.dataset.start)<=Date.now()))anzeigen()
+  return
+ }
  if(tab===3||tab===4)return
  if(gruppen.some(g=>g.profil&&(veraltet()||Date.parse(g.profil.zeit)<=Date.now())))return anzeigen()
  if(!el('pause').hidden)el('termin').textContent=naechsterLauf(Date.now())

@@ -1,6 +1,7 @@
 """NBA-Tagesübersicht und Auswertung, unabhängig vom Fußballabruf."""
 
 import matchup
+import gesamt
 import csv
 import json
 from math import isfinite
@@ -52,7 +53,7 @@ def statistik(jetzt):
             r["matchup"].split()[-1],
             *[int(r[k]) for k in ("pts", "reb", "ast", "stl", "blk")],
             float(r["min"] or 0),
-            *[int(r[k] or 0) for k in ("fga","fg3a","fta","oreb","tov")], "", int(r["fg3m"]), int(r["ftm"]),
+            *[int(r[k] or 0) for k in ("fga","fg3a","fta","oreb","tov")], "", int(r["fg3m"]), int(r["ftm"]), "@" not in r["matchup"],
 
         ]
     if not daten:
@@ -77,7 +78,7 @@ def statistik(jetzt):
                         for k in ("Points", "Rebounds", "Assists", "Steals", "Blocks")
                     ],
                     float(r["Minutes"]),
-                    *[int(r[k] or 0) for k in ("FGA","3PA","FTA","Off Reb","Turnovers")],r["Pos"], int(r["3PM"]), int(r["FTM"]),
+                    *[int(r[k] or 0) for k in ("FGA","3PA","FTA","Off Reb","Turnovers")],r["Pos"], int(r["3PM"]), int(r["FTM"]), "@" not in r["Opp"],
                 ]
                 zusatz += 1
     except Exception as e:
@@ -244,6 +245,8 @@ def analysieren(event, spieler, jetzt):
 
 def api(h, pfad="", **params):
     url = "https://api.the-odds-api.com/v4/sports/basketball_nba/events" + pfad
+    if pfad == "/odds":
+        url = url.replace("/events/odds", "/odds")
     with urlopen(
         url + "?" + urlencode(dict(params, apiKey=os.environ["THE_ODDS_API_KEY"])),
         timeout=25,
@@ -444,6 +447,7 @@ def aktualisieren(h, jetzt):
         rollen=rollenvergleich(spieler),
         minutenmodell=True,
         profile=matchup.profile(spieler),
+        teamform=gesamt.teamform(daten),
         stand=max(tag for _, tag in daten),
         zusatz=zusatz,
         lauf=jetzt.isoformat(),
@@ -560,14 +564,19 @@ def bauen(nur_nba, nur_design=False):
                 h["minutenmodell"] = True
             except Exception as e:
                 print("Minuten fehlen", type(e).__name__)
+        if nur_nba and not nur_design:
+            gesamt.laden(h,datetime.now(timezone.utc),sys.modules[__name__])
         pruefe_einsaetze(h, datetime.now(timezone.utc))
+        gesamt.rechnen(h,datetime.now(timezone.utc))
         DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
+    h.pop("teamform",None)
     h["ruecktest"] = json.loads(Path("data/nba-ruecktest.json").read_text(encoding="utf8"))
     archiv = json.loads(Path("data/dunk.json").read_text(encoding="utf8"))
     for linien in archiv["spiele"].values():
         h["ruecktest"].extend(linien)
     inhalt = Path("nba.html").read_text(encoding="utf-8-sig")
     inhalt = inhalt.replace("/* FUSSBALL_STIL */", STIL)
+    inhalt = inhalt.replace("/* GESAMT */", Path("gesamt.js").read_text(encoding="utf-8-sig"))
     inhalt = inhalt.replace("/* VALIDIERUNG */", Path("validierung.js").read_text(encoding="utf-8-sig"))
     (ziel / "nba.html").write_text(
         inhalt.replace("DATEN_JSON", json.dumps(h).replace("<", "\\u003c")),
