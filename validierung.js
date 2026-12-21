@@ -189,3 +189,46 @@ function quotenBilanz(liste,m){
  }
  return html
 }
+
+// Der fünfte Vergleich verändert die bisherige Auswahl nicht.
+function kalibrierKarte(t){
+ const k=tab===4&&el('zeitraum').selectedIndex===1?t.nachgerechnet:t.kalibriert
+ if(!k||tab!==4&&veraltet())return ''
+ return '<details><summary>Kalibriert · '+proz(k.wert)+(k.auffaellig?' ★':'')+'</summary>'+
+  zeile('Markt ohne Marge',proz(k.markt))+zeile('Modellgewicht',proz(k.gewicht))+
+  zeile('Faire Quote',k.wert?zahl(100/k.wert,2):'–')+
+  zeile('Erwartungswert',proz(k.wert*quote(t)-100))+
+  '<small>'+(k.stand?'Vorab gespeichert · '+datum(k.stand):'Rückrechnung')+' · '+k.n+' frühere Einzelwetten zur Anpassung</small></details>'
+}
+
+function fuenferTest(liste,rueckblick){
+ const k=t=>rueckblick?t.nachgerechnet:t.kalibriert
+ const basis=liste.filter(t=>trio(t)&&Number.isFinite(t.matchup?.wert))
+ const daten=basis.filter(t=>Number.isFinite(k(t)?.wert)&&(rueckblick||Date.parse(k(t).stand)<Date.parse(t.zeit)))
+ const box=el('fuenfWerte')
+ if(!daten.length){
+  box.innerHTML='<p>'+(rueckblick?'Keine vergleichbaren Quotenpaare.':'Noch keine vorab gespeicherten Werte für diese Auswahl. Wähle oben den Rücktest für die historische Simulation.')+'</p>'
+  return new Set()
+ }
+ const neu={name:'Kalibriert',wert:t=>k(t).wert,wahl:t=>k(t).auffaellig}
+ const fertig=daten.filter(t=>Number.isFinite(t.wert))
+ const fest=einzelwahl(daten,vier[2]).filter(t=>Number.isFinite(t.wert))
+ const mittel=(a,f)=>a.length?proz(sum(a.map(f))/a.length):'–'
+ const fehler=(a,f)=>a.length?zahl(sum(a.map(t=>(f(t)/100-Number(getroffen(t)))**2))/a.length,4):'–'
+ const reihen=[],erfolg=[]
+ for(const m of [...vier,neu]){
+  const auswahl=einzelwahl(daten,m),g=auswahl.filter(t=>Number.isFinite(t.wert)),b=gewinnbilanz(g)
+  reihen.push([m.name,mittel(fest,m.wert),fehler(fest,m.wert),fehler(fertig,m.wert)])
+  erfolg.push([m.name,g.length,auswahl.length-g.length,g.length?euro(b.netto):'–',g.length?proz(100*b.netto/b.einsatz):'–'])
+ }
+ reihen.push(['Markt',mittel(fest,t=>k(t).markt),fehler(fest,t=>k(t).markt),fehler(fertig,t=>k(t).markt)])
+ box.innerHTML='<p>'+(rueckblick?'Rückrechnung · Nachträglich entwickeltes Modell':'Vor Spielbeginn gespeichert')+
+  ' · '+daten.length+' von '+basis.length+' Linien vergleichbar. '+fertig.length+' mit Ergebnis.</p>'+
+  pruefTabelle('Prognosefehler',['Modell','Ø Prognose','Brier','Brier alle'],reihen)+
+  '<p class="leise">Die ersten beiden Werte nutzen dieselben '+fest.length+' abgerechneten Einzeltipps von Stark. Trefferquote '+mittel(fest,t=>100*Number(getroffen(t)))+
+  '. Die letzte Spalte zählt alle vergleichbaren Linien mit Ergebnis. Kleinere Brier-Werte sind besser. Mehrere Linien einer Partie hängen zusammen.</p>'+
+  pruefTabelle('Eigene Einzelwahl · je 1 €',['Modell','Fertig','Offen','Netto','Rendite'],erfolg)+
+  '<p class="leise">Jede Methode wählt selbst höchstens eine Linie je Spieler und Partie. Nur gemeinsame Linien mit Gegenquote zählen. Die übrigen Bilanzen bleiben unverändert.</p>'+
+  quotenBilanz(einzelwahl(daten,neu).filter(t=>Number.isFinite(t.wert)),neu)
+ return new Set(einzelwahl(daten,neu))
+}

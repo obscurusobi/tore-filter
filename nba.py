@@ -1,6 +1,7 @@
 """NBA-Tagesübersicht und Auswertung, unabhängig vom Fußballabruf."""
 
 import matchup
+import nba_kalibrierung
 import gesamt
 import csv
 import json
@@ -612,6 +613,10 @@ def bauen(nur_nba, nur_design=False):
     html = html[:position] + fussballtest.ansicht(app.laden(),app) + html[position:]
     index.write_text(html, encoding="utf8")
     h = json.loads(DATEI.read_text(encoding="utf8")) if DATEI.exists() else {}
+    historie = json.loads(Path("data/nba-ruecktest.json").read_text(encoding="utf8"))
+    archiv = json.loads(Path("data/dunk.json").read_text(encoding="utf8"))
+    for linien in archiv["spiele"].values():
+        historie.extend(linien)
     if nur_nba and not nur_design:
         try:
             aktualisieren(h, datetime.now(timezone.utc))
@@ -639,6 +644,7 @@ def bauen(nur_nba, nur_design=False):
         if nur_nba and not nur_design:
             gesamt.laden(h,datetime.now(timezone.utc),sys.modules[__name__])
         pruefe_einsaetze(h, datetime.now(timezone.utc))
+        nba_kalibrierung.berechnen(historie, h["tipps"], datetime.now(timezone.utc))
         gesamt.rechnen(h,datetime.now(timezone.utc))
         spielerergebnisse(h, datetime.now(timezone.utc))
         gesamt.strategien(h,datetime.now(timezone.utc),sys.modules[__name__])
@@ -657,10 +663,8 @@ def bauen(nur_nba, nur_design=False):
     for name in ("neu","vorjahr","januar"):
         h[name]=json.loads(Path("data/gesamt-"+name+".json").read_text(encoding="utf8"))
     h["gesamttest"]=json.loads(Path("data/gesamt-test.json").read_text(encoding="utf8"))
-    h["ruecktest"] = json.loads(Path("data/nba-ruecktest.json").read_text(encoding="utf8"))
-    archiv = json.loads(Path("data/dunk.json").read_text(encoding="utf8"))
-    for linien in archiv["spiele"].values():
-        h["ruecktest"].extend(linien)
+    h["ruecktest"] = historie
+    nba_kalibrierung.berechnen(historie, h.get("tipps", []))
     inhalt = Path("nba.html").read_text(encoding="utf-8-sig")
     inhalt = inhalt.replace("/* FUSSBALL_STIL */", STIL)
     inhalt = inhalt.replace("/* GESAMT */", Path("gesamt.js").read_text(encoding="utf-8-sig"))
