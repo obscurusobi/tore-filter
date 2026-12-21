@@ -183,7 +183,10 @@
   },
   "567387": {
    "anstoss": "2026-12-21T20:45:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    3,
+    4
+   ],
    "gast": "FC Porto",
    "heim": "FC Famalicão",
    "liga": "Primeira Liga",
@@ -577,7 +580,10 @@
   },
   "567387": {
    "anstoss": "2026-12-21T20:45:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    3,
+    4
+   ],
    "gast": "FC Porto",
    "heim": "FC Famalicão",
    "liga": "Primeira Liga",
