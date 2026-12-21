@@ -47,9 +47,10 @@ function validiere(liste,m){
  const auswahl=einzelwahl(liste,m)
  const fertig=auswahl.filter(t=>Number.isFinite(t.wert))
  const bilanz=gewinnbilanz(fertig)
- const tage=zusammen(fertig,spieltag).map(gewinnbilanz)
- const spiele=zusammen(fertig,t=>t.spiel).map(gewinnbilanz)
- const spieler=zusammen(fertig,t=>t.id).map(gewinnbilanz)
+ // map übergibt den Index als zweites Argument. Der Einsatz bleibt für jede Gruppe 100 Cent.
+ const tage=zusammen(fertig,spieltag).map(gruppe=>gewinnbilanz(gruppe,100))
+ const spiele=zusammen(fertig,t=>t.spiel).map(gruppe=>gewinnbilanz(gruppe,100))
+ const spieler=zusammen(fertig,t=>t.id).map(gruppe=>gewinnbilanz(gruppe,100))
  const intervall=tagesIntervall(tage)
  function ohneBeste(gruppen){
   return gruppen.length<2?'–':euro(bilanz.netto-Math.max(...gruppen.map(g=>g.netto)))
