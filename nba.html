@@ -55,6 +55,8 @@ footer details{border:none;margin-bottom:12px}
 #plusliste button{background:linear-gradient(115deg,#ffd68312,#ffd68304);border:1px solid #ffd68335;border-radius:10px;text-align:left;padding:13px;line-height:1.55}
 #plusliste button:hover{border-color:#ffda90}
 #plusliste small,.vorteil{display:block}
+#plusliste .profile{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+#plusliste .profile b{font-size:12px;color:var(--akzent);border:1px solid color-mix(in srgb,var(--akzent) 45%,transparent);border-radius:6px;padding:2px 7px;background:color-mix(in srgb,var(--akzent) 8%,transparent)}
 #plusliste .preis{color:var(--tone);font-weight:bold;margin-top:6px}
 #plusDialog{color:inherit;background:#101522;border:1px solid #ffd68355;border-radius:16px;width:min(560px,96vw);max-width:96vw;max-height:90dvh;padding:0 15px 12px;margin:auto;overscroll-behavior:contain}
 #plusDialog::backdrop{background:#03060dcc}
@@ -474,6 +476,10 @@ function ausfallPlus(q){
    '<small>Ohne '+esc(x.kollege.name)+'</small><b class="vorteil">+'+zahl(x.min)+' Min. · +'+zahl(x.pkt)+' Punkte</b>'+
    '<small>Einsätze mit / ohne: '+x.g.mit.length+' / '+x.g.ohne.length+'</small>'
   b.innerHTML+='<small class="preis">'+markt+' · '+chanceText(t)+' · Quote '+zahl(quote(t),2)+'</small>'
+  const profile=profilNamen(karten[0].profil)
+  b.innerHTML+='<span class="profile">'+(profile.length?profile.map(k=>
+   '<b class="ab'+(k==='C+'?'CPlus':k)+'" title="'+esc(profilRegeln[k].text)+'">Profil '+k+'</b>'
+  ).join(''):'<small>Keine Profilstrategie</small>')+'</span>'
   b.onclick=()=>{
    if(veraltet()||karten.some(g=>Date.parse(g.wahl.zeit)<=Date.now()))return anzeigen()
    plusGruppen=karten.map(g=>({...g}))
@@ -510,8 +516,11 @@ const profilRegeln={
 function profilCDetails(t){
  return sum(t.serie.slice(0,5))+'/5 an dieser Linie · '+zahl(t.matchup.minuten)+' Min. prognostiziert'
 }
+function profilNamen(t){
+ return t?Object.keys(profilRegeln).filter(k=>profilRegeln[k].passt(t)):[]
+}
 function profilMarke(t){
- const namen=Object.keys(profilRegeln).filter(k=>profilRegeln[k].passt(t))
+ const namen=profilNamen(t)
  return '◆ Profil'+(namen.length?' '+namen.join(' + '):'')
 }
 function profilHinweis(g){
