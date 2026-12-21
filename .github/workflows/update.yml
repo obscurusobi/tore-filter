@@ -2,7 +2,7 @@ name: Spiele suchen
 on:
   schedule:
     - cron: "0 5 * * 1,4"    # montags und donnerstags (UTC)
-    - cron: "15,35,55 0-5,13-23 * * *"
+    - cron: "15,35,55 * * * *"
   workflow_dispatch:
     inputs:
       einsatz:
@@ -37,14 +37,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: zeit
-        if: github.event.schedule == '15,35,55 0-5,13-23 * * *'
+        if: github.event.schedule == '15,35,55 * * * *'
         run: python nba.py --pruefen >> "$GITHUB_OUTPUT"
   suche:
     needs: termin
-    if: github.event.schedule != '15,35,55 0-5,13-23 * * *' || needs.termin.outputs.start == 'nba' || needs.termin.outputs.start == 'einsatz'
+    if: github.event.schedule != '15,35,55 * * * *' || needs.termin.outputs.start == 'nba' || needs.termin.outputs.start == 'einsatz' || needs.termin.outputs.start == 'ergebnisse'
     env:
       EINSATZ: ${{ inputs.einsatz == true || needs.termin.outputs.start == 'einsatz' }}
-      NBA: ${{ github.event.schedule == '15,35,55 0-5,13-23 * * *' || inputs.nba == true || inputs.design == true || inputs.plan == true || inputs.einsatz == true }}
+      NBA: ${{ github.event.schedule == '15,35,55 * * * *' || inputs.nba == true || inputs.design == true || inputs.plan == true || inputs.einsatz == true }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -63,10 +63,13 @@ jobs:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
       - name: NBA aktualisieren und Fußballseite übernehmen
-        if: env.NBA == 'true' && inputs.design != true && inputs.plan != true && env.EINSATZ != 'true'
+        if: env.NBA == 'true' && inputs.design != true && inputs.plan != true && env.EINSATZ != 'true' && needs.termin.outputs.start != 'ergebnisse'
         run: python nba.py --nba
         env:
           THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
+      - name: NBA-Endstände ohne Quotenabruf prüfen
+        if: needs.termin.outputs.start == 'ergebnisse'
+        run: python nba.py --ergebnisse
       - name: Nur Einsatzstatus aktualisieren
         if: env.EINSATZ == 'true'
         run: python nba.py --einsatz
@@ -89,6 +92,7 @@ jobs:
           if test -f data/nba.json; then git add data/nba.json; fi
           git diff --staged --quiet || (git commit -m "Verlauf aktualisiert" && git push)
       - id: upload
+        if: hashFiles('public/nba.html') != ''
         uses: actions/upload-pages-artifact@v5
         with:
           path: public
@@ -96,6 +100,7 @@ jobs:
 
   veroeffentlichen:
     needs: suche
+    if: needs.suche.outputs.paket != ''
     runs-on: ubuntu-latest
     permissions:
       actions: read

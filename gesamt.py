@@ -250,9 +250,7 @@ def strategie_tipp(spiel,bericht):
         return None
 
 
-def strategien(h,jetzt,nba):
-    archiv=h.setdefault("strategien",{})
-    bericht=h.get("einsatz",{})
+def strategie_ergebnisse(archiv,jetzt,nba):
     offen=defaultdict(list)
     for t in archiv.values():
         start=datetime.fromisoformat(t["zeit"])
@@ -271,6 +269,12 @@ def strategien(h,jetzt,nba):
                         t["punkte"]=[int(x["score"]) for x in seiten]
         except Exception as exc:
             print("Ergebnisse der Gesamtstrategien",type(exc).__name__)
+
+
+def strategien(h,jetzt,nba):
+    archiv=h.setdefault("strategien",{})
+    bericht=h.get("einsatz",{})
+    strategie_ergebnisse(archiv,jetzt,nba)
     for sid,s in h.get("gesamt",{}).items():
         start=datetime.fromisoformat(s["zeit"])
         if start<=jetzt or not s.get("modell") or not s.get("stand"):

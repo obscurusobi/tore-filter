@@ -180,6 +180,78 @@ def auswerten(tipps, spieler, jetzt):
                 break
 
 
+def ergebnisfaellig(t, jetzt):
+    seit = jetzt - datetime.fromisoformat(t["zeit"])
+    return timedelta(minutes=105) <= seit < timedelta(hours=8)
+
+
+def ergebnisse_offen(h, jetzt):
+    return any("wert" not in t and ergebnisfaellig(t, jetzt) for t in h.get("tipps", [])) or any(
+        "punkte" not in t and ergebnisfaellig(t, jetzt) for t in h.get("strategien", {}).values()
+    )
+
+
+ESPN_NBA = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/"
+
+
+def endwerte(event, teams):
+    spiel = json.loads(abruf(ESPN_NBA + "summary?event=" + str(event)))
+    if spiel["header"]["competitions"][0]["status"]["type"]["name"] != "STATUS_FINAL":
+        return {}
+    werte = {}
+    for seite in spiel["boxscore"]["players"]:
+        team = TEAMS.get(seite["team"]["displayName"].split()[-1])
+        if team not in teams:
+            return {}
+        gruppe = seite["statistics"][0]
+        for person in gruppe["athletes"]:
+            if person.get("didNotPlay") or not person.get("stats"):
+                continue
+            statistik = dict(zip(gruppe["labels"], person["stats"]))
+            try:
+                if not any(float(x) > 0 for x in str(statistik["MIN"]).split(":")):
+                    continue
+                zahlen = [int(statistik[k]) for k in ("PTS", "REB", "AST", "STL", "BLK")]
+            except (KeyError, ValueError, TypeError):
+                continue
+            key = team, norm(person["athlete"]["displayName"])
+            werte[key] = zahlen if key not in werte else None
+    return werte
+
+
+def spielerergebnisse(h, jetzt):
+    # Pro Spieltag eine Übersicht und nur für beendete Partien ein Spielbericht.
+    offen = {}
+    for t in h.get("tipps", []):
+        if "wert" not in t and ergebnisfaellig(t, jetzt):
+            tag = datetime.fromisoformat(t["zeit"]).astimezone(OST).strftime("%Y%m%d")
+            offen.setdefault(tag, []).append(t)
+    for tag, tipps in offen.items():
+        try:
+            spiele = json.loads(abruf(ESPN_NBA + "scoreboard?dates=" + tag))["events"]
+        except Exception as exc:
+            print("NBA-Spielstände fehlen", tag, type(exc).__name__)
+            continue
+        for e in spiele:
+            try:
+                if e["status"]["type"]["name"] != "STATUS_FINAL":
+                    continue
+                teams = {TEAMS.get(x["team"]["displayName"].split()[-1])
+                         for x in e["competitions"][0]["competitors"]}
+                zeit = datetime.fromisoformat(e["date"])
+                gruppe = [t for t in tipps if "wert" not in t and set(t["teams"]) == teams
+                          and abs(zeit - datetime.fromisoformat(t["zeit"])) < timedelta(hours=4)]
+                if not gruppe:
+                    continue
+                box = endwerte(e["id"], teams)
+                for t in gruppe:
+                    zahlen = box.get((t["team"], norm(t["name"])))
+                    if zahlen:
+                        t["wert"] = int(doppelt(zahlen)) if t["markt"] == "DD" else zahlen[0]
+            except Exception as exc:
+                print("NBA-Spielbericht fehlt", tag, type(exc).__name__)
+
+
 def analysieren(event, spieler, jetzt):
     teams = sorted(TEAMS[event[k].split()[-1]] for k in ("home_team", "away_team"))
     lookup = {}
@@ -568,6 +640,7 @@ def bauen(nur_nba, nur_design=False):
             gesamt.laden(h,datetime.now(timezone.utc),sys.modules[__name__])
         pruefe_einsaetze(h, datetime.now(timezone.utc))
         gesamt.rechnen(h,datetime.now(timezone.utc))
+        spielerergebnisse(h, datetime.now(timezone.utc))
         gesamt.strategien(h,datetime.now(timezone.utc),sys.modules[__name__])
         DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     # Bereits gespeicherte Spiele vor dem nächsten Statistikabruf ergänzen.
@@ -602,12 +675,23 @@ if __name__ == "__main__":
     if "--pruefen" in sys.argv:
         h = json.loads(DATEI.read_text(encoding="utf8"))
         jetzt = datetime.now(timezone.utc)
-        if faellig(h, jetzt):
+        if not 6 <= jetzt.hour <= 12 and faellig(h, jetzt):
             print("start=nba")
         elif einsatz_faellig(h, jetzt):
             print("start=einsatz")
+        elif ergebnisse_offen(h, jetzt):
+            print("start=ergebnisse")
         else:
             print("start=pause")
+    elif "--ergebnisse" in sys.argv:
+        h = json.loads(DATEI.read_text(encoding="utf8"))
+        jetzt = datetime.now(timezone.utc)
+        vorher = json.dumps(h)
+        spielerergebnisse(h, jetzt)
+        gesamt.strategie_ergebnisse(h.get("strategien", {}), jetzt, sys.modules[__name__])
+        if json.dumps(h) != vorher:
+            DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
+            bauen(True, True)
     else:
         if "--plan" in sys.argv:
             h = json.loads(DATEI.read_text(encoding="utf8"))
