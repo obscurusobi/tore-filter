@@ -21,9 +21,7 @@ function abCent(wert){
  if(!/^\d{1,6}([,.]\d{1,2})?$/.test(wert.trim()))return 0
  return Math.round(Number(wert.replace(',','.'))*100)
 }
-let abSuche=''
-for(const k of Object.keys(abRegeln)){
- const feld=el('abBetrag'+k),key='nba.gesamt.einsatz.'+k
+function einsatzFeld(feld,key,aktualisieren){
  let cent=100
  try{cent=abCent(localStorage.getItem(key)||'')||100}catch{}
  feld.value=zahl(cent/100,2)
@@ -34,13 +32,17 @@ for(const k of Object.keys(abRegeln)){
    cent=neu
    try{localStorage.setItem(key,feld.value.trim())}catch{}
   }
-  strategieBilanz(abSuche)
+  aktualisieren()
  }
  feld.onblur=()=>{
   feld.value=zahl(cent/100,2)
   feld.removeAttribute('aria-invalid')
-  strategieBilanz(abSuche)
+  aktualisieren()
  }
+}
+let abSuche=''
+for(const k of Object.keys(abRegeln)){
+ einsatzFeld(el('abBetrag'+k),'nba.gesamt.einsatz.'+k,()=>strategieBilanz(abSuche))
 }
 function strategieBilanz(q){
  abSuche=q

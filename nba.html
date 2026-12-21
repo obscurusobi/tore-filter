@@ -198,8 +198,15 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p class="leise">Alt · letzte 20 Einsätze<br>Leicht · Minuten und geringe Ausfallgewichtung<br>Stark · Minuten und stärkere Ausfallgewichtung</p>
 <label class="leise"><input type="checkbox" id="nurAusfall"> Nur Linien mit Ausfallgewichtung</label>
 <section id="profilbilanz">
-<h3>◆ Profilwetten · 1 € je Wette</h3>
+<h3>◆ Alle Profilwetten · 1 € je Wette</h3>
 <div id="profilstand"></div>
+<h3>Profilstrategien</h3>
+<div class="abEinsaetze">
+<label class="abA">Profil A · € pro Wette<input id="profilBetragA" inputmode="decimal" value="1,00" maxlength="9"></label>
+<label class="abB">Profil B · € pro Wette<input id="profilBetragB" inputmode="decimal" value="1,00" maxlength="9"></label>
+</div>
+<div class="abZeilen" id="profilStrategien"></div>
+<small id="profilDoppelt"></small>
 <div id="profilquoten"></div>
 <details id="profildetails"><summary>Nach Wettart und Spieltag</summary><div id="profilgruppen"></div></details>
 <button type="button" id="profilkarten">Nur Profilwetten anzeigen ↓</button>
@@ -388,13 +395,22 @@ function ausfallPlus(q){
 el('alleplus').onclick=()=>{mehrPlus=!mehrPlus;anzeigen()}
 let gruppen=[],spielerliste=[]
 const schluessel=t=>t.spiel+'|'+t.id
+const profilRegeln={
+ A:{text:'Über Punkte · Quote 1,80 bis unter 2,00 · ohne gewichtete Ausfallspiele',
+    passt:t=>t.markt==='Über'&&quote(t)>=1.8&&quote(t)<2&&!(t.modell.ohne>0)},
+ B:{text:'Alle Profilwetten mit Quote unter 2,00',passt:t=>quote(t)<2}
+}
+function profilMarke(t){
+ const namen=Object.keys(profilRegeln).filter(k=>profilRegeln[k].passt(t))
+ return '◆ Profil'+(namen.length?' '+namen.join(' + '):'')
+}
 function profilHinweis(g){
  const t=g.profil
  if(!t)return ''
  const aktiv=g.wahl===t
  const markt=t.markt==='DD'?'Double-Double · Ja':t.markt+' '+zahl(t.linie)+' Punkte'
  const start=tab===PROFIL?'<div class="profilwahl">':'<button type="button" class="profilwahl" aria-pressed="'+aktiv+'" title="Größter Abstand zwischen Modellchance und benötigter Trefferquote unter den auffälligen Profilwetten">'
- return start+'<b>◆ Gegnerprofil · '+(aktiv?'Beste Wette':'Zur besten Wette →')+'</b>'+
+ return start+'<b>'+profilMarke(t)+' · '+(aktiv?'Beste Wette':'Zur besten Wette →')+'</b>'+
   '<span>'+markt+' · '+chanceText(t)+' · Quote '+zahl(quote(t),2)+'</span>'+
   '<span>+'+zahl(t.matchup.abstand)+' Prozentpunkte'+(warnung(t)?' · ⚠ Ausfall beachten':'')+'</span>'+(tab===PROFIL?'</div>':'</button>')
 }
@@ -438,7 +454,7 @@ function spielerKurz(t,i){
  const status=bericht.status?.[t.id]?.[0]
  const hinweis=veraltet()?'Einsatzprüfung fehlt':status?({aus:'Ausfall',fraglich:'Einsatz fraglich'}[status]||'Status unklar'):
   warnung(t)?'Ausfall beachten':plus.has(t.id)?'↑ Mehr Minuten bei Ausfall':''
- const marke=gruppen[i].profil===t?'◆ Profil':!veraltet()&&auffaellig(t)?'★ Auffällig':''
+ const marke=gruppen[i].profil===t?profilMarke(t):!veraltet()&&auffaellig(t)?'★ Auffällig':''
  return '<span><strong>'+esc(t.name)+'</strong><small>'+esc(t.team)+' · '+markt+'</small>'+
   (marke||hinweis?'<small class="signal">'+[marke,hinweis].filter(Boolean).join(' · ')+'</small>':'')+
   '</span><span class="zahl"><strong>'+chanceText(t)+'</strong><small>Quote '+zahl(quote(t),2)+'</small></span>'
@@ -564,12 +580,41 @@ function trio(t){
 function euro(cent){
  return zahl(cent/100,2)+' €'
 }
-function gewinnbilanz(wetten){
- const einsatz=100*wetten.length
- const auszahlung=sum(wetten.map(t=>getroffen(t)?Math.round(quote(t)*100):0))
+function gewinnbilanz(wetten,cent=100){
+ const einsatz=cent*wetten.length
+ const auszahlung=sum(wetten.map(t=>getroffen(t)?Math.round(cent*Math.round(quote(t)*100)/100):0))
  return {einsatz,auszahlung,netto:auszahlung-einsatz}
 }
+let profilListe=[]
+function profilStrategien(){
+ const box=el('profilStrategien')
+ box.innerHTML=Object.entries(profilRegeln).map(([k,regel])=>{
+  const cent=abCent(el('profilBetrag'+k).value)
+  const tipps=profilListe.filter(regel.passt)
+  const fertig=tipps.filter(t=>Number.isFinite(t.wert)),n=fertig.length
+  const b=gewinnbilanz(fertig,cent),treffer=fertig.filter(getroffen).length
+  const saldo=x=>(x>0?'+':'')+euro(x)
+  const offen=box.querySelector('.ab'+k+' details[open]')
+  return '<div class="abTipp ab'+k+'"><strong>Profil '+k+'</strong><small>'+regel.text+'</small>'+
+   (!cent?'<p>Bitte 0,01 bis 999999,99 € eingeben.</p>':!tipps.length?'<p>Keine passenden Profilwetten.</p>':
+    zeile('Abgerechnet / offen',n+' / '+(tipps.length-n))+
+    zeile('Treffer',treffer+' / '+n)+zeile('Trefferquote',n?proz(100*treffer/n):'–')+
+    zeile('Gesamteinsatz',euro(b.einsatz))+zeile('Netto',n?saldo(b.netto):'–')+
+    zeile('Rendite',n?proz(100*b.netto/b.einsatz):'–')+
+    '<details'+(offen?' open':'')+'><summary>Einzelwetten · '+tipps.length+'</summary>'+
+    tipps.sort((a,b)=>Date.parse(b.zeit)-Date.parse(a.zeit)).map(t=>
+     '<p>'+esc(t.name)+' · '+datum(t.zeit)+'<br>'+esc(t.teams.join(' – '))+'<br>'+
+     (t.markt==='DD'?'Double-Double':esc(t.markt)+' '+zahl(t.linie)+' Punkte')+' · Quote '+zahl(quote(t),2)+
+     '<br>'+(Number.isFinite(t.wert)?saldo(gewinnbilanz([t],cent).netto):'Ergebnis offen')+'</p>').join('')+'</details>')+'</div>'
+ }).join('')
+ el('profilDoppelt').textContent='Profil B enthält alle Tipps aus A. Beide Bilanzen zählen diese Tipps separat. Die Regeln wurden im Rücktest ausgewählt.'
+}
+for(const k of Object.keys(profilRegeln)){
+ einsatzFeld(el('profilBetrag'+k),'nba.profil.einsatz.'+k,profilStrategien)
+}
 function profilBilanz(liste,rueckblick){
+ profilListe=liste
+ profilStrategien()
  const fertig=liste.filter(t=>Number.isFinite(t.wert)), n=fertig.length
  const v=gewinnbilanz(fertig), k=fertig.filter(getroffen).length
  const saldo=x=>(x>0?'+':'')+euro(x)
@@ -749,6 +794,11 @@ function anzeigen(){
   else if(gruppen.length)text=gruppen.length+(gruppen.length===1?' Profilwette':' Profilwetten')+' · Pro Spieler und Partie zählt die auffällige Wette mit dem größten Abstand zwischen Profilchance und benötigter Trefferquote.'
   else if(a.length&&!a.some(t=>Number.isFinite(t.matchup?.wert)))text='Quoten sind vorhanden, aber für diese Auswahl liegt noch kein auswertbares Gegnerprofil vor.'
   else if(!q||a.length)text='Aktuell erfüllt keine Wette die Kriterien des Gegnerprofils.'
+ }
+ if(tab===PROFIL&&gruppen.length){
+  for(const [k,regel] of Object.entries(profilRegeln)){
+   text+=' · Profil '+k+' ('+gruppen.filter(g=>regel.passt(g.profil)).length+') · '+regel.text
+  }
  }
  if(a.length&&tab<3)text=gruppen.length+' Kacheln · '+a.length+' passende Auswahlen · ★ Auffällig'
  if(tab<3&&gruppen.some(g=>g.profil))text+=' · ◆ Beste Wette je Spieler und Partie nach Quotenabstand im Gegnerprofil'
