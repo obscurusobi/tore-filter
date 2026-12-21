@@ -1,4 +1,4 @@
-﻿"""Experimentelles NBA-Teammodell für Spielpunkte einschließlich Verlängerung."""
+"""Experimentelles NBA-Teammodell für Spielpunkte einschließlich Verlängerung."""
 from collections import defaultdict
 from datetime import datetime, timedelta
 from statistics import mean, pstdev, NormalDist
@@ -28,6 +28,7 @@ def teamform(daten):
         teams[team].append(dict(tag=tag,gegner=gegner,p=punkte,g=gegen,
             heim=a[0][1][17] if len(a[0][1])>17 else None,
             tempo=besitz*240/mean(minuten),angriff=100*punkte/besitz,abwehr=100*gegen/besitz,
+            versuche=summe(9),treffer3=summe(15),trefferFrei=summe(16),
             dreier=summe(10),frei=summe(11),verlust=summe(13),offreb=summe(12),
             wurf=100*(punkte-summe(16))/max(2*summe(9),1),
             spieler={pid:r[3] for pid,r in a}))
@@ -81,6 +82,7 @@ def prognose(form,spiel,spieler,status):
         rand = .5 if float(grenze).is_integer() else 0
         l["unter"] = 100*modell.cdf(grenze-rand)
         l["ueber"] = 100*(1-modell.cdf(grenze+rand))
+    varianten(vor,liga,spiel,spieler,status,mittel,faktor,sigma)
     return dict(teams=[a,b],wert=mu,tempo=tempo,streuung=sigma)
 
 
@@ -143,3 +145,81 @@ def rechnen(h,jetzt):
         if datetime.fromisoformat(s["zeit"])>jetzt:
             s["modell"]=prognose(h.get("teamform",{}),s,h["spieler"],h.get("einsatz",{}).get("status",{}))
             s["berechnet"]=jetzt.isoformat()
+
+
+def varianten(vor, liga, spiel, spieler, status, mittel, faktor, sigma):
+    """Feste Varianten. Keine Anpassung der Gewichte anhand der Testresultate."""
+    rating = {team:{k:mean(r[k] for r in reihe) for k in ("angriff","abwehr")}
+              for team,reihe in vor.items() if reihe}
+    def bereinigt(r,k):
+        gegenseite = "abwehr" if k=="angriff" else "angriff"
+        gegner = rating.get(r["gegner"],mittel)
+        return r[k]-.6*(gegner[gegenseite]-mittel[gegenseite])
+
+    def wurfprofil(rows):
+        rows=[r for r in rows if "versuche" in r]
+        if len(rows)<5:
+            return None
+        def total(k):
+            return sum(r[k] for r in rows)
+        drei=total("dreier")
+        zwei=total("versuche")-drei
+        if min(drei,zwei)<=0:
+            return None
+        return (drei/(zwei+drei),total("treffer3")/drei,
+                (total("p")-total("trefferFrei")-3*total("treffer3"))/(2*zwei))
+
+    standard=wurfprofil(liga)
+    paare={(r["tag"],k):r for k,reihe in vor.items() for r in reihe}
+    def team(k,heim,extra):
+        a=vor[k]
+        gewichtet=a+a[:5]*extra+[r for r in a if r["heim"] is heim]
+        def rate(key):
+            return (sum(bereinigt(r,key) for r in gewichtet)+10*mittel[key])/(len(gewichtet)+10)
+        tempo=(sum(r["tempo"] for r in gewichtet)+10*mittel["tempo"])/(len(gewichtet)+10)
+        abzug=0
+        for pid,m in status.items():
+            if m[0]!="aus" or spieler.get(pid,{}).get("team")!=k:
+                continue
+            mit=[r for r in a if pid in r["spieler"]]
+            beitrag=mean(r["spieler"].get(pid,0) for r in a)
+            if beitrag<5 or len(mit)<3:
+                continue
+            ohne=[r for r in a if pid not in r["spieler"] and r["tag"]>=mit[-1]["tag"]]
+            basis=-.18*(beitrag-5)
+            if ohne:
+                delta=mean(bereinigt(r,"angriff") for r in ohne)-mean(bereinigt(r,"angriff") for r in mit)
+                gewicht=min(len(mit),len(ohne))
+                basis=(8*basis+gewicht*max(-10,min(10,delta)))/(8+gewicht)
+            abzug+=basis
+        gegner=[paare[r["tag"],r["gegner"]] for r in gewichtet if (r["tag"],r["gegner"]) in paare]
+        return dict(tempo=tempo,off=rate("angriff"),defensiv=rate("abwehr"),
+                    wurf=wurfprofil(gewichtet),zugelassen=wurfprofil(gegner),
+                    korrektur=max(-7,min(3,abzug))-(1 if a[0]["tag"]==gestern else 0))
+
+    def punkte(x,y,tempo):
+        rating=x["off"]+y["defensiv"]-mittel["angriff"]
+        if standard and x["wurf"] and y["zugelassen"]:
+            # Eigene Wurfverteilung und vom Gegner zugelassene Trefferquoten.
+            anteil,drei,zwei=[.45*u+.35*v+.20*w for u,v,w in zip(x["wurf"],y["zugelassen"],standard)]
+            def effizienz(a,d,z):
+                return 3*a*d+2*(1-a)*z
+            signal=mittel["angriff"]+88*(effizienz(anteil,drei,zwei)-effizienz(*standard))
+            rating=.75*rating+.25*signal
+        return tempo*faktor*rating/100+x["korrektur"]
+
+    gestern=str(datetime.fromisoformat(spiel["zeit"]).astimezone(OST).date()-timedelta(days=1))
+    werte={}
+    for name,extra in (("team",0),("form",2)):
+        a,b=[team(k,i==0,extra) for i,k in enumerate(spiel["teams"])]
+        tempo=(a["tempo"]+b["tempo"])/2
+        werte[name]=punkte(a,b,tempo)+punkte(b,a,tempo)
+    for l in spiel["linien"]:
+        grenze=l["linie"]
+        rand=.5 if float(grenze).is_integer() else 0
+        l["varianten"]={}
+        for name,mu in dict(werte,markt=.75*grenze+.25*werte["team"]).items():
+            dist=NormalDist(mu,sigma)
+            l["varianten"][name]=dict(modell=round(mu,3),chancen=[
+                round(100*(1-dist.cdf(grenze+rand)),5),round(100*dist.cdf(grenze-rand),5)])
+    return werte

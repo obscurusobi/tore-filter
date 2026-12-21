@@ -11,7 +11,7 @@ from pathlib import Path
 import csv
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 import nba
 import nba_ruecktest
 import gesamt
@@ -19,7 +19,7 @@ import gesamt
 
 def ausfaelle(text,tag,namen,personen):
     datum=datetime.fromisoformat(tag)
-    if not text.startswith(datum.strftime("Injury Report: %m/%d/%y 05:00 PM")):
+    if not text.startswith(datum.strftime("Injury Report: %m/%d/%y 05:")) or text[30:32]!="PM":
         return None
     text=re.split(r"\d\d/\d\d/20\d\d",text)
     if len(text)<2:
@@ -45,15 +45,15 @@ def ausfaelle(text,tag,namen,personen):
     return status
 
 
-def rechnen(pfad,staende):
+def rechnen(pfad,staende,saison=None):
     tage={}
     for stand,sha in sorted(staende):
         tag=stand[:10]
-        datei=pfad/(tag+".csv")
+        datei=saison or pfad/(tag+".csv")
         if not datei.exists():
             continue
         csvtext=datei.read_text("utf-8-sig")
-        daten=nba_ruecktest.spiellog(csvtext,tag)
+        daten=nba_ruecktest.spiellog(csvtext,str(datetime.fromisoformat(tag).date()-timedelta(days=1)))
         for r in csv.DictReader(csvtext.splitlines()):
             key=r["ID"],r["Date"]
             if key in daten:
@@ -65,14 +65,14 @@ def rechnen(pfad,staende):
         spiele=[]
         for e in json.loads((pfad/(tag+".json")).read_bytes())["events"]:
             start=datetime.fromisoformat(e["date"])
-            if not e["status"]["type"]["completed"] or start<=datetime.fromisoformat(stand):
+            if not e["status"]["type"]["completed"] or (not saison and start<=datetime.fromisoformat(stand)):
                 continue
             ort=start.astimezone(nba.OST)
             assert str(ort.date())==tag
             teams=sorted(e["competitions"][0]["competitors"],key=lambda t:t["homeAway"]!="home")
             namen=[t["team"]["displayName"] for t in teams]
             kuerzel=[nba.TEAMS[name.split()[-1]] for name in namen]
-            status=ausfaelle(text,tag,namen,personen) if ort.hour>17 or (ort.hour==17 and ort.minute>0) else None
+            status=ausfaelle(text,tag,namen,personen) if (ort.hour,ort.minute)>(17,int(text[27:29])) else None
             odds=json.loads((pfad/(e["id"]+".json")).read_bytes())
             close=next((x.get("close") for x in odds["items"] if x["provider"]["name"]=="DraftKings"),None)
             if not close or not all(k in close for k in ("over","under","total")):
@@ -90,10 +90,11 @@ def rechnen(pfad,staende):
             spiele.append(dict(id=e["id"],teams=kuerzel,zeit=e["date"],linie=linie,quoten=preise,
                 modell=round(m["wert"],3),einfach=round(einfach,3),bericht=status is not None,
                 fehlt=[name for t in m["teams"] for name in t["aus"]],
+                varianten=l["varianten"],
                 chancen=[round(l[k],5) for k in ("ueber","unter")],
                 punkte=[int(t["score"]) for t in teams]))
         if spiele:
-            tage[tag]=dict(stand=stand,quelle=sha,spiele=spiele)
+            tage[tag]=dict(quelle=sha,spiele=spiele,**({"stichtag":tag} if saison else {"stand":stand}))
     return tage
 
 
@@ -101,8 +102,10 @@ if __name__=="__main__":
     import sys
     pfad=Path(sys.argv[1])
     staende=[s.split() for s in Path(sys.argv[2]).read_text().splitlines()]
-    result=rechnen(pfad,staende)
+    # Optional: Vorjahressaison aus einer nach Datum abgeschnittenen Saisondatei.
+    saison=Path(sys.argv[3]) if len(sys.argv)>3 else None
+    result=rechnen(pfad,staende,saison)
     alle=[x for t in result.values() for x in t["spiele"]]
     print(len(result),len(alle),sum(x["bericht"] for x in alle),sum(bool(x["fehlt"]) for x in alle))
     assert len(alle)==len({x["id"] for x in alle})>0
-    Path("data/gesamt-test.json").write_text(json.dumps(result,ensure_ascii=False,separators=(",",":")),encoding="utf8")
+    Path(sys.argv[4] if saison else "data/gesamt-test.json").write_text(json.dumps(result,ensure_ascii=False,separators=(",",":")),encoding="utf8")

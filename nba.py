@@ -569,7 +569,19 @@ def bauen(nur_nba, nur_design=False):
         pruefe_einsaetze(h, datetime.now(timezone.utc))
         gesamt.rechnen(h,datetime.now(timezone.utc))
         DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
+    # Bereits gespeicherte Spiele vor dem nächsten Statistikabruf ergänzen.
+    if any("varianten" not in l for s in h.get("gesamt",{}).values()
+           if datetime.fromisoformat(s["zeit"])>datetime.now(timezone.utc) for l in s["linien"]):
+        daten={(pid,r[0]):[p["name"],*r[1:]] for pid,p in h["spieler"].items() for r in p["tage"]}
+        for team,rows in gesamt.teamform(daten).items():
+            for r in rows:
+                for alt in h.get("teamform",{}).get(team,[]):
+                    if alt["tag"]==r["tag"] and alt["spieler"]==r["spieler"]:
+                        alt.update({k:r[k] for k in ("versuche","treffer3","trefferFrei")})
+        gesamt.rechnen(h,datetime.now(timezone.utc))
     h.pop("teamform",None)
+    for name in ("neu","vorjahr"):
+        h[name]=json.loads(Path("data/gesamt-"+name+".json").read_text(encoding="utf8"))
     h["gesamttest"]=json.loads(Path("data/gesamt-test.json").read_text(encoding="utf8"))
     h["ruecktest"] = json.loads(Path("data/nba-ruecktest.json").read_text(encoding="utf8"))
     archiv = json.loads(Path("data/dunk.json").read_text(encoding="utf8"))

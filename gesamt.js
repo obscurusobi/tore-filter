@@ -1,4 +1,4 @@
-﻿function gesamtDetails(m){
+function gesamtDetails(m){
  const [a,b]=m.teams
  const zahlen=[['Spiele','n'],['Davon passend zum Spielort','ort'],['Ø Punkte','p'],['Ø Gegenpunkte','g'],['Tempo pro 48 Min.','tempo'],['Angriff pro 100','angriff'],['Zugelassen pro 100','abwehr'],['Effektive Feldwurfquote','wurf'],['Ø Dreierversuche','dreier'],['Ø Freiwürfe','frei'],['Ø Offensivrebounds','offreb'],['Ø Ballverluste','verlust'],['Freie Tage seit letztem Spiel','pause'],['Abzug für Ausfälle und Belastung','korrektur']]
  const wert=(x,k)=>['n','ort','pause'].includes(k)?x[k]:zahl(x[k])+(k==='wurf'?' %':'')
@@ -9,6 +9,7 @@
   m.teams.map(x=>'<h3>'+esc(x.team)+' · letzte fünf Spiele</h3>'+x.letzte.map(([tag,geg,p,g])=>
    zeile(esc(tag+' · '+geg),p+' : '+g+' · '+(p+g))).join('')).join('')+'</details>'
 }
+const gesamtNamen={alt:'Alt',team:'Team',form:'Form',markt:'Markt'}
 function gesamtLinie(l){
  const seite=(name,p,i)=>{
   const [buch,...q]=l.kurse.reduce((a,b)=>a[i]>=b[i]?a:b)
@@ -16,6 +17,8 @@ function gesamtLinie(l){
  }
  return '<div class="sumseiten">'+seite('Über',l.ueber,1)+seite('Unter',l.unter,2)+'</div>'+
   (Number.isInteger(l.linie)?'<small>Einsatz zurück bei '+l.linie+' Punkten · '+proz(100-l.ueber-l.unter)+'</small>':'')+
+  (l.varianten?'<details><summary>Alternative Prognosen</summary><small>Punkte · Über / Unter</small>'+
+  Object.entries(l.varianten).map(([k,v])=>zeile(gesamtNamen[k],zahl(v.modell)+' · '+v.chancen.map(proz).join(' / '))).join('')+'</details>':'')+
   '<details><summary>Quotenvergleich · Über / Unter</summary>'+l.kurse.map(([name,a,b])=>zeile(esc(name),zahl(a,2)+' / '+zahl(b,2))).join('')+'</details>'
 }
 function gesamtZeigen(q){
@@ -53,8 +56,10 @@ function gesamtZeigen(q){
 
 function gesamtRuecktest(q){
  const ziel=el('gesamtbilanz')
- const daten=Object.values(d.gesamttest).flatMap(tag=>tag.spiele).filter(s=>
+ const basis=Object.values(d[el('gesamtgruppe').value]).flatMap(tag=>tag.spiele).filter(s=>
   (!el('mitBericht').checked||s.bericht)&&s.teams.join(' ').toLowerCase().includes(q))
+ function auswertung(key){
+ const daten=key==='alt'?basis:basis.map(s=>({...s,...s.varianten[key]}))
  const wetten=[]
  for(const s of daten){
   // Pro Spiel höchstens ein Tipp. Entscheidung vor der Abrechnung.
@@ -65,6 +70,10 @@ function gesamtRuecktest(q){
   const diff=(sum(s.punkte)-s.linie)*(i===0?1:-1)
   wetten.push({...s,i,netto:diff===0?0:diff>0?Math.round(s.quoten[i]*100)-100:-100})
  }
+ return {daten,wetten}
+ }
+ const key=el('gesamtmethode').value
+ const {daten,wetten}=auswertung(key)
  if(!daten.length){ziel.innerHTML='<p>Keine passenden Spiele.</p>';return}
  const saldo=n=>(n>0?'+':'')+euro(n)
  const ergebnis=a=>({netto:sum(a.map(t=>t.netto)),einsatz:100*a.length})
@@ -78,12 +87,18 @@ function gesamtRuecktest(q){
   return [name,a.length,k,push,a.length?saldo(v.netto):'–',a.length?proz(100*v.netto/v.einsatz):'–']
  }
  ziel.innerHTML='<p>'+daten.length+' Spiele · '+new Set(daten.map(spieltag)).size+' Spieltage · '+daten.filter(s=>s.bericht).length+' mit Verletzungsbericht</p>'+
-  pruefTabelle('Simulation · 1 € pro Tipp',['Seite','Tipps','Treffer','Zurück','Netto','Rendite'],
+  pruefTabelle('Alle Modelle · 1 € pro Tipp',['Modell','Tipps','Treffer','Netto','Rendite','Fehler ↓'],
+   Object.entries(gesamtNamen).map(([k,name])=>{
+    const a=auswertung(k),r=reihe(name,a.wetten)
+    return [name,r[1],r[2],r[4],r[5],zahl(sum(a.daten.map(s=>Math.abs(s.modell-sum(s.punkte))))/a.daten.length,2)]
+   }))+
+  '<small>Fehler in Punkten über alle Spiele. Jede Methode entscheidet separat, ob sie eine Wette auswählt.</small>'+
+  pruefTabelle(gesamtNamen[key]+' · Details',['Seite','Tipps','Treffer','Zurück','Netto','Rendite'],
     [reihe('Alle',wetten),reihe('Über',wetten.filter(t=>!t.i)),reihe('Unter',wetten.filter(t=>t.i))])+
   '<p>95-%-Bereich für die Rendite · '+(intervall?intervall.map(proz).join(' bis '):'zu wenige Spieltage')+'</p>'+
   '<small>Wiederholte Stichproben ganzer Spieltage. Enthält der Bereich null, ist auch ein Ergebnis ohne Gewinn mit den Daten vereinbar.</small>'+
   '<h3>Durchschnittlicher absoluter Fehler in Punkten</h3>'+
-  zeile('Teammodell',fehler('modell'))+zeile('Einfacher Punkteschnitt',fehler('einfach'))+zeile('DraftKings-Schlusslinie',fehler('linie'))+
+  zeile(gesamtNamen[key],fehler('modell'))+zeile('Einfacher Punkteschnitt',fehler('einfach'))+zeile('DraftKings-Schlusslinie',fehler('linie'))+
   '<h3>Prognosefehler der Wahrscheinlichkeiten</h3>'+
   zeile('Brier-Score · Modell',brier(s=>s.chancen[0]/sum(s.chancen)))+
   zeile('Brier-Score · Markt ohne Marge',brier(s=>s.quoten[1]/sum(s.quoten)))+

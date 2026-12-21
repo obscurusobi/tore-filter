@@ -1,4 +1,4 @@
-﻿import unittest
+import unittest
 from datetime import datetime
 import gesamt
 
@@ -23,6 +23,18 @@ class GesamtTest(unittest.TestCase):
         m=gesamt.prognose(form,spiel,{}, {})
         self.assertEqual(m["teams"][0]["n"],19)
         self.assertAlmostEqual(m["wert"],218)
+        for l in spiel["linien"]:
+            v=l["varianten"]
+            self.assertEqual(set(v),{"team","form","markt"})
+            self.assertAlmostEqual(v["markt"]["modell"],.75*l["linie"]+.25*v["team"]["modell"])
+            for neu in v.values():
+                self.assertLessEqual(sum(neu["chancen"]),100.00001)
+                if l["linie"]==220.5:
+                    self.assertAlmostEqual(sum(neu["chancen"]),100)
+        vorher=spiel["linien"][0]["varianten"]
+        form["0"][0]["angriff"]=300
+        gesamt.prognose(form,spiel,{}, {})
+        self.assertEqual(vorher,spiel["linien"][0]["varianten"])
         ganz,halb=spiel["linien"]
         self.assertLess(ganz["ueber"]+ganz["unter"],100)
         self.assertAlmostEqual(halb["ueber"]+halb["unter"],100)
