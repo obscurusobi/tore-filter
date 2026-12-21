@@ -192,7 +192,8 @@ function quotenBilanz(liste,m){
 
 // Der fünfte Vergleich verändert die bisherige Auswahl nicht.
 function kalibrierKarte(t){
- const k=tab===4&&el('zeitraum').selectedIndex===1?t.nachgerechnet:t.kalibriert
+ const vorab=el('bilanzfilter').selectedIndex===12&&spieltag(t)>'2026-12-20'
+ const k=tab===4&&!vorab&&el('zeitraum').selectedIndex===1?t.nachgerechnet:t.kalibriert
  if(!k||tab!==4&&veraltet())return ''
  return '<details><summary>Kalibriert · '+proz(k.wert)+(k.auffaellig?' ★':'')+'</summary>'+
   zeile('Markt ohne Marge',proz(k.markt))+zeile('Modellgewicht',proz(k.gewicht))+
@@ -231,4 +232,46 @@ function fuenferTest(liste,rueckblick){
   '<p class="leise">Jede Methode wählt selbst höchstens eine Linie je Spieler und Partie. Nur gemeinsame Linien mit Gegenquote zählen. Die übrigen Bilanzen bleiben unverändert.</p>'+
   quotenBilanz(einzelwahl(daten,neu).filter(t=>Number.isFinite(t.wert)),neu)
  return new Set(einzelwahl(daten,neu))
+}
+
+// Erst die Einzelwahl festlegen, dann filtern. Keine Ersatzlinie nach dem Ergebnis.
+function kalibrierAuswahl(liste,rueckblick){
+ const k=t=>rueckblick?t.nachgerechnet:t.kalibriert
+ return einzelwahl(liste.filter(t=>trio(t)&&Number.isFinite(t.matchup?.wert)&&
+  Number.isFinite(k(t)?.wert)&&(rueckblick||Date.parse(k(t).stand)<Date.parse(t.zeit))),
+  {wahl:t=>k(t).auffaellig,wert:t=>k(t).wert})
+}
+
+function filterGruppen(profil,kalibriert){
+ const beide=new Set(kalibriert)
+ return [
+  ['Profil',profil],
+  ...Object.entries(profilRegeln).map(([name,r])=>['Profil '+name,profil.filter(r.passt)]),
+  ['Kalibriert',kalibriert],
+  ['Kal. unter 2',kalibriert.filter(t=>quote(t)<2)],
+  ['Beide',profil.filter(t=>beide.has(t))]
+ ]
+}
+
+function filterVergleich(profil,kalibriert){
+ const gruppen=filterGruppen(profil,kalibriert)
+ const zeit=t=>spieltag(t)<='2026-12-12'?1:spieltag(t)<='2026-12-20'?2:3
+ const abschnitt=el('filterzeit').selectedIndex
+ const auszug=g=>g.filter(t=>!abschnitt||zeit(t)===abschnitt)
+ const fertig=g=>g.filter(t=>Number.isFinite(t.wert))
+ function kurz(g){
+  const f=fertig(g)
+  return f.length?f.filter(getroffen).length+'/'+f.length+'<br>'+euro(gewinnbilanz(f).netto):'–'
+ }
+ const teilen=gruppen.map(([name,g])=>[name,...[1,2,3].map(i=>kurz(g.filter(t=>zeit(t)===i)))])
+ const details=gruppen.map(([name,g])=>{
+  const a=auszug(g),f=fertig(a),b=gewinnbilanz(f)
+  const tage=zusammen(f,spieltag).map(l=>gewinnbilanz(l).netto)
+  return [name,f.length,a.length-f.length,tage.length,f.length?proz(100*b.netto/b.einsatz):'–',
+   tage.length>1?euro(b.netto-Math.max(...tage)):'–']
+ })
+ el('filterwerte').innerHTML=pruefTabelle('Treffer und Netto je Zeitraum',['Auswahl','1.–12.12.','13.–20.12.','Ab 21.12.'],teilen)+
+  '<small>Dezember 2026 · Je 1 € pro Tipp. Ein Strich bedeutet keine abgerechneten Tipps. Die ersten beiden Zeiträume waren bei der Entwicklung bekannt.</small>'+
+  pruefTabelle(el('filterzeit').selectedOptions[0].textContent,['Auswahl','Fertig','Offen','Tage','Rendite','Ohne Top-Tag'],details)
+ return gruppen.map(([,g])=>new Set(auszug(g)))
 }
