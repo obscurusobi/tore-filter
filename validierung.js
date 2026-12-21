@@ -282,7 +282,7 @@ function zeigeZusatzC({spiele,tipps},bereich){
  const betrag=sum(tipps.map(netto))
  const tage=zusammen(tipps,t=>t.tag)
  const bester=Math.max(...tage.map(g=>sum(g.map(netto))))
- el(bereich+'Werte').innerHTML=zeile('Partien geprüft',spiele.length)+
+ if(el(bereich+'Werte'))el(bereich+'Werte').innerHTML=zeile('Partien geprüft',spiele.length)+
   zeile('Partien mit Auswahl',new Set(tipps.map(t=>t.tag+t.spiel)).size)+
   zeile('Treffer',tipps.filter(getroffen).length+' von '+tipps.length+' · '+proz(100*tipps.filter(getroffen).length/tipps.length))+
   zeile('Netto · Rendite',euro(betrag)+' · '+proz(betrag/tipps.length))+
@@ -304,6 +304,20 @@ else el('zusatzC').hidden=true
 if(d.profilCVorsaison?.tipps?.length)zeigeZusatzC(d.profilCVorsaison,'vorsaison')
 else el('vorsaisonC').hidden=true
 
+// Die gespeicherten Archive enthalten bereits ausschließlich Profil-C-Tipps.
+const archivPlus=t=>cPlusQuote(t.markt,t.quote)
+function plusHistorie(){
+ const alt=d.profilCAlt.tipps.filter(archivPlus)
+ const saison=d.profilCArchiv.tipps.filter(archivPlus)
+ const zeilen=[['März 24 – Jan 25',alt],['2025/26',saison],['Zusammen',alt.concat(saison)]].map(([name,g])=>{
+  const netto=sum(g.map(t=>getroffen(t)?Math.round(t.quote*100)-100:-100))
+  return [name,g.filter(getroffen).length+'/'+g.length,euro(netto),g.length?proz(netto/g.length):'–']
+ })
+ el('plusHistorie').innerHTML=pruefTabelle('Profil C+',['Zeitraum','Treffer','Netto','Rendite'],zeilen)
+ zeigeZusatzC({tipps:alt},'altPlus')
+}
+if(d.profilCAlt?.tipps?.length&&d.profilCArchiv?.tipps?.length)plusHistorie()
+else el('archivPlus').hidden=true
 function profilArchiv(){
  const monat=el('archivMonat'),seite=el('archivSeite')
  const daten=d.profilCArchiv.tipps
@@ -343,6 +357,8 @@ function profilArchiv(){
  }).join('')
  regeln.push(['★ Je Richtung gewählt',t=>!!auswahl[t.markt]&&regeln[auswahl[t.markt]][1](t)])
  regel.add(new Option(regeln.at(-1)[0],regeln.length-1))
+ regeln.push(['Profil C+',archivPlus])
+ regel.add(new Option('Profil C+',regeln.length-1))
  regel.onchange=ausgabe
  function ausgabe(){
   const liste=daten.filter(t=>t.tag.startsWith(monat.value)&&(!seite.value||t.markt===seite.value)&&regeln[regel.selectedIndex][1](t))

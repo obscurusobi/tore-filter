@@ -77,3 +77,28 @@ class ProfilCZusatzTest(unittest.TestCase):
                 b[1] += hit
                 b[2] += round(t["quote"]*100)*hit-100
         self.assertEqual(bilanz, [[61, 37, 759], [48, 28, 368]])
+
+    def test_profil_c_plus_archive(self):
+        basis = Path(__file__).parents[1] / "data"
+        gesehen = set()
+        for name, erwartet in [("2425", (93, 27, 17, 422)), ("archiv", (215, 83, 49, 733))]:
+            tipps = json.loads((basis / f"profil-c-{name}.json").read_text(encoding="utf8"))["tipps"]
+            anzahl = treffer = netto = 0
+            for t in tipps:
+                key = t["tag"], t["name"]
+                self.assertNotIn(key, gesehen)
+                gesehen.add(key)
+                if name == "2425":
+                    self.assertLessEqual(t["bericht"], t["stand"])
+                    self.assertLessEqual(datetime.fromisoformat(t["stand"]) + timedelta(minutes=15),
+                                         datetime.fromisoformat(t["start"]))
+                if t["markt"] != "Unter" or not 1.8 <= t["quote"] < 1.9:
+                    continue
+                self.assertGreaterEqual(t["minuten"], 30)
+                self.assertGreaterEqual(t["form"], 4)
+                self.assertGreaterEqual(t.get("abstand", round(t["prognose"]-100/t["quote"], 1)), 10)
+                anzahl += 1
+                hit = t["wert"] < t["linie"]
+                treffer += hit
+                netto += round(t["quote"]*100)*hit-100
+            self.assertEqual((len(tipps), anzahl, treffer, netto), erwartet)
