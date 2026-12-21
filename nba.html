@@ -55,6 +55,13 @@ footer details{border:none;margin-bottom:12px}
 #plusliste button{background:linear-gradient(115deg,#ffd68312,#ffd68304);border:1px solid #ffd68335;border-radius:10px;text-align:left;padding:13px;line-height:1.55}
 #plusliste button:hover{border-color:#ffda90}
 #plusliste small,.vorteil{display:block}
+#plusliste .preis{color:var(--tone);font-weight:bold;margin-top:6px}
+#plusDialog{color:inherit;background:#101522;border:1px solid #ffd68355;border-radius:16px;width:min(560px,96vw);max-width:96vw;max-height:90dvh;padding:0 15px 12px;margin:auto;overscroll-behavior:contain}
+#plusDialog::backdrop{background:#03060dcc}
+#plusDialog .aktionen{position:sticky;top:0;z-index:2;background:#101522;display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+#plusDialog button:not([data-markt]):not(.profilwahl){padding:9px;color:#ffda90}
+#plusDialog article{padding:10px 0}
+body:has(#plusDialog[open]){overflow:hidden}
 .vorteil{font-size:12px;margin:5px 0}
 #alleplus{color:var(--tone);padding:6px 0}
 #karten.spiele{gap:12px}
@@ -182,8 +189,12 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <option>Profil C+ · Unter Punkte, Quote 1,80 bis unter 1,90</option>
 <option value="gemeinsam">Auch von Kalibriert gewählt</option></select>
 <section id="plus" hidden><h2>Mehr Minuten und Punkte bei Ausfall</h2>
-<p class="leise">Saisonvergleich für kommende Spiele · Spieler antippen für Details</p>
+<p class="leise">Saisonvergleich für kommende Spiele · Spieler antippen für Wahrscheinlichkeiten, Quoten und Statistiken</p>
 <div id="plusliste"></div><button id="alleplus" hidden></button></section>
+<dialog id="plusDialog" aria-label="Wetten und Statistiken">
+<div class="aktionen"><button id="plusStatistik">Spielerstatistik</button><button id="plusZu" autofocus>Schließen ×</button></div>
+<div id="plusWetten"></div>
+</dialog>
 <section id="vergleich" hidden>
 <section id="abBilanz">
 <h2>Gesamtpunkte · Strategie A und B</h2>
@@ -413,7 +424,20 @@ function rollen(t){
  }).join('')
 }
 let mehrPlus=false, plus=new Map()
+const plusDialog=el('plusDialog')
+let plusGruppen=[]
+el('plusZu').onclick=()=>plusDialog.close()
+el('plusStatistik').onclick=()=>{
+ const t=plusGruppen[0].wahl
+ plusDialog.close()
+ el('suche').value=t.name
+ tab=3
+ limit=24
+ anzeigen()
+ el('suche').focus()
+}
 function ausfallPlus(q){
+ if(plusDialog.open)plusDialog.close()
  const aktiv=new Set(tipps.filter(t=>Date.parse(t.zeit)>Date.now()).map(t=>t.id))
  plus=new Map()
  if(!veraltet())for(const id of aktiv){
@@ -426,7 +450,7 @@ function ausfallPlus(q){
    const min=diff(0),pkt=diff(1)
    if(min<2||pkt<2)continue
    if(!plus.has(id))plus.set(id,[])
-   plus.get(id).push({p,kollege,n,min,pkt,g})
+   plus.get(id).push({id,p,kollege,n,min,pkt,g})
   }
  }
  const liste=[...plus.values()].flat().filter(x=>(x.p.name+' '+x.p.team).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q))
@@ -434,13 +458,27 @@ function ausfallPlus(q){
  el('plus').hidden=tab!==0||!liste.length
  if(el('plus').hidden)return
  el('plusliste').replaceChildren()
+ // Auch Spieler ohne auffällige Linie haben hier Zugriff auf alle Wettarten.
+ const angebote=gruppieren(tipps.filter(t=>plus.has(t.id)&&Date.parse(t.zeit)>Date.now()).sort(sortiere))
  for(const x of liste.slice(0,mehrPlus?liste.length:3)){
   const b=document.createElement('button')
+  const karten=angebote.filter(g=>g.wahl.id===x.id)
+  if(!karten.length)continue
+  const t=karten[0].wahl
+  const markt=t.markt==='DD'?'Double-Double':t.markt+' '+zahl(t.linie)+' Pkt.'
+  b.setAttribute('aria-haspopup','dialog')
   b.innerHTML='<strong>'+esc(x.p.name)+' · '+esc(x.p.team)+'</strong> ↗'+
    (x.n<5?'<small class="vorteil">Kleine Stichprobe</small>':'')+
    '<small>Ohne '+esc(x.kollege.name)+'</small><b class="vorteil">+'+zahl(x.min)+' Min. · +'+zahl(x.pkt)+' Punkte</b>'+
    '<small>Einsätze mit / ohne: '+x.g.mit.length+' / '+x.g.ohne.length+'</small>'
-  b.onclick=()=>{el('suche').value=x.p.name;tab=3;limit=24;anzeigen();el('suche').focus()}
+  b.innerHTML+='<small class="preis">'+markt+' · '+chanceText(t)+' · Quote '+zahl(quote(t),2)+'</small>'
+  b.onclick=()=>{
+   if(veraltet()||karten.some(g=>Date.parse(g.wahl.zeit)<=Date.now()))return anzeigen()
+   plusGruppen=karten.map(g=>({...g}))
+   el('plusWetten').innerHTML=plusGruppen.map((g,i)=>karte(g.wahl,i,plusGruppen)).join('')
+   plusDialog.showModal()
+   plusDialog.scrollTop=0
+  }
   el('plusliste').append(b)
  }
  if(!mehrPlus&&liste.length>3){
@@ -537,7 +575,8 @@ el('karten').addEventListener('click',e=>{
 function wechseln(e){
  const feld=e.target.closest('[data-markt],.linien select,.profilwahl')
  if(!feld||((feld.tagName==='SELECT')!==(e.type==='change')))return
- const alt=feld.closest('article'),i=Number(alt.dataset.gruppe),g=gruppen[i]
+ const liste=e.currentTarget===el('plusWetten')?plusGruppen:gruppen
+ const alt=feld.closest('article'),i=Number(alt.dataset.gruppe),g=liste[i]
  const markt=feld.dataset.markt
  const profil=feld.matches('.profilwahl')
  if(profil&&tab!==4&&(veraltet()||Date.parse(g.wahl.zeit)<=Date.now()))return anzeigen()
@@ -546,15 +585,17 @@ function wechseln(e){
  g.zuletzt[g.wahl.markt]=g.wahl
  g.wahl=profil?g.profil:markt?(g.zuletzt[markt]||g.angebote.filter(t=>t.markt===markt).sort(sortiere)[0]):g.angebote[Number(feld.value)]
  const offen=Array.from(alt.querySelectorAll('details'),x=>x.open)
- alt.outerHTML=karte(g.wahl,i)
- const neu=el('karten').querySelector('article[data-gruppe="'+i+'"]')
+ alt.outerHTML=karte(g.wahl,i,liste)
+ const neu=e.currentTarget.querySelector('article[data-gruppe="'+i+'"]')
  const kopf=neu.previousElementSibling
  if(kopf?.matches('.spielerkopf'))kopf.innerHTML=spielerKurz(g.wahl,i)
  neu.querySelectorAll('details').forEach((x,j)=>x.open=!!offen[j])
  neu.querySelector(profil?'.profilwahl':markt?'.wettwahl button[aria-pressed=true]':'.linien select')?.focus({preventScroll:true})
 }
-el('karten').addEventListener('click',wechseln)
-el('karten').addEventListener('change',wechseln)
+for(const ziel of [el('karten'),el('plusWetten')]){
+ ziel.addEventListener('click',wechseln)
+ ziel.addEventListener('change',wechseln)
+}
 function aktuellModell(t){return tab===4||!veraltet()?t.matchup||t.modell:null}
 function auffaellig(t){return t.matchup?.auffaellig??t.auffaellig}
 function abstand(t){return aktuellModell(t)?.abstand??t.abstand}
@@ -609,7 +650,7 @@ function wurfprofil(r){
  zeile('Ø Freiwürfe versucht',mittel(11))+zeile('Ø Offensivrebounds',mittel(12))+
  zeile('Ø Ballverluste',mittel(13))+'</details>'
 }
-function karte(t,i){
+function karte(t,i,liste=gruppen){
  const hinweis=tab!==4&&plus.has(t.id)?'<b class="vorteil">↑ Mehr Minuten und Punkte bei Ausfall'+(plus.get(t.id).every(x=>x.n<5)?' · kleine Stichprobe':'')+'</b>':''
 
  if(tab===3){
@@ -618,8 +659,8 @@ function karte(t,i){
  }
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
- return '<article id="spielerkarte-'+i+'" data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
- (tab===4?'':hinweis+einsatz(t.id))+profilHinweis(gruppen[i])+(tab===PROFIL?'':untertabs(gruppen[i]))+prozent(t)+kalibrierKarte(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
+ return '<article id="spielerkarte-'+(liste===plusGruppen?'plus-':'')+i+'" data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
+ (tab===4?'':hinweis+einsatz(t.id))+profilHinweis(liste[i])+(tab===PROFIL?'':untertabs(liste[i]))+prozent(t)+kalibrierKarte(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  (tab===4?'<div class="punkte">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>':folge(t))+
  (tab===4&&trio(t)?'<small>'+methoden.map(m=>m.name+' '+zahl(m.wert(t))+' %'+(m.wahl(t)?' ★':'')).join(' · ')+'</small>':'')+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+
@@ -962,6 +1003,7 @@ el('mehr').onclick=()=>{limit+=24;zeichnen(limit-24)}
 anzeigen()
 setInterval(()=>{
  berichtText()
+ if(plusDialog.open&&plusGruppen.some(g=>Date.parse(g.wahl.zeit)<=Date.now()))return anzeigen()
  if(plus.size&&veraltet()){anzeigen();return}
  if(tab===GESAMT){
   if(Array.from(el('karten').children).some(x=>Date.parse(x.dataset.start)<=Date.now()))anzeigen()
