@@ -162,7 +162,7 @@ def erstellen():
                     t["modell"] = m
                     v = matchup.prognose(t, p, rollen.get(pid, {}), profile)
                     if v:
-                        t["matchup"] = {feld:v[feld] for feld in ("wert","abstand")}
+                        t["matchup"] = {feld:v[feld] for feld in ("wert","abstand","wuerfe")}
                 # Tatsächliche Punkte erst nach der Auswahl zuordnen.
                 erg = daten.get((pid, tag))
                 if not erg or sorted(erg[1:3]) != teams or erg[1]!=p["team"]:
