@@ -743,6 +743,7 @@ def bauen(nur_nba, nur_design=False):
     h["gesamttest"]=json.loads(Path("data/gesamt-test.json").read_text(encoding="utf8"))
     h["profilCPlus"] = json.loads(Path("data/profil-c-plus.json").read_text(encoding="utf8"))
     h["profilCAlt"] = json.loads(Path("data/profil-c-2425.json").read_text(encoding="utf8"))
+    h["goldArchiv"] = json.loads(Path("data/gold-archiv.json").read_text(encoding="utf8"))
     h["profilCArchiv"] = json.loads(Path("data/profil-c-archiv.json").read_text(encoding="utf8"))
     h["profilCVorsaison"] = json.loads(Path("data/profil-c-2526.json").read_text(encoding="utf8"))
     h["profilCZusatz"] = json.loads(Path("data/profil-c-zusatz.json").read_text(encoding="utf8"))

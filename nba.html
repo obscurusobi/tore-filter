@@ -238,9 +238,21 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </select></label>
 <label>Auswahl der Über-Linie<select id="goldLinie"><option value="chance">Höchste Wahrscheinlichkeit</option><option value="quote">Quote am nächsten an 1,90</option></select></label>
 </div>
+<h4>Gespeicherte Spieltage</h4>
 <div id="goldUeber"></div>
 <small>Die Differenzen vergleichen Spiele mit und ohne Mitspieler. Sie sind keine Prognose für das nächste Spiel. Diese Bilanz kann dieselben Wetten wie die Standardauswahl enthalten.</small>
 <small>Die ersten Spieltage wurden aus vor Spielbeginn gespeicherten Daten rekonstruiert. Profilwetten können auch in der Profilbilanz enthalten sein. Offene Wetten zählen erst nach der Abrechnung.</small>
+<h3 class="vorteil">Über-Punkte · Rücktest 2025/26</h3>
+<small>Separat berechnet mit dem Zuwachs und Einsatz von oben sowie der Spielersuche. Pro Spieler und Partie liegt eine Linie vor. Deshalb gelten die Linienwahl und der Spieltag oben nur für die aktuelle Saison.</small>
+<div class="abEinsaetze">
+<label>Archivmonat<select id="goldMonat"><option value="">Alle Monate</option></select></label>
+<label>Archivquote<select id="goldPreis"><option value="">Alle Quoten</option><option value="klein">Unter 2,00</option><option value="gross">Ab 2,00</option></select></label>
+</div>
+<div id="goldHistorie"></div>
+<details><summary>Daten und Grenzen des Rücktests</summary>
+<p>Von 937 geprüften Partien vom 24.11.2025 bis zum 12.04.2026 lieferten 472 mindestens eine auswertbare Über-Wette. Die Ausfallvergleiche beruhen nur auf früheren Spielen derselben Saison. Voraussetzung waren 20 frühere Einsätze und mindestens drei Spiele jeweils mit und ohne den fehlenden Mitspieler.</p>
+<p>Der letzte gemeinsame Verletzungsbericht beider Teams musste mindestens 15 Minuten vor Beginn vorliegen. Nur bestätigte Ausfälle der beiden damals punktbesten Teamkollegen zählen. Wetten ohne eindeutigen Einsatz fehlen. Die archivierten Quoten haben keinen gesicherten Abrufzeitpunkt. Ob sie beim Bekanntwerden des Ausfalls verfügbar waren, bleibt offen.</p>
+<p><a href="https://github.com/iamwerewolf1007/PropEdgeV12.0/blob/1ccff1437328ec4d9d824ddb14b7477e3f2618a5/source-files/PropEdge_-_Match_and_Player_Prop_lines_.xlsx">PropEdge-Quoten</a> · <a href="https://github.com/karllennon/NBA-Outcome-Predictor/tree/a5e752ee101cc3f02694966c9c91ade290c74926/injury_reports">NBA-Berichte</a> · <a href="https://github.com/xtheredshirtx/fanduel-player-data/tree/42c9c8c7898410c4bb7d3dd4fe4b188cde885491/NBA/csv">Spielerstatistiken</a></p></details>
 </section>
 <h3>Spielerwetten</h3>
 <h2><span id="anzahlMethoden">Drei</span> Methoden · 1 € pro Wette</h2>
@@ -809,21 +821,44 @@ function wettenBilanz(tipps,cent,k,offen){
 }
 let goldListe=[],goldProfile=new Set(),goldPunkte=[]
 function goldVergleiche(t){
- return d.goldForm?.[t.spiel]?.[t.id]||[]
+ return t.vergleich||d.goldForm?.[t.spiel]?.[t.id]||[]
 }
 function goldDetails(t){
  return '<small>'+chanceText(t)+' · '+(Number.isFinite(t.wert)?t.wert+' Punkte erzielt':'Offen')+'</small>'+
   goldVergleiche(t).map(v=>'<small>Ohne '+esc(v.name)+' · +'+zahl(v.minuten)+' Min. · +'+zahl(v.punkte)+' Pkt. · '+v.ohne+' Spiele ohne, '+v.mit+' mit</small>').join('')
 }
+function goldPasst(t,grenze){
+ const vergleiche=goldVergleiche(t)
+ const stark=vergleiche.some(v=>v.minuten>=(grenze||5)&&v.punkte>=(grenze||5))
+ return vergleiche.length&&stark===Boolean(grenze)
+}
+const goldArchiv=d.goldArchiv.tipps
+for(const monat of [...new Set(goldArchiv.map(t=>t.spiel.slice(0,7)))].sort()){
+ el('goldMonat').add(new Option(monat.split('-').reverse().join('.'),monat))
+}
+function goldHistorie(){
+ const monat=el('goldMonat').value,preis=el('goldPreis').value,cent=abCent(el('goldBetrag').value)
+ const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+ const auswahl=goldArchiv.filter(t=>t.spiel.startsWith(monat)&&goldPasst(t,Number(el('goldPlus').value))&&
+  (!preis||(quote(t)<2)===(preis==='klein'))&&(t.name+' '+t.teams.join(' ')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q))
+ const box=el('goldHistorie')
+ const zahlVon=f=>new Set(auswahl.map(f)).size
+ const monate=zusammen(auswahl,t=>t.spiel.slice(0,7)).map(l=>{
+  const netto=gewinnbilanz(l,cent).netto
+  return zeile(l[0].spiel.slice(0,7).split('-').reverse().join('.')+' · '+l.length+(l.length===1?' Wette':' Wetten'),(netto>0?'+':'')+euro(netto))
+ }).join('')
+ box.innerHTML='<small>'+zahlVon(t=>t.spiel.slice(0,10))+' Spieltage · '+zahlVon(t=>t.spiel)+' Partien · '+zahlVon(t=>t.id)+' Spieler</small>'+
+  wettenBilanz(auswahl,cent,'ueber',box.querySelector('details[open]'))+(cent&&auswahl.length&&!monat?'<h4>Netto nach Monat</h4>'+monate:'')
+}
+el('goldMonat').onchange=el('goldPreis').onchange=goldHistorie
 function goldUeber(){
+ goldHistorie()
  const grenze=Number(el('goldPlus').value),tag=el('goldTag').value
  const wahl=new Map()
  const diff=t=>Math.abs(Math.round(100*quote(t))-190)
  for(const t of goldPunkte){
   if(tag&&spieltag(t)!==tag)continue
-  const vergleiche=goldVergleiche(t)
-  const stark=vergleiche.some(v=>v.minuten>=(grenze||5)&&v.punkte>=(grenze||5))
-  if(!vergleiche.length||stark!==Boolean(grenze))continue
+  if(!goldPasst(t,grenze))continue
   const key=schluessel(t),alt=wahl.get(key)
   if(!alt||((el('goldLinie').value==='quote'?diff(t)-diff(alt):0)||goldRang(t,alt))<0)wahl.set(key,t)
  }
