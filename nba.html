@@ -529,6 +529,26 @@ function goldTipps(liste,r){
 for(const [name,r] of Object.entries(goldRegeln)){
  el('goldFilter').add(new Option(name+' · '+goldText(r),name))
 }
+const goldOptionen=[new Option('Meiste zusätzliche Minuten','minuten'),new Option('Meiste zusätzliche Punkte','punkte')]
+let goldSortierung='',bisherigeSortierung='spiel'
+function goldSortierungAnpassen(){
+ const feld=el('sortierung')
+ if(tab===GOLD&&!goldOptionen[0].parentNode){
+  bisherigeSortierung=feld.value
+  feld.append(...goldOptionen)
+  feld.value=goldSortierung||bisherigeSortierung
+ }else if(tab!==GOLD&&goldOptionen[0].parentNode){
+  goldSortierung=feld.value
+  goldOptionen.forEach(o=>o.remove())
+  feld.value=bisherigeSortierung
+ }
+}
+function goldReihenfolge(){
+ const feld=el('sortierung').value
+ if(feld!=='minuten'&&feld!=='punkte')return null
+ const zweitwert=feld==='minuten'?'punkte':'minuten'
+ return (a,b)=>b[feld]-a[feld]||b[zweitwert]-a[zweitwert]
+}
 function goldKarten(liste){
  const auswahl=new Map(),filter=el('goldFilter').value
  const kandidaten=veraltet()?[]:liste.filter(t=>plus.has(t.id)&&Date.parse(t.stand)<Date.parse(t.zeit))
@@ -545,11 +565,17 @@ function goldKarten(liste){
    if(!g.angebote.includes(t))g.angebote.push(t)
   }
  }
- for(const g of auswahl.values())g.wahl=g.angebote.sort(sortiere)[0]
- return [...auswahl.values()].sort((a,b)=>sortiere(a.wahl,b.wahl))
+ const rang=goldReihenfolge()
+ for(const g of auswahl.values()){
+  g.wahl=g.angebote.sort(sortiere)[0]
+  if(rang)g.besterVergleich=[...goldVergleiche(g.wahl)].sort(rang)[0]
+ }
+ return [...auswahl.values()].sort((a,b)=>
+  (rang&&rang(a.besterVergleich,b.besterVergleich))||sortiere(a.wahl,b.wahl))
 }
 function goldZuwachs(t){
- const werte=goldVergleiche(t)
+ const rang=goldReihenfolge()
+ const werte=rang?[...goldVergleiche(t)].sort(rang):goldVergleiche(t)
  if(!werte.length)return ''
  return '<span class="goldZuwachs">'+werte.map(v=>
   '<small><b>Ø +'+zahl(v.minuten)+' Min. · +'+zahl(v.punkte)+' Pkt.</b>'+
@@ -1159,6 +1185,7 @@ wettfilter.forEach(id=>el(id).onchange=anzeigen)
 el('gReset').onclick=()=>{wettfilter.forEach(id=>el(id).selectedIndex=0);anzeigen()}
 el('gesamtgruppe').onchange=el('gesamtmethode').onchange=el('mitBericht').onchange=anzeigen
 function anzeigen(){
+ goldSortierungAnpassen()
  const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  ausfallPlus(q)
  el('vergleich').hidden=tab!==4
@@ -1240,6 +1267,7 @@ function anzeigen(){
   text=veraltet()?'Goldstrategien erscheinen nach der nächsten Einsatzprüfung.':
    !n?'Keine passenden Goldwetten für diese Auswahl.':
    gruppen.length+' Spieler · '+n+(n===1?' Über-Wette':' Über-Wetten')+' · Gleiche Linien zählen einmal. Die Werte vergleichen den Schnitt pro Spiel ohne und mit dem genannten Mitspieler.'
+  if(n&&goldReihenfolge())text+=' Für die Sortierung zählt der größte Zuwachs bei einem einzelnen Ausfall. Dieser Vergleich steht jeweils zuerst.'
  }
  if(tab===PROFIL){
   const index=el('profilfilter').selectedIndex
