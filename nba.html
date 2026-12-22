@@ -530,13 +530,13 @@ for(const [name,r] of Object.entries(goldRegeln)){
  el('goldFilter').add(new Option(name+' · '+goldText(r),name))
 }
 const goldOptionen=[new Option('Meiste zusätzliche Minuten','minuten'),new Option('Meiste zusätzliche Punkte','punkte')]
-let goldSortierung='',bisherigeSortierung='spiel'
+let goldSortierung='punkte',bisherigeSortierung='spiel'
 function goldSortierungAnpassen(){
  const feld=el('sortierung')
  if(tab===GOLD&&!goldOptionen[0].parentNode){
   bisherigeSortierung=feld.value
   feld.append(...goldOptionen)
-  feld.value=goldSortierung||bisherigeSortierung
+  feld.value=goldSortierung
  }else if(tab!==GOLD&&goldOptionen[0].parentNode){
   goldSortierung=feld.value
   goldOptionen.forEach(o=>o.remove())
