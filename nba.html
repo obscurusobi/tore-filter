@@ -224,7 +224,22 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <label>Strategie<select id="goldProfil"><option value="">Alle goldenen Spieler</option><option value="-">Ohne Profilstrategie</option></select></label>
 <label>Spieltag (New York)<select id="goldTag"><option value="">Alle Spieltage</option></select></label>
 </div>
+<h3>Standardauswahl</h3>
 <div id="goldZahlen"></div>
+<h3 class="vorteil">Nur Über-Punkte · Mehr Spielzeit bei Ausfall</h3>
+<small>Separater Vergleich mit demselben Einsatz, Spieltag und Suchfilter. Pro Spieler zählt eine Über-Linie. Der Profilfilter oben gilt nur für die Standardauswahl. Beide Zuwächse müssen beim selben fehlenden Mitspieler auftreten.</small>
+<div class="abEinsaetze">
+<label>Zuwachs im Schnitt<select id="goldPlus">
+<option value="5">Ab +5 Min. und +5 Pkt.</option>
+<option value="7">Ab +7 Min. und +7 Pkt.</option>
+<option value="3">Ab +3 Min. und +3 Pkt.</option>
+<option value="2">Alle goldenen Spieler</option>
+<option value="0">Unter +5 Min. oder +5 Pkt.</option>
+</select></label>
+<label>Auswahl der Über-Linie<select id="goldLinie"><option value="chance">Höchste Wahrscheinlichkeit</option><option value="quote">Quote am nächsten an 1,90</option></select></label>
+</div>
+<div id="goldUeber"></div>
+<small>Die Differenzen vergleichen Spiele mit und ohne Mitspieler. Sie sind keine Prognose für das nächste Spiel. Diese Bilanz kann dieselben Wetten wie die Standardauswahl enthalten.</small>
 <small>Die ersten Spieltage wurden aus vor Spielbeginn gespeicherten Daten rekonstruiert. Profilwetten können auch in der Profilbilanz enthalten sein. Offene Wetten zählen erst nach der Abrechnung.</small>
 </section>
 <h3>Spielerwetten</h3>
@@ -459,14 +474,15 @@ function rollen(t){
 let mehrPlus=false, plus=new Map(), plusFilter='Alle'
 function goldFiltern(spieler){
  const filter=el('plusFilter')
- const passt=(x,k)=>k==='Alle'||x.profile.includes(k)
+ const passt=(x,k)=>k==='Alle'||(k==='stark'?!!x.stark:x.profile.includes(k))
+ if(!spieler.some(x=>passt(x,plusFilter)))plusFilter='Alle'
  filter.replaceChildren()
- for(const k of ['Alle',...Object.keys(profilRegeln)]){
+ for(const k of ['Alle','stark',...Object.keys(profilRegeln)]){
   const n=spieler.filter(x=>passt(x,k)).length
   const b=document.createElement('button')
   b.type='button'
-  b.textContent=(k==='Alle'?k:'Profil '+k)+' · '+n
-  b.title=profilRegeln[k]?.text||'Alle goldenen Spieler'
+  b.textContent=(k==='Alle'?k:k==='stark'?'Über · +5 Min. & +5 Pkt.':'Profil '+k)+' · '+n
+  b.title=k==='stark'?'Mindestens fünf Minuten und fünf Punkte mehr beim selben Ausfall':profilRegeln[k]?.text||'Alle goldenen Spieler'
   b.disabled=!n
   b.setAttribute('aria-pressed',String(plusFilter===k))
   b.onclick=()=>{
@@ -517,19 +533,22 @@ function ausfallPlus(q){
   const p=d.spieler[id]
   if(!(p.name+' '+p.team).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))continue
   const karten=angebote.filter(g=>g.wahl.id===id)
-  if(karten.length)spieler.push({p,karten,vergleiche:vergleiche.sort(reihenfolge),profile:profilNamen(karten[0].profil)})
+  if(!karten.length)continue
+  const stark=vergleiche.some(v=>v.min>=5&&v.pkt>=5)&&karten[0].angebote.filter(t=>t.markt==='Über').sort(goldRang)[0]
+  spieler.push({p,karten,stark,vergleiche:vergleiche.sort(reihenfolge),profile:profilNamen(karten[0].profil)})
  }
  el('plus').hidden=!spieler.length
  if(!spieler.length)return
- if(!spieler.some(x=>x.profile.includes(plusFilter)))plusFilter='Alle'
+
  goldZeigen(spieler.sort((a,b)=>reihenfolge(a.vergleiche[0],b.vergleiche[0])))
 }
 function goldZeigen(spieler){
  const liste=goldFiltern(spieler)
  el('plusliste').replaceChildren()
- for(const {p,karten,vergleiche,profile} of liste.slice(0,mehrPlus?liste.length:3)){
+ for(const {p,karten,vergleiche,stark} of liste.slice(0,mehrPlus?liste.length:3)){
   const b=document.createElement('button')
-  const t=karten[0].wahl
+  const t=plusFilter==='stark'?stark:karten[0].wahl
+  const profile=t===karten[0].profil?profilNamen(t):[]
   const markt=t.markt==='DD'?'Double-Double':t.markt+' '+zahl(t.linie)+' Pkt.'
   b.setAttribute('aria-haspopup','dialog')
   b.innerHTML='<strong>'+esc(p.name)+' · '+esc(p.team)+'</strong> ↗'+vergleiche.map(x=>
@@ -543,6 +562,7 @@ function goldZeigen(spieler){
   b.onclick=()=>{
    if(veraltet()||karten.some(g=>Date.parse(g.wahl.zeit)<=Date.now()))return anzeigen()
    plusGruppen=karten.map(g=>({...g}))
+   plusGruppen[0].wahl=t
    el('plusWetten').innerHTML=plusGruppen.map((g,i)=>karte(g.wahl,i,plusGruppen)).join('')
    plusDialog.showModal()
    plusDialog.scrollTop=0
@@ -783,10 +803,34 @@ function wettenBilanz(tipps,cent,k,offen){
      '<p>'+esc(t.name)+' · '+datum(t.zeit)+'<br>'+esc(t.teams.join(' – '))+'<br>'+
      (t.markt==='DD'?'Double-Double':esc(t.markt)+' '+zahl(t.linie)+' Punkte')+' · Quote '+zahl(quote(t),2)+
      (k==='gold'?'<small>'+esc(goldLabel(t))+' · '+chanceText(t)+(Number.isFinite(t.wert)?' · '+(t.markt==='DD'?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'')+'</small>':'')+
+     (k==='ueber'?goldDetails(t):'')+
      (k.startsWith('C')?'<small>'+profilCDetails(t)+'</small>':'')+
      '<br>'+(Number.isFinite(t.wert)?saldo(gewinnbilanz([t],cent).netto):'Ergebnis offen')+'</p>').join('')+'</details>')
 }
-let goldListe=[],goldProfile=new Set()
+let goldListe=[],goldProfile=new Set(),goldPunkte=[]
+function goldVergleiche(t){
+ return d.goldForm?.[t.spiel]?.[t.id]||[]
+}
+function goldDetails(t){
+ return '<small>'+chanceText(t)+' · '+(Number.isFinite(t.wert)?t.wert+' Punkte erzielt':'Offen')+'</small>'+
+  goldVergleiche(t).map(v=>'<small>Ohne '+esc(v.name)+' · +'+zahl(v.minuten)+' Min. · +'+zahl(v.punkte)+' Pkt. · '+v.ohne+' Spiele ohne, '+v.mit+' mit</small>').join('')
+}
+function goldUeber(){
+ const grenze=Number(el('goldPlus').value),tag=el('goldTag').value
+ const wahl=new Map()
+ const diff=t=>Math.abs(Math.round(100*quote(t))-190)
+ for(const t of goldPunkte){
+  if(tag&&spieltag(t)!==tag)continue
+  const vergleiche=goldVergleiche(t)
+  const stark=vergleiche.some(v=>v.minuten>=(grenze||5)&&v.punkte>=(grenze||5))
+  if(!vergleiche.length||stark!==Boolean(grenze))continue
+  const key=schluessel(t),alt=wahl.get(key)
+  if(!alt||((el('goldLinie').value==='quote'?diff(t)-diff(alt):0)||goldRang(t,alt))<0)wahl.set(key,t)
+ }
+ const box=el('goldUeber')
+ box.innerHTML=wettenBilanz([...wahl.values()],abCent(el('goldBetrag').value),'ueber',box.querySelector('details[open]'))
+}
+el('goldPlus').onchange=el('goldLinie').onchange=goldUeber
 function goldLabel(t){
  const namen=goldProfile.has(t)?profilNamen(t):[]
  const aus=d.gold[t.spiel][t.id].map(id=>d.spieler[id]?.name).filter(Boolean)
@@ -795,6 +839,7 @@ function goldLabel(t){
 function goldAuswahl(q){
  const kandidaten=tipps.filter(t=>d.gold?.[t.spiel]?.[t.id]&&Date.parse(t.stand)<Date.parse(t.zeit)&&
   Date.parse(t.zeit)<=Date.now()&&(t.name+' '+t.team+' '+t.teams.join(' ')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q))
+ goldPunkte=kandidaten.filter(t=>t.markt==='Über')
  goldProfile=new Set(profilAuswahl(kandidaten))
  const wahl=new Map()
  for(const t of kandidaten){
@@ -810,6 +855,7 @@ function goldAuswahl(q){
  goldBilanz()
 }
 function goldBilanz(){
+ goldUeber()
  const profil=el('goldProfil').value,tag=el('goldTag').value
  const liste=goldListe.filter(t=>{
   const namen=goldProfile.has(t)?profilNamen(t):[]

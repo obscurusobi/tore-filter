@@ -460,8 +460,9 @@ def gold_sichern(h, jetzt):
     for spiel, ids in starts.items():
         if not bericht.get("stand"):
             h.get("gold", {}).pop(spiel, None)
+            h.get("goldForm", {}).pop(spiel, None)
             continue
-        gold = {}
+        gold, form = {}, {}
         for pid in ids:
             p = h["spieler"].get(pid)
             if not p or pid in status or not p.get("tage"):
@@ -474,9 +475,13 @@ def gold_sichern(h, jetzt):
                 mit, ohne = rolle["mit"], rolle["ohne"]
                 if min(len(mit), len(ohne)) < 3:
                     continue
-                if all(sum(r[i] for r in ohne)/len(ohne) - sum(r[i] for r in mit)/len(mit) >= 2
-                       for i in (0, 1)):
+                minuten, punkte = [sum(r[i] for r in ohne)/len(ohne) - sum(r[i] for r in mit)/len(mit)
+                                    for i in (0, 1)]
+                if minuten >= 2 and punkte >= 2:
                     gold.setdefault(pid, []).append(star)
+                    form.setdefault(pid, []).append(dict(name=h["spieler"][star].get("name", star),
+                        minuten=minuten, punkte=punkte, mit=len(mit), ohne=len(ohne)))
+        h.setdefault("goldForm", {})[spiel] = form
         h.setdefault("gold", {})[spiel] = gold
 
 

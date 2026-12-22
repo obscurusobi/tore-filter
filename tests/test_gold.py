@@ -24,3 +24,5 @@ class GoldTest(unittest.TestCase):
         del status["a"]
         nba.gold_sichern(h, start)
         self.assertEqual(h["gold"]["1"], {"p":["a"]})
+        self.assertEqual(h["goldForm"]["1"]["p"], [
+            dict(name="a", minuten=2, punkte=2, mit=3, ohne=3)])
