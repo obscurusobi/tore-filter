@@ -88,6 +88,11 @@ body:has(#plusDialog[open]){overflow:hidden}
 .spielerkopf small{display:block;font-size:12px;color:var(--muted-foreground);margin-top:3px}
 .spielerkopf .zahl{text-align:right;color:var(--tone);font-variant-numeric:tabular-nums}
 .spielerkopf .signal{color:#ffda90}
+.goldZuwachs{display:grid;grid-column:1/-1;gap:4px;line-height:1.45;overflow-wrap:anywhere}
+.goldZuwachs small{display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap;font-size:13px;color:var(--muted-foreground)}
+.goldZuwachs b{color:#ffda90;font-variant-numeric:tabular-nums}
+article .goldZuwachs{margin:8px 0}
+.spielerkopf+article .goldZuwachs{display:none}
 .spielerkopf:after{content:"";width:6px;height:6px;border:solid var(--muted-foreground);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .spielerkopf[aria-expanded=true]{background:#9fe4e90d;border-radius:8px 8px 0 0}
 .spielerkopf[aria-expanded=true]:after{transform:rotate(225deg)}
@@ -543,6 +548,14 @@ function goldKarten(liste){
  for(const g of auswahl.values())g.wahl=g.angebote.sort(sortiere)[0]
  return [...auswahl.values()].sort((a,b)=>sortiere(a.wahl,b.wahl))
 }
+function goldZuwachs(t){
+ const werte=goldVergleiche(t)
+ if(!werte.length)return ''
+ return '<span class="goldZuwachs">'+werte.map(v=>
+  '<small><b>Ø +'+zahl(v.minuten)+' Min. · +'+zahl(v.punkte)+' Pkt.</b>'+
+  '<span>'+esc(v.name)+' · '+v.ohne+' Spiele ohne / '+v.mit+' mit</span></small>'
+ ).join('')+'</span>'
+}
 function goldLinien(g){
  const text=t=>Object.keys(g.gold).filter(k=>g.gold[k]===t).join(' + ')+' · Über '+zahl(t.linie)+' Pkt.'
  if(g.angebote.length===1)return '<b class="vorteil">'+text(g.wahl)+'</b>'
@@ -740,10 +753,11 @@ function spielerKurz(t,i){
  const markt=t.markt==='DD'?'Double-Double':t.markt+' '+zahl(t.linie)+' Pkt.'
  const status=bericht.status?.[t.id]?.[0]
  const hinweis=veraltet()?'Einsatzprüfung fehlt':status?({aus:'Ausfall',fraglich:'Einsatz fraglich'}[status]||'Status unklar'):
-  warnung(t)?'Ausfall beachten':plus.has(t.id)?'↑ Mehr Minuten bei Ausfall':''
+  warnung(t)?'Ausfall beachten':tab!==GOLD&&plus.has(t.id)?'↑ Mehr Minuten bei Ausfall':''
  const marke=tab===GOLD?Object.keys(gruppen[i].gold).filter(k=>gruppen[i].gold[k]===t).join(' + ')+(gruppen[i].angebote.length>1?' · weitere Linie':''):gruppen[i].profil===t?profilMarke(t):!veraltet()&&auffaellig(t)?'★ Auffällig':''
  return '<span><strong>'+esc(t.name)+'</strong><small>'+esc(t.team)+' · '+markt+'</small>'+
   (marke||hinweis?'<small class="signal">'+[marke,hinweis].filter(Boolean).join(' · ')+'</small>':'')+
+  (tab===GOLD?goldZuwachs(t):'')+
   '</span><span class="zahl"><strong>'+chanceText(t)+'</strong><small>Quote '+zahl(quote(t),2)+'</small></span>'
 }
 el('karten').addEventListener('click',e=>{
@@ -838,7 +852,7 @@ function karte(t,i,liste=gruppen){
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
  return '<article id="spielerkarte-'+(liste===plusGruppen?'plus-':'')+i+'" data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
- (tab===4?'':hinweis+einsatz(t.id))+(tab===GOLD?goldLinien(liste[i]):'')+(liste[i].gold?Object.entries(liste[i].gold).filter(([,w])=>w===t).map(([k])=>'<b class="vorteil">'+k+' · '+goldText(goldRegeln[k])+'</b>').join(''):'')+profilHinweis(liste[i])+(tab===PROFIL||tab===GOLD?'':untertabs(liste[i]))+prozent(t)+kalibrierKarte(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
+ (tab===4?'':hinweis+einsatz(t.id))+(tab===GOLD?goldLinien(liste[i])+goldZuwachs(t):'')+(liste[i].gold?Object.entries(liste[i].gold).filter(([,w])=>w===t).map(([k])=>'<b class="vorteil">'+k+' · '+goldText(goldRegeln[k])+'</b>').join(''):'')+profilHinweis(liste[i])+(tab===PROFIL||tab===GOLD?'':untertabs(liste[i]))+prozent(t)+kalibrierKarte(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  (tab===4?'<div class="punkte">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>':folge(t))+
  (tab===4&&trio(t)?'<small>'+methoden.map(m=>m.name+' '+zahl(m.wert(t))+' %'+(m.wahl(t)?' ★':'')).join(' · ')+'</small>':'')+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+
@@ -1225,7 +1239,7 @@ function anzeigen(){
   const n=gruppen.reduce((anzahl,g)=>anzahl+g.angebote.length,0)
   text=veraltet()?'Goldstrategien erscheinen nach der nächsten Einsatzprüfung.':
    !n?'Keine passenden Goldwetten für diese Auswahl.':
-   gruppen.length+' Spieler · '+n+(n===1?' Über-Wette':' Über-Wetten')+' · Gleiche Linien zählen einmal. Die Zuwächse beziehen sich auf denselben Ausfall.'
+   gruppen.length+' Spieler · '+n+(n===1?' Über-Wette':' Über-Wetten')+' · Gleiche Linien zählen einmal. Die Werte vergleichen den Schnitt pro Spiel ohne und mit dem genannten Mitspieler.'
  }
  if(tab===PROFIL){
   const index=el('profilfilter').selectedIndex
