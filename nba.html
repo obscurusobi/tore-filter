@@ -143,6 +143,9 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 .sumseiten strong{display:block;color:var(--tone);font-size:20px;margin:4px 0}
 .sumseiten small{display:block;overflow-wrap:anywhere}
 #karten .gesamt select{width:100%;margin-top:8px}
+#goldBilanz{margin:16px 0;padding:14px}
+#goldBilanz select{width:100%;margin-top:5px}
+#goldBilanz .abEinsaetze label{min-width:0;flex-basis:160px}
 #abBilanz,#abHeute{padding:12px;border-radius:12px;border:1px solid var(--border);margin-bottom:16px}
 .abZeilen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;margin:10px 0}
 .abTipp{display:block;width:100%;text-align:left;border-left:3px solid var(--akzent);border-radius:7px;background:color-mix(in srgb,var(--akzent) 7%,transparent);padding:10px;margin:8px 0;font-size:13px}
@@ -212,6 +215,17 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </div>
 <div id="abErgebnisse"></div>
 <small>Beide Strategien werden getrennt gezählt und können dieselbe Wette enthalten. Vorab gilt der letzte gespeicherte Stand vor Beginn, im Rücktest die Schlussquote. Die Regeln wurden anhand dieser 656 Spiele ausgewählt.</small>
+</section>
+<section id="goldBilanz" class="abTipp abB">
+<h2 class="vorteil">Goldene Spieler</h2>
+<small>Eine Wette pro Spieler und Partie nach dem letzten gespeicherten Stand vor Beginn. Die Profilwette hat Vorrang, sonst zählt die höchste geschätzte Wahrscheinlichkeit. Mehrere Ausfälle zählen nur einmal.</small>
+<div class="abEinsaetze">
+<label>€ pro Wette<input id="goldBetrag" inputmode="decimal" value="1,00" maxlength="9"></label>
+<label>Strategie<select id="goldProfil"><option value="">Alle goldenen Spieler</option><option value="-">Ohne Profilstrategie</option></select></label>
+<label>Spieltag (New York)<select id="goldTag"><option value="">Alle Spieltage</option></select></label>
+</div>
+<div id="goldZahlen"></div>
+<small>Die ersten Spieltage wurden aus vor Spielbeginn gespeicherten Daten rekonstruiert. Profilwetten können auch in der Profilbilanz enthalten sein. Offene Wetten zählen erst nach der Abrechnung.</small>
 </section>
 <h3>Spielerwetten</h3>
 <h2><span id="anzahlMethoden">Drei</span> Methoden · 1 € pro Wette</h2>
@@ -407,10 +421,13 @@ function warnung(t){return vergleichOhne(t).some(x=>x.warn)}
 function nachSpiel(){
  return (tab<3||tab===PROFIL)&&el('sortierung').value==='spiel'
 }
+function goldRang(a,b){
+ return ((chance(b)??-1)-(chance(a)??-1))||abstand(b)-abstand(a)
+}
 function sortiere(a,b){
  if(nachSpiel()&&a.spiel!==b.spiel)return Date.parse(a.zeit)-Date.parse(b.zeit)||
   a.teams.join().localeCompare(b.teams.join())||a.spiel.localeCompare(b.spiel)
- return (el('sortierung').value!=='abstand'?((chance(b)??-1)-(chance(a)??-1)):0)||abstand(b)-abstand(a)
+ return el('sortierung').value==='abstand'?abstand(b)-abstand(a):goldRang(a,b)
 }
 function form(t){
  const p=d.spieler[t.id]
@@ -752,19 +769,11 @@ function gewinnbilanz(wetten,cent=100){
  const auszahlung=sum(wetten.map(t=>getroffen(t)?Math.round(cent*Math.round(quote(t)*100)/100):0))
  return {einsatz,auszahlung,netto:auszahlung-einsatz}
 }
-let profilListe=[]
-function profilStrategien(){
- const box=el('profilStrategien')
- box.innerHTML=Object.entries(profilRegeln).map(([k,regel])=>{
-  const cent=abCent(el('profilBetrag'+k).value)
-  const tipps=profilListe.filter(regel.passt)
+function wettenBilanz(tipps,cent,k,offen){
   const fertig=tipps.filter(t=>Number.isFinite(t.wert)),n=fertig.length
   const b=gewinnbilanz(fertig,cent),treffer=fertig.filter(getroffen).length
   const saldo=x=>(x>0?'+':'')+euro(x)
-  const klasse=k==='C+'?'CPlus':k
-  const offen=box.querySelector('.ab'+klasse+' details[open]')
-  return '<div class="abTipp ab'+klasse+'"><strong>Profil '+k+'</strong><small>'+regel.text+'</small>'+
-   (!cent?'<p>Bitte 0,01 bis 999999,99 € eingeben.</p>':!tipps.length?'<p>Keine passenden Profilwetten.</p>':
+  return (!cent?'<p>Bitte 0,01 bis 999999,99 € eingeben.</p>':!tipps.length?'<p>Keine passenden Wetten.</p>':
     zeile('Abgerechnet / offen',n+' / '+(tipps.length-n))+
     zeile('Treffer',treffer+' / '+n)+zeile('Trefferquote',n?proz(100*treffer/n):'–')+
     zeile('Gesamteinsatz',euro(b.einsatz))+zeile('Netto',n?saldo(b.netto):'–')+
@@ -773,8 +782,55 @@ function profilStrategien(){
     tipps.sort((a,b)=>Date.parse(b.zeit)-Date.parse(a.zeit)).map(t=>
      '<p>'+esc(t.name)+' · '+datum(t.zeit)+'<br>'+esc(t.teams.join(' – '))+'<br>'+
      (t.markt==='DD'?'Double-Double':esc(t.markt)+' '+zahl(t.linie)+' Punkte')+' · Quote '+zahl(quote(t),2)+
+     (k==='gold'?'<small>'+esc(goldLabel(t))+' · '+chanceText(t)+(Number.isFinite(t.wert)?' · '+(t.markt==='DD'?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'')+'</small>':'')+
      (k.startsWith('C')?'<small>'+profilCDetails(t)+'</small>':'')+
-     '<br>'+(Number.isFinite(t.wert)?saldo(gewinnbilanz([t],cent).netto):'Ergebnis offen')+'</p>').join('')+'</details>')+'</div>'
+     '<br>'+(Number.isFinite(t.wert)?saldo(gewinnbilanz([t],cent).netto):'Ergebnis offen')+'</p>').join('')+'</details>')
+}
+let goldListe=[],goldProfile=new Set()
+function goldLabel(t){
+ const namen=goldProfile.has(t)?profilNamen(t):[]
+ const aus=d.gold[t.spiel][t.id].map(id=>d.spieler[id]?.name).filter(Boolean)
+ return (namen.length?'Profil '+namen.join(' + '):'Ohne Profilstrategie')+(aus.length?' · Ohne '+aus.join(', '):'')
+}
+function goldAuswahl(q){
+ const kandidaten=tipps.filter(t=>d.gold?.[t.spiel]?.[t.id]&&Date.parse(t.stand)<Date.parse(t.zeit)&&
+  Date.parse(t.zeit)<=Date.now()&&(t.name+' '+t.team+' '+t.teams.join(' ')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q))
+ goldProfile=new Set(profilAuswahl(kandidaten))
+ const wahl=new Map()
+ for(const t of kandidaten){
+  const key=schluessel(t),alt=wahl.get(key)
+  if(!alt||goldProfile.has(t)||(!goldProfile.has(alt)&&goldRang(t,alt)<0))wahl.set(key,t)
+ }
+ goldListe=[...wahl.values()]
+ const feld=el('goldTag'),tag=feld.value
+ feld.options.length=1
+ for(const x of [...new Set(goldListe.map(spieltag))].sort().reverse()){
+  feld.add(new Option(x.split('-').reverse().join('.'),x,false,x===tag))
+ }
+ goldBilanz()
+}
+function goldBilanz(){
+ const profil=el('goldProfil').value,tag=el('goldTag').value
+ const liste=goldListe.filter(t=>{
+  const namen=goldProfile.has(t)?profilNamen(t):[]
+  return (!tag||spieltag(t)===tag)&&(!profil||(profil==='-'?!namen.length:namen.includes(profil)))
+ })
+ const box=el('goldZahlen')
+ box.innerHTML=wettenBilanz(liste,abCent(el('goldBetrag').value),'gold',box.querySelector('details[open]'))
+}
+for(const k of Object.keys(profilRegeln))el('goldProfil').add(new Option('Profil '+k,k))
+el('goldProfil').onchange=el('goldTag').onchange=goldBilanz
+einsatzFeld(el('goldBetrag'),'nba.gold.einsatz',goldBilanz)
+let profilListe=[]
+function profilStrategien(){
+ const box=el('profilStrategien')
+ box.innerHTML=Object.entries(profilRegeln).map(([k,regel])=>{
+  const cent=abCent(el('profilBetrag'+k).value)
+  const tipps=profilListe.filter(regel.passt)
+  const klasse=k==='C+'?'CPlus':k
+  const offen=box.querySelector('.ab'+klasse+' details[open]')
+  return '<div class="abTipp ab'+klasse+'"><strong>Profil '+k+'</strong><small>'+regel.text+'</small>'+
+   wettenBilanz(tipps,cent,k,offen)+'</div>'
  }).join('')
  el('profilDoppelt').textContent='Profil B enthält alle Tipps aus A und C. C+ ist eine Teilmenge von C. Jede Strategie zählt ihre Tipps separat. Gewinne daher nicht addieren. Die Regeln wurden im Rücktest ausgewählt.'
 }
@@ -916,7 +972,7 @@ function anzeigen(){
  el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
  el('abHeute').hidden=tab!==GESAMT
- if(tab===4)strategieBilanz(q)
+ if(tab===4){strategieBilanz(q);goldAuswahl(q)}
  el('gesamtarchiv').hidden=el('gesamtinfo').hidden=tab!==GESAMT
  if(tab===GESAMT){gesamtRuecktest(q);gesamtZeigen(q);return}
  const rueckblick=tab===4&&el('zeitraum').selectedIndex===1

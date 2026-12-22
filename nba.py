@@ -448,6 +448,38 @@ def schaetzung(t, person, rollen, status):
                 abstand=round(wert-100/max(t["kurse"].values()),1))
 
 
+def gold_sichern(h, jetzt):
+    """Je Partie ausschließlich den letzten Vergleich vor Spielbeginn festhalten."""
+    bericht = h.get("einsatz", {})
+    status = bericht.get("status", {})
+    starts = {}
+    for t in h["tipps"]:
+        start = datetime.fromisoformat(t["zeit"])
+        if start > jetzt:
+            starts.setdefault(t["spiel"], set()).add(t["id"])
+    for spiel, ids in starts.items():
+        if not bericht.get("stand"):
+            h.get("gold", {}).pop(spiel, None)
+            continue
+        gold = {}
+        for pid in ids:
+            p = h["spieler"].get(pid)
+            if not p or pid in status or not p.get("tage"):
+                continue
+            if (datetime.fromisoformat(h["stand"]) - datetime.fromisoformat(p["tage"][0][0])).days > 10:
+                continue
+            for star, rolle in h.get("rollen", {}).get(pid, {}).items():
+                if status.get(star, [""])[0] != "aus" or h["spieler"].get(star, {}).get("team") != p["team"]:
+                    continue
+                mit, ohne = rolle["mit"], rolle["ohne"]
+                if min(len(mit), len(ohne)) < 3:
+                    continue
+                if all(sum(r[i] for r in ohne)/len(ohne) - sum(r[i] for r in mit)/len(mit) >= 2
+                       for i in (0, 1)):
+                    gold.setdefault(pid, []).append(star)
+        h.setdefault("gold", {})[spiel] = gold
+
+
 def pruefe_einsaetze(h, jetzt):
     try:
         bericht = einsatzbericht(json.loads(abruf(VERLETZUNGEN)), h["spieler"], jetzt)
@@ -457,6 +489,7 @@ def pruefe_einsaetze(h, jetzt):
         print("::warning::Einsatzprüfung nicht verfügbar", type(e).__name__)
         bericht = {}
     h["einsatz"] = bericht
+    gold_sichern(h, jetzt)
     for t in h["tipps"]:
         if datetime.fromisoformat(t["zeit"]) <= jetzt:
             continue
