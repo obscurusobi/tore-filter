@@ -5,8 +5,11 @@
 a{color:var(--tone)}
 header a{font-weight:bold;text-decoration:none}
 nav.switch{width:min(68%,740px);--i:0}
-nav.switch:before{width:calc((100% - 8px)/7)}
+nav.switch:before{width:calc((100% - 8px)/8)}
 nav.switch button{min-width:0;line-height:1.35}
+nav.switch button[aria-label="Goldstrategien"]{color:#ffda90}
+#goldFilter{width:100%;margin-bottom:12px}
+@media(min-width:1151px){nav.switch button{font-size:12px;letter-spacing:-.4px}}
 nav .kurz{display:none}
 #stand{margin-top:14px}
 #pause{margin:18px 0;padding:20px 0;border-block:1px solid var(--border)}
@@ -195,6 +198,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p id="stand" class="leise"></p>
 <p class="leise" style="margin-top:7px"><span id="bericht"></span> · <a href="https://www.espn.com/nba/injuries">ESPN</a> · <a href="https://www.nba.com/players/injury-report" target="_blank" rel="noopener">Offizieller NBA-Verletzungsbericht ↗</a></p>
 <div class="filter"><input type="search" id="suche" placeholder="Spieler oder Team suchen" aria-label="Spieler oder Team"><select id="sortierung" aria-label="Wetten sortieren"><option value="chance">Höchste Wahrscheinlichkeit</option><option value="abstand">Größter Quotenabstand</option><option value="spiel" selected>Spielbeginn · früheste zuerst</option></select><select id="richtung" aria-label="Punkterichtung"><option>Alle Richtungen</option><option>Über</option><option>Unter</option></select></div>
+<select id="goldFilter" aria-label="Goldstrategien eingrenzen" hidden><option value="">Alle Goldstrategien</option></select>
 <select id="profilfilter" aria-label="Profilwetten eingrenzen" hidden style="width:100%;margin-bottom:12px">
 <option>Alle Profilwetten</option><option>Profil A · Über Punkte, Quote 1,80 bis unter 2,00</option>
 <option>Profil B · Quote unter 2,00</option><option>Profil C · Form und Minuten</option>
@@ -410,8 +414,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Nach Spielende prüfen wir etwa alle 20 Minuten, ob der endgültige Spielbericht vorliegt. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
 Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Vergleichsquoten von <a href="https://the-odds-api.com/">The Odds API</a>, keine bestätigten Winamax-DE-Quoten. Spielerquoten werden für alle verfügbaren Partien des NBA-Spieltags einmal abgerufen, solange das Monatsguthaben reicht. Bei knappem Guthaben haben Spielerpunkte und Gesamtpunkte Vorrang vor Double-Double.</footer></main>
 <script>
-const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte']
-const PROFIL=5, GESAMT=6, reihenfolge=[0,PROFIL,GESAMT,1,2,3,4]
+const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien']
+const PROFIL=5, GESAMT=6, GOLD=7, reihenfolge=[0,PROFIL,GOLD,GESAMT,1,2,3,4]
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const zahl=(x,n=1)=>x.toFixed(n).replace('.',','), datum=x=>new Date(x).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
 const sum=a=>a.reduce((s,x)=>s+x,0), dd=r=>r.slice(3,8).filter(x=>x>=10).length>=2
@@ -460,7 +464,7 @@ function vergleichOhne(t){
 }
 function warnung(t){return vergleichOhne(t).some(x=>x.warn)}
 function nachSpiel(){
- return (tab<3||tab===PROFIL)&&el('sortierung').value==='spiel'
+ return (tab<3||tab===PROFIL||tab===GOLD)&&el('sortierung').value==='spiel'
 }
 function goldRang(a,b){
  return ((chance(b)??-1)-(chance(a)??-1))||abstand(b)-abstand(a)
@@ -516,6 +520,34 @@ function goldTipps(liste,r){
   if(!alt||goldRang(t,alt)<0)wahl.set(key,t)
  }
  return [...wahl.values()]
+}
+for(const [name,r] of Object.entries(goldRegeln)){
+ el('goldFilter').add(new Option(name+' · '+goldText(r),name))
+}
+function goldKarten(liste){
+ const auswahl=new Map(),filter=el('goldFilter').value
+ const kandidaten=veraltet()?[]:liste.filter(t=>plus.has(t.id)&&Date.parse(t.stand)<Date.parse(t.zeit))
+ for(const [name,r] of Object.entries(goldRegeln)){
+  const tipps=goldTipps(kandidaten,r)
+  const option=Array.from(el('goldFilter').options).find(o=>o.value===name)
+  option.textContent=name+' ('+tipps.length+') · '+goldText(r)
+  if(filter&&filter!==name)continue
+  for(const t of tipps){
+   const key=schluessel(t)
+   if(!auswahl.has(key))auswahl.set(key,{angebote:[],gold:{}})
+   const g=auswahl.get(key)
+   g.gold[name]=t
+   if(!g.angebote.includes(t))g.angebote.push(t)
+  }
+ }
+ for(const g of auswahl.values())g.wahl=g.angebote.sort(sortiere)[0]
+ return [...auswahl.values()].sort((a,b)=>sortiere(a.wahl,b.wahl))
+}
+function goldLinien(g){
+ const text=t=>Object.keys(g.gold).filter(k=>g.gold[k]===t).join(' + ')+' · Über '+zahl(t.linie)+' Pkt.'
+ if(g.angebote.length===1)return '<b class="vorteil">'+text(g.wahl)+'</b>'
+ return '<div class="linien"><select aria-label="Passende Goldwetten">'+g.angebote.map((t,i)=>
+  '<option value="'+i+'" '+(t===g.wahl?'selected':'')+'>'+text(t)+' · Quote '+zahl(quote(t),2)+' · '+chanceText(t)+'</option>').join('')+'</select></div>'
 }
 function goldFiltern(spieler){
  const filter=el('plusFilter')
@@ -709,7 +741,7 @@ function spielerKurz(t,i){
  const status=bericht.status?.[t.id]?.[0]
  const hinweis=veraltet()?'Einsatzprüfung fehlt':status?({aus:'Ausfall',fraglich:'Einsatz fraglich'}[status]||'Status unklar'):
   warnung(t)?'Ausfall beachten':plus.has(t.id)?'↑ Mehr Minuten bei Ausfall':''
- const marke=gruppen[i].profil===t?profilMarke(t):!veraltet()&&auffaellig(t)?'★ Auffällig':''
+ const marke=tab===GOLD?Object.keys(gruppen[i].gold).filter(k=>gruppen[i].gold[k]===t).join(' + ')+(gruppen[i].angebote.length>1?' · weitere Linie':''):gruppen[i].profil===t?profilMarke(t):!veraltet()&&auffaellig(t)?'★ Auffällig':''
  return '<span><strong>'+esc(t.name)+'</strong><small>'+esc(t.team)+' · '+markt+'</small>'+
   (marke||hinweis?'<small class="signal">'+[marke,hinweis].filter(Boolean).join(' · ')+'</small>':'')+
   '</span><span class="zahl"><strong>'+chanceText(t)+'</strong><small>Quote '+zahl(quote(t),2)+'</small></span>'
@@ -806,7 +838,7 @@ function karte(t,i,liste=gruppen){
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
  return '<article id="spielerkarte-'+(liste===plusGruppen?'plus-':'')+i+'" data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
- (tab===4?'':hinweis+einsatz(t.id))+(liste[i].gold?Object.entries(liste[i].gold).filter(([,w])=>w===t).map(([k])=>'<b class="vorteil">'+k+' · '+goldText(goldRegeln[k])+'</b>').join(''):'')+profilHinweis(liste[i])+(tab===PROFIL?'':untertabs(liste[i]))+prozent(t)+kalibrierKarte(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
+ (tab===4?'':hinweis+einsatz(t.id))+(tab===GOLD?goldLinien(liste[i]):'')+(liste[i].gold?Object.entries(liste[i].gold).filter(([,w])=>w===t).map(([k])=>'<b class="vorteil">'+k+' · '+goldText(goldRegeln[k])+'</b>').join(''):'')+profilHinweis(liste[i])+(tab===PROFIL||tab===GOLD?'':untertabs(liste[i]))+prozent(t)+kalibrierKarte(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  (tab===4?'<div class="punkte">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>':folge(t))+
  (tab===4&&trio(t)?'<small>'+methoden.map(m=>m.name+' '+zahl(m.wert(t))+' %'+(m.wahl(t)?' ★':'')).join(' · ')+'</small>':'')+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+
@@ -1102,7 +1134,7 @@ if(vorab.length){
 for(const tag of tageTest)testtag.add(new Option(tag.split('-').reverse().join('.')+' · '+(tag<='2026-12-19'?'Rückrechnung':'Vorab'),tag))
 testtag.onchange=()=>{el('bilanzfilter').selectedIndex=0;limit=24;anzeigen()}
 el('pruefmethode').onchange=anzeigen
-el('profilfilter').onchange=el('filterzeit').onchange=()=>{limit=24;anzeigen()}
+el('goldFilter').onchange=el('profilfilter').onchange=el('filterzeit').onchange=()=>{limit=24;anzeigen()}
 el('filterkarten').onchange=()=>{
  el('bilanzfilter').selectedIndex=el('filterkarten').selectedIndex?12:0
  limit=24;anzeigen()
@@ -1119,6 +1151,7 @@ function anzeigen(){
  el('sortierung').hidden=tab===3||tab===4||tab===GESAMT
  el('richtung').hidden=tab!==1
  el('profilfilter').hidden=tab!==PROFIL
+ el('goldFilter').hidden=tab!==GOLD
  el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
  el('abHeute').hidden=tab!==GESAMT
@@ -1179,15 +1212,21 @@ function anzeigen(){
  a=(modus===12?[...zeilen[idx]]:a.filter(auswahl)).sort((x,y)=>y.zeit.localeCompare(x.zeit))
  const f=a.filter(t=>Number.isFinite(t.wert)),k=f.filter(getroffen).length
  text=(modus===10?'Profilwetten':modus?'Gefilterte Auswahl':rueckblick?'Mindestens eine Methode':'Gesamtbilanz ab Spielbeginn')+' · '+k+' von '+f.length+' getroffen '+(f.length?'('+zahl(k*100/f.length)+' %)':'')+' · '+(a.length-f.length)+' offen'
- }else if(tab===PROFIL)a=a.filter(t=>Date.parse(t.zeit)>Date.now())
+ }else if(tab===PROFIL||tab===GOLD)a=a.filter(t=>Date.parse(t.zeit)>Date.now())
  else a=a.filter(t=>Date.parse(t.zeit)>Date.now()&&(tab===0?auffaellig(t)&&!veraltet():tab===2?t.markt==='DD':t.markt!=='DD'&&(!el('richtung').selectedIndex||t.markt===el('richtung').value))).sort(sortiere)
- const pause=(tab<3||tab===PROFIL)&&!tipps.some(t=>Date.parse(t.zeit)>Date.now())
+ const pause=(tab<3||tab===PROFIL||tab===GOLD)&&!tipps.some(t=>Date.parse(t.zeit)>Date.now())
  el('pause').hidden=!pause
  el('info').hidden=pause
  if(pause)el('termin').textContent=naechsterLauf(Date.now())
  if(tab===0&&veraltet())text='Keine aktuelle Einsatzprüfung. Alle Angebote findest du unter Punkte und Double-Double.'
  if(!a.length&&!text&&q)text='Keine Treffer für diese Suche.'
- gruppen=tab===3?[]:gruppieren(a)
+ gruppen=tab===3?[]:tab===GOLD?goldKarten(a):gruppieren(a)
+ if(tab===GOLD){
+  const n=gruppen.reduce((anzahl,g)=>anzahl+g.angebote.length,0)
+  text=veraltet()?'Goldstrategien erscheinen nach der nächsten Einsatzprüfung.':
+   !n?'Keine passenden Goldwetten für diese Auswahl.':
+   gruppen.length+' Spieler · '+n+(n===1?' Über-Wette':' Über-Wetten')+' · Gleiche Linien zählen einmal. Die Zuwächse beziehen sich auf denselben Ausfall.'
+ }
  if(tab===PROFIL){
   const index=el('profilfilter').selectedIndex
   if(index){
@@ -1255,7 +1294,7 @@ function zeichnen(von){
  el('mehr').hidden=limit>=liste.length
 }
 reihenfolge.forEach(i=>{const name=namen[i],b=document.createElement('button');b.setAttribute('aria-label',name)
- const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil','Gesamt'][i]
+ const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil','Gesamt','Gold'][i]
  if(kurz===name)b.textContent=name
  else b.innerHTML='<span class="lang">'+name+'</span><span class="kurz">'+kurz+'</span>'
  b.onclick=()=>{tab=i;limit=24;anzeigen()};el('tabs').append(b)})
@@ -1271,6 +1310,7 @@ setInterval(()=>{
   return
  }
  if(tab===3||tab===4)return
+ if(tab===GOLD&&gruppen.some(g=>Date.parse(g.wahl.zeit)<=Date.now()))return anzeigen()
  if(gruppen.some(g=>g.profil&&(veraltet()||Date.parse(g.profil.zeit)<=Date.now())))return anzeigen()
  if(!el('pause').hidden)el('termin').textContent=naechsterLauf(Date.now())
  else if(tab===0&&veraltet()&&el('karten').children.length)anzeigen()
