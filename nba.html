@@ -409,7 +409,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p class="leise" id="info"></p><aside id="pause" hidden role="status">
  <h2>Für kommende Spiele liegen noch keine Angebote vor.</h2>
  <p class="hit" id="termin"></p>
- <p class="leise">Die Veröffentlichung kann sich verzögern. Lade die Seite danach neu. Im Reiter „Spieler“ findest du weiterhin die Statistiken.</p>
+ <p class="leise">Diese Seite lädt neue Angebote automatisch, solange sie geöffnet und sichtbar ist. Im Reiter „Spieler“ findest du weiterhin die Statistiken.</p>
 </aside>
 <div class="spiele" id="karten"></div><button hidden id="mehr">Weitere anzeigen</button>
 <footer><details open><summary>Wie wird ausgewählt?</summary>
@@ -426,6 +426,13 @@ const zahl=(x,n=1)=>x.toFixed(n).replace('.',','), datum=x=>new Date(x).toLocale
 const sum=a=>a.reduce((s,x)=>s+x,0), dd=r=>r.slice(3,8).filter(x=>x>=10).length>=2
 const spieler=Object.entries(d.spieler||{}).map(([id,p])=>({...p,id})), tipps=d.tipps||[], quote=t=>Math.max(...Object.values(t.kurse))
 let tab=0,limit=24
+const adresse=new URL(location.href)
+const wartetab=Number(adresse.searchParams.get('nbaTab'))
+if(adresse.searchParams.has('nbaTab')&&[0,1,2,PROFIL,GOLD].includes(wartetab)){
+ tab=wartetab
+ adresse.searchParams.delete('nbaTab')
+ history.replaceState(null,'',adresse)
+}
 el('stand').textContent=d.lauf?datum(d.lauf)+' Uhr Berlin · Statistik bis '+d.stand+' · '+spieler.length+' Spieler · '+d.rest+' Credits übrig. '+(d.zusatz===null?'Zweitquelle fehlt. ':'')+d.meldung:'Erster NBA-Abruf steht aus.'
 if(d.ohneDD?.length)el('stand').textContent+=' Um Credits zu sparen, entfällt der Double-Double-Abruf bei '+d.ohneDD.join(', ')+'.'
 const bericht=d.einsatz||{}
@@ -889,8 +896,8 @@ function karte(t,i,liste=gruppen){
 function naechsterLauf(jetzt){
  if(!d.plan)return 'Der nächste Abruf richtet sich nach dem ersten Spiel des NBA-Spieltags.'
  const zeit=Date.parse(d.plan.termin)
- if(jetzt>=zeit)return 'Der Abruf war für '+datum(zeit)+' Uhr (Berlin) geplant. Noch keine neuen Angebote gespeichert. GitHub kann den Lauf verzögert starten.'
- return 'Nächste geplante Aktualisierung am '+datum(zeit)+' Uhr (Berlin).'+
+ if(jetzt>=zeit)return 'Die Veröffentlichung war für '+datum(zeit)+' Uhr (Berlin) geplant. Noch keine neuen Angebote gespeichert. GitHub kann den Lauf verzögert starten.'
+ return 'Abruf ab '+datum(Date.parse(d.plan.ab))+' Uhr · Veröffentlichung bis '+datum(zeit)+' Uhr (Berlin) geplant.'+
  (d.plan.erstes?' Erstes Spiel am '+datum(d.plan.erstes)+' Uhr.':'')
 }
 function getroffen(t){
@@ -1342,7 +1349,23 @@ reihenfolge.forEach(i=>{const name=namen[i],b=document.createElement('button');b
  b.onclick=()=>{tab=i;limit=24;anzeigen()};el('tabs').append(b)})
 el('suche').oninput=el('sortierung').onchange=el('richtung').onchange=()=>{limit=24;anzeigen()}
 el('mehr').onclick=()=>{limit+=24;zeichnen(limit-24)}
+async function neueAngebote(){
+ if(document.hidden||el('pause').hidden||location.protocol==='file:'||Date.now()<Date.parse(d.plan?.ab))return
+ try{
+  const antwort=await fetch('nba-stand.json',{cache:'no-store'})
+  if(!antwort.ok)return
+  const stand=await antwort.json()
+  if(document.hidden||el('pause').hidden||!(stand.letzterStart>Date.now())||
+     !(Date.parse(stand.lauf)>Date.parse(d.lauf))||adresse.searchParams.get('v')===stand.lauf)return
+  adresse.searchParams.set('v',stand.lauf)
+  adresse.searchParams.set('nbaTab',tab)
+  location.replace(adresse)
+ }catch{/* Bei einer Verbindungsstörung später erneut prüfen. */}
+}
 anzeigen()
+neueAngebote()
+setInterval(neueAngebote,60000)
+document.addEventListener('visibilitychange',neueAngebote)
 setInterval(()=>{
  berichtText()
  if(plusDialog.open&&plusGruppen.some(g=>Date.parse(g.wahl.zeit)<=Date.now()))return anzeigen()

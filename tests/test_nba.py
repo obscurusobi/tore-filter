@@ -142,6 +142,12 @@ class TestNBA(unittest.TestCase):
             self.assertEqual(get.call_count, 3)
             self.assertEqual(nba.monatsplan(h, jetzt + timedelta(days=2), 5), (0, 0))
 
+    def test_frueher_abruf_bleibt_am_spieltag(self):
+        h = {"plan": {"tag": "2026-12-18", "termin": "2026-12-18T13:15:00+00:00"}}
+        mittag = datetime.fromisoformat("2026-12-18T12:00:00+00:00")
+        self.assertFalse(nba.faellig(h, mittag - timedelta(minutes=1)))
+        self.assertTrue(nba.faellig(h, mittag))
+
     def test_ersatzspielplan(self):
         h = {}
         daten = {"events": [{"date": "2026-12-18T20:00Z"}]}
@@ -166,7 +172,9 @@ class TestNBA(unittest.TestCase):
             nba.planen(h, spiele, tag)
             self.assertEqual(h["plan"]["termin"], soll)
             termin = datetime.fromisoformat(soll)
-            self.assertFalse(nba.faellig(h, termin - timedelta(minutes=1)))
+            self.assertFalse(nba.faellig(h, termin - timedelta(minutes=81)))
+            self.assertTrue(nba.faellig(h, termin - timedelta(minutes=80)))
+            self.assertTrue(nba.faellig(h, termin - timedelta(minutes=19)))
             self.assertTrue(nba.faellig(h, termin + timedelta(minutes=34)))
             nba.planen(h, spiele, tag + timedelta(days=1))
             self.assertFalse(nba.faellig(h, termin + timedelta(hours=1)))

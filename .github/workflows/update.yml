@@ -37,6 +37,9 @@ jobs:
       fussball: ${{ steps.zeit.outputs.fussball }}
     steps:
       - uses: actions/checkout@v7
+        # Auch nach Wartezeit den bereits gespeicherten Quotenstand verwenden.
+        with:
+          ref: ${{ github.ref }}
       - id: zeit
         if: github.event.schedule == '15,35,55 * * * *'
         run: |
@@ -55,6 +58,9 @@ jobs:
       paket: ${{ steps.upload.outputs.artifact_id }}
     steps:
       - uses: actions/checkout@v7
+        # Auch nach Wartezeit den bereits gespeicherten Quotenstand verwenden.
+        with:
+          ref: ${{ github.ref }}
       - name: Offline-Tests ohne API-Schlüssel
         run: python -m unittest discover -s tests
       - name: Torfolgen der drei deutschen Ligen aktualisieren

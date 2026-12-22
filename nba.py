@@ -17,6 +17,8 @@ from urllib.request import urlopen
 from zoneinfo import ZoneInfo
 
 DATEI = Path("data/nba.json")
+# GitHub startet geplante Prüfungen teils mit mehr als einer Stunde Abstand.
+VORLAUF = timedelta(minutes=80)
 BERLIN = ZoneInfo("Europe/Berlin")
 OST = ZoneInfo("America/New_York")
 ANBIETER = "draftkings,fanduel,betmgm,betrivers,williamhill_us,betonlineag,bovada,winamax_fr,unibet_fr,betclic_fr"
@@ -538,11 +540,17 @@ def planen(h, spiele, tag):
                  "erstes":erste.isoformat() if erste else None}
 
 
+def abruf_ab(plan):
+    ziel = datetime.fromisoformat(plan["termin"])
+    mittag = datetime.fromisoformat(plan["tag"]).replace(hour=12, tzinfo=timezone.utc)
+    return max(mittag, ziel - VORLAUF)
+
+
 def faellig(h, jetzt):
     plan = h.get("plan", {})
     tag = spieltag(jetzt)
     if plan.get("tag") == str(tag):
-        return jetzt >= datetime.fromisoformat(plan["termin"])
+        return jetzt >= abruf_ab(plan)
     if plan.get("tag", "") > str(tag):
         return False
     return (jetzt.hour < 12 or jetzt.hour >= 21)
@@ -753,6 +761,15 @@ def bauen(nur_nba, nur_design=False):
     inhalt = inhalt.replace("/* FUSSBALL_STIL */", STIL)
     inhalt = inhalt.replace("/* GESAMT */", Path("gesamt.js").read_text(encoding="utf-8-sig"))
     inhalt = inhalt.replace("/* VALIDIERUNG */", Path("validierung.js").read_text(encoding="utf-8-sig"))
+    if h.get("plan"):
+        h["plan"]["ab"] = abruf_ab(h["plan"]).isoformat()
+    # Kleine Datei für wartende Browser, ohne erneuten Abruf der gesamten Seite.
+    letzter_start = max((datetime.fromisoformat(t["zeit"]).timestamp()
+                         for t in h.get("tipps", [])), default=0)
+    (ziel / "nba-stand.json").write_text(
+        json.dumps({"lauf": h.get("lauf"), "letzterStart": letzter_start * 1000}),
+        encoding="utf8",
+    )
     (ziel / "nba.html").write_text(
         inhalt.replace("DATEN_JSON", json.dumps(h).replace("<", "\\u003c")),
         encoding="utf8",
@@ -763,7 +780,7 @@ if __name__ == "__main__":
     if "--pruefen" in sys.argv:
         h = json.loads(DATEI.read_text(encoding="utf8"))
         jetzt = datetime.now(timezone.utc)
-        if not 6 <= jetzt.hour <= 12 and faellig(h, jetzt):
+        if not 6 <= jetzt.hour < 12 and faellig(h, jetzt):
             print("start=nba")
         elif einsatz_faellig(h, jetzt):
             print("start=einsatz")
