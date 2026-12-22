@@ -220,6 +220,13 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <details id="archivPlus"><summary class="hit">Profil C+ · 232 historische Tipps</summary>
 <p>Nur Unter-Punkte aus Profil C mit einer Quote ab 1,80 und unter 1,90. Simulation mit 1 € pro Tipp. Die ersten 110 Tipps waren bei Einführung bekannt. Die 122 nachträglich geprüften Tipps stammen aus anderen Partien. Alle Rücktests zählen separat von den laufenden Tipps.</p>
 <div id="plusHistorie"></div>
+<details id="plusPruefung"><summary>Wie zuverlässig sind die C+-Prognosen?</summary>
+<div id="plusFehler"></div>
+<p>Die Auswahl verlangt eine starke jüngste Form und mindestens 10 Prozentpunkte Vorsprung. Dadurch landen bevorzugt hohe Schätzungen im Rücktest. Dieselben letzten Spiele fließen auch in die Prognose ein.</p>
+<p>Bei den 232 Tipps lag die Trefferquote der vorherigen 20 Einsätze im Mittel bei 76,0 %. Die Minuten- und Ausfallgewichtung änderte sie auf 75,8 %. Dieser Formwert zählt zu 60 %, die Gegnerschätzung von 68,3 % zu 40 %. Beide verwenden dieselben 20 Einsätze.</p>
+<div id="plusTest"></div>
+<p>Der Brier-Score misst den mittleren quadratischen Fehler der einzelnen Wahrscheinlichkeiten. Kleinere Werte sind besser. Die Ergebnisse der späteren Saison waren bereits bekannt. Der Abschlag wird nur hier getestet und verändert keine Tipps.</p>
+</details>
 <p>Zusatztest · 1.389 weitere Partien mit auswertbarem Profil. Die <a href="https://github.com/ethanllawrence/nba-props-projection/tree/1e435820f949ee60d48dddf6c0d5863a5c1581cc/history">Archivquoten</a> haben keinen genauen Zeitstempel. Ob sie nach dem <a href="https://github.com/karllennon/NBA-Outcome-Predictor/tree/a5e752ee101cc3f02694966c9c91ade290c74926">Verletzungsbericht</a> verfügbar waren, ist offen. Ohne Positionsdaten zählt die Teamabwehr. Die Saisons sind nur teilweise abgedeckt.</p>
 <details><summary>122 zusätzliche Tipps · 2023/24 und 2024/25</summary><div id="plusNeu"></div></details>
 <p>März 2024 bis Januar 2025 · 318 Partien mit auswertbarem Profil, 93 abgerechnete C-Tipps. Bei fehlender Position zählt die Teamabwehr. Die <a href="https://github.com/btam-ny/EV-Bets-NBA/tree/151b3f5cab44c16e28dbe7b22ae37aab35121524/data/prop_data">Quotenstände</a> stammen von verschiedenen Anbietern. Die Abdeckung ist lückenhaft.</p>
@@ -514,7 +521,8 @@ const profilRegeln={
      t.matchup.abstand>=10&&sum(t.serie.slice(0,10))>=7}
 }
 function profilCDetails(t){
- return sum(t.serie.slice(0,5))+'/5 an dieser Linie · '+zahl(t.matchup.minuten)+' Min. prognostiziert'
+ return sum(t.serie.slice(0,5))+'/5 an dieser Linie · '+zahl(t.matchup.minuten)+' Min. prognostiziert'+
+  (profilRegeln['C+'].passt(t)?'<br>C+ · Modellwert historisch zu hoch. 136 von 232 Tipps getroffen (58,6 %).':'')
 }
 function profilNamen(t){
  return t?Object.keys(profilRegeln).filter(k=>profilRegeln[k].passt(t)):[]

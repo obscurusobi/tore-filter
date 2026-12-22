@@ -306,10 +306,28 @@ else el('vorsaisonC').hidden=true
 
 // Die gespeicherten Archive enthalten bereits ausschließlich Profil-C-Tipps.
 const archivPlus=t=>cPlusQuote(t.markt,t.quote)
+function plusPruefung(frueher,spaeter){
+ const mittel=(liste,fn)=>sum(liste.map(fn))/liste.length
+ const roh=t=>t.prognose/100
+ const hit=t=>Number(getroffen(t))
+ const alle=frueher.concat(spaeter)
+ const basis=mittel(frueher,hit)
+ const abschlag=mittel(frueher,roh)-basis
+ const vergleich=[['Profil C+',roh],['Mit Abschlag',t=>Math.max(0,roh(t)-abschlag)],['Frühere Trefferquote',()=>basis]]
+ el('plusFehler').innerHTML=zeile('Ø Modellwert',proz(100*mittel(alle,roh)))+
+  zeile('Tatsächlich getroffen',proz(100*mittel(alle,hit)))+
+  zeile('Überschätzung',zahl(100*(mittel(alle,roh)-mittel(alle,hit)))+' Prozentpunkte')
+ el('plusTest').innerHTML='<p>Die ersten '+frueher.length+' Tipps bis April 2025 ergaben einen mittleren Fehler von +'+
+  zahl(100*abschlag)+' Prozentpunkten. Diesen Wert haben wir bei den späteren '+spaeter.length+
+  ' Tipps abgezogen. Tatsächlich trafen '+proz(100*mittel(spaeter,hit))+' ein.</p>'+
+  pruefTabelle('Zeitlicher Vergleich 2025/26',['Methode','Ø Prognose','Brier-Score'],vergleich.map(([name,fn])=>
+   [name,proz(100*mittel(spaeter,fn)),mittel(spaeter,t=>(fn(t)-hit(t))**2).toFixed(5).replace('.',',')]))
+}
 function plusHistorie(){
  const alt=d.profilCAlt.tipps.filter(archivPlus)
  const saison=d.profilCArchiv.tipps.filter(archivPlus)
  const neu=d.profilCPlus.tipps.filter(archivPlus)
+ plusPruefung(alt.concat(neu),saison)
  const zeilen=[['März 24 – Jan 25',alt],['2025/26',saison],['Bisher',alt.concat(saison)],
   ['Neu 23/24',neu.filter(t=>t.tag<'2024-09')],['Neu 24/25',neu.filter(t=>t.tag>='2024-09')],
   ['Zusatztest',neu],['Zusammen',alt.concat(saison,neu)]].map(([name,g])=>{
