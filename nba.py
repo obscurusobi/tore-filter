@@ -651,6 +651,22 @@ def aktualisieren(h, jetzt):
     )
 
 
+def ausfallvergleich(h):
+    """Gleiche Linie und Gegner, ohne die zusätzliche Gewichtung der Ausfälle."""
+    for t in h.get("tipps", []):
+        m = t.get("modell")
+        if not m or not m.get("stars") or t["zeit"] <= h["lauf"]:
+            continue
+        basis = m["minutenwert"]
+        if t.get("matchup"):
+            neutral = matchup.prognose(dict(t, modell={"wert": basis}),
+                                      h["spieler"][t["id"]], {}, h.get("profile"))
+            if not neutral:
+                continue
+            basis = neutral["wert"]
+        t["ohneAusfallgewicht"] = basis
+
+
 def bauen(nur_nba, nur_design=False):
     from app import STIL
     ziel = Path("public")
@@ -766,6 +782,7 @@ def bauen(nur_nba, nur_design=False):
     # Kleine Datei für wartende Browser, ohne erneuten Abruf der gesamten Seite.
     letzter_start = max((datetime.fromisoformat(t["zeit"]).timestamp()
                          for t in h.get("tipps", [])), default=0)
+    ausfallvergleich(h)
     geprueft = h.get("einsatz", {}).get("geprueft")
     stand = dict(lauf=h.get("lauf"), letzterStart=letzter_start * 1000, geprueft=geprueft)
     (ziel / "nba-stand.json").write_text(json.dumps(stand), encoding="utf8")

@@ -685,7 +685,7 @@ function goldZeigen(spieler){
    '<small>Ohne '+esc(x.kollege.name)+'</small><b class="vorteil">+'+zahl(x.min)+' Min. · +'+zahl(x.pkt)+' Punkte</b>'+
    '<small>Einsätze mit / ohne: '+x.g.mit.length+' / '+x.g.ohne.length+'</small>').join('')
   b.innerHTML+='<small class="preis">'+markt+' · '+chanceText(t)+' · Quote '+zahl(quote(t),2)+'</small>'
-  b.innerHTML+='<span class="profile">'+(profile.length?profile.map(k=>
+  b.innerHTML+=ausfallEffekt(t)+'<span class="profile">'+(profile.length?profile.map(k=>
    '<b class="ab'+(k==='C+'?'CPlus':k)+'" title="'+esc(profilRegeln[k].text)+'">Profil '+k+'</b>'
   ).join(''):'<small>Keine Profilstrategie</small>')+'</span>'
   for(const [k,w] of Object.entries(gold)){
@@ -791,7 +791,7 @@ function spielerKurz(t,i){
  const marke=tab===GOLD?Object.keys(gruppen[i].gold).filter(k=>gruppen[i].gold[k]===t).join(' + ')+(gruppen[i].angebote.length>1?' · weitere Linie':''):gruppen[i].profil===t?profilMarke(t):!veraltet()&&auffaellig(t)?'★ Auffällig':''
  return '<span><strong>'+esc(t.name)+'</strong><small>'+esc(t.team)+' · '+markt+'</small>'+
   (marke||hinweis?'<small class="signal">'+[marke,hinweis].filter(Boolean).join(' · ')+'</small>':'')+
-  (tab===GOLD?goldZuwachs(t):'')+
+  ausfallEffekt(t)+(tab===GOLD?goldZuwachs(t):'')+
   '</span><span class="zahl"><strong>'+chanceText(t)+'</strong><small>Quote '+zahl(quote(t),2)+'</small></span>'
 }
 el('karten').addEventListener('click',e=>{
@@ -843,6 +843,16 @@ function chance(t){
  if(modell)return modell.wert
  return t.serie.length?100*sum(t.serie)/t.serie.length:null
 }
+function ausfallEffekt(t){
+ const basis=t.ohneAusfallgewicht
+ if(tab===4||veraltet()||!Number.isFinite(basis))return ''
+ const wert=chance(t),diff=Math.round((wert-basis)*10)/10
+ if(!diff)return ''
+ const namen=t.modell.stars.map(id=>d.spieler[id]?.name||'Mitspieler').join(', ')
+ return '<small class="ausfallEffekt" style="color:'+(diff>0?'#55dbab':'#ff9191')+'">'+
+  (diff>0?'↑ +':'↓ ')+zahl(diff)+' Prozentpunkte · Ausfall: '+esc(namen)+
+  '<br>Ohne → mit Ausfallgewichtung: '+zahl(basis)+' % → '+zahl(wert)+' %</small>'
+}
 function chanceText(t){
  const wert=chance(t)
  return wert===null?'Keine Daten':zahl(wert)+' %'
@@ -857,7 +867,7 @@ function prozent(t){
  const dist=(a>0?'+':'')+zahl(a)+' Prozentpunkte Abstand'
  const kontext=vergleichOhne(t).map(x=>'<small class="konflikt">'+(x.warn?'⚠ ':'')+'Ohne '+esc(x.name)+' · '+x.k+' von '+x.n+' getroffen ('+zahl(100*x.k/x.n)+' %)'+(x.n<5?' · kleine Stichprobe':'')+'</small>').join('')
  const faktor=aktiv&&m.gewicht?'<small class="konflikt">Ausfallgewicht '+zahl(m.gewicht)+' % · '+m.treffer+' von '+m.ohne+' getroffen'+(m.ohne<5?' · kleine Stichprobe':'')+'</small>':''
- const kopf='<div class="chance"><div><span>'+ (warnung(t)?'Modellwert · unsicher':'Geschätzte Wahrscheinlichkeit') +'</span><strong>'+chanceText(t)+'</strong></div><small>'+basis+stichprobe+'</small>'+kontext+faktor+'</div>'
+ const kopf='<div class="chance"><div><span>'+ (warnung(t)?'Modellwert · unsicher':'Geschätzte Wahrscheinlichkeit') +'</span><strong>'+chanceText(t)+'</strong></div>'+ausfallEffekt(t)+'<small>'+basis+stichprobe+'</small>'+kontext+faktor+'</div>'
  const details='<details><summary>'+dist+' · Berechnung</summary>'+zeile('Historisch · '+sum(t.serie)+' von '+n,zahl(100*sum(t.serie)/n)+' %')
  const ende=zeile('Für Quote '+zahl(quote(t),2)+' benötigt',zahl(100/quote(t))+' %')+'</details>'
  if(!aktiv)return kopf+details+'<small>Ohne Gewichtung für Spielzeit und Ausfälle.</small>'+ende
