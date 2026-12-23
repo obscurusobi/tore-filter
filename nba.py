@@ -766,10 +766,16 @@ def bauen(nur_nba, nur_design=False):
     # Kleine Datei für wartende Browser, ohne erneuten Abruf der gesamten Seite.
     letzter_start = max((datetime.fromisoformat(t["zeit"]).timestamp()
                          for t in h.get("tipps", [])), default=0)
-    (ziel / "nba-stand.json").write_text(
-        json.dumps({"lauf": h.get("lauf"), "letzterStart": letzter_start * 1000}),
-        encoding="utf8",
-    )
+    geprueft = h.get("einsatz", {}).get("geprueft")
+    stand = dict(lauf=h.get("lauf"), letzterStart=letzter_start * 1000, geprueft=geprueft)
+    (ziel / "nba-stand.json").write_text(json.dumps(stand), encoding="utf8")
+    if geprueft:
+        # Nur die seit dem Tagesabruf relevanten Angebote, ohne Rücktestarchive.
+        daten = {k: h.get(k, {}) for k in ("einsatz", "gold", "goldForm", "gesamt", "strategien")}
+        ab = datetime.fromisoformat(h["lauf"])
+        daten.update(lauf=h["lauf"], tipps=[t for t in h["tipps"] if datetime.fromisoformat(t["zeit"]) > ab])
+        (ziel / "nba-live.json").write_text(
+            json.dumps(daten, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     (ziel / "nba.html").write_text(
         inhalt.replace("DATEN_JSON", json.dumps(h).replace("<", "\\u003c")),
         encoding="utf8",

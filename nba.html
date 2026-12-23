@@ -435,7 +435,7 @@ if(adresse.searchParams.has('nbaTab')&&[0,1,2,PROFIL,GOLD].includes(wartetab)){
 }
 el('stand').textContent=d.lauf?datum(d.lauf)+' Uhr Berlin · Statistik bis '+d.stand+' · '+spieler.length+' Spieler · '+d.rest+' Credits übrig. '+(d.zusatz===null?'Zweitquelle fehlt. ':'')+d.meldung:'Erster NBA-Abruf steht aus.'
 if(d.ohneDD?.length)el('stand').textContent+=' Um Credits zu sparen, entfällt der Double-Double-Abruf bei '+d.ohneDD.join(', ')+'.'
-const bericht=d.einsatz||{}
+let bericht=d.einsatz||{}
 function veraltet(){return !bericht.stand||Date.now()-Date.parse(bericht.stand)>4*3600000}
 function berichtText(){
  el('bericht').textContent=bericht.stand?'Einsatzprüfung vom '+datum(bericht.stand)+' Uhr (Berlin)'+(veraltet()?' · veraltet':'')+' · '+bericht.teams+' Teams'+(bericht.geprueft?' · Abruf '+datum(bericht.geprueft)+' Uhr':''):'Einsatzprüfung nicht verfügbar'
@@ -678,6 +678,7 @@ function goldZeigen(spieler){
   const t=plusFilter==='stark'?stark:gold[plusFilter]||karten[0].wahl
   const profile=t===karten[0].profil?profilNamen(t):[]
   const markt=t.markt==='DD'?'Double-Double':t.markt+' '+zahl(t.linie)+' Pkt.'
+  b.dataset.spieler=t.id
   b.setAttribute('aria-haspopup','dialog')
   b.innerHTML='<strong>'+esc(p.name)+' · '+esc(p.team)+'</strong> ↗'+vergleiche.map(x=>
    (x.n<5?'<small class="vorteil">Kleine Stichprobe</small>':'')+
@@ -806,6 +807,7 @@ function wechseln(e){
  const profil=feld.matches('.profilwahl')
  if(profil&&tab!==4&&(veraltet()||Date.parse(g.wahl.zeit)<=Date.now()))return anzeigen()
  if(markt===g.wahl.markt||(profil&&g.wahl===g.profil))return
+ g.manuell=true
  g.zuletzt??={}
  g.zuletzt[g.wahl.markt]=g.wahl
  g.wahl=profil?g.profil:markt?(g.zuletzt[markt]||g.angebote.filter(t=>t.markt===markt).sort(sortiere)[0]):g.angebote[Number(feld.value)]
@@ -1349,18 +1351,92 @@ reihenfolge.forEach(i=>{const name=namen[i],b=document.createElement('button');b
  b.onclick=()=>{tab=i;limit=24;anzeigen()};el('tabs').append(b)})
 el('suche').oninput=el('sortierung').onchange=el('richtung').onchange=()=>{limit=24;anzeigen()}
 el('mehr').onclick=()=>{limit+=24;zeichnen(limit-24)}
+// Auswahl über stabile Spieler- und Spielkennungen erhalten, auch bei neuer Rangfolge.
+function kartenStand(bereich,liste){
+ const stand=new Map()
+ for(const artikel of bereich.querySelectorAll('article[data-gruppe],article.gesamt')){
+  const g=liste[artikel.dataset.gruppe]
+  const offen=artikel.previousElementSibling?.matches('.spielerkopf[aria-expanded=true]')
+  const details=Array.from(artikel.querySelectorAll('details'),x=>x.open)
+  const linie=artikel.querySelector('select')?.value
+  stand.set(g?schluessel(g.wahl):artikel.dataset.spiel,{offen,details,linie,wahl:g?.manuell?g.wahl:null})
+ }
+ return stand
+}
+function kartenZurueck(bereich,liste,stand){
+ for(let artikel of bereich.querySelectorAll('article[data-gruppe],article.gesamt')){
+  const i=artikel.dataset.gruppe,g=liste[i]
+  const alt=stand.get(g?schluessel(g.wahl):artikel.dataset.spiel)
+  if(!alt)continue
+  const kopf=artikel.previousElementSibling
+  if(g){
+   if(alt.offen)kopf.setAttribute('aria-expanded','true')
+   const t=alt.wahl&&g.angebote.find(x=>x.markt===alt.wahl.markt&&x.linie===alt.wahl.linie)
+   if(t){
+    g.wahl=t
+    g.manuell=true
+    artikel.outerHTML=karte(t,Number(i),liste)
+    artikel=bereich.querySelector('article[data-gruppe="'+i+'"]')
+    if(kopf?.matches('.spielerkopf'))kopf.innerHTML=spielerKurz(t,Number(i))
+   }
+  }else{
+   const feld=artikel.querySelector('select')
+   if(feld&&alt.linie!==undefined&&Array.from(feld.options).some(o=>o.value===alt.linie)){
+    feld.value=alt.linie
+    feld.onchange()
+   }
+  }
+  artikel.querySelectorAll('details').forEach((x,j)=>x.open=!!alt.details[j])
+ }
+}
+function prognosenAktualisieren(neu){
+ const karten=el('karten'),stand=kartenStand(karten,gruppen)
+ const dialog=plusDialog.open?plusGruppen[0].wahl.id:null
+ const dialogStand=dialog&&kartenStand(el('plusWetten'),plusGruppen)
+ const oben=plusDialog.scrollTop
+ const ab=Date.parse(neu.lauf)
+ const bisher=tipps.filter(t=>Date.parse(t.zeit)<=ab)
+ tipps.splice(0,tipps.length,...bisher,...neu.tipps)
+ Object.assign(d,neu,{tipps})
+ bericht=d.einsatz
+ berichtText()
+ if(tab===4)return
+ anzeigen()
+ kartenZurueck(karten,gruppen,stand)
+ if(dialog&&!el('plus').hidden){
+  Array.from(el('plusliste').children).find(b=>b.dataset.spieler===String(dialog))?.click()
+  if(plusDialog.open){
+   kartenZurueck(el('plusWetten'),plusGruppen,dialogStand)
+   plusDialog.scrollTop=oben
+  }
+ }
+}
+let datenAbruf=false
 async function neueAngebote(){
- if(document.hidden||el('pause').hidden||location.protocol==='file:'||Date.now()<Date.parse(d.plan?.ab))return
+ if(datenAbruf||document.hidden||location.protocol==='file:')return
+ const aktiv=tipps.some(t=>Date.parse(t.zeit)>Date.now())||Object.values(d.gesamt||{}).some(s=>Date.parse(s.zeit)>Date.now())
+ if(!aktiv&&(el('pause').hidden||Date.now()<Date.parse(d.plan?.ab)))return
+ datenAbruf=true
  try{
   const antwort=await fetch('nba-stand.json',{cache:'no-store'})
   if(!antwort.ok)return
   const stand=await antwort.json()
-  if(document.hidden||el('pause').hidden||!(stand.letzterStart>Date.now())||
+  if(document.hidden)return
+  if(stand.lauf===d.lauf){
+   if(!stand.geprueft||Date.parse(stand.geprueft)<=Date.parse(bericht.geprueft||'1970-01-01'))return
+   const daten=await fetch('nba-live.json?v='+encodeURIComponent(stand.geprueft),{cache:'no-store'})
+   if(!daten.ok)return
+   const neu=await daten.json()
+   if(!document.hidden&&neu.lauf===d.lauf&&neu.einsatz?.geprueft===stand.geprueft&&Array.isArray(neu.tipps))prognosenAktualisieren(neu)
+   return
+  }
+  if(el('pause').hidden||!(stand.letzterStart>Date.now())||
      !(Date.parse(stand.lauf)>Date.parse(d.lauf))||adresse.searchParams.get('v')===stand.lauf)return
   adresse.searchParams.set('v',stand.lauf)
   adresse.searchParams.set('nbaTab',tab)
   location.replace(adresse)
- }catch{/* Bei einer Verbindungsstörung später erneut prüfen. */}
+ }catch(fehler){console.warn('NBA-Aktualisierung wird später erneut versucht',fehler)}
+ finally{datenAbruf=false}
 }
 anzeigen()
 neueAngebote()

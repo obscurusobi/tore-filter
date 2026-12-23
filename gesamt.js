@@ -121,6 +121,7 @@ function gesamtZeigen(q){
  for(const s of liste){
   const tipp=ab[s.id]
   const karte=document.createElement('article'), m=s.modell
+  karte.dataset.spiel=s.id
   karte.dataset.start=s.zeit
   karte.className='gesamt'
   karte.innerHTML='<small>'+datum(s.zeit)+' Uhr · '+esc(s.teams.join(' – '))+'</small>'
@@ -225,7 +226,7 @@ function gesamtRuecktest(q){
   zeile('Brier-Score · Modell',brier(s=>s.chancen[0]/sum(s.chancen)))+
   zeile('Brier-Score · Markt ohne Marge',brier(s=>s.quoten[1]/sum(s.quoten)))+
   '<small>Kleinere Fehler sind besser. Die Punkteschätzung wird an allen Spielen geprüft. Für den Brier-Score zählen nur Entscheidungen ohne Rückzahlung.</small>'+
-  '<details'+(offen(k)?' open':'')+'><summary>Einzelwetten · '+wetten.length+'</summary>'+wetten.slice().reverse().map(t=>
+  '<details'+(ziel.querySelector('details[open]')?' open':'')+'><summary>Einzelwetten · '+wetten.length+'</summary>'+wetten.slice().reverse().map(t=>
    '<p><b>'+datum(t.zeit)+' · '+esc(t.teams.join(' – '))+'</b><br>'+
    (t.i?'Unter ':'Über ')+zahl(t.linie)+' · Quote '+zahl(t.quoten[t.i],2)+' · '+proz(t.chancen[t.i])+
    '<br>Abstand '+zahl(t.abstand,2)+' Pkt. · Modell '+zahl(t.modell)+' · Ergebnis '+t.punkte.join(' : ')+' ('+sum(t.punkte)+') · '+(t.netto?saldo(t.netto):'Einsatz zurück')+
