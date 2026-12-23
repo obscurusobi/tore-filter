@@ -212,6 +212,18 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 #kontoListe small{display:block;margin:6px 0}
 @media(max-width:720px){#konto form{grid-template-columns:repeat(2,minmax(0,1fr))}#konto label:nth-child(3),#konto label:nth-child(6){grid-column:1/-1}.kontoZahlen b{font-size:15px}}
 @media(min-width:521px) and (max-width:850px){#tabs .lang{display:none}#tabs .kurz{display:inline}}
+
+#kStat{margin:16px 0;padding:6px 12px;border:1px solid var(--border);border-radius:14px}
+#kStat summary{color:var(--tone);font-weight:bold;padding:10px 0}
+#kStat .summary{margin:14px 0}
+#kWochen{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:12px 0}
+#kWochen button{margin:0;padding:5px 0;border:0;border-radius:6px;font-size:clamp(10px,2.7vw,13px);line-height:1.6}
+#kWochen button:disabled{color:var(--muted-foreground);cursor:default}
+#kWochen button[aria-pressed=true]{background:#9fe4e91c;outline:1px solid var(--tone)}
+#kWochen i{display:flex;align-items:end;background:#ffffff0b;height:90px;border-radius:5px;overflow:hidden;margin:5px auto;width:70%}
+#kWochen i span{width:100%;background:var(--tone)}
+#kWoche{min-height:36px}
+#kontoListe h3{margin:18px 0 6px;font-size:14px;color:var(--tone)}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
@@ -229,6 +241,13 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <div id="kGeheim" hidden><p>Nur mit deinem eigenen Gerät scannen. Wer diesen Code hat, kann auf deine Wetten zugreifen.</p><div id="kQR"></div><code id="kText" style="overflow-wrap:anywhere;user-select:all"></code></div></div></details>
 <p id="kSync" class="leise" role="status"></p>
 <div id="kontoZahlen" class="kontoZahlen"></div>
+<details id="kStat"><summary>Meine Trefferstatistik</summary>
+<div id="kTreffer"></div>
+<h3>Trefferquote · letzte 8 Kalenderwochen</h3>
+<div id="kWochen"></div><p id="kWoche" class="leise" aria-live="polite"></p>
+<div id="kArten"></div>
+<p class="leise">Die Trefferquote zählt nur gewonnene und verlorene Wetten. Für die Woche gilt der Spielbeginn in deutscher Zeit.</p>
+</details>
 <form id="buchung">
 <label>Spiel<select id="kSpiel" required></select></label>
 <label>Spieler oder Gesamtpunkte<select id="kSpieler" required></select></label>
@@ -240,6 +259,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </form>
 <p id="kInfo" role="status"></p>
 <p class="leise">Prüfe die vorgeschlagene Quote. Fehlt der Endstand oder hat der Spieler nicht gespielt, kannst du das Ergebnis unter „Bearbeiten“ selbst eintragen.</p>
+<label>Meine Wetten sortieren
+<select id="kSort"><option value="frueh">Spielbeginn · früheste zuerst</option><option value="spaet">Spielbeginn · späteste zuerst</option><option value="offen">Offene zuerst · nach Spielbeginn</option><option value="neu">Zuletzt geändert</option></select></label>
 <div id="kontoListe"></div>
 </section>
 <div id="nbaAnsicht">
@@ -1489,7 +1510,11 @@ function formularKonto(vorlage=null){
    auswahlKonto.push({spiel,zeit:s.zeit,teams:s.teams,id:'gesamt',name:'Gesamtpunkte',markt,linie:l.linie,kurs:Math.max(...l.kurse.map(r=>r[i+1]))})
   }
  }
- auswahlKonto.sort((a,b)=>Date.parse(b.zeit)-Date.parse(a.zeit))
+ const jetzt=Date.now()
+ auswahlKonto.sort((a,b)=>{
+  const x=Date.parse(a.zeit),y=Date.parse(b.zeit)
+  return x>=jetzt?(y>=jetzt?x-y:-1):(y>=jetzt?1:y-x)
+ })
  if(vorlage)auswahlKonto.unshift(vorlage)
  const spiel=el('kSpiel'),person=el('kSpieler'),markt=el('kMarkt')
  const fuellen=(feld,werte)=>feld.replaceChildren(...Array.from(new Map(werte),([id,text])=>new Option(text,id)))
@@ -1536,19 +1561,89 @@ function abrechnungKonto(w){
  if(w.markt!=='DD'&&wert===w.linie)return 'Zurückgezahlt'
  return getroffen({...w,wert})?'Gewonnen':'Verloren'
 }
+const kDatum=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',year:'numeric'})
+const kTag=86400000
+function kMontag(zeit){
+ const [tag,monat,jahr]=kDatum.format(new Date(zeit)).split('.').map(Number)
+ const start=Date.UTC(jahr,monat-1,tag)
+ return start-((new Date(start).getUTCDay()+6)%7)*kTag
+}
+let kAuswahl=null
+function kontoStatistik(liste){
+ const entschieden=liste.filter(x=>['Gewonnen','Verloren'].includes(x.status))
+ const treffer=a=>a.filter(x=>x.status==='Gewonnen').length
+ const n=entschieden.length,k=treffer(entschieden)
+ const offen=liste.filter(x=>x.status==='Offen').length
+ el('kTreffer').innerHTML='<div class="summary"><div><h2>Trefferquote · gesamt</h2><div class="big">'+
+  (n?zahl(100*k/n)+'<span> %</span>':'–')+'</div></div><div class="numbers">'+k+' Treffer<small>bei '+n+' entschiedenen Wetten</small></div></div>'+
+  '<p class="leise">'+liste.length+' Wetten · '+(n-k)+' verloren · '+offen+' offen · '+(liste.length-n-offen)+' zurückgezahlt</p>'
+ const wochen=el('kWochen')
+ wochen.replaceChildren()
+ const aktuell=kMontag(Date.now())
+ const gruppen=new Map()
+ for(const x of entschieden){
+  const montag=kMontag(x.w.zeit)
+  if(!gruppen.has(montag))gruppen.set(montag,[])
+  gruppen.get(montag).push(x)
+ }
+ if(!gruppen.has(kAuswahl)||kAuswahl<aktuell-49*kTag)kAuswahl=null
+ el('kWoche').textContent='Woche antippen für Treffer und Gewinn oder Verlust.'
+ for(let i=7;i>=0;i--){
+  const start=aktuell-i*7*kTag,a=gruppen.get(start)||[]
+  const jahr=new Date(start+3*kTag).getUTCFullYear()
+  const kw=1+(start-kMontag(Date.UTC(jahr,0,4)))/(7*kTag)
+  const richtig=treffer(a),wert=a.length?100*richtig/a.length:0
+  const b=document.createElement('button')
+  b.disabled=!a.length
+  b.setAttribute('aria-label','KW '+kw+' · '+richtig+' von '+a.length+' getroffen')
+  b.setAttribute('aria-pressed','false')
+  b.innerHTML=(a.length?Math.round(wert)+'%':'–')+'<i><span style="height:'+wert+'%"></span></i>KW '+kw
+  b.onclick=()=>{
+   kAuswahl=start
+   for(const knopf of wochen.children)knopf.setAttribute('aria-pressed',String(knopf===b))
+   el('kWoche').textContent='KW '+kw+' ab '+kDatum.format(start)+' · '+richtig+' von '+a.length+' getroffen · Netto '+euro(sum(a.map(x=>x.ertrag)))
+  }
+  wochen.append(b)
+  if(kAuswahl===start)b.onclick()
+ }
+ el('kArten').innerHTML=['Über','Unter','DD','Gesamtpunkte'].map(art=>{
+  const a=entschieden.filter(({w})=>(w.id==='gesamt'?'Gesamtpunkte':w.markt)===art)
+  if(!a.length)return ''
+  const k=treffer(a),p=100*k/a.length
+  return '<div class="zeile"><div class="name"><span>'+({Über:'Über Punkte',Unter:'Unter Punkte',DD:'Double-Double'}[art]||art)+'</span><b>'+k+'/'+a.length+' · '+zahl(p)+' %</b></div><div class="balken"><i style="width:'+p+'%"></i></div></div>'
+ }).join('')
+}
+el('kSort').onchange=kontoZeigen
 function kontoZeigen(){
  if(!auswahlKonto.length)formularKonto()
  try{
   const daten=kontoLesen()
   let offen=0,einsatz=0,netto=0,neu=false
-  el('kontoListe').innerHTML=daten.filter(w=>!w.geloescht).map(w=>{
+  const liste=daten.filter(w=>!w.geloescht).map(w=>{
    const status=abrechnungKonto(w)
    if(w.status==='Automatisch'&&status!=='Offen'&&!w.erledigt){w.erledigt=status;neu=true}
    const ertrag=status==='Gewonnen'?Math.round(w.cent*Math.round(w.kurs*1000)/1000)-w.cent:status==='Verloren'?-w.cent:0
    if(status==='Offen')offen+=w.cent
    else einsatz+=w.cent
    netto+=ertrag
-   return '<article><small>'+datum(w.zeit)+' Uhr · '+esc(w.teams.join(' – '))+'</small><strong>'+esc(w.name)+' · '+esc(marktKonto(w))+'</strong><small>Quote '+esc(String(w.kurs).replace('.',','))+' · Einsatz '+euro(w.cent)+'</small><b style="color:'+(ertrag<0?'#ff9191':'var(--tone)')+'">'+esc(status)+(status==='Offen'?'':' · '+(ertrag>0?'+':'')+euro(ertrag))+'</b><div><button data-edit="'+esc(w.kennung)+'">Bearbeiten</button><button data-del="'+esc(w.kennung)+'">Löschen</button></div></article>'
+   return {w,status,ertrag}
+  })
+  kontoStatistik(liste)
+  const modus=el('kSort').value
+  liste.sort((a,b)=>{
+   if(modus==='neu')return (b.w.geaendert||0)-(a.w.geaendert||0)
+   if(modus==='offen'&&a.status!==b.status){
+    if(a.status==='Offen')return -1
+    if(b.status==='Offen')return 1
+   }
+   return (modus==='spaet'?-1:1)*(Date.parse(a.w.zeit)-Date.parse(b.w.zeit))
+  })
+  let letzterTag=''
+  el('kontoListe').innerHTML=liste.map(({w,status,ertrag})=>{
+   const tag=kDatum.format(new Date(w.zeit))
+   const titel=modus!=='neu'&&tag!==letzterTag?'<h3>'+tag+'</h3>':''
+   letzterTag=tag
+   return titel+'<article><small>'+datum(w.zeit)+' Uhr · '+esc(w.teams.join(' – '))+'</small><strong>'+esc(w.name)+' · '+esc(marktKonto(w))+'</strong><small>Quote '+esc(String(w.kurs).replace('.',','))+' · Einsatz '+euro(w.cent)+'</small><b style="color:'+(ertrag<0?'#ff9191':'var(--tone)')+'">'+esc(status)+(status==='Offen'?'':' · '+(ertrag>0?'+':'')+euro(ertrag))+'</b><div><button data-edit="'+esc(w.kennung)+'">Bearbeiten</button><button data-del="'+esc(w.kennung)+'">Löschen</button></div></article>'
   }).join('')||'<p>Noch keine Wetten gespeichert.</p>'
   el('kontoZahlen').innerHTML=[['Offener Einsatz',offen],['Abgerechnet',einsatz],['Gewinn / Verlust',netto]].map(([k,v])=>'<span>'+k+'<b>'+euro(v)+'</b></span>').join('')
   if(neu)kontoSchreiben(daten)
