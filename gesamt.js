@@ -88,7 +88,7 @@ const gesamtNamen={alt:'Alt',team:'Team',form:'Form',markt:'Markt'}
 function gesamtLinie(l){
  const seite=(name,p,i)=>{
   const [buch,...q]=l.kurse.reduce((a,b)=>a[i]>=b[i]?a:b)
-  return '<div>'+name+' '+zahl(l.linie)+'<strong>'+proz(p)+'</strong><small>Quote '+zahl(q[i-1],2)+' · '+esc(buch)+'</small></div>'
+  return '<div>'+name+' '+zahl(l.linie)+'<strong>'+proz(p)+'</strong><small>Quote '+zahl(q[i-1],2)+' · '+esc(buch)+'</small><button type="button" class="merken" data-summe="'+i+'">+ Meine Wetten</button></div>'
  }
  return '<div class="sumseiten">'+seite('Über',l.ueber,1)+seite('Unter',l.unter,2)+'</div>'+
   (Number.isInteger(l.linie)?'<small>Einsatz zurück bei '+l.linie+' Punkten · '+proz(100-l.ueber-l.unter)+'</small>':'')+

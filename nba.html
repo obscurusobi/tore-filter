@@ -5,11 +5,11 @@
 a{color:var(--tone)}
 header a{font-weight:bold;text-decoration:none}
 nav.switch{width:min(68%,740px);--i:0}
-nav.switch:before{width:calc((100% - 8px)/8)}
+nav.switch:before{width:calc((100% - 8px)/9)}
 nav.switch button{min-width:0;line-height:1.35}
 nav.switch button[aria-label="Goldstrategien"]{color:#ffda90}
 #goldFilter{width:100%;margin-bottom:12px}
-@media(min-width:1151px){nav.switch button{font-size:12px;letter-spacing:-.4px}}
+@media(min-width:1151px){nav.switch button{font-size:11px;letter-spacing:-.45px}}
 nav .kurz{display:none}
 #stand{margin-top:14px}
 #pause{margin:18px 0;padding:20px 0;border-block:1px solid var(--border)}
@@ -192,14 +192,46 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 #gesamtinfo p{margin:8px 0;font-size:13px}
 @media(min-width:651px) and (max-width:1150px){nav .kurz{display:inline}nav .lang{display:none}}
 @media(max-width:520px){
- nav.switch{display:grid;grid-template-columns:repeat(4,1fr);border-radius:16px}
+ nav.switch{display:grid;grid-template-columns:repeat(3,1fr);border-radius:16px}
  nav.switch:before{display:none}
  nav.switch button{font-size:12px;letter-spacing:-.4px}
  nav.switch button[aria-pressed=true]{background:#9fe4e91c;color:var(--tone)}
 }
+
+#konto{margin:22px auto;max-width:850px}
+#konto form,#kontoListe article{background:#ffffff06;border:1px solid var(--border);border-radius:16px;padding:16px;margin:12px 0}
+#konto form,.kontoZahlen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#konto label,.kontoZahlen span{display:grid;gap:6px;min-width:0;font-size:13px;color:var(--muted-foreground)}
+#konto input,#konto select{width:100%;min-width:0;border-radius:10px;padding:10px;background:#151e30;color:#fff;border:1px solid var(--border);font-size:16px}
+#konto button,.merken{color:var(--tone);border:1px solid var(--border);padding:10px 12px;border-radius:12px;margin:6px 6px 0 0;font-weight:600}
+#konto button[type=submit],.merken{background:#9fe4e916}
+#konto .breit{grid-column:1/-1}
+.kontoZahlen b{font-size:18px;color:var(--tone);overflow-wrap:anywhere}
+#kontoListe article{display:block}
+#kontoListe small{display:block;margin:6px 0}
+@media(max-width:720px){#konto form{grid-template-columns:repeat(2,minmax(0,1fr))}#konto label:nth-child(3),#konto label:nth-child(6){grid-column:1/-1}.kontoZahlen b{font-size:15px}}
+@media(min-width:521px) and (max-width:850px){#tabs .lang{display:none}#tabs .kurz{display:inline}}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
+<section id="konto" hidden>
+<h2>Meine Wetten</h2>
+<p class="leise">Nur in diesem Browser gespeichert. Beim Löschen der Websitedaten gehen die Einträge verloren. Hier wird keine Wette platziert.</p>
+<div id="kontoZahlen" class="kontoZahlen"></div>
+<form id="buchung">
+<label>Spiel<select id="kSpiel" required></select></label>
+<label>Spieler oder Gesamtpunkte<select id="kSpieler" required></select></label>
+<label>Wette<select id="kMarkt" required></select></label>
+<label>Meine Quote<input id="kQuote" inputmode="decimal" placeholder="z. B. 1,85" required></label>
+<label>Einsatz in €<input id="kEinsatz" inputmode="decimal" placeholder="z. B. 5,00" required></label>
+<label>Ergebnis<select id="kStatus"><option>Automatisch</option><option>Gewonnen</option><option>Verloren</option><option>Zurückgezahlt</option><option>Offen</option></select></label>
+<div class="breit"><button type="submit" id="kSpeichern">Wette speichern</button><button type="button" id="kAbbruch" hidden>Abbrechen</button></div>
+</form>
+<p id="kInfo" role="status"></p>
+<p class="leise">Prüfe die vorgeschlagene Quote. Fehlt der Endstand oder hat der Spieler nicht gespielt, kannst du das Ergebnis unter „Bearbeiten“ selbst eintragen.</p>
+<div id="kontoListe"></div>
+</section>
+<div id="nbaAnsicht">
 <p id="stand" class="leise"></p>
 <p class="leise" style="margin-top:7px"><span id="bericht"></span> · <a href="https://www.espn.com/nba/injuries">ESPN</a> · <a href="https://www.nba.com/players/injury-report" target="_blank" rel="noopener">Offizieller NBA-Verletzungsbericht ↗</a></p>
 <div class="filter"><input type="search" id="suche" placeholder="Spieler oder Team suchen" aria-label="Spieler oder Team"><select id="sortierung" aria-label="Wetten sortieren"><option value="chance">Höchste Wahrscheinlichkeit</option><option value="abstand">Größter Quotenabstand</option><option value="spiel" selected>Spielbeginn · früheste zuerst</option></select><select id="richtung" aria-label="Punkterichtung"><option>Alle Richtungen</option><option>Über</option><option>Unter</option></select></div>
@@ -417,10 +449,10 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Die Hervorhebung zeigt Spieler mit mindestens zwei zusätzlichen Minuten und zwei zusätzlichen Punkten im Schnitt bei mindestens drei Einsätzen je Gruppe. Sie ist unabhängig von der Wettlinie. Für die beiden besten Punktesammler pro Team (Ø Punkte, mindestens 10 Einsätze) vergleichen wir diese Saison mit und ohne ihren Einsatz. Gezählt werden eigene Einsätze seit dem ersten gemeinsamen Teamzeitraum mit mindestens acht erfassten Spielern des Teams. Ein fehlender Einsatz kann auch andere Gründe als eine Verletzung haben.</p>
 <p>Die geschätzte Wahrscheinlichkeit bezieht sich auf die ausgewählte Wette bei einem Einsatz des Spielers. Ohne Gewichtung zeigt sie die historische Trefferhäufigkeit. Auch 100 % in der Stichprobe garantieren keinen Treffer.</p><p>Gewichtete Schätzung für 20 Einsätze im selben Team. Jedes Spiel zählt mit Gewicht 1. Pro Minute Unterschied zwischen dem Schnitt der letzten 5 und 20 Einsätze kommen bis zu 0,1 hinzu (maximal 0,5). Das Zusatzgewicht sinkt mit dem Abstand zum 5er-Schnitt und entfällt ab 10 Minuten Abweichung. Bei einem gemeldeten Ausfall zählen alle passenden Saisonspiele ohne den Topscorer als eigene Gruppe. Bei zwei Ausfällen zählen nur Spiele ohne beide. Ihr Gewicht beträgt mindestens n / (n + 3), wobei n die Zahl dieser Einsätze ist. Ein Spiel erhält damit 25 %, drei Spiele 50 %. Ein höherer bisheriger Gewichtsanteil bleibt erhalten. Der Rest stammt aus den übrigen Einsätzen der letzten 20. Kein Spiel zählt doppelt. Das Gewicht ist eine Modellannahme. Sie ist keine geprüfte Gewinnwahrscheinlichkeit. Ohne passende Daten gilt der historische Anteil.</p>
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Nach Spielende prüfen wir etwa alle 20 Minuten, ob der endgültige Spielbericht vorliegt. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
-Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Vergleichsquoten von <a href="https://the-odds-api.com/">The Odds API</a>, keine bestätigten Winamax-DE-Quoten. Spielerquoten werden für alle verfügbaren Partien des NBA-Spieltags einmal abgerufen, solange das Monatsguthaben reicht. Bei knappem Guthaben haben Spielerpunkte und Gesamtpunkte Vorrang vor Double-Double.</footer></main>
+Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Vergleichsquoten von <a href="https://the-odds-api.com/">The Odds API</a>, keine bestätigten Winamax-DE-Quoten. Spielerquoten werden für alle verfügbaren Partien des NBA-Spieltags einmal abgerufen, solange das Monatsguthaben reicht. Bei knappem Guthaben haben Spielerpunkte und Gesamtpunkte Vorrang vor Double-Double.</footer></div></main>
 <script>
-const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien']
-const PROFIL=5, GESAMT=6, GOLD=7, reihenfolge=[0,PROFIL,GOLD,GESAMT,1,2,3,4]
+const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien','Meine Wetten']
+const PROFIL=5, GESAMT=6, GOLD=7, KONTO=8, reihenfolge=[0,PROFIL,GOLD,GESAMT,1,2,3,4,KONTO]
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const zahl=(x,n=1)=>x.toFixed(n).replace('.',','), datum=x=>new Date(x).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
 const sum=a=>a.reduce((s,x)=>s+x,0), dd=r=>r.slice(3,8).filter(x=>x>=10).length>=2
@@ -897,7 +929,7 @@ function karte(t,i,liste=gruppen){
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
  return '<article id="spielerkarte-'+(liste===plusGruppen?'plus-':'')+i+'" data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
- (tab===4?'':hinweis+einsatz(t.id))+(tab===GOLD?goldLinien(liste[i])+goldZuwachs(t):'')+(liste[i].gold?Object.entries(liste[i].gold).filter(([,w])=>w===t).map(([k])=>'<b class="vorteil">'+k+' · '+goldText(goldRegeln[k])+'</b>').join(''):'')+profilHinweis(liste[i])+(tab===PROFIL||tab===GOLD?'':untertabs(liste[i]))+prozent(t)+kalibrierKarte(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
+ (tab===4?'':hinweis+einsatz(t.id))+(tab===GOLD?goldLinien(liste[i])+goldZuwachs(t):'')+(liste[i].gold?Object.entries(liste[i].gold).filter(([,w])=>w===t).map(([k])=>'<b class="vorteil">'+k+' · '+goldText(goldRegeln[k])+'</b>').join(''):'')+profilHinweis(liste[i])+(tab===PROFIL||tab===GOLD?'':untertabs(liste[i]))+prozent(t)+'<button class="merken" type="button" data-buchen>+ Meine Wetten</button>'+kalibrierKarte(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  (tab===4?'<div class="punkte">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>':folge(t))+
  (tab===4&&trio(t)?'<small>'+methoden.map(m=>m.name+' '+zahl(m.wert(t))+' %'+(m.wahl(t)?' ★':'')).join(' · ')+'</small>':'')+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+
@@ -1204,6 +1236,14 @@ wettfilter.forEach(id=>el(id).onchange=anzeigen)
 el('gReset').onclick=()=>{wettfilter.forEach(id=>el(id).selectedIndex=0);anzeigen()}
 el('gesamtgruppe').onchange=el('gesamtmethode').onchange=el('mitBericht').onchange=anzeigen
 function anzeigen(){
+ el('konto').hidden=tab!==KONTO
+ el('nbaAnsicht').hidden=tab===KONTO
+ if(tab===KONTO){
+  el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
+  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
+  kontoZeigen()
+  return
+ }
  goldSortierungAnpassen()
  const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  ausfallPlus(q)
@@ -1355,7 +1395,7 @@ function zeichnen(von){
  el('mehr').hidden=limit>=liste.length
 }
 reihenfolge.forEach(i=>{const name=namen[i],b=document.createElement('button');b.setAttribute('aria-label',name)
- const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil','Gesamt','Gold'][i]
+ const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil','Gesamt','Gold','Wetten'][i]
  if(kurz===name)b.textContent=name
  else b.innerHTML='<span class="lang">'+name+'</span><span class="kurz">'+kurz+'</span>'
  b.onclick=()=>{tab=i;limit=24;anzeigen()};el('tabs').append(b)})
@@ -1410,6 +1450,7 @@ function prognosenAktualisieren(neu){
  Object.assign(d,neu,{tipps})
  bericht=d.einsatz
  berichtText()
+ if(tab===KONTO){kontoZeigen();return}
  if(tab===4)return
  anzeigen()
  kartenZurueck(karten,gruppen,stand)
@@ -1422,6 +1463,147 @@ function prognosenAktualisieren(neu){
  }
 }
 let datenAbruf=false
+const kontoKey='nba.meineWetten.v1'
+let auswahlKonto=[],bearbeitung=null
+function angebotKonto(t){
+ return {spiel:t.spiel,zeit:t.zeit,teams:t.teams,id:t.id,name:t.name,markt:t.markt,linie:t.linie,kurs:quote(t)}
+}
+function marktKonto(t){
+ return t.markt==='DD'?'Double-Double':t.markt+' '+zahl(t.linie)+' Punkte'
+}
+function formularKonto(vorlage=null){
+ auswahlKonto=tipps.map(angebotKonto)
+ for(const [spiel,s] of Object.entries(d.gesamt||{})){
+  for(const l of s.linien)for(const [i,markt] of ['Über','Unter'].entries()){
+   auswahlKonto.push({spiel,zeit:s.zeit,teams:s.teams,id:'gesamt',name:'Gesamtpunkte',markt,linie:l.linie,kurs:Math.max(...l.kurse.map(r=>r[i+1]))})
+  }
+ }
+ auswahlKonto.sort((a,b)=>Date.parse(b.zeit)-Date.parse(a.zeit))
+ if(vorlage)auswahlKonto.unshift(vorlage)
+ const spiel=el('kSpiel'),person=el('kSpieler'),markt=el('kMarkt')
+ const fuellen=(feld,werte)=>feld.replaceChildren(...Array.from(new Map(werte),([id,text])=>new Option(text,id)))
+ fuellen(spiel,auswahlKonto.map(t=>[t.spiel,datum(t.zeit)+' · '+t.teams.join(' – ')]))
+ if(!vorlage){
+  spiel.prepend(new Option('Spiel auswählen',''))
+  spiel.selectedIndex=0
+ }
+ spiel.onchange=()=>{
+  fuellen(person,auswahlKonto.filter(t=>t.spiel===spiel.value).map(t=>[String(t.id),t.name]))
+  person.onchange()
+ }
+ person.onchange=()=>{
+  const angebote=new Map()
+  auswahlKonto.forEach((t,i)=>{
+   if(t.spiel===spiel.value&&String(t.id)===person.value&&!angebote.has(marktKonto(t)))angebote.set(marktKonto(t),i)
+  })
+  fuellen(markt,Array.from(angebote,([text,i])=>[i,text]))
+  markt.onchange()
+ }
+ markt.onchange=()=>{
+  const kurs=auswahlKonto[markt.value]?.kurs
+  el('kQuote').value=Number.isFinite(kurs)?String(kurs).replace('.',','):''
+ }
+ spiel.onchange()
+ bearbeitung=vorlage?.kennung||null
+ el('kEinsatz').value=bearbeitung?zahl(vorlage.cent/100,2):''
+ el('kStatus').value=vorlage?.status||'Automatisch'
+ el('kSpeichern').textContent=bearbeitung?'Änderungen speichern':'Wette speichern'
+ el('kAbbruch').hidden=!bearbeitung
+ el('kInfo').textContent=''
+}
+function kontoLesen(){
+ const daten=JSON.parse(localStorage.getItem(kontoKey)||'[]')
+ if(!Array.isArray(daten))throw Error()
+ return daten
+}
+function abrechnungKonto(w){
+ if(w.status!=='Automatisch')return w.status
+ if(w.erledigt)return w.erledigt
+ const wert=w.id==='gesamt'?d.strategien?.[w.spiel]?.punkte?.reduce((a,b)=>a+b,0):
+  tipps.find(t=>t.spiel===w.spiel&&t.id===w.id&&(t.markt==='DD')===(w.markt==='DD')&&Number.isFinite(t.wert))?.wert
+ if(!Number.isFinite(wert))return 'Offen'
+ if(w.markt!=='DD'&&wert===w.linie)return 'Zurückgezahlt'
+ return getroffen({...w,wert})?'Gewonnen':'Verloren'
+}
+function kontoZeigen(){
+ if(!auswahlKonto.length)formularKonto()
+ try{
+  const daten=kontoLesen()
+  let offen=0,einsatz=0,netto=0,neu=false
+  el('kontoListe').innerHTML=daten.map(w=>{
+   const status=abrechnungKonto(w)
+   if(w.status==='Automatisch'&&status!=='Offen'&&!w.erledigt){w.erledigt=status;neu=true}
+   const ertrag=status==='Gewonnen'?Math.round(w.cent*Math.round(w.kurs*1000)/1000)-w.cent:status==='Verloren'?-w.cent:0
+   if(status==='Offen')offen+=w.cent
+   else einsatz+=w.cent
+   netto+=ertrag
+   return '<article><small>'+datum(w.zeit)+' Uhr · '+esc(w.teams.join(' – '))+'</small><strong>'+esc(w.name)+' · '+esc(marktKonto(w))+'</strong><small>Quote '+esc(String(w.kurs).replace('.',','))+' · Einsatz '+euro(w.cent)+'</small><b style="color:'+(ertrag<0?'#ff9191':'var(--tone)')+'">'+esc(status)+(status==='Offen'?'':' · '+(ertrag>0?'+':'')+euro(ertrag))+'</b><div><button data-edit="'+esc(w.kennung)+'">Bearbeiten</button><button data-del="'+esc(w.kennung)+'">Löschen</button></div></article>'
+  }).join('')||'<p>Noch keine Wetten gespeichert.</p>'
+  el('kontoZahlen').innerHTML=[['Offener Einsatz',offen],['Abgerechnet',einsatz],['Gewinn / Verlust',netto]].map(([k,v])=>'<span>'+k+'<b>'+euro(v)+'</b></span>').join('')
+  if(neu)localStorage.setItem(kontoKey,JSON.stringify(daten))
+ }catch{el('kInfo').textContent='Lokaler Speicher nicht verfügbar. Bitte Browsereinstellungen prüfen.'}
+}
+function kontoAendern(fn){
+ try{
+  const daten=kontoLesen()
+  if(!fn(daten))return
+  localStorage.setItem(kontoKey,JSON.stringify(daten))
+  formularKonto()
+  kontoZeigen()
+ }catch{el('kInfo').textContent='Änderung konnte nicht gespeichert werden.'}
+}
+el('buchung').onsubmit=e=>{
+ e.preventDefault()
+ const lesen=(id,n)=>{
+  const s=el(id).value.trim().replace(',','.')
+  return /^\d{1,7}(\.\d+)?$/.test(s)&&(s.split('.')[1]||'').length<=n?Number(s):0
+ }
+ const kurs=lesen('kQuote',3),cent=Math.round(lesen('kEinsatz',2)*100)
+ if(kurs<=1||!cent){el('kInfo').textContent='Bitte Quote über 1 und positiven Einsatz mit maximal zwei Nachkommastellen eingeben.';return}
+ const w={...auswahlKonto[el('kMarkt').value],kurs,cent,status:el('kStatus').value,kennung:bearbeitung||crypto.randomUUID()}
+ delete w.erledigt
+ kontoAendern(daten=>{
+  if(bearbeitung){
+   const i=daten.findIndex(x=>x.kennung===bearbeitung)
+   if(i<0)return false
+   daten[i]=w
+  }else daten.unshift(w)
+  return true
+ })
+}
+el('kAbbruch').onclick=()=>formularKonto()
+el('kontoListe').onclick=e=>{
+ const {edit,del}=e.target.dataset
+ if(edit){
+  formularKonto(kontoLesen().find(w=>w.kennung===edit))
+  el('buchung').scrollIntoView({block:'center'})
+ }
+ if(del&&confirm('Diese Wette löschen?'))kontoAendern(daten=>{
+  const i=daten.findIndex(w=>w.kennung===del)
+  if(i<0)return false
+  daten.splice(i,1)
+  return true
+ })
+}
+document.addEventListener('click',e=>{
+ const knopf=e.target.closest('[data-buchen],[data-summe]')
+ if(!knopf)return
+ const karte=knopf.closest('article')
+ if(knopf.dataset.summe){
+  const spiel=karte.dataset.spiel,s=d.gesamt[spiel],i=Number(knopf.dataset.summe)
+  const l=s.linien[karte.querySelector('select').selectedIndex]
+  formularKonto({spiel,zeit:s.zeit,teams:s.teams,id:'gesamt',name:'Gesamtpunkte',markt:i===1?'Über':'Unter',linie:l.linie,kurs:Math.max(...l.kurse.map(r=>r[i]))})
+ }else{
+  const g=(plusDialog.open?plusGruppen:gruppen)[karte.dataset.gruppe]
+  if(plusDialog.open)plusDialog.close()
+  formularKonto(angebotKonto(g.wahl))
+ }
+ tab=KONTO
+ anzeigen()
+ el('konto').scrollIntoView()
+})
+window.addEventListener('storage',e=>{if(tab===KONTO&&e.key===kontoKey)kontoZeigen()})
+
 async function neueAngebote(){
  if(datenAbruf||document.hidden||location.protocol==='file:')return
  const aktiv=tipps.some(t=>Date.parse(t.zeit)>Date.now())||Object.values(d.gesamt||{}).some(s=>Date.parse(s.zeit)>Date.now())
@@ -1454,6 +1636,7 @@ setInterval(neueAngebote,60000)
 document.addEventListener('visibilitychange',neueAngebote)
 setInterval(()=>{
  berichtText()
+ if(tab===KONTO)return
  if(plusDialog.open&&plusGruppen.some(g=>Date.parse(g.wahl.zeit)<=Date.now()))return anzeigen()
  if(plus.size&&veraltet()){anzeigen();return}
  if(tab===GESAMT){
