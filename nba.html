@@ -198,6 +198,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
  nav.switch button[aria-pressed=true]{background:#9fe4e91c;color:var(--tone)}
 }
 
+#kQR img{max-width:100%;height:auto}
 #konto{margin:22px auto;max-width:850px}
 #konto form,#kontoListe article{background:#ffffff06;border:1px solid var(--border);border-radius:16px;padding:16px;margin:12px 0}
 #konto form,.kontoZahlen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -216,7 +217,17 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
 <section id="konto" hidden>
 <h2>Meine Wetten</h2>
-<p class="leise">Nur in diesem Browser gespeichert. Beim Löschen der Websitedaten gehen die Einträge verloren. Hier wird keine Wette platziert.</p>
+<p class="leise">Lokal gespeichert. Beim Löschen der Websitedaten gehen die Einträge dieses Geräts verloren. Hier wird keine Wette platziert.</p>
+<details id="kopplung"><summary>Handy und PC verbinden</summary>
+<p>Öffne diese Seite auf beiden Geräten. Erstelle am PC einen QR-Code und scanne ihn mit der Handykamera. Alternativ kannst du den Code eingeben.</p>
+<p class="leise">Die Geräte gleichen alle Wetten einschließlich Änderungen und Löschungen verschlüsselt ab, wenn beide NBA-Seiten geöffnet sind. PeerJS vermittelt die Verbindung. Kein Cloud-Backup. Halte den Code geheim.</p>
+<div id="kStart"><button type="button" id="kErstellen">QR-Code erstellen</button>
+<label>Code vom eigenen Gerät<input id="kCode" autocomplete="off" spellcheck="false" type="password"></label>
+<button type="button" id="kVerbinden">Geräte verbinden</button></div>
+<div id="kPaar" hidden><button type="button" id="kZeigen">Code anzeigen</button>
+<button type="button" id="kTrennen">Auf diesem Gerät trennen</button>
+<div id="kGeheim" hidden><p>Nur mit deinem eigenen Gerät scannen. Wer diesen Code hat, kann auf deine Wetten zugreifen.</p><div id="kQR"></div><code id="kText" style="overflow-wrap:anywhere;user-select:all"></code></div></div></details>
+<p id="kSync" class="leise" role="status"></p>
 <div id="kontoZahlen" class="kontoZahlen"></div>
 <form id="buchung">
 <label>Spiel<select id="kSpiel" required></select></label>
@@ -1530,7 +1541,7 @@ function kontoZeigen(){
  try{
   const daten=kontoLesen()
   let offen=0,einsatz=0,netto=0,neu=false
-  el('kontoListe').innerHTML=daten.map(w=>{
+  el('kontoListe').innerHTML=daten.filter(w=>!w.geloescht).map(w=>{
    const status=abrechnungKonto(w)
    if(w.status==='Automatisch'&&status!=='Offen'&&!w.erledigt){w.erledigt=status;neu=true}
    const ertrag=status==='Gewonnen'?Math.round(w.cent*Math.round(w.kurs*1000)/1000)-w.cent:status==='Verloren'?-w.cent:0
@@ -1540,14 +1551,14 @@ function kontoZeigen(){
    return '<article><small>'+datum(w.zeit)+' Uhr · '+esc(w.teams.join(' – '))+'</small><strong>'+esc(w.name)+' · '+esc(marktKonto(w))+'</strong><small>Quote '+esc(String(w.kurs).replace('.',','))+' · Einsatz '+euro(w.cent)+'</small><b style="color:'+(ertrag<0?'#ff9191':'var(--tone)')+'">'+esc(status)+(status==='Offen'?'':' · '+(ertrag>0?'+':'')+euro(ertrag))+'</b><div><button data-edit="'+esc(w.kennung)+'">Bearbeiten</button><button data-del="'+esc(w.kennung)+'">Löschen</button></div></article>'
   }).join('')||'<p>Noch keine Wetten gespeichert.</p>'
   el('kontoZahlen').innerHTML=[['Offener Einsatz',offen],['Abgerechnet',einsatz],['Gewinn / Verlust',netto]].map(([k,v])=>'<span>'+k+'<b>'+euro(v)+'</b></span>').join('')
-  if(neu)localStorage.setItem(kontoKey,JSON.stringify(daten))
+  if(neu)kontoSchreiben(daten)
  }catch{el('kInfo').textContent='Lokaler Speicher nicht verfügbar. Bitte Browsereinstellungen prüfen.'}
 }
 function kontoAendern(fn){
  try{
   const daten=kontoLesen()
   if(!fn(daten))return
-  localStorage.setItem(kontoKey,JSON.stringify(daten))
+  kontoSchreiben(daten)
   formularKonto()
   kontoZeigen()
  }catch{el('kInfo').textContent='Änderung konnte nicht gespeichert werden.'}
@@ -1561,11 +1572,15 @@ el('buchung').onsubmit=e=>{
  const kurs=lesen('kQuote',3),cent=Math.round(lesen('kEinsatz',2)*100)
  if(kurs<=1||!cent){el('kInfo').textContent='Bitte Quote über 1 und positiven Einsatz mit maximal zwei Nachkommastellen eingeben.';return}
  const w={...auswahlKonto[el('kMarkt').value],kurs,cent,status:el('kStatus').value,kennung:bearbeitung||crypto.randomUUID()}
+ w.geaendert=Date.now()
  delete w.erledigt
  kontoAendern(daten=>{
   if(bearbeitung){
    const i=daten.findIndex(x=>x.kennung===bearbeitung)
-   if(i<0)return false
+   if(i<0||daten[i].geloescht){
+    el('kInfo').textContent='Diese Wette wurde bereits gelöscht.'
+    return false
+   }
    daten[i]=w
   }else daten.unshift(w)
   return true
@@ -1581,7 +1596,7 @@ el('kontoListe').onclick=e=>{
  if(del&&confirm('Diese Wette löschen?'))kontoAendern(daten=>{
   const i=daten.findIndex(w=>w.kennung===del)
   if(i<0)return false
-  daten.splice(i,1)
+  daten[i]={kennung:del,geloescht:true,geaendert:Date.now()}
   return true
  })
 }
@@ -1603,6 +1618,178 @@ document.addEventListener('click',e=>{
  el('konto').scrollIntoView()
 })
 window.addEventListener('storage',e=>{if(tab===KONTO&&e.key===kontoKey)kontoZeigen()})
+
+const paarKey='nba.paar.v1'
+const kodierer=new TextEncoder()
+let paar=null,peer=null,kanal=null,schluesselPaar=null,verbindet=false
+function meldungSync(text){el('kSync').textContent=text}
+function kontoSchreiben(daten){
+ localStorage.setItem(kontoKey,JSON.stringify(daten))
+ sendenKonto()
+}
+function modulLaden(name,url,hash){
+ if(window[name])return Promise.resolve()
+ return new Promise((ok,fehler)=>{
+  const script=document.createElement('script')
+  script.integrity='sha384-'+hash
+  script.crossOrigin='anonymous'
+  script.src=url
+  script.onload=()=>window[name]?ok():fehler()
+  script.onerror=fehler
+  document.head.append(script)
+ })
+}
+function paarAnsicht(){
+ el('kStart').hidden=!!paar
+ el('kPaar').hidden=!paar
+ el('kZeigen').hidden=paar?.seite!==0
+ el('kGeheim').hidden=true
+ el('kQR').replaceChildren()
+ el('kText').textContent=''
+ el('kZeigen').textContent='Code anzeigen'
+}
+el('kZeigen').onclick=async()=>{
+ if(!el('kGeheim').hidden){paarAnsicht();return}
+ const code=paar.code
+ el('kText').textContent=code
+ el('kGeheim').hidden=false
+ el('kZeigen').textContent='Code ausblenden'
+ try{
+  await modulLaden('qrcode','https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js','lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz')
+  if(paar?.code!==code||el('kGeheim').hidden)return
+  const qr=qrcode(0,'M')
+  qr.addData(location.origin+location.pathname+'#paar='+code)
+  qr.make()
+  el('kQR').innerHTML=qr.createImgTag(5,20)
+ }catch{meldungSync('QR-Code nicht verfügbar. Bitte den Code manuell eingeben.')}
+}
+function paarSpeichern(code,seite){
+ try{
+  localStorage.setItem(paarKey,JSON.stringify({code,seite}))
+  paar={code,seite}
+  el('kCode').value=''
+  paarAnsicht()
+  verbindenKonto()
+  if(!seite)el('kZeigen').click()
+ }catch{meldungSync('Verbindung konnte nicht gespeichert werden.')}
+}
+el('kErstellen').onclick=()=>paarSpeichern(Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join(''),0)
+el('kVerbinden').onclick=()=>{
+ const code=el('kCode').value.trim().toLowerCase()
+ if(!/^[a-f0-9]{32}$/.test(code))return meldungSync('Bitte den vollständigen 32-stelligen Code eingeben.')
+ if(confirm('Hast du diesen Code selbst auf deinem anderen Gerät erstellt? Alle deine Wetten und Änderungen werden mit diesem Gerät geteilt.'))paarSpeichern(code,1)
+}
+function trennenKonto(){
+ paar=null
+ kanal=null
+ schluesselPaar=null
+ peer?.destroy()
+ peer=null
+ paarAnsicht()
+ meldungSync('Getrennt. Deine lokalen Wetten bleiben erhalten.')
+}
+el('kTrennen').onclick=()=>{localStorage.removeItem(paarKey);trennenKonto()}
+async function sendenKonto(){
+ const ziel=kanal
+ if(!ziel?.open||!schluesselPaar)return
+ try{
+  const iv=crypto.getRandomValues(new Uint8Array(12))
+  const daten=kodierer.encode(JSON.stringify(kontoLesen()))
+  const paket=await crypto.subtle.encrypt({name:'AES-GCM',iv},schluesselPaar,daten)
+  if(ziel===kanal&&ziel.open)ziel.send({iv:iv.buffer,paket})
+ }catch{meldungSync('Übertragung fehlgeschlagen. Die Wetten bleiben lokal gespeichert.')}
+}
+function zusammenfuehren(lokal,fern){
+ const liste=new Map(lokal.map(w=>[w.kennung,w]))
+ for(const w of fern){
+  if(typeof w.kennung!=='string'||!/^[a-f0-9-]{36}$/i.test(w.kennung))throw Error()
+  if(!w.geloescht&&(!Array.isArray(w.teams)||typeof w.name!=='string'||
+    !Number.isSafeInteger(w.cent)||w.cent<=0||!Number.isFinite(w.kurs)||w.kurs<=1||
+    !['Über','Unter','DD'].includes(w.markt)||(w.markt!=='DD'&&!Number.isFinite(w.linie))))throw Error()
+  const alt=liste.get(w.kennung)
+  if(!alt||(!alt.geloescht&&(w.geloescht||(w.geaendert||0)>(alt.geaendert||0)||
+    ((w.geaendert||0)===(alt.geaendert||0)&&JSON.stringify(w)>JSON.stringify(alt)))))liste.set(w.kennung,w)
+ }
+ return [...liste.values()].sort((a,b)=>(b.geaendert||0)-(a.geaendert||0)||a.kennung.localeCompare(b.kennung))
+}
+function nutzeKanal(c){
+ if(kanal){c.close();return}
+ kanal=c
+ c.on('open',()=>{if(c===kanal)sendenKonto()})
+ c.on('data',async x=>{
+  try{
+   const klar=await crypto.subtle.decrypt({name:'AES-GCM',iv:x.iv},schluesselPaar,x.paket)
+   if(c!==kanal)return
+   const fern=JSON.parse(new TextDecoder().decode(klar))
+   const lokal=kontoLesen(),neu=zusammenfuehren(lokal,fern)
+   if(JSON.stringify(neu)!==JSON.stringify(lokal)){
+    kontoSchreiben(neu)
+    if(tab===KONTO)kontoZeigen()
+   }
+   paarAnsicht()
+   meldungSync('Verbunden · Abgleich um '+new Date().toLocaleTimeString('de-DE')+' Uhr')
+  }catch{meldungSync('Abgleich fehlgeschlagen. Bitte Speicher und Kopplung prüfen.')}
+ })
+ function ende(){
+  if(kanal!==c)return
+  kanal=null
+  meldungSync('Warte auf das andere Gerät. Änderungen bleiben lokal gespeichert.')
+ }
+ c.on('close',ende)
+ c.on('error',ende)
+ setTimeout(()=>{if(kanal===c&&!c.open){ende();c.close()}},16000)
+}
+async function verbindenKonto(){
+ if(!paar||verbindet||document.hidden||kanal)return
+ const aktiv=paar
+ verbindet=true
+ try{
+  if(!peer||peer.destroyed){
+   meldungSync('Verbindung wird vorbereitet …')
+   await modulLaden('Peer','https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js','x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu')
+   const bytes=Uint8Array.from(aktiv.code.match(/../g),s=>parseInt(s,16))
+   const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('')
+   const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['encrypt','decrypt'])
+   if(paar!==aktiv)return
+   schluesselPaar=key
+   const ziel='nba-'+id+'-0'
+   const p=peer=new Peer('nba-'+id+'-'+aktiv.seite)
+   p.on('open',()=>{
+    if(peer!==p)return
+    meldungSync('Warte auf das andere Gerät. Beide NBA-Seiten geöffnet lassen.')
+    if(aktiv.seite&&!kanal)nutzeKanal(p.connect(ziel,{reliable:true}))
+   })
+   p.on('connection',c=>{
+    if(peer===p&&!aktiv.seite&&c.peer==='nba-'+id+'-1')nutzeKanal(c)
+    else c.close()
+   })
+   p.on('error',e=>{
+    if(p!==peer)return
+    if(e.type==='peer-unavailable'){kanal=null;meldungSync('Warte auf das andere Gerät.')}
+    else meldungSync('Verbindung nicht verfügbar. Öffne nur einen NBA-Tab je Gerät.')
+   })
+  }else if(peer.disconnected)peer.reconnect()
+  else if(peer.open&&paar.seite)nutzeKanal(peer.connect(peer.id.slice(0,-1)+'0',{reliable:true}))
+ }catch{meldungSync('Verbindung fehlgeschlagen. Bitte Netzwerk prüfen.')}
+ finally{verbindet=false}
+}
+try{paar=JSON.parse(localStorage.getItem(paarKey))}catch{}
+paarAnsicht()
+if(/^#paar=[a-f0-9]{32}$/.test(adresse.hash)){
+ const code=adresse.hash.slice(6)
+ adresse.hash=''
+ history.replaceState(null,'',adresse)
+ tab=KONTO
+ el('kopplung').open=true
+ if(!paar)el('kCode').value=code
+}
+verbindenKonto()
+setInterval(verbindenKonto,12000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){verbindenKonto();sendenKonto()}})
+window.addEventListener('storage',e=>{
+ if(e.key===paarKey||!e.key)trennenKonto()
+ if(e.key===kontoKey)sendenKonto()
+})
 
 async function neueAngebote(){
  if(datenAbruf||document.hidden||location.protocol==='file:')return
