@@ -181,6 +181,700 @@
     }
    }
   },
+  "560706": {
+   "anstoss": "2026-12-27T14:00:00+00:00",
+   "ergebnis": null,
+   "gast": "Chelsea FC",
+   "heim": "Coventry City FC",
+   "liga": "Premier League",
+   "staende": {
+    "2026-12-24T05:50:25.442303+00:00": {
+     "a": {
+      "mit_tor": 3,
+      "schnitt": 0.8,
+      "spiele": [
+       {
+        "datum": "2026-12-19",
+        "eigene": 1,
+        "fremde": 1,
+        "gegner": "AFC Bournemouth"
+       },
+       {
+        "datum": "2026-12-13",
+        "eigene": 0,
+        "fremde": 6,
+        "gegner": "Aston Villa FC"
+       },
+       {
+        "datum": "2026-12-05",
+        "eigene": 1,
+        "fremde": 3,
+        "gegner": "Manchester United FC"
+       },
+       {
+        "datum": "2026-12-01",
+        "eigene": 2,
+        "fremde": 0,
+        "gegner": "Ipswich Town FC"
+       },
+       {
+        "datum": "2026-11-28",
+        "eigene": 0,
+        "fremde": 3,
+        "gegner": "Leeds United FC"
+       }
+      ]
+     },
+     "b": {
+      "mit_tor": 4,
+      "schnitt": 2.0,
+      "spiele": [
+       {
+        "datum": "2026-12-21",
+        "eigene": 0,
+        "fremde": 2,
+        "gegner": "Aston Villa FC"
+       },
+       {
+        "datum": "2026-12-12",
+        "eigene": 3,
+        "fremde": 3,
+        "gegner": "Manchester City FC"
+       },
+       {
+        "datum": "2026-12-05",
+        "eigene": 3,
+        "fremde": 0,
+        "gegner": "Liverpool FC"
+       },
+       {
+        "datum": "2026-12-02",
+        "eigene": 2,
+        "fremde": 1,
+        "gegner": "Crystal Palace FC"
+       },
+       {
+        "datum": "2026-11-27",
+        "eigene": 2,
+        "fremde": 3,
+        "gegner": "Nottingham Forest FC"
+       }
+      ]
+     },
+     "h2h": null,
+     "ort": {
+      "gast": {
+       "mit_tor": 3,
+       "schnitt": 1.4,
+       "spiele": [
+        {
+         "datum": "2026-12-12",
+         "eigene": 3,
+         "fremde": 3,
+         "gegner": "Manchester City FC"
+        },
+        {
+         "datum": "2026-11-27",
+         "eigene": 2,
+         "fremde": 3,
+         "gegner": "Nottingham Forest FC"
+        },
+        {
+         "datum": "2026-11-08",
+         "eigene": 0,
+         "fremde": 1,
+         "gegner": "Sunderland AFC"
+        },
+        {
+         "datum": "2026-10-17",
+         "eigene": 2,
+         "fremde": 0,
+         "gegner": "Everton FC"
+        },
+        {
+         "datum": "2026-09-18",
+         "eigene": 0,
+         "fremde": 3,
+         "gegner": "Brentford FC"
+        }
+       ]
+      },
+      "heim": {
+       "mit_tor": 3,
+       "schnitt": 1.6,
+       "spiele": [
+        {
+         "datum": "2026-12-13",
+         "eigene": 0,
+         "fremde": 6,
+         "gegner": "Aston Villa FC"
+        },
+        {
+         "datum": "2026-12-01",
+         "eigene": 2,
+         "fremde": 0,
+         "gegner": "Ipswich Town FC"
+        },
+        {
+         "datum": "2026-11-21",
+         "eigene": 3,
+         "fremde": 2,
+         "gegner": "Crystal Palace FC"
+        },
+        {
+         "datum": "2026-10-31",
+         "eigene": 3,
+         "fremde": 1,
+         "gegner": "Sunderland AFC"
+        },
+        {
+         "datum": "2026-10-24",
+         "eigene": 0,
+         "fremde": 1,
+         "gegner": "Fulham FC"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "tipps": {
+    "gast": {
+     "stand": "2026-12-24T05:50:25.442303+00:00",
+     "stufe": "Standard"
+    }
+   }
+  },
+  "562026": {
+   "anstoss": "2026-12-26T12:30:00+00:00",
+   "ergebnis": null,
+   "gast": "Middlesbrough FC",
+   "heim": "Sheffield United FC",
+   "liga": "Championship",
+   "staende": {
+    "2026-12-24T05:50:25.442303+00:00": {
+     "a": {
+      "mit_tor": 4,
+      "schnitt": 1.4,
+      "spiele": [
+       {
+        "datum": "2026-12-18",
+        "eigene": 0,
+        "fremde": 2,
+        "gegner": "West Bromwich Albion FC"
+       },
+       {
+        "datum": "2026-12-12",
+        "eigene": 3,
+        "fremde": 0,
+        "gegner": "Burnley FC"
+       },
+       {
+        "datum": "2026-12-08",
+        "eigene": 2,
+        "fremde": 2,
+        "gegner": "Millwall FC"
+       },
+       {
+        "datum": "2026-12-04",
+        "eigene": 1,
+        "fremde": 1,
+        "gegner": "West Ham United FC"
+       },
+       {
+        "datum": "2026-11-28",
+        "eigene": 1,
+        "fremde": 1,
+        "gegner": "Queens Park Rangers FC"
+       }
+      ]
+     },
+     "b": {
+      "mit_tor": 4,
+      "schnitt": 1.4,
+      "spiele": [
+       {
+        "datum": "2026-12-19",
+        "eigene": 1,
+        "fremde": 0,
+        "gegner": "Portsmouth FC"
+       },
+       {
+        "datum": "2026-12-12",
+        "eigene": 3,
+        "fremde": 1,
+        "gegner": "Preston North End FC"
+       },
+       {
+        "datum": "2026-12-08",
+        "eigene": 2,
+        "fremde": 0,
+        "gegner": "West Ham United FC"
+       },
+       {
+        "datum": "2026-12-05",
+        "eigene": 1,
+        "fremde": 1,
+        "gegner": "Derby County FC"
+       },
+       {
+        "datum": "2026-11-27",
+        "eigene": 0,
+        "fremde": 2,
+        "gegner": "Southampton FC"
+       }
+      ]
+     },
+     "h2h": {
+      "anzahl": 8,
+      "schnitt": 3.0,
+      "spiele": [
+       "2026-02-09 Sheffield United FC 1:2 Middlesbrough FC",
+       "2025-08-30 Middlesbrough FC 1:0 Sheffield United FC",
+       "2025-02-12 Sheffield United FC 3:1 Middlesbrough FC",
+       "2024-10-23 Middlesbrough FC 1:0 Sheffield United FC",
+       "2023-02-15 Sheffield United FC 1:3 Middlesbrough FC",
+       "2022-08-14 Middlesbrough FC 2:2 Sheffield United FC",
+       "2022-03-08 Sheffield United FC 4:1 Middlesbrough FC",
+       "2021-09-28 Middlesbrough FC 2:0 Sheffield United FC"
+      ]
+     },
+     "ort": {
+      "gast": {
+       "mit_tor": 2,
+       "schnitt": 1.0,
+       "spiele": [
+        {
+         "datum": "2026-12-12",
+         "eigene": 3,
+         "fremde": 1,
+         "gegner": "Preston North End FC"
+        },
+        {
+         "datum": "2026-12-08",
+         "eigene": 2,
+         "fremde": 0,
+         "gegner": "West Ham United FC"
+        },
+        {
+         "datum": "2026-11-27",
+         "eigene": 0,
+         "fremde": 2,
+         "gegner": "Southampton FC"
+        },
+        {
+         "datum": "2026-11-07",
+         "eigene": 0,
+         "fremde": 0,
+         "gegner": "Watford FC"
+        },
+        {
+         "datum": "2026-11-04",
+         "eigene": 0,
+         "fremde": 2,
+         "gegner": "Wrexham AFC"
+        }
+       ]
+      },
+      "heim": {
+       "mit_tor": 5,
+       "schnitt": 2.0,
+       "spiele": [
+        {
+         "datum": "2026-12-12",
+         "eigene": 3,
+         "fremde": 0,
+         "gegner": "Burnley FC"
+        },
+        {
+         "datum": "2026-12-04",
+         "eigene": 1,
+         "fremde": 1,
+         "gegner": "West Ham United FC"
+        },
+        {
+         "datum": "2026-11-24",
+         "eigene": 1,
+         "fremde": 1,
+         "gegner": "Southampton FC"
+        },
+        {
+         "datum": "2026-11-21",
+         "eigene": 4,
+         "fremde": 0,
+         "gegner": "Watford FC"
+        },
+        {
+         "datum": "2026-10-30",
+         "eigene": 1,
+         "fremde": 0,
+         "gegner": "Wrexham AFC"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "tipps": {
+    "3.5": {
+     "stand": "2026-12-24T05:50:25.442303+00:00",
+     "stufe": "Unter"
+    }
+   }
+  },
+  "562032": {
+   "anstoss": "2026-12-26T15:00:00+00:00",
+   "ergebnis": null,
+   "gast": "Wrexham AFC",
+   "heim": "Stoke City FC",
+   "liga": "Championship",
+   "staende": {
+    "2026-12-24T05:50:25.442303+00:00": {
+     "a": {
+      "mit_tor": 3,
+      "schnitt": 1.0,
+      "spiele": [
+       {
+        "datum": "2026-12-19",
+        "eigene": 3,
+        "fremde": 3,
+        "gegner": "Burnley FC"
+       },
+       {
+        "datum": "2026-12-12",
+        "eigene": 1,
+        "fremde": 0,
+        "gegner": "West Bromwich Albion FC"
+       },
+       {
+        "datum": "2026-12-09",
+        "eigene": 0,
+        "fremde": 2,
+        "gegner": "Lincoln City FC"
+       },
+       {
+        "datum": "2026-12-05",
+        "eigene": 1,
+        "fremde": 0,
+        "gegner": "Queens Park Rangers FC"
+       },
+       {
+        "datum": "2026-11-28",
+        "eigene": 0,
+        "fremde": 1,
+        "gegner": "West Ham United FC"
+       }
+      ]
+     },
+     "b": {
+      "mit_tor": 4,
+      "schnitt": 1.2,
+      "spiele": [
+       {
+        "datum": "2026-12-19",
+        "eigene": 2,
+        "fremde": 1,
+        "gegner": "Queens Park Rangers FC"
+       },
+       {
+        "datum": "2026-12-11",
+        "eigene": 0,
+        "fremde": 1,
+        "gegner": "Bolton Wanderers FC"
+       },
+       {
+        "datum": "2026-12-08",
+        "eigene": 2,
+        "fremde": 0,
+        "gegner": "Charlton Athletic FC"
+       },
+       {
+        "datum": "2026-12-05",
+        "eigene": 1,
+        "fremde": 1,
+        "gegner": "Norwich City FC"
+       },
+       {
+        "datum": "2026-11-28",
+        "eigene": 1,
+        "fremde": 0,
+        "gegner": "Portsmouth FC"
+       }
+      ]
+     },
+     "h2h": {
+      "anzahl": 2,
+      "schnitt": 1.5,
+      "spiele": [
+       "2026-04-18 Wrexham AFC 2:0 Stoke City FC",
+       "2025-10-18 Stoke City FC 1:0 Wrexham AFC"
+      ]
+     },
+     "ort": {
+      "gast": {
+       "mit_tor": 3,
+       "schnitt": 0.6,
+       "spiele": [
+        {
+         "datum": "2026-12-11",
+         "eigene": 0,
+         "fremde": 1,
+         "gegner": "Bolton Wanderers FC"
+        },
+        {
+         "datum": "2026-12-05",
+         "eigene": 1,
+         "fremde": 1,
+         "gegner": "Norwich City FC"
+        },
+        {
+         "datum": "2026-11-24",
+         "eigene": 1,
+         "fremde": 1,
+         "gegner": "Bristol City FC"
+        },
+        {
+         "datum": "2026-11-21",
+         "eigene": 1,
+         "fremde": 0,
+         "gegner": "Lincoln City FC"
+        },
+        {
+         "datum": "2026-10-30",
+         "eigene": 0,
+         "fremde": 1,
+         "gegner": "Sheffield United FC"
+        }
+       ]
+      },
+      "heim": {
+       "mit_tor": 5,
+       "schnitt": 1.4,
+       "spiele": [
+        {
+         "datum": "2026-12-12",
+         "eigene": 1,
+         "fremde": 0,
+         "gegner": "West Bromwich Albion FC"
+        },
+        {
+         "datum": "2026-12-05",
+         "eigene": 1,
+         "fremde": 0,
+         "gegner": "Queens Park Rangers FC"
+        },
+        {
+         "datum": "2026-11-25",
+         "eigene": 2,
+         "fremde": 1,
+         "gegner": "Millwall FC"
+        },
+        {
+         "datum": "2026-11-21",
+         "eigene": 1,
+         "fremde": 0,
+         "gegner": "Birmingham City FC"
+        },
+        {
+         "datum": "2026-10-31",
+         "eigene": 2,
+         "fremde": 0,
+         "gegner": "Preston North End FC"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "tipps": {
+    "2.5": {
+     "stand": "2026-12-24T05:50:25.442303+00:00",
+     "stufe": "Unter"
+    },
+    "3.5": {
+     "stand": "2026-12-24T05:50:25.442303+00:00",
+     "stufe": "Unter"
+    }
+   }
+  },
+  "562035": {
+   "anstoss": "2026-12-26T15:00:00+00:00",
+   "ergebnis": null,
+   "gast": "Derby County FC",
+   "heim": "Preston North End FC",
+   "liga": "Championship",
+   "staende": {
+    "2026-12-24T05:50:25.442303+00:00": {
+     "a": {
+      "mit_tor": 4,
+      "schnitt": 0.8,
+      "spiele": [
+       {
+        "datum": "2026-12-19",
+        "eigene": 1,
+        "fremde": 1,
+        "gegner": "Swansea City AFC"
+       },
+       {
+        "datum": "2026-12-12",
+        "eigene": 1,
+        "fremde": 3,
+        "gegner": "Middlesbrough FC"
+       },
+       {
+        "datum": "2026-12-09",
+        "eigene": 0,
+        "fremde": 1,
+        "gegner": "Portsmouth FC"
+       },
+       {
+        "datum": "2026-12-06",
+        "eigene": 1,
+        "fremde": 1,
+        "gegner": "Burnley FC"
+       },
+       {
+        "datum": "2026-11-28",
+        "eigene": 1,
+        "fremde": 1,
+        "gegner": "Norwich City FC"
+       }
+      ]
+     },
+     "b": {
+      "mit_tor": 4,
+      "schnitt": 1.2,
+      "spiele": [
+       {
+        "datum": "2026-12-19",
+        "eigene": 1,
+        "fremde": 1,
+        "gegner": "Lincoln City FC"
+       },
+       {
+        "datum": "2026-12-12",
+        "eigene": 1,
+        "fremde": 0,
+        "gegner": "Blackburn Rovers FC"
+       },
+       {
+        "datum": "2026-12-09",
+        "eigene": 3,
+        "fremde": 0,
+        "gegner": "Bristol City FC"
+       },
+       {
+        "datum": "2026-12-05",
+        "eigene": 1,
+        "fremde": 1,
+        "gegner": "Middlesbrough FC"
+       },
+       {
+        "datum": "2026-11-28",
+        "eigene": 0,
+        "fremde": 0,
+        "gegner": "Watford FC"
+       }
+      ]
+     },
+     "h2h": {
+      "anzahl": 9,
+      "schnitt": 1.3333333333333333,
+      "spiele": [
+       "2026-01-17 Preston North End FC 0:1 Derby County FC",
+       "2025-09-20 Derby County FC 0:1 Preston North End FC",
+       "2025-04-02 Derby County FC 2:0 Preston North End FC",
+       "2024-11-23 Preston North End FC 1:1 Derby County FC",
+       "2022-04-02 Derby County FC 1:0 Preston North End FC",
+       "2021-10-16 Preston North End FC 0:0 Derby County FC",
+       "2021-04-20 Preston North End FC 3:0 Derby County FC",
+       "2020-12-26 Derby County FC 0:1 Preston North End FC",
+       "2020-07-01 Preston North End FC 0:1 Derby County FC"
+      ]
+     },
+     "ort": {
+      "gast": {
+       "mit_tor": 3,
+       "schnitt": 0.6,
+       "spiele": [
+        {
+         "datum": "2026-12-12",
+         "eigene": 1,
+         "fremde": 0,
+         "gegner": "Blackburn Rovers FC"
+        },
+        {
+         "datum": "2026-12-05",
+         "eigene": 1,
+         "fremde": 1,
+         "gegner": "Middlesbrough FC"
+        },
+        {
+         "datum": "2026-11-24",
+         "eigene": 0,
+         "fremde": 3,
+         "gegner": "Wolverhampton Wanderers FC"
+        },
+        {
+         "datum": "2026-11-21",
+         "eigene": 0,
+         "fremde": 2,
+         "gegner": "Southampton FC"
+        },
+        {
+         "datum": "2026-10-31",
+         "eigene": 1,
+         "fremde": 4,
+         "gegner": "Millwall FC"
+        }
+       ]
+      },
+      "heim": {
+       "mit_tor": 4,
+       "schnitt": 1.0,
+       "spiele": [
+        {
+         "datum": "2026-12-12",
+         "eigene": 1,
+         "fremde": 3,
+         "gegner": "Middlesbrough FC"
+        },
+        {
+         "datum": "2026-12-09",
+         "eigene": 0,
+         "fremde": 1,
+         "gegner": "Portsmouth FC"
+        },
+        {
+         "datum": "2026-11-28",
+         "eigene": 1,
+         "fremde": 1,
+         "gegner": "Norwich City FC"
+        },
+        {
+         "datum": "2026-11-07",
+         "eigene": 1,
+         "fremde": 0,
+         "gegner": "Southampton FC"
+        },
+        {
+         "datum": "2026-11-03",
+         "eigene": 2,
+         "fremde": 3,
+         "gegner": "Sheffield United FC"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "tipps": {
+    "3.5": {
+     "stand": "2026-12-24T05:50:25.442303+00:00",
+     "stufe": "Unter"
+    }
+   }
+  },
   "567387": {
    "anstoss": "2026-12-21T20:45:00+00:00",
    "ergebnis": [
@@ -497,6 +1191,128 @@
      "wert": 83.8
     }
    ]
+  },
+  "560703-2|560704-2": {
+   "art": "Über 1,5",
+   "datenstand": "2026-12-24T05:50:25.442334+00:00",
+   "quote": "1.42",
+   "stand": "2026-12-24T05:50:25.442334+00:00",
+   "tipps": [
+    {
+     "anstoss": "2026-12-27T16:30:00+00:00",
+     "duelle": 3.57,
+     "grenze": 2,
+     "id": "560703",
+     "modell_v1": 0.8516292576449958,
+     "quote": 1.2,
+     "summe": 3.2,
+     "wert": 68.96
+    },
+    {
+     "anstoss": "2026-12-27T19:00:00+00:00",
+     "duelle": 3.38,
+     "grenze": 2,
+     "id": "560704",
+     "modell_v1": 0.8488302922263871,
+     "quote": 1.18,
+     "summe": 4.2,
+     "wert": 81.47
+    }
+   ]
+  },
+  "560703-2|560704-3": {
+   "art": "Gemischt",
+   "datenstand": "2026-12-24T05:50:25.442334+00:00",
+   "quote": "1.90",
+   "stand": "2026-12-24T05:50:25.442334+00:00",
+   "tipps": [
+    {
+     "anstoss": "2026-12-27T16:30:00+00:00",
+     "duelle": 3.57,
+     "grenze": 2,
+     "id": "560703",
+     "modell_v1": 0.8516292576449958,
+     "quote": 1.2,
+     "summe": 3.2,
+     "wert": 68.96
+    },
+    {
+     "anstoss": "2026-12-27T19:00:00+00:00",
+     "duelle": 3.38,
+     "grenze": 3,
+     "id": "560704",
+     "modell_v1": 0.6431248435177542,
+     "quote": 1.58,
+     "summe": 4.2,
+     "wert": 81.47
+    }
+   ]
+  },
+  "560705-2|562026-2": {
+   "art": "Über 1,5",
+   "datenstand": "2026-12-24T05:50:25.442334+00:00",
+   "quote": "1.71",
+   "stand": "2026-12-24T05:50:25.442334+00:00",
+   "tipps": [
+    {
+     "anstoss": "2026-12-26T12:30:00+00:00",
+     "duelle": 3.0,
+     "grenze": 2,
+     "id": "562026",
+     "modell_v1": 0.7760036111830301,
+     "quote": 1.26,
+     "summe": 2.8,
+     "wert": 57.4
+    },
+    {
+     "anstoss": "2026-12-26T15:00:00+00:00",
+     "duelle": 3.0,
+     "grenze": 2,
+     "id": "560705",
+     "modell_v1": 0.7624631058619755,
+     "quote": 1.36,
+     "summe": 2.4,
+     "wert": 61.3
+    }
+   ]
+  },
+  "560705-2|562026-2|562029-2": {
+   "art": "Über 1,5",
+   "datenstand": "2026-12-24T05:50:25.442334+00:00",
+   "quote": "2.00",
+   "stand": "2026-12-24T05:50:25.442334+00:00",
+   "tipps": [
+    {
+     "anstoss": "2026-12-26T12:30:00+00:00",
+     "duelle": 3.0,
+     "grenze": 2,
+     "id": "562026",
+     "modell_v1": 0.7760036111830301,
+     "quote": 1.26,
+     "summe": 2.8,
+     "wert": 57.4
+    },
+    {
+     "anstoss": "2026-12-26T15:00:00+00:00",
+     "duelle": 3.0,
+     "grenze": 2,
+     "id": "560705",
+     "modell_v1": 0.7624631058619755,
+     "quote": 1.36,
+     "summe": 2.4,
+     "wert": 61.3
+    },
+    {
+     "anstoss": "2026-12-26T15:00:00+00:00",
+     "duelle": 3.33,
+     "grenze": 2,
+     "id": "562029",
+     "modell_v1": 0.8549707889682505,
+     "quote": 1.17,
+     "summe": 3.0,
+     "wert": 62.17
+    }
+   ]
   }
  },
  "ligen": {
@@ -506,9 +1322,9 @@
    "t": 982
   },
   "Championship": {
-   "k": 330,
+   "k": 332,
    "n": 432,
-   "t": 1118
+   "t": 1129
   },
   "Eredivisie": {
    "k": 264,
@@ -521,9 +1337,9 @@
    "t": 476
   },
   "Premier League": {
-   "k": 289,
+   "k": 292,
    "n": 370,
-   "t": 1007
+   "t": 1017
   },
   "Primeira Liga": {
    "k": 212,
@@ -547,7 +1363,7 @@
   }
  },
  "oddspapi": {
-  "2026-12": 5
+  "2026-12": 15
  },
  "paralleltest": {
   "560701": {
@@ -578,6 +1394,135 @@
     }
    }
   },
+  "560704": {
+   "anstoss": "2026-12-27T19:00:00+00:00",
+   "ergebnis": null,
+   "gast": "Arsenal FC",
+   "heim": "Crystal Palace FC",
+   "liga": "Premier League",
+   "vergleich": {
+    "1": {
+     "original": [
+      "gesamt"
+     ],
+     "stand": "2026-12-24T05:49:14.702380+00:00",
+     "variante": [
+      "gesamt"
+     ]
+    }
+   }
+  },
+  "560706": {
+   "anstoss": "2026-12-27T14:00:00+00:00",
+   "ergebnis": null,
+   "gast": "Chelsea FC",
+   "heim": "Coventry City FC",
+   "liga": "Premier League",
+   "vergleich": {
+    "2": {
+     "original": [
+      "gast"
+     ],
+     "stand": "2026-12-24T05:48:11.196339+00:00",
+     "variante": []
+    }
+   }
+  },
+  "560707": {
+   "anstoss": "2026-12-26T20:00:00+00:00",
+   "ergebnis": null,
+   "gast": "Manchester City FC",
+   "heim": "Newcastle United FC",
+   "liga": "Premier League",
+   "vergleich": {
+    "1": {
+     "original": [
+      "gesamt"
+     ],
+     "stand": "2026-12-24T05:47:56.630438+00:00",
+     "variante": [
+      "gesamt"
+     ]
+    }
+   }
+  },
+  "562026": {
+   "anstoss": "2026-12-26T12:30:00+00:00",
+   "ergebnis": null,
+   "gast": "Middlesbrough FC",
+   "heim": "Sheffield United FC",
+   "liga": "Championship",
+   "vergleich": {
+    "4": {
+     "original": [
+      "gesamt"
+     ],
+     "stand": "2026-12-24T05:42:20.992280+00:00",
+     "variante": [
+      "gesamt"
+     ]
+    }
+   }
+  },
+  "562032": {
+   "anstoss": "2026-12-26T15:00:00+00:00",
+   "ergebnis": null,
+   "gast": "Wrexham AFC",
+   "heim": "Stoke City FC",
+   "liga": "Championship",
+   "vergleich": {
+    "4": {
+     "original": [
+      "gesamt"
+     ],
+     "stand": "2026-12-24T05:45:34.183191+00:00",
+     "variante": [
+      "gesamt"
+     ]
+    },
+    "5": {
+     "original": [
+      "gesamt"
+     ],
+     "stand": "2026-12-24T05:45:34.183191+00:00",
+     "variante": [
+      "gesamt"
+     ]
+    },
+    "6": {
+     "original": [],
+     "stand": "2026-12-24T05:45:34.183191+00:00",
+     "variante": [
+      "gesamt"
+     ]
+    }
+   }
+  },
+  "562035": {
+   "anstoss": "2026-12-26T15:00:00+00:00",
+   "ergebnis": null,
+   "gast": "Derby County FC",
+   "heim": "Preston North End FC",
+   "liga": "Championship",
+   "vergleich": {
+    "4": {
+     "original": [
+      "gesamt"
+     ],
+     "stand": "2026-12-24T05:46:52.407905+00:00",
+     "variante": [
+      "gesamt"
+     ]
+    },
+    "5": {
+     "original": [],
+     "stand": "2026-12-24T05:46:52.407905+00:00",
+     "variante": [
+      "gesamt"
+     ]
+    }
+   }
+  },
   "567387": {
    "anstoss": "2026-12-21T20:45:00+00:00",
    "ergebnis": [
@@ -598,7 +1543,133 @@
    }
   }
  },
- "quotentest": {},
+ "quotentest": {
+  "2026-12-26": {
+   "1.30": {
+    "key": "562028-2|562033-2",
+    "quote": "1.38",
+    "stand": "2026-12-24T05:50:25.442334+00:00",
+    "tipps": [
+     {
+      "grenze": 2,
+      "id": "562028"
+     },
+     {
+      "grenze": 2,
+      "id": "562033"
+     }
+    ]
+   },
+   "1.50": {
+    "key": "562028-2|562029-2|562033-2",
+    "quote": "1.61",
+    "stand": "2026-12-24T05:50:25.442334+00:00",
+    "tipps": [
+     {
+      "grenze": 2,
+      "id": "562028"
+     },
+     {
+      "grenze": 2,
+      "id": "562033"
+     },
+     {
+      "grenze": 2,
+      "id": "562029"
+     }
+    ]
+   },
+   "1.70": {
+    "key": "560705-2|562028-2|562033-2",
+    "quote": "1.87",
+    "stand": "2026-12-24T05:50:25.442334+00:00",
+    "tipps": [
+     {
+      "grenze": 2,
+      "id": "562028"
+     },
+     {
+      "grenze": 2,
+      "id": "560705"
+     },
+     {
+      "grenze": 2,
+      "id": "562033"
+     }
+    ]
+   },
+   "1.90": {
+    "key": "560705-2|562028-2|562029-2",
+    "quote": "1.96",
+    "stand": "2026-12-24T05:50:25.442334+00:00",
+    "tipps": [
+     {
+      "grenze": 2,
+      "id": "562028"
+     },
+     {
+      "grenze": 2,
+      "id": "560705"
+     },
+     {
+      "grenze": 2,
+      "id": "562029"
+     }
+    ]
+   },
+   "2.10": {
+    "key": "560705-2|562026-2|562028-2",
+    "quote": "2.11",
+    "stand": "2026-12-24T05:50:25.442334+00:00",
+    "tipps": [
+     {
+      "grenze": 2,
+      "id": "562026"
+     },
+     {
+      "grenze": 2,
+      "id": "562028"
+     },
+     {
+      "grenze": 2,
+      "id": "560705"
+     }
+    ]
+   }
+  },
+  "2026-12-27": {
+   "1.30": {
+    "key": "560703-2|560704-2",
+    "quote": "1.42",
+    "stand": "2026-12-24T05:50:25.442334+00:00",
+    "tipps": [
+     {
+      "grenze": 2,
+      "id": "560703"
+     },
+     {
+      "grenze": 2,
+      "id": "560704"
+     }
+    ]
+   },
+   "1.90": {
+    "key": "560703-2|560704-3",
+    "quote": "1.90",
+    "stand": "2026-12-24T05:50:25.442334+00:00",
+    "tipps": [
+     {
+      "grenze": 2,
+      "id": "560703"
+     },
+     {
+      "grenze": 3,
+      "id": "560704"
+     }
+    ]
+   }
+  }
+ },
  "spiele": {
   "558482": {
    "anstoss": "2026-12-18T17:30:00+00:00",
@@ -902,6 +1973,628 @@
    },
    "summe": 5.0
   },
+  "560703": {
+   "anstoss": "2026-12-27T16:30:00+00:00",
+   "ergebnis": null,
+   "erste_tipps": {
+    "quote": {
+     "anstoss": "2026-12-27T16:30:00+00:00",
+     "fixtureId": "id1000001772221530",
+     "modell_v1": 0.8516292576449958,
+     "p25": null,
+     "p25_neu": null,
+     "preis": 1.2,
+     "quelle": {
+      "abruf": "2026-12-24T05:50:24.242963+00:00",
+      "anbieter": "winamax.de",
+      "anbieterzeit": null,
+      "auswahl": "108",
+      "fixtureId": "id1000001772221530",
+      "linie": 1.5,
+      "markt": "108",
+      "oddspapizeit": "2026-12-23T21:16:39.736000+00:00"
+     },
+     "unter": 4.6,
+     "zeit": "2026-12-24T05:50:25.442201+00:00"
+    }
+   },
+   "fixtureId": "id1000001772221530",
+   "gast": "Nottingham Forest FC",
+   "h2h": 3.57,
+   "heim": "Manchester United FC",
+   "kandidat25": false,
+   "liga": "Premier League",
+   "quote": 1.2,
+   "quote25": 1.64,
+   "quote25_quelle": {
+    "abruf": "2026-12-24T05:50:24.242963+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "1010",
+    "fixtureId": "id1000001772221530",
+    "linie": 2.5,
+    "markt": "1010",
+    "oddspapizeit": "2026-12-23T22:10:41.064000+00:00"
+   },
+   "quote25_stand": "2026-12-24T05:50:24.242963+00:00",
+   "quote_quelle": {
+    "abruf": "2026-12-24T05:50:24.242963+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "108",
+    "fixtureId": "id1000001772221530",
+    "linie": 1.5,
+    "markt": "108",
+    "oddspapizeit": "2026-12-23T21:16:39.736000+00:00"
+   },
+   "quote_stand": "2026-12-24T05:50:24.242963+00:00",
+   "statistik": {
+    "direkte_duelle": {
+     "anzahl": 7,
+     "schnitt": 3.5714285714285716,
+     "spiele": [
+      "2026-05-17 Manchester United FC 3:2 Nottingham Forest FC",
+      "2025-11-01 Nottingham Forest FC 2:2 Manchester United FC",
+      "2025-04-01 Nottingham Forest FC 1:0 Manchester United FC",
+      "2024-12-07 Manchester United FC 2:3 Nottingham Forest FC",
+      "2023-12-30 Nottingham Forest FC 2:1 Manchester United FC",
+      "2023-08-26 Manchester United FC 3:2 Nottingham Forest FC",
+      "2023-04-16 Nottingham Forest FC 0:2 Manchester United FC"
+     ]
+    },
+    "gast": {
+     "mit_tor": 4,
+     "schnitt": 1.6,
+     "spiele": [
+      {
+       "datum": "2026-12-20",
+       "eigene": 2,
+       "fremde": 1,
+       "gegner": "Everton FC"
+      },
+      {
+       "datum": "2026-12-13",
+       "eigene": 2,
+       "fremde": 2,
+       "gegner": "Sunderland AFC"
+      },
+      {
+       "datum": "2026-12-05",
+       "eigene": 0,
+       "fremde": 0,
+       "gegner": "Brighton & Hove Albion FC"
+      },
+      {
+       "datum": "2026-12-02",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "Hull City AFC"
+      },
+      {
+       "datum": "2026-11-27",
+       "eigene": 3,
+       "fremde": 2,
+       "gegner": "Chelsea FC"
+      }
+     ]
+    },
+    "heim": {
+     "mit_tor": 5,
+     "schnitt": 1.6,
+     "spiele": [
+      {
+       "datum": "2026-12-20",
+       "eigene": 2,
+       "fremde": 3,
+       "gegner": "Arsenal FC"
+      },
+      {
+       "datum": "2026-12-13",
+       "eigene": 1,
+       "fremde": 2,
+       "gegner": "Crystal Palace FC"
+      },
+      {
+       "datum": "2026-12-08",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "RB Leipzig"
+      },
+      {
+       "datum": "2026-12-05",
+       "eigene": 3,
+       "fremde": 1,
+       "gegner": "Coventry City FC"
+      },
+      {
+       "datum": "2026-12-02",
+       "eigene": 1,
+       "fremde": 2,
+       "gegner": "Newcastle United FC"
+      }
+     ]
+    },
+    "p25": 0.6200962589216268,
+    "p25_neu": null,
+    "stand": "2026-12-24T05:50:25.442201+00:00"
+   },
+   "summe": 3.2
+  },
+  "560704": {
+   "anstoss": "2026-12-27T19:00:00+00:00",
+   "ergebnis": null,
+   "erste_tipps": {
+    "quote": {
+     "anstoss": "2026-12-27T19:00:00+00:00",
+     "fixtureId": "id1000001772221520",
+     "modell_v1": 0.8488302922263871,
+     "p25": null,
+     "p25_neu": null,
+     "preis": 1.18,
+     "quelle": {
+      "abruf": "2026-12-24T05:50:25.440491+00:00",
+      "anbieter": "winamax.de",
+      "anbieterzeit": null,
+      "auswahl": "108",
+      "fixtureId": "id1000001772221520",
+      "linie": 1.5,
+      "markt": "108",
+      "oddspapizeit": "2026-12-15T12:12:44.219000+00:00"
+     },
+     "unter": 4.8,
+     "zeit": "2026-12-24T05:50:25.442201+00:00"
+    },
+    "quote25": {
+     "anstoss": "2026-12-27T19:00:00+00:00",
+     "fixtureId": "id1000001772221520",
+     "modell_v1": 0.6431248435177542,
+     "p25": 0.7897620129769026,
+     "p25_neu": 0.632542762961422,
+     "preis": 1.58,
+     "quelle": {
+      "abruf": "2026-12-24T05:50:25.440491+00:00",
+      "anbieter": "winamax.de",
+      "anbieterzeit": null,
+      "auswahl": "1010",
+      "fixtureId": "id1000001772221520",
+      "linie": 2.5,
+      "markt": "1010",
+      "oddspapizeit": "2026-12-14T07:46:33.400000+00:00"
+     },
+     "unter": 2.35,
+     "zeit": "2026-12-24T05:50:25.442201+00:00"
+    }
+   },
+   "fixtureId": "id1000001772221520",
+   "gast": "Arsenal FC",
+   "h2h": 3.38,
+   "heim": "Crystal Palace FC",
+   "kandidat25": true,
+   "liga": "Premier League",
+   "quote": 1.18,
+   "quote25": 1.58,
+   "quote25_quelle": {
+    "abruf": "2026-12-24T05:50:25.440491+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "1010",
+    "fixtureId": "id1000001772221520",
+    "linie": 2.5,
+    "markt": "1010",
+    "oddspapizeit": "2026-12-14T07:46:33.400000+00:00"
+   },
+   "quote25_stand": "2026-12-24T05:50:25.440491+00:00",
+   "quote_quelle": {
+    "abruf": "2026-12-24T05:50:25.440491+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "108",
+    "fixtureId": "id1000001772221520",
+    "linie": 1.5,
+    "markt": "108",
+    "oddspapizeit": "2026-12-15T12:12:44.219000+00:00"
+   },
+   "quote_stand": "2026-12-24T05:50:25.440491+00:00",
+   "statistik": {
+    "direkte_duelle": {
+     "anzahl": 8,
+     "schnitt": 3.375,
+     "spiele": [
+      "2026-05-24 Crystal Palace FC 1:2 Arsenal FC",
+      "2025-10-26 Arsenal FC 1:0 Crystal Palace FC",
+      "2025-04-23 Arsenal FC 2:2 Crystal Palace FC",
+      "2024-12-21 Crystal Palace FC 1:5 Arsenal FC",
+      "2024-01-20 Arsenal FC 5:0 Crystal Palace FC",
+      "2023-08-21 Crystal Palace FC 0:1 Arsenal FC",
+      "2023-03-19 Arsenal FC 4:1 Crystal Palace FC",
+      "2022-08-05 Crystal Palace FC 0:2 Arsenal FC"
+     ]
+    },
+    "gast": {
+     "mit_tor": 5,
+     "schnitt": 2.2,
+     "spiele": [
+      {
+       "datum": "2026-12-20",
+       "eigene": 3,
+       "fremde": 2,
+       "gegner": "Manchester United FC"
+      },
+      {
+       "datum": "2026-12-13",
+       "eigene": 4,
+       "fremde": 1,
+       "gegner": "AFC Bournemouth"
+      },
+      {
+       "datum": "2026-12-09",
+       "eigene": 2,
+       "fremde": 4,
+       "gegner": "Real Madrid CF"
+      },
+      {
+       "datum": "2026-12-06",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "Tottenham Hotspur FC"
+      },
+      {
+       "datum": "2026-12-02",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "Brentford FC"
+      }
+     ]
+    },
+    "heim": {
+     "mit_tor": 5,
+     "schnitt": 2.0,
+     "spiele": [
+      {
+       "datum": "2026-12-20",
+       "eigene": 2,
+       "fremde": 2,
+       "gegner": "Sunderland AFC"
+      },
+      {
+       "datum": "2026-12-13",
+       "eigene": 2,
+       "fremde": 1,
+       "gegner": "Manchester United FC"
+      },
+      {
+       "datum": "2026-12-05",
+       "eigene": 3,
+       "fremde": 3,
+       "gegner": "Aston Villa FC"
+      },
+      {
+       "datum": "2026-12-02",
+       "eigene": 1,
+       "fremde": 2,
+       "gegner": "Chelsea FC"
+      },
+      {
+       "datum": "2026-11-29",
+       "eigene": 2,
+       "fremde": 3,
+       "gegner": "Hull City AFC"
+      }
+     ]
+    },
+    "p25": 0.7897620129769026,
+    "p25_neu": 0.632542762961422,
+    "stand": "2026-12-24T05:50:25.442201+00:00"
+   },
+   "summe": 4.2
+  },
+  "560705": {
+   "anstoss": "2026-12-26T15:00:00+00:00",
+   "ergebnis": null,
+   "erste_tipps": {
+    "quote": {
+     "anstoss": "2026-12-26T15:00:00+00:00",
+     "fixtureId": "id1000001772221522",
+     "modell_v1": 0.7624631058619755,
+     "p25": null,
+     "p25_neu": null,
+     "preis": 1.36,
+     "quelle": {
+      "abruf": "2026-12-24T05:50:19.164843+00:00",
+      "anbieter": "winamax.de",
+      "anbieterzeit": null,
+      "auswahl": "108",
+      "fixtureId": "id1000001772221522",
+      "linie": 1.5,
+      "markt": "108",
+      "oddspapizeit": "2026-12-23T13:42:44.538000+00:00"
+     },
+     "unter": 3.1,
+     "zeit": "2026-12-24T05:50:25.442201+00:00"
+    }
+   },
+   "fixtureId": "id1000001772221522",
+   "gast": "Sunderland AFC",
+   "h2h": 3.0,
+   "heim": "Everton FC",
+   "kandidat25": false,
+   "liga": "Premier League",
+   "quote": 1.36,
+   "quote25": 2.1,
+   "quote25_quelle": {
+    "abruf": "2026-12-24T05:50:19.164843+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "1010",
+    "fixtureId": "id1000001772221522",
+    "linie": 2.5,
+    "markt": "1010",
+    "oddspapizeit": "2026-12-23T13:42:44.538000+00:00"
+   },
+   "quote25_stand": "2026-12-24T05:50:19.164843+00:00",
+   "quote_quelle": {
+    "abruf": "2026-12-24T05:50:19.164843+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "108",
+    "fixtureId": "id1000001772221522",
+    "linie": 1.5,
+    "markt": "108",
+    "oddspapizeit": "2026-12-23T13:42:44.538000+00:00"
+   },
+   "quote_stand": "2026-12-24T05:50:19.164843+00:00",
+   "statistik": {
+    "direkte_duelle": {
+     "anzahl": 2,
+     "schnitt": 3.0,
+     "spiele": [
+      "2026-05-17 Everton FC 1:3 Sunderland AFC",
+      "2025-11-03 Sunderland AFC 1:1 Everton FC"
+     ]
+    },
+    "gast": {
+     "mit_tor": 4,
+     "schnitt": 1.2,
+     "spiele": [
+      {
+       "datum": "2026-12-20",
+       "eigene": 2,
+       "fremde": 2,
+       "gegner": "Crystal Palace FC"
+      },
+      {
+       "datum": "2026-12-13",
+       "eigene": 2,
+       "fremde": 2,
+       "gegner": "Nottingham Forest FC"
+      },
+      {
+       "datum": "2026-12-06",
+       "eigene": 1,
+       "fremde": 0,
+       "gegner": "Newcastle United FC"
+      },
+      {
+       "datum": "2026-12-02",
+       "eigene": 1,
+       "fremde": 2,
+       "gegner": "Liverpool FC"
+      },
+      {
+       "datum": "2026-11-29",
+       "eigene": 0,
+       "fremde": 2,
+       "gegner": "Tottenham Hotspur FC"
+      }
+     ]
+    },
+    "heim": {
+     "mit_tor": 5,
+     "schnitt": 1.2,
+     "spiele": [
+      {
+       "datum": "2026-12-20",
+       "eigene": 1,
+       "fremde": 2,
+       "gegner": "Nottingham Forest FC"
+      },
+      {
+       "datum": "2026-12-13",
+       "eigene": 1,
+       "fremde": 2,
+       "gegner": "Brighton & Hove Albion FC"
+      },
+      {
+       "datum": "2026-12-06",
+       "eigene": 2,
+       "fremde": 2,
+       "gegner": "Fulham FC"
+      },
+      {
+       "datum": "2026-12-02",
+       "eigene": 1,
+       "fremde": 2,
+       "gegner": "Aston Villa FC"
+      },
+      {
+       "datum": "2026-11-29",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "Liverpool FC"
+      }
+     ]
+    },
+    "p25": 0.4302912533424894,
+    "p25_neu": null,
+    "stand": "2026-12-24T05:50:25.442201+00:00"
+   },
+   "summe": 2.4
+  },
+  "560707": {
+   "anstoss": "2026-12-26T20:00:00+00:00",
+   "ergebnis": null,
+   "erste_tipps": {
+    "quote": {
+     "anstoss": "2026-12-26T20:00:00+00:00",
+     "fixtureId": "id1000001772221532",
+     "modell_v1": 0.8175650812240369,
+     "p25": null,
+     "p25_neu": null,
+     "preis": 1.16,
+     "quelle": {
+      "abruf": "2026-12-24T05:50:22.872638+00:00",
+      "anbieter": "winamax.de",
+      "anbieterzeit": null,
+      "auswahl": "108",
+      "fixtureId": "id1000001772221532",
+      "linie": 1.5,
+      "markt": "108",
+      "oddspapizeit": "2026-12-20T05:07:57.874000+00:00"
+     },
+     "unter": 5.2,
+     "zeit": "2026-12-24T05:50:25.442201+00:00"
+    },
+    "quote25": {
+     "anstoss": "2026-12-26T20:00:00+00:00",
+     "fixtureId": "id1000001772221532",
+     "modell_v1": 0.6174731520541556,
+     "p25": 0.7311033222888894,
+     "p25_neu": 0.6206292555496795,
+     "preis": 1.52,
+     "quelle": {
+      "abruf": "2026-12-24T05:50:22.872638+00:00",
+      "anbieter": "winamax.de",
+      "anbieterzeit": null,
+      "auswahl": "1010",
+      "fixtureId": "id1000001772221532",
+      "linie": 2.5,
+      "markt": "1010",
+      "oddspapizeit": "2026-12-23T20:26:53.437000+00:00"
+     },
+     "unter": 2.5,
+     "zeit": "2026-12-24T05:50:25.442201+00:00"
+    }
+   },
+   "fixtureId": "id1000001772221532",
+   "gast": "Manchester City FC",
+   "h2h": 3.4,
+   "heim": "Newcastle United FC",
+   "kandidat25": true,
+   "liga": "Premier League",
+   "quote": 1.16,
+   "quote25": 1.52,
+   "quote25_quelle": {
+    "abruf": "2026-12-24T05:50:22.872638+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "1010",
+    "fixtureId": "id1000001772221532",
+    "linie": 2.5,
+    "markt": "1010",
+    "oddspapizeit": "2026-12-23T20:26:53.437000+00:00"
+   },
+   "quote25_stand": "2026-12-24T05:50:22.872638+00:00",
+   "quote_quelle": {
+    "abruf": "2026-12-24T05:50:22.872638+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "108",
+    "fixtureId": "id1000001772221532",
+    "linie": 1.5,
+    "markt": "108",
+    "oddspapizeit": "2026-12-20T05:07:57.874000+00:00"
+   },
+   "quote_stand": "2026-12-24T05:50:22.872638+00:00",
+   "statistik": {
+    "direkte_duelle": {
+     "anzahl": 5,
+     "schnitt": 3.4,
+     "spiele": [
+      "2026-02-21 Manchester City FC 2:1 Newcastle United FC",
+      "2025-11-22 Newcastle United FC 2:1 Manchester City FC",
+      "2025-02-15 Manchester City FC 4:0 Newcastle United FC",
+      "2024-09-28 Newcastle United FC 1:1 Manchester City FC",
+      "2024-01-13 Newcastle United FC 2:3 Manchester City FC"
+     ]
+    },
+    "gast": {
+     "mit_tor": 5,
+     "schnitt": 1.8,
+     "spiele": [
+      {
+       "datum": "2026-12-19",
+       "eigene": 2,
+       "fremde": 1,
+       "gegner": "Hull City AFC"
+      },
+      {
+       "datum": "2026-12-12",
+       "eigene": 3,
+       "fremde": 3,
+       "gegner": "Chelsea FC"
+      },
+      {
+       "datum": "2026-12-08",
+       "eigene": 1,
+       "fremde": 2,
+       "gegner": "FC Barcelona"
+      },
+      {
+       "datum": "2026-12-05",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "Brentford FC"
+      },
+      {
+       "datum": "2026-12-02",
+       "eigene": 2,
+       "fremde": 0,
+       "gegner": "Leeds United FC"
+      }
+     ]
+    },
+    "heim": {
+     "mit_tor": 4,
+     "schnitt": 2.0,
+     "spiele": [
+      {
+       "datum": "2026-12-19",
+       "eigene": 4,
+       "fremde": 1,
+       "gegner": "Brentford FC"
+      },
+      {
+       "datum": "2026-12-12",
+       "eigene": 3,
+       "fremde": 0,
+       "gegner": "Ipswich Town FC"
+      },
+      {
+       "datum": "2026-12-06",
+       "eigene": 0,
+       "fremde": 1,
+       "gegner": "Sunderland AFC"
+      },
+      {
+       "datum": "2026-12-02",
+       "eigene": 2,
+       "fremde": 1,
+       "gegner": "Manchester United FC"
+      },
+      {
+       "datum": "2026-11-29",
+       "eigene": 1,
+       "fremde": 0,
+       "gegner": "Brighton & Hove Albion FC"
+      }
+     ]
+    },
+    "p25": 0.7311033222888894,
+    "p25_neu": 0.6206292555496795,
+    "stand": "2026-12-24T05:50:25.442201+00:00"
+   },
+   "summe": 3.8
+  },
   "562020": {
    "anstoss": "2026-12-19T15:00:00+00:00",
    "ergebnis": [
@@ -946,6 +2639,595 @@
    "quote": 1.2,
    "quote25": 1.66,
    "summe": 3.4
+  },
+  "562026": {
+   "anstoss": "2026-12-26T12:30:00+00:00",
+   "ergebnis": null,
+   "erste_tipps": {
+    "quote": {
+     "anstoss": "2026-12-26T12:30:00+00:00",
+     "fixtureId": "id1000001872340216",
+     "modell_v1": 0.7760036111830301,
+     "p25": null,
+     "p25_neu": null,
+     "preis": 1.26,
+     "quelle": {
+      "abruf": "2026-12-24T05:50:16.768561+00:00",
+      "anbieter": "winamax.de",
+      "anbieterzeit": null,
+      "auswahl": "108",
+      "fixtureId": "id1000001872340216",
+      "linie": 1.5,
+      "markt": "108",
+      "oddspapizeit": "2026-12-22T22:41:48.975000+00:00"
+     },
+     "unter": 3.6,
+     "zeit": "2026-12-24T05:50:25.442201+00:00"
+    }
+   },
+   "fixtureId": "id1000001872340216",
+   "gast": "Middlesbrough FC",
+   "h2h": 3.0,
+   "heim": "Sheffield United FC",
+   "kandidat25": false,
+   "liga": "Championship",
+   "quote": 1.26,
+   "quote25": 1.84,
+   "quote25_quelle": {
+    "abruf": "2026-12-24T05:50:16.768561+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "1010",
+    "fixtureId": "id1000001872340216",
+    "linie": 2.5,
+    "markt": "1010",
+    "oddspapizeit": "2026-12-22T22:41:48.898000+00:00"
+   },
+   "quote25_stand": "2026-12-24T05:50:16.768561+00:00",
+   "quote_quelle": {
+    "abruf": "2026-12-24T05:50:16.768561+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "108",
+    "fixtureId": "id1000001872340216",
+    "linie": 1.5,
+    "markt": "108",
+    "oddspapizeit": "2026-12-22T22:41:48.975000+00:00"
+   },
+   "quote_stand": "2026-12-24T05:50:16.768561+00:00",
+   "statistik": {
+    "direkte_duelle": {
+     "anzahl": 8,
+     "schnitt": 3.0,
+     "spiele": [
+      "2026-02-09 Sheffield United FC 1:2 Middlesbrough FC",
+      "2025-08-30 Middlesbrough FC 1:0 Sheffield United FC",
+      "2025-02-12 Sheffield United FC 3:1 Middlesbrough FC",
+      "2024-10-23 Middlesbrough FC 1:0 Sheffield United FC",
+      "2023-02-15 Sheffield United FC 1:3 Middlesbrough FC",
+      "2022-08-14 Middlesbrough FC 2:2 Sheffield United FC",
+      "2022-03-08 Sheffield United FC 4:1 Middlesbrough FC",
+      "2021-09-28 Middlesbrough FC 2:0 Sheffield United FC"
+     ]
+    },
+    "gast": {
+     "mit_tor": 4,
+     "schnitt": 1.4,
+     "spiele": [
+      {
+       "datum": "2026-12-19",
+       "eigene": 1,
+       "fremde": 0,
+       "gegner": "Portsmouth FC"
+      },
+      {
+       "datum": "2026-12-12",
+       "eigene": 3,
+       "fremde": 1,
+       "gegner": "Preston North End FC"
+      },
+      {
+       "datum": "2026-12-08",
+       "eigene": 2,
+       "fremde": 0,
+       "gegner": "West Ham United FC"
+      },
+      {
+       "datum": "2026-12-05",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "Derby County FC"
+      },
+      {
+       "datum": "2026-11-27",
+       "eigene": 0,
+       "fremde": 2,
+       "gegner": "Southampton FC"
+      }
+     ]
+    },
+    "heim": {
+     "mit_tor": 4,
+     "schnitt": 1.4,
+     "spiele": [
+      {
+       "datum": "2026-12-18",
+       "eigene": 0,
+       "fremde": 2,
+       "gegner": "West Bromwich Albion FC"
+      },
+      {
+       "datum": "2026-12-12",
+       "eigene": 3,
+       "fremde": 0,
+       "gegner": "Burnley FC"
+      },
+      {
+       "datum": "2026-12-08",
+       "eigene": 2,
+       "fremde": 2,
+       "gegner": "Millwall FC"
+      },
+      {
+       "datum": "2026-12-04",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "West Ham United FC"
+      },
+      {
+       "datum": "2026-11-28",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "Queens Park Rangers FC"
+      }
+     ]
+    },
+    "p25": 0.5305463165333173,
+    "p25_neu": null,
+    "stand": "2026-12-24T05:50:25.442201+00:00"
+   },
+   "summe": 2.8
+  },
+  "562028": {
+   "anstoss": "2026-12-26T15:00:00+00:00",
+   "ergebnis": null,
+   "erste_tipps": {
+    "quote": {
+     "anstoss": "2026-12-26T15:00:00+00:00",
+     "fixtureId": "id1000001872340200",
+     "modell_v1": 0.6800467202259916,
+     "p25": null,
+     "p25_neu": null,
+     "preis": 1.23,
+     "quelle": {
+      "abruf": "2026-12-24T05:50:17.956392+00:00",
+      "anbieter": "winamax.de",
+      "anbieterzeit": null,
+      "auswahl": "108",
+      "fixtureId": "id1000001872340200",
+      "linie": 1.5,
+      "markt": "108",
+      "oddspapizeit": "2026-12-22T17:09:55.731000+00:00"
+     },
+     "unter": 3.8,
+     "zeit": "2026-12-24T05:50:25.442201+00:00"
+    }
+   },
+   "fixtureId": "id1000001872340200",
+   "gast": "Birmingham City FC",
+   "h2h": 2.75,
+   "heim": "Blackburn Rovers FC",
+   "kandidat25": false,
+   "liga": "Championship",
+   "quote": 1.23,
+   "quote25": 1.76,
+   "quote25_quelle": {
+    "abruf": "2026-12-24T05:50:17.956392+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "1010",
+    "fixtureId": "id1000001872340200",
+    "linie": 2.5,
+    "markt": "1010",
+    "oddspapizeit": "2026-12-22T17:09:55.731000+00:00"
+   },
+   "quote25_stand": "2026-12-24T05:50:17.956392+00:00",
+   "quote_quelle": {
+    "abruf": "2026-12-24T05:50:17.956392+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "108",
+    "fixtureId": "id1000001872340200",
+    "linie": 1.5,
+    "markt": "108",
+    "oddspapizeit": "2026-12-22T17:09:55.731000+00:00"
+   },
+   "quote_stand": "2026-12-24T05:50:17.956392+00:00",
+   "statistik": {
+    "direkte_duelle": {
+     "anzahl": 8,
+     "schnitt": 2.75,
+     "spiele": [
+      "2026-04-03 Birmingham City FC 0:1 Blackburn Rovers FC",
+      "2025-08-16 Blackburn Rovers FC 1:2 Birmingham City FC",
+      "2024-02-13 Birmingham City FC 1:0 Blackburn Rovers FC",
+      "2023-11-29 Blackburn Rovers FC 4:2 Birmingham City FC",
+      "2023-04-01 Birmingham City FC 1:0 Blackburn Rovers FC",
+      "2022-10-22 Blackburn Rovers FC 2:1 Birmingham City FC",
+      "2022-05-07 Birmingham City FC 1:2 Blackburn Rovers FC",
+      "2021-12-18 Blackburn Rovers FC 4:0 Birmingham City FC"
+     ]
+    },
+    "gast": {
+     "mit_tor": 4,
+     "schnitt": 1.4,
+     "spiele": [
+      {
+       "datum": "2026-12-19",
+       "eigene": 0,
+       "fremde": 2,
+       "gegner": "West Ham United FC"
+      },
+      {
+       "datum": "2026-12-12",
+       "eigene": 1,
+       "fremde": 0,
+       "gegner": "Portsmouth FC"
+      },
+      {
+       "datum": "2026-12-08",
+       "eigene": 3,
+       "fremde": 3,
+       "gegner": "Watford FC"
+      },
+      {
+       "datum": "2026-12-05",
+       "eigene": 1,
+       "fremde": 2,
+       "gegner": "Charlton Athletic FC"
+      },
+      {
+       "datum": "2026-11-28",
+       "eigene": 2,
+       "fremde": 4,
+       "gegner": "Bolton Wanderers FC"
+      }
+     ]
+    },
+    "heim": {
+     "mit_tor": 4,
+     "schnitt": 1.2,
+     "spiele": [
+      {
+       "datum": "2026-12-19",
+       "eigene": 2,
+       "fremde": 3,
+       "gegner": "Southampton FC"
+      },
+      {
+       "datum": "2026-12-12",
+       "eigene": 0,
+       "fremde": 1,
+       "gegner": "Derby County FC"
+      },
+      {
+       "datum": "2026-12-08",
+       "eigene": 2,
+       "fremde": 2,
+       "gegner": "Norwich City FC"
+      },
+      {
+       "datum": "2026-12-05",
+       "eigene": 1,
+       "fremde": 3,
+       "gegner": "Bolton Wanderers FC"
+      },
+      {
+       "datum": "2026-11-28",
+       "eigene": 1,
+       "fremde": 0,
+       "gegner": "Charlton Athletic FC"
+      }
+     ]
+    },
+    "p25": 0.48157042406394945,
+    "p25_neu": null,
+    "stand": "2026-12-24T05:50:25.442201+00:00"
+   },
+   "summe": 2.6
+  },
+  "562029": {
+   "anstoss": "2026-12-26T15:00:00+00:00",
+   "ergebnis": null,
+   "erste_tipps": {
+    "quote": {
+     "anstoss": "2026-12-26T15:00:00+00:00",
+     "fixtureId": "id1000001872340220",
+     "modell_v1": 0.8549707889682505,
+     "p25": null,
+     "p25_neu": null,
+     "preis": 1.17,
+     "quelle": {
+      "abruf": "2026-12-24T05:50:21.666614+00:00",
+      "anbieter": "winamax.de",
+      "anbieterzeit": null,
+      "auswahl": "108",
+      "fixtureId": "id1000001872340220",
+      "linie": 1.5,
+      "markt": "108",
+      "oddspapizeit": "2026-12-19T16:17:19.485000+00:00"
+     },
+     "unter": 4.6,
+     "zeit": "2026-12-24T05:50:25.442201+00:00"
+    }
+   },
+   "fixtureId": "id1000001872340220",
+   "gast": "Norwich City FC",
+   "h2h": 3.33,
+   "heim": "West Ham United FC",
+   "kandidat25": false,
+   "liga": "Championship",
+   "quote": 1.17,
+   "quote25": 1.58,
+   "quote25_quelle": {
+    "abruf": "2026-12-24T05:50:21.666614+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "1010",
+    "fixtureId": "id1000001872340220",
+    "linie": 2.5,
+    "markt": "1010",
+    "oddspapizeit": "2026-12-19T16:17:19.485000+00:00"
+   },
+   "quote25_stand": "2026-12-24T05:50:21.666614+00:00",
+   "quote_quelle": {
+    "abruf": "2026-12-24T05:50:21.666614+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "108",
+    "fixtureId": "id1000001872340220",
+    "linie": 1.5,
+    "markt": "108",
+    "oddspapizeit": "2026-12-19T16:17:19.485000+00:00"
+   },
+   "quote_stand": "2026-12-24T05:50:21.666614+00:00",
+   "statistik": {
+    "direkte_duelle": {
+     "anzahl": 3,
+     "schnitt": 3.3333333333333335,
+     "spiele": [
+      "2022-05-08 Norwich City FC 0:4 West Ham United FC",
+      "2022-01-12 West Ham United FC 2:0 Norwich City FC",
+      "2020-07-11 Norwich City FC 0:4 West Ham United FC"
+     ]
+    },
+    "gast": {
+     "mit_tor": 5,
+     "schnitt": 1.8,
+     "spiele": [
+      {
+       "datum": "2026-12-19",
+       "eigene": 3,
+       "fremde": 1,
+       "gegner": "Wolverhampton Wanderers FC"
+      },
+      {
+       "datum": "2026-12-13",
+       "eigene": 2,
+       "fremde": 2,
+       "gegner": "Lincoln City FC"
+      },
+      {
+       "datum": "2026-12-08",
+       "eigene": 2,
+       "fremde": 2,
+       "gegner": "Blackburn Rovers FC"
+      },
+      {
+       "datum": "2026-12-05",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "Wrexham AFC"
+      },
+      {
+       "datum": "2026-11-28",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "Preston North End FC"
+      }
+     ]
+    },
+    "heim": {
+     "mit_tor": 4,
+     "schnitt": 1.2,
+     "spiele": [
+      {
+       "datum": "2026-12-19",
+       "eigene": 2,
+       "fremde": 0,
+       "gegner": "Birmingham City FC"
+      },
+      {
+       "datum": "2026-12-12",
+       "eigene": 2,
+       "fremde": 0,
+       "gegner": "Bristol City FC"
+      },
+      {
+       "datum": "2026-12-08",
+       "eigene": 0,
+       "fremde": 2,
+       "gegner": "Middlesbrough FC"
+      },
+      {
+       "datum": "2026-12-04",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "Sheffield United FC"
+      },
+      {
+       "datum": "2026-11-28",
+       "eigene": 1,
+       "fremde": 0,
+       "gegner": "Stoke City FC"
+      }
+     ]
+    },
+    "p25": 0.5768099188731565,
+    "p25_neu": null,
+    "stand": "2026-12-24T05:50:25.442201+00:00"
+   },
+   "summe": 3.0
+  },
+  "562033": {
+   "anstoss": "2026-12-26T15:00:00+00:00",
+   "ergebnis": null,
+   "erste_tipps": {
+    "quote": {
+     "anstoss": "2026-12-26T15:00:00+00:00",
+     "fixtureId": "id1000001872340204",
+     "modell_v1": 0.8379950334617068,
+     "p25": null,
+     "p25_neu": null,
+     "preis": 1.12,
+     "quelle": {
+      "abruf": "2026-12-24T05:50:20.480558+00:00",
+      "anbieter": "winamax.de",
+      "anbieterzeit": null,
+      "auswahl": "108",
+      "fixtureId": "id1000001872340204",
+      "linie": 1.5,
+      "markt": "108",
+      "oddspapizeit": "2026-12-19T16:16:48.657000+00:00"
+     },
+     "unter": 5.6,
+     "zeit": "2026-12-24T05:50:25.442201+00:00"
+    }
+   },
+   "fixtureId": "id1000001872340204",
+   "gast": "Millwall FC",
+   "h2h": 2.4,
+   "heim": "Cardiff City FC",
+   "kandidat25": false,
+   "liga": "Championship",
+   "quote": 1.12,
+   "quote25": 1.44,
+   "quote25_quelle": {
+    "abruf": "2026-12-24T05:50:20.480558+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "1010",
+    "fixtureId": "id1000001872340204",
+    "linie": 2.5,
+    "markt": "1010",
+    "oddspapizeit": "2026-12-19T16:16:48.657000+00:00"
+   },
+   "quote25_stand": "2026-12-24T05:50:20.480558+00:00",
+   "quote_quelle": {
+    "abruf": "2026-12-24T05:50:20.480558+00:00",
+    "anbieter": "winamax.de",
+    "anbieterzeit": null,
+    "auswahl": "108",
+    "fixtureId": "id1000001872340204",
+    "linie": 1.5,
+    "markt": "108",
+    "oddspapizeit": "2026-12-19T16:16:48.657000+00:00"
+   },
+   "quote_stand": "2026-12-24T05:50:20.480558+00:00",
+   "statistik": {
+    "direkte_duelle": {
+     "anzahl": 10,
+     "schnitt": 2.4,
+     "spiele": [
+      "2025-01-21 Millwall FC 2:2 Cardiff City FC",
+      "2024-10-01 Cardiff City FC 1:0 Millwall FC",
+      "2024-04-13 Millwall FC 3:1 Cardiff City FC",
+      "2023-12-09 Cardiff City FC 1:0 Millwall FC",
+      "2023-01-21 Cardiff City FC 0:1 Millwall FC",
+      "2022-09-03 Millwall FC 2:0 Cardiff City FC",
+      "2022-02-12 Millwall FC 2:1 Cardiff City FC",
+      "2021-08-21 Cardiff City FC 3:1 Millwall FC",
+      "2021-01-30 Cardiff City FC 1:1 Millwall FC",
+      "2020-11-21 Millwall FC 1:1 Cardiff City FC"
+     ]
+    },
+    "gast": {
+     "mit_tor": 4,
+     "schnitt": 1.2,
+     "spiele": [
+      {
+       "datum": "2026-12-19",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "Charlton Athletic FC"
+      },
+      {
+       "datum": "2026-12-12",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "Wolverhampton Wanderers FC"
+      },
+      {
+       "datum": "2026-12-08",
+       "eigene": 2,
+       "fremde": 2,
+       "gegner": "Sheffield United FC"
+      },
+      {
+       "datum": "2026-12-05",
+       "eigene": 2,
+       "fremde": 1,
+       "gegner": "Watford FC"
+      },
+      {
+       "datum": "2026-11-28",
+       "eigene": 0,
+       "fremde": 1,
+       "gegner": "Burnley FC"
+      }
+     ]
+    },
+    "heim": {
+     "mit_tor": 4,
+     "schnitt": 2.4,
+     "spiele": [
+      {
+       "datum": "2026-12-19",
+       "eigene": 4,
+       "fremde": 1,
+       "gegner": "Bristol City FC"
+      },
+      {
+       "datum": "2026-12-12",
+       "eigene": 4,
+       "fremde": 1,
+       "gegner": "Southampton FC"
+      },
+      {
+       "datum": "2026-12-08",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "West Bromwich Albion FC"
+      },
+      {
+       "datum": "2026-12-05",
+       "eigene": 3,
+       "fremde": 2,
+       "gegner": "Lincoln City FC"
+      },
+      {
+       "datum": "2026-11-29",
+       "eigene": 0,
+       "fremde": 3,
+       "gegner": "Swansea City AFC"
+      }
+     ]
+    },
+    "p25": 0.6972531552839984,
+    "p25_neu": null,
+    "stand": "2026-12-24T05:50:25.442201+00:00"
+   },
+   "summe": 3.6
   },
   "564780": {
    "anstoss": "2026-12-13T20:00:00+00:00",
@@ -1096,6 +3378,126 @@
    "quote": 1.14,
    "quote25": 1.48,
    "summe": 2.8
+  },
+  "567399": {
+   "anstoss": "2026-12-28T18:00:00+00:00",
+   "ergebnis": null,
+   "erste_tipps": {
+    "quote": {
+     "anstoss": "2026-12-28T18:00:00+00:00",
+     "fixtureId": null,
+     "modell_v1": 0.7799015351177923,
+     "p25": null,
+     "p25_neu": null,
+     "preis": null,
+     "quelle": null,
+     "unter": null,
+     "zeit": "2026-12-24T05:50:25.442201+00:00"
+    }
+   },
+   "fixtureId": null,
+   "gast": "Sporting Clube de Braga",
+   "h2h": 2.57,
+   "heim": "CS Marítimo",
+   "kandidat25": false,
+   "liga": "Primeira Liga",
+   "quote": null,
+   "quote25": null,
+   "quote25_quelle": null,
+   "quote25_stand": null,
+   "quote_quelle": null,
+   "quote_stand": null,
+   "statistik": {
+    "direkte_duelle": {
+     "anzahl": 7,
+     "schnitt": 2.5714285714285716,
+     "spiele": [
+      "2023-02-12 CS Marítimo 1:2 Sporting Clube de Braga",
+      "2022-08-21 Sporting Clube de Braga 5:0 CS Marítimo",
+      "2022-01-15 Sporting Clube de Braga 0:1 CS Marítimo",
+      "2021-08-07 CS Marítimo 0:2 Sporting Clube de Braga",
+      "2021-04-29 CS Marítimo 1:0 Sporting Clube de Braga",
+      "2021-01-07 Sporting Clube de Braga 2:1 CS Marítimo",
+      "2020-03-01 CS Marítimo 1:2 Sporting Clube de Braga"
+     ]
+    },
+    "gast": {
+     "mit_tor": 5,
+     "schnitt": 2.0,
+     "spiele": [
+      {
+       "datum": "2026-12-22",
+       "eigene": 3,
+       "fremde": 2,
+       "gegner": "Académico de Viseu FC"
+      },
+      {
+       "datum": "2026-12-14",
+       "eigene": 2,
+       "fremde": 3,
+       "gegner": "Sport Lisboa e Benfica"
+      },
+      {
+       "datum": "2026-12-05",
+       "eigene": 3,
+       "fremde": 2,
+       "gegner": "FC Arouca"
+      },
+      {
+       "datum": "2026-11-30",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "Casa Pia AC"
+      },
+      {
+       "datum": "2026-11-08",
+       "eigene": 1,
+       "fremde": 0,
+       "gegner": "Rio Ave FC"
+      }
+     ]
+    },
+    "heim": {
+     "mit_tor": 4,
+     "schnitt": 1.0,
+     "spiele": [
+      {
+       "datum": "2026-12-20",
+       "eigene": 1,
+       "fremde": 1,
+       "gegner": "CF Estrela da Amadora"
+      },
+      {
+       "datum": "2026-12-12",
+       "eigene": 1,
+       "fremde": 2,
+       "gegner": "Rio Ave FC"
+      },
+      {
+       "datum": "2026-12-04",
+       "eigene": 2,
+       "fremde": 3,
+       "gegner": "Sporting Clube de Portugal"
+      },
+      {
+       "datum": "2026-11-27",
+       "eigene": 1,
+       "fremde": 2,
+       "gegner": "CD Nacional"
+      },
+      {
+       "datum": "2026-11-01",
+       "eigene": 0,
+       "fremde": 2,
+       "gegner": "CD Santa Clara"
+      }
+     ]
+    },
+    "p25": 0.5768099188731565,
+    "p25_neu": null,
+    "stand": "2026-12-24T05:50:25.442201+00:00"
+   },
+   "summe": 3.0
   }
  },
  "teams": {
@@ -1152,8 +3554,8 @@
    "liga": "Premier League",
    "n": 20,
    "name": "AFC Bournemouth",
-   "serie": "1101111111",
-   "stand": "2026-12-17"
+   "serie": "1110111111",
+   "stand": "2026-12-24"
   },
   "107": {
    "k": 15,
@@ -1164,12 +3566,12 @@
    "stand": "2026-12-17"
   },
   "1076": {
-   "k": 15,
+   "k": 16,
    "liga": "Premier League",
    "n": 20,
    "name": "Coventry City FC",
-   "serie": "1111111011",
-   "stand": "2026-12-17"
+   "serie": "1111111101",
+   "stand": "2026-12-24"
   },
   "108": {
    "k": 18,
@@ -1184,8 +3586,8 @@
    "liga": "Championship",
    "n": 20,
    "name": "Preston North End FC",
-   "serie": "1011110111",
-   "stand": "2026-12-17"
+   "serie": "1101111011",
+   "stand": "2026-12-24"
   },
   "109": {
    "k": 17,
@@ -1212,12 +3614,12 @@
    "stand": "2026-12-17"
   },
   "1126": {
-   "k": 7,
+   "k": 8,
    "liga": "Championship",
-   "n": 10,
+   "n": 11,
    "name": "Lincoln City FC",
-   "serie": "1110101011",
-   "stand": "2026-12-17"
+   "serie": "1111010101",
+   "stand": "2026-12-24"
   },
   "113": {
    "k": 14,
@@ -1376,80 +3778,80 @@
    "liga": "Premier League",
    "n": 20,
    "name": "Hull City AFC",
-   "serie": "1111101101",
-   "stand": "2026-12-17"
+   "serie": "1111110110",
+   "stand": "2026-12-24"
   },
   "325": {
-   "k": 13,
+   "k": 12,
    "liga": "Championship",
    "n": 20,
    "name": "Portsmouth FC",
-   "serie": "0010011101",
-   "stand": "2026-12-17"
+   "serie": "0001001110",
+   "stand": "2026-12-24"
   },
   "328": {
-   "k": 15,
+   "k": 16,
    "liga": "Championship",
    "n": 20,
    "name": "Burnley FC",
-   "serie": "1110111101",
-   "stand": "2026-12-17"
+   "serie": "1111011110",
+   "stand": "2026-12-24"
   },
   "332": {
    "k": 15,
    "liga": "Championship",
    "n": 20,
    "name": "Birmingham City FC",
-   "serie": "0111101110",
-   "stand": "2026-12-17"
+   "serie": "1011110111",
+   "stand": "2026-12-24"
   },
   "340": {
    "k": 17,
    "liga": "Championship",
    "n": 20,
    "name": "Southampton FC",
-   "serie": "1111110111",
-   "stand": "2026-12-17"
+   "serie": "1111111011",
+   "stand": "2026-12-24"
   },
   "341": {
    "k": 14,
    "liga": "Premier League",
    "n": 20,
    "name": "Leeds United FC",
-   "serie": "0111101011",
-   "stand": "2026-12-17"
+   "serie": "1011110101",
+   "stand": "2026-12-24"
   },
   "342": {
-   "k": 16,
+   "k": 17,
    "liga": "Championship",
    "n": 20,
    "name": "Derby County FC",
-   "serie": "0110111111",
-   "stand": "2026-12-17"
+   "serie": "1011011111",
+   "stand": "2026-12-24"
   },
   "343": {
-   "k": 14,
+   "k": 13,
    "liga": "Championship",
    "n": 20,
    "name": "Middlesbrough FC",
-   "serie": "1111110111",
-   "stand": "2026-12-17"
+   "serie": "0111111011",
+   "stand": "2026-12-24"
   },
   "346": {
    "k": 14,
    "liga": "Championship",
    "n": 20,
    "name": "Watford FC",
-   "serie": "1110010010",
-   "stand": "2026-12-17"
+   "serie": "1111001001",
+   "stand": "2026-12-24"
   },
   "348": {
    "k": 17,
    "liga": "Championship",
    "n": 20,
    "name": "Charlton Athletic FC",
-   "serie": "1110111011",
-   "stand": "2026-12-17"
+   "serie": "1111011101",
+   "stand": "2026-12-24"
   },
   "349": {
    "k": 18,
@@ -1457,15 +3859,15 @@
    "n": 20,
    "name": "Ipswich Town FC",
    "serie": "1111111111",
-   "stand": "2026-12-17"
+   "stand": "2026-12-24"
   },
   "351": {
    "k": 15,
    "liga": "Premier League",
    "n": 20,
    "name": "Nottingham Forest FC",
-   "serie": "1011111101",
-   "stand": "2026-12-17"
+   "serie": "1101111110",
+   "stand": "2026-12-24"
   },
   "354": {
    "k": 19,
@@ -1473,39 +3875,39 @@
    "n": 20,
    "name": "Crystal Palace FC",
    "serie": "1111111111",
-   "stand": "2026-12-17"
+   "stand": "2026-12-24"
   },
   "356": {
    "k": 18,
    "liga": "Championship",
    "n": 20,
    "name": "Sheffield United FC",
-   "serie": "1111111101",
-   "stand": "2026-12-17"
+   "serie": "1111111110",
+   "stand": "2026-12-24"
   },
   "384": {
    "k": 15,
    "liga": "Championship",
    "n": 20,
    "name": "Millwall FC",
-   "serie": "1110101111",
-   "stand": "2026-12-17"
+   "serie": "1111010111",
+   "stand": "2026-12-24"
   },
   "387": {
    "k": 15,
    "liga": "Championship",
    "n": 20,
    "name": "Bristol City FC",
-   "serie": "1110111110",
-   "stand": "2026-12-17"
+   "serie": "1111011111",
+   "stand": "2026-12-24"
   },
   "397": {
    "k": 15,
    "liga": "Premier League",
    "n": 20,
    "name": "Brighton & Hove Albion FC",
-   "serie": "1000110111",
-   "stand": "2026-12-17"
+   "serie": "1100011011",
+   "stand": "2026-12-24"
   },
   "4": {
    "k": 14,
@@ -1521,15 +3923,15 @@
    "n": 20,
    "name": "Brentford FC",
    "serie": "1111111111",
-   "stand": "2026-12-17"
+   "stand": "2026-12-24"
   },
   "404": {
    "k": 15,
    "liga": "Championship",
    "n": 20,
    "name": "Wrexham AFC",
-   "serie": "0110101101",
-   "stand": "2026-12-17"
+   "serie": "1011010110",
+   "stand": "2026-12-24"
   },
   "454": {
    "k": 10,
@@ -1584,8 +3986,8 @@
    "liga": "Primeira Liga",
    "n": 20,
    "name": "FC Porto",
-   "serie": "1111011100",
-   "stand": "2026-12-21"
+   "serie": "1111101110",
+   "stand": "2026-12-24"
   },
   "516": {
    "k": 17,
@@ -1656,16 +4058,16 @@
    "liga": "Primeira Liga",
    "n": 20,
    "name": "CD Nacional",
-   "serie": "0110001111",
-   "stand": "2026-12-17"
+   "serie": "1011000111",
+   "stand": "2026-12-24"
   },
   "5530": {
    "k": 14,
    "liga": "Primeira Liga",
    "n": 20,
    "name": "CD Santa Clara",
-   "serie": "1111110011",
-   "stand": "2026-12-17"
+   "serie": "1111111001",
+   "stand": "2026-12-24"
   },
   "5531": {
    "k": 14,
@@ -1676,12 +4078,12 @@
    "stand": "2026-12-21"
   },
   "5533": {
-   "k": 11,
+   "k": 10,
    "liga": "Primeira Liga",
    "n": 20,
    "name": "Gil Vicente FC",
-   "serie": "1011001011",
-   "stand": "2026-12-17"
+   "serie": "0101100101",
+   "stand": "2026-12-24"
   },
   "5543": {
    "k": 12,
@@ -1692,12 +4094,12 @@
    "stand": "2026-12-17"
   },
   "5575": {
-   "k": 12,
+   "k": 13,
    "liga": "Primeira Liga",
-   "n": 13,
+   "n": 14,
    "name": "CS Marítimo",
    "serie": "1111111111",
-   "stand": "2026-12-17"
+   "stand": "2026-12-24"
   },
   "558": {
    "k": 13,
@@ -1728,32 +4130,32 @@
    "liga": "Primeira Liga",
    "n": 20,
    "name": "Sporting Clube de Braga",
-   "serie": "1110101100",
-   "stand": "2026-12-21"
+   "serie": "1111010110",
+   "stand": "2026-12-24"
   },
   "563": {
-   "k": 15,
+   "k": 16,
    "liga": "Championship",
    "n": 20,
    "name": "West Ham United FC",
-   "serie": "1110011111",
-   "stand": "2026-12-17"
+   "serie": "1111001111",
+   "stand": "2026-12-24"
   },
   "57": {
-   "k": 15,
+   "k": 16,
    "liga": "Premier League",
    "n": 20,
    "name": "Arsenal FC",
-   "serie": "1111111010",
-   "stand": "2026-12-17"
+   "serie": "1111111101",
+   "stand": "2026-12-24"
   },
   "58": {
-   "k": 15,
+   "k": 16,
    "liga": "Premier League",
    "n": 20,
    "name": "Aston Villa FC",
-   "serie": "1111100111",
-   "stand": "2026-12-21"
+   "serie": "1111110011",
+   "stand": "2026-12-24"
   },
   "582": {
    "k": 15,
@@ -1792,8 +4194,8 @@
    "liga": "Championship",
    "n": 20,
    "name": "Blackburn Rovers FC",
-   "serie": "0110011111",
-   "stand": "2026-12-17"
+   "serie": "1011001111",
+   "stand": "2026-12-24"
   },
   "5911": {
    "k": 14,
@@ -1812,52 +4214,52 @@
    "stand": "2026-12-17"
   },
   "60": {
-   "k": 8,
+   "k": 9,
    "liga": "Championship",
-   "n": 10,
+   "n": 11,
    "name": "Bolton Wanderers FC",
-   "serie": "0111111011",
-   "stand": "2026-12-17"
+   "serie": "1011111101",
+   "stand": "2026-12-24"
   },
   "61": {
    "k": 19,
    "liga": "Premier League",
    "n": 20,
    "name": "Chelsea FC",
-   "serie": "1111101111",
-   "stand": "2026-12-21"
+   "serie": "1111110111",
+   "stand": "2026-12-24"
   },
   "62": {
    "k": 16,
    "liga": "Premier League",
    "n": 20,
    "name": "Everton FC",
-   "serie": "1111110111",
-   "stand": "2026-12-17"
+   "serie": "1111111011",
+   "stand": "2026-12-24"
   },
   "63": {
-   "k": 14,
+   "k": 15,
    "liga": "Premier League",
    "n": 20,
    "name": "Fulham FC",
-   "serie": "1111111001",
-   "stand": "2026-12-17"
+   "serie": "1111111100",
+   "stand": "2026-12-24"
   },
   "64": {
    "k": 16,
    "liga": "Premier League",
    "n": 20,
    "name": "Liverpool FC",
-   "serie": "0111111110",
-   "stand": "2026-12-17"
+   "serie": "1011111111",
+   "stand": "2026-12-24"
   },
   "65": {
    "k": 17,
    "liga": "Premier League",
    "n": 20,
    "name": "Manchester City FC",
-   "serie": "1111111110",
-   "stand": "2026-12-17"
+   "serie": "1111111111",
+   "stand": "2026-12-24"
   },
   "66": {
    "k": 19,
@@ -1865,7 +4267,7 @@
    "n": 20,
    "name": "Manchester United FC",
    "serie": "1111111111",
-   "stand": "2026-12-17"
+   "stand": "2026-12-24"
   },
   "6618": {
    "k": 11,
@@ -1884,12 +4286,12 @@
    "stand": "2026-12-17"
   },
   "67": {
-   "k": 15,
+   "k": 16,
    "liga": "Premier League",
    "n": 20,
    "name": "Newcastle United FC",
-   "serie": "1010110101",
-   "stand": "2026-12-17"
+   "serie": "1101011010",
+   "stand": "2026-12-24"
   },
   "670": {
    "k": 17,
@@ -1956,12 +4358,12 @@
    "stand": "2026-12-17"
   },
   "68": {
-   "k": 19,
+   "k": 20,
    "liga": "Championship",
    "n": 20,
    "name": "Norwich City FC",
    "serie": "1111111111",
-   "stand": "2026-12-17"
+   "stand": "2026-12-24"
   },
   "680": {
    "k": 13,
@@ -1996,12 +4398,12 @@
    "stand": "2026-12-17"
   },
   "69": {
-   "k": 15,
+   "k": 16,
    "liga": "Championship",
    "n": 20,
    "name": "Queens Park Rangers FC",
-   "serie": "1001101111",
-   "stand": "2026-12-17"
+   "serie": "1100110111",
+   "stand": "2026-12-24"
   },
   "7": {
    "k": 17,
@@ -2016,32 +4418,32 @@
    "liga": "Championship",
    "n": 20,
    "name": "Stoke City FC",
-   "serie": "0100101110",
-   "stand": "2026-12-17"
+   "serie": "1010010111",
+   "stand": "2026-12-24"
   },
   "71": {
    "k": 14,
    "liga": "Premier League",
    "n": 20,
    "name": "Sunderland AFC",
-   "serie": "1011001011",
-   "stand": "2026-12-17"
+   "serie": "1101100101",
+   "stand": "2026-12-24"
   },
   "712": {
-   "k": 11,
+   "k": 12,
    "liga": "Primeira Liga",
    "n": 20,
    "name": "FC Arouca",
-   "serie": "1100000110",
-   "stand": "2026-12-17"
+   "serie": "1110000011",
+   "stand": "2026-12-24"
   },
   "715": {
-   "k": 9,
+   "k": 10,
    "liga": "Championship",
-   "n": 10,
+   "n": 11,
    "name": "Cardiff City FC",
-   "serie": "1111111110",
-   "stand": "2026-12-17"
+   "serie": "1111111111",
+   "stand": "2026-12-24"
   },
   "718": {
    "k": 17,
@@ -2065,7 +4467,7 @@
    "n": 20,
    "name": "Swansea City AFC",
    "serie": "1111111111",
-   "stand": "2026-12-17"
+   "stand": "2026-12-24"
   },
   "721": {
    "k": 19,
@@ -2076,12 +4478,12 @@
    "stand": "2026-12-17"
   },
   "73": {
-   "k": 15,
+   "k": 16,
    "liga": "Premier League",
    "n": 20,
    "name": "Tottenham Hotspur FC",
-   "serie": "1111101111",
-   "stand": "2026-12-17"
+   "serie": "1111110111",
+   "stand": "2026-12-24"
   },
   "7397": {
    "k": 16,
@@ -2096,16 +4498,16 @@
    "liga": "Championship",
    "n": 20,
    "name": "West Bromwich Albion FC",
-   "serie": "0110111111",
-   "stand": "2026-12-17"
+   "serie": "1011011111",
+   "stand": "2026-12-24"
   },
   "76": {
    "k": 16,
    "liga": "Championship",
    "n": 20,
    "name": "Wolverhampton Wanderers FC",
-   "serie": "1010111110",
-   "stand": "2026-12-17"
+   "serie": "1101011111",
+   "stand": "2026-12-24"
   },
   "77": {
    "k": 16,
@@ -2204,12 +4606,12 @@
    "stand": "2026-12-21"
   },
   "9136": {
-   "k": 15,
+   "k": 16,
    "liga": "Primeira Liga",
    "n": 20,
    "name": "CF Estrela da Amadora",
-   "serie": "1011110111",
-   "stand": "2026-12-17"
+   "serie": "1101111011",
+   "stand": "2026-12-24"
   },
   "92": {
    "k": 17,
