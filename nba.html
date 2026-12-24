@@ -224,6 +224,11 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 #kWochen i span{width:100%;background:var(--tone)}
 #kWoche{min-height:36px}
 #kontoListe h3{margin:18px 0 6px;font-size:14px;color:var(--tone)}
+
+.kStrategien{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.kStrategien b{font-size:12px;padding:4px 8px;border-radius:7px;color:var(--akzent,var(--tone));background:#ffffff0b}
+.kStrategien .kGold{color:#ffda90;background:#ffd68315}
+.kStrategien small{flex-basis:100%}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
@@ -252,6 +257,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <label>Spiel<select id="kSpiel" required></select></label>
 <label>Spieler oder Gesamtpunkte<select id="kSpieler" required></select></label>
 <label>Wette<select id="kMarkt" required></select></label>
+<div class="breit" id="kStrategie" aria-live="polite"></div>
 <label>Meine Quote<input id="kQuote" inputmode="decimal" placeholder="z. B. 1,85" required></label>
 <label>Einsatz in €<input id="kEinsatz" inputmode="decimal" placeholder="z. B. 5,00" required></label>
 <label>Ergebnis<select id="kStatus"><option>Automatisch</option><option>Gewonnen</option><option>Verloren</option><option>Zurückgezahlt</option><option>Offen</option></select></label>
@@ -587,13 +593,13 @@ function goldText(r){
  return 'Ab +'+r.plus+' Min. und +'+r.plus+' Pkt. · Quote ab '+zahl(r.von,2)+
   (Number.isFinite(r.bis)?' bis unter '+zahl(r.bis,2):'')+' · unter '+r.wurf+' prognostizierte Feldwürfe'
 }
-function goldTipps(liste,r){
+function goldTipps(liste,r,rang=goldRang){
  const wahl=new Map()
  for(const t of liste){
   const w=t.matchup?.wuerfe
   if(t.markt!=='Über'||!Number.isFinite(w)||w>=r.wurf||quote(t)<r.von||quote(t)>=r.bis||!goldPasst(t,r.plus))continue
   const key=schluessel(t),alt=wahl.get(key)
-  if(!alt||goldRang(t,alt)<0)wahl.set(key,t)
+  if(!alt||rang(t,alt)<0)wahl.set(key,t)
  }
  return [...wahl.values()]
 }
@@ -1482,7 +1488,7 @@ function prognosenAktualisieren(neu){
  Object.assign(d,neu,{tipps})
  bericht=d.einsatz
  berichtText()
- if(tab===KONTO){kontoZeigen();return}
+ if(tab===KONTO){kontoZeigen();strategieVorschau();return}
  if(tab===4)return
  anzeigen()
  kartenZurueck(karten,gruppen,stand)
@@ -1503,6 +1509,60 @@ function angebotKonto(t){
 function marktKonto(t){
  return t.markt==='DD'?'Double-Double':t.markt+' '+zahl(t.linie)+' Punkte'
 }
+// Die Strategie gehört zur konkreten Auswahl der Seite, inklusive ihrer Vergleichsquote.
+function kontoStrategien(w,nachtrag=false){
+ if(w.strategieStand)return w.strategieStand
+ const namen=[],rueckblick=nachtrag||Date.parse(w.zeit)<=Date.now()
+ if(w.id==='gesamt'){
+  const t=d.strategien?.[w.spiel]
+  if(!t&&!d.gesamt?.[w.spiel])return null
+  if(t&&t.linie===w.linie&&(t.i?'Unter':'Über')===w.markt){
+   for(const k of t.namen)namen.push('Gesamt '+k)
+  }
+  return {namen,kurs:t?.quote,rueckblick}
+ }
+ const spielerTipps=tipps.filter(t=>t.spiel===w.spiel&&t.id===w.id&&Date.parse(t.stand)<Date.parse(t.zeit))
+ const t=spielerTipps.find(x=>x.markt===w.markt&&x.linie===w.linie)
+ if(!t||!t.matchup||Date.parse(w.zeit)>Date.now()&&veraltet())return null
+ if(profilAuswahl(spielerTipps).includes(t)){
+  for(const k of profilNamen(t))namen.push('Profil '+k)
+ }
+ if(d.gold?.[w.spiel]?.[w.id]){
+  // Auch bei einem inzwischen veralteten Bericht den damaligen Modellwert nutzen.
+  const rang=(a,b)=>b.matchup.wert-a.matchup.wert||b.matchup.abstand-a.matchup.abstand
+  for(const [name,r] of Object.entries(goldRegeln)){
+   if(goldTipps(spielerTipps,r,rang).includes(t))namen.push(name)
+  }
+ }
+ return {namen,kurs:quote(t),rueckblick}
+}
+function strategieQuotePasst(name,kurs){
+ if(goldRegeln[name])return kurs>=goldRegeln[name].von&&kurs<goldRegeln[name].bis
+ if(name==='Profil A')return kurs>=1.8&&kurs<2
+ if(name==='Profil C+')return cPlusQuote('Unter',kurs)
+ if(name==='Profil B'||name==='Profil C')return kurs<2
+ if(name==='Gesamt A')return kurs>=1.85&&kurs<1.90
+ return true
+}
+function strategieAnzeige(stand,kurs){
+ if(!stand)return '<small class="leise">Strategiezuordnung nicht verfügbar</small>'
+ const abweichend=stand.namen.filter(name=>kurs>1&&!strategieQuotePasst(name,kurs))
+ const badges=stand.namen.filter(name=>!abweichend.includes(name)).map(name=>{
+  const art=name.startsWith('Gold ')?'kGold':name.startsWith('Gesamt ')?'abB':'abA'
+  return '<b class="'+art+'">'+esc(name)+'</b>'
+ }).join('')
+ const info=stand.rueckblick?['Nachträglich ermittelt']:[]
+ if(abweichend.length)info.push('Quotenfilter nicht erfüllt für '+abweichend.map(esc).join(', '))
+ if(stand.namen.length&&kurs>1&&Number.isFinite(stand.kurs)&&stand.kurs!==kurs)info.push('Strategiequote '+zahl(stand.kurs,2)+' · deine Quote weicht ab')
+ return '<div class="kStrategien">'+(badges||'<small class="leise">Keine passende Strategie</small>')+
+  (info.length?'<small class="leise">'+info.join(' · ')+'</small>':'')+'</div>'
+}
+function strategieVorschau(){
+ const w=auswahlKonto[el('kMarkt').value]
+ const kurs=Number(el('kQuote').value.replace(',','.'))
+ el('kStrategie').innerHTML=w?strategieAnzeige(kontoStrategien(w,!!w.kennung),kurs):''
+}
+el('kQuote').oninput=strategieVorschau
 function formularKonto(vorlage=null){
  auswahlKonto=tipps.map(angebotKonto)
  for(const [spiel,s] of Object.entries(d.gesamt||{})){
@@ -1538,6 +1598,7 @@ function formularKonto(vorlage=null){
  markt.onchange=()=>{
   const kurs=auswahlKonto[markt.value]?.kurs
   el('kQuote').value=Number.isFinite(kurs)?String(kurs).replace('.',','):''
+  strategieVorschau()
  }
  spiel.onchange()
  bearbeitung=vorlage?.kennung||null
@@ -1620,6 +1681,10 @@ function kontoZeigen(){
   const daten=kontoLesen()
   let offen=0,einsatz=0,netto=0,neu=false
   const liste=daten.filter(w=>!w.geloescht).map(w=>{
+   if(!w.strategieStand){
+    const stand=kontoStrategien(w,true)
+    if(stand){w.strategieStand=stand;neu=true}
+   }
    const status=abrechnungKonto(w)
    if(w.status==='Automatisch'&&status!=='Offen'&&!w.erledigt){w.erledigt=status;neu=true}
    const ertrag=status==='Gewonnen'?Math.round(w.cent*Math.round(w.kurs*1000)/1000)-w.cent:status==='Verloren'?-w.cent:0
@@ -1643,7 +1708,7 @@ function kontoZeigen(){
    const tag=kDatum.format(new Date(w.zeit))
    const titel=modus!=='neu'&&tag!==letzterTag?'<h3>'+tag+'</h3>':''
    letzterTag=tag
-   return titel+'<article><small>'+datum(w.zeit)+' Uhr · '+esc(w.teams.join(' – '))+'</small><strong>'+esc(w.name)+' · '+esc(marktKonto(w))+'</strong><small>Quote '+esc(String(w.kurs).replace('.',','))+' · Einsatz '+euro(w.cent)+'</small><b style="color:'+(ertrag<0?'#ff9191':'var(--tone)')+'">'+esc(status)+(status==='Offen'?'':' · '+(ertrag>0?'+':'')+euro(ertrag))+'</b><div><button data-edit="'+esc(w.kennung)+'">Bearbeiten</button><button data-del="'+esc(w.kennung)+'">Löschen</button></div></article>'
+   return titel+'<article><small>'+datum(w.zeit)+' Uhr · '+esc(w.teams.join(' – '))+'</small><strong>'+esc(w.name)+' · '+esc(marktKonto(w))+'</strong>'+strategieAnzeige(w.strategieStand,w.kurs)+'<small>Quote '+esc(String(w.kurs).replace('.',','))+' · Einsatz '+euro(w.cent)+'</small><b style="color:'+(ertrag<0?'#ff9191':'var(--tone)')+'">'+esc(status)+(status==='Offen'?'':' · '+(ertrag>0?'+':'')+euro(ertrag))+'</b><div><button data-edit="'+esc(w.kennung)+'">Bearbeiten</button><button data-del="'+esc(w.kennung)+'">Löschen</button></div></article>'
   }).join('')||'<p>Noch keine Wetten gespeichert.</p>'
   el('kontoZahlen').innerHTML=[['Offener Einsatz',offen],['Abgerechnet',einsatz],['Gewinn / Verlust',netto]].map(([k,v])=>'<span>'+k+'<b>'+euro(v)+'</b></span>').join('')
   if(neu)kontoSchreiben(daten)
@@ -1667,6 +1732,7 @@ el('buchung').onsubmit=e=>{
  const kurs=lesen('kQuote',3),cent=Math.round(lesen('kEinsatz',2)*100)
  if(kurs<=1||!cent){el('kInfo').textContent='Bitte Quote über 1 und positiven Einsatz mit maximal zwei Nachkommastellen eingeben.';return}
  const w={...auswahlKonto[el('kMarkt').value],kurs,cent,status:el('kStatus').value,kennung:bearbeitung||crypto.randomUUID()}
+ w.strategieStand=kontoStrategien(w,!!auswahlKonto[el('kMarkt').value].kennung)
  w.geaendert=Date.now()
  delete w.erledigt
  kontoAendern(daten=>{
