@@ -347,7 +347,10 @@
   },
   "562026": {
    "anstoss": "2026-12-26T12:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    1,
+    0
+   ],
    "gast": "Middlesbrough FC",
    "heim": "Sheffield United FC",
    "liga": "Championship",
@@ -1448,7 +1451,10 @@
   },
   "562026": {
    "anstoss": "2026-12-26T12:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    1,
+    0
+   ],
    "gast": "Middlesbrough FC",
    "heim": "Sheffield United FC",
    "liga": "Championship",
@@ -2642,7 +2648,10 @@
   },
   "562026": {
    "anstoss": "2026-12-26T12:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    1,
+    0
+   ],
    "erste_tipps": {
     "quote": {
      "anstoss": "2026-12-26T12:30:00+00:00",
