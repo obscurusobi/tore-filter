@@ -1408,7 +1408,10 @@
   },
   "560704": {
    "anstoss": "2026-12-27T19:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    1,
+    1
+   ],
    "gast": "Arsenal FC",
    "heim": "Crystal Palace FC",
    "liga": "Premier League",
@@ -2152,7 +2155,10 @@
   },
   "560704": {
    "anstoss": "2026-12-27T19:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    1,
+    1
+   ],
    "erste_tipps": {
     "quote": {
      "anstoss": "2026-12-27T19:00:00+00:00",
