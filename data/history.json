@@ -183,7 +183,10 @@
   },
   "560706": {
    "anstoss": "2026-12-27T14:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    1,
+    3
+   ],
    "gast": "Chelsea FC",
    "heim": "Coventry City FC",
    "liga": "Premier League",
@@ -1423,7 +1426,10 @@
   },
   "560706": {
    "anstoss": "2026-12-27T14:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    1,
+    3
+   ],
    "gast": "Chelsea FC",
    "heim": "Coventry City FC",
    "liga": "Premier League",
