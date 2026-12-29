@@ -229,6 +229,13 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 .kStrategien b{font-size:12px;padding:4px 8px;border-radius:7px;color:var(--akzent,var(--tone));background:#ffffff0b}
 .kStrategien .kGold{color:#ffda90;background:#ffd68315}
 .kStrategien small{flex-basis:100%}
+ .strategieScroll{overflow-x:auto;margin:8px 0 16px}
+.strategieScroll table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.strategieScroll td,.strategieScroll th{padding:8px 6px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+.strategieScroll th:first-child{text-align:left}
+.strategieScroll thead{color:var(--muted-foreground)}
+#kombiTest,#kVergleichBox{padding:12px;border:1px solid var(--border);border-radius:14px;margin:12px 0}
+#kombiTest summary,#kVergleichBox summary{color:var(--tone);font-weight:bold}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
@@ -253,6 +260,9 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <div id="kArten"></div>
 <p class="leise">Die Trefferquote zählt nur gewonnene und verlorene Wetten. Für die Woche gilt der Spielbeginn in deutscher Zeit.</p>
 </details>
+<details id="kVergleichBox"><summary>Meine Strategien · Treffer, Gewinn und ROI</summary>
+<p class="leise">Nur entschiedene Wetten. ROI = Netto geteilt durch Einsatz. Mehrfach passende Wetten zählen in jeder passenden Zeile, insgesamt nur einmal. Die persönliche Gesamtsumme umfasst auch Wetten ohne Strategie. Ältere Zuordnungen und fehlende Merkmale werden soweit möglich nachträglich ermittelt.</p>
+<div id="kVergleich"></div></details>
 <form id="buchung">
 <label>Spiel<select id="kSpiel" required></select></label>
 <label>Spieler oder Gesamtpunkte<select id="kSpieler" required></select></label>
@@ -298,6 +308,10 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <div id="abErgebnisse"></div>
 <small>Beide Strategien werden getrennt gezählt und können dieselbe Wette enthalten. Vorab gilt der letzte gespeicherte Stand vor Beginn, im Rücktest die Schlussquote. Die Regeln wurden anhand dieser 656 Spiele ausgewählt.</small>
 </section>
+<details id="kombiTest"><summary>Gold-Kombinationen · Rücktest und neue Spiele</summary>
+<p>Je 1 € pro entschiedener Wette. Gold B + C verlangt dieselbe Linie. Die anderen Filter gelten für jede Goldstrategie. +5 bedeutet mindestens fünf zusätzliche Minuten oder Punkte im Schnitt bei einem Ausfall. Schwache Abwehr bedeutet mehr zugelassene Punkte pro 100 Ballbesitze als der Ligadurchschnitt.</p>
+<p class="leise">Gold A + Profil C ist ausgeschlossen, da Gold A mindestens 2,30 und Profil C unter 2,00 verlangt. Zeilen können sich überschneiden. Der Vergleich umfasst alle Teams. Kleine Stichproben sind wenig aussagekräftig.</p>
+<div id="kombiInhalt"></div></details>
 <section id="goldStrategien" class="abTipp abB">
 <h2 class="vorteil">Gold A, B und C · Über Punkte</h2>
 <select id="goldZeitraum" aria-label="Zeitraum der Goldstrategien">
@@ -1534,7 +1548,7 @@ function kontoStrategien(w,nachtrag=false){
    if(goldTipps(spielerTipps,r,rang).includes(t))namen.push(name)
   }
  }
- return {namen,kurs:quote(t),rueckblick}
+ return {namen,kurs:quote(t),rueckblick,merkmale:goldMerkmale(t)}
 }
 function strategieQuotePasst(name,kurs){
  if(goldRegeln[name])return kurs>=goldRegeln[name].von&&kurs<goldRegeln[name].bis
@@ -1630,7 +1644,108 @@ function kMontag(zeit){
  return start-((new Date(start).getUTCDay()+6)%7)*kTag
 }
 let kAuswahl=null
+const strategieListe=['Gold A','Gold B','Gold C','Profil A','Profil B','Profil C','Profil C+','Gesamt A','Gesamt B']
+const kombiListe=['Gold A + Profil C','Gold B + Gold C','Gold · +5 Min.','Gold · +5 Pkt.','Gold · schwache Abwehr']
+function strategieKombis(namen,werte){
+ if(!namen.some(n=>n.startsWith('Gold ')))return []
+ return kombiListe.filter((_,i)=>[
+  namen.includes('Gold A')&&namen.includes('Profil C'),
+  namen.includes('Gold B')&&namen.includes('Gold C'),
+  werte?.minuten>=5,werte?.punkte>=5,werte?.schwach===true
+ ][i])
+}
+function goldMerkmale(t){
+ const v=goldVergleiche(t),m=t.matchup
+ return {minuten:Math.max(0,...v.map(x=>x.minuten)),punkte:Math.max(0,...v.map(x=>x.punkte)),
+  schwach:Number.isFinite(m?.defense)&&Number.isFinite(m?.liga)?m.defense>m.liga:null}
+}
+function alleStrategien(quelle,archiv=false){
+ const wahl=new Map()
+ function marke(t,name){
+  if(!wahl.has(t))wahl.set(t,[])
+  wahl.get(t).push(name)
+ }
+ if(!archiv)for(const t of profilAuswahl(quelle))for(const k of profilNamen(t))marke(t,'Profil '+k)
+ const gold=archiv?quelle:quelle.filter(t=>d.gold?.[t.spiel]?.[t.id])
+ for(const [name,r] of Object.entries(goldRegeln)){
+  for(const t of goldTipps(gold,r,(a,b)=>b.matchup.wert-a.matchup.wert||b.matchup.abstand-a.matchup.abstand))marke(t,name)
+ }
+ const ausgabe=[]
+ function eintrag(t,namen,kurs,wert,merkmale){
+  let ertrag=null
+  if(Number.isFinite(wert)&&!(t.markt!=='DD'&&wert===t.linie))ertrag=getroffen({...t,wert})?Math.round(kurs*100)-100:-100
+  ausgabe.push({zeit:t.zeit,namen:[...namen,...strategieKombis(namen,merkmale)],cent:100,ertrag,merkmale})
+ }
+ for(const [t,namen] of wahl)eintrag(t,namen,quote(t),t.wert,goldMerkmale(t))
+ if(!archiv)for(const t of Object.values(d.strategien||{})){
+  if(Date.parse(t.zeit)<=Date.now()&&Date.parse(t.berechnet)<Date.parse(t.zeit))
+   eintrag({...t,markt:t.i?'Unter':'Über'},t.namen.map(k=>'Gesamt '+k),t.quote,t.punkte?sum(t.punkte):null)
+ }
+ return ausgabe
+}
+function bilanzTabelle(liste,namen,gesamt=false){
+ const zeilen=(gesamt?['Gesamt',...namen]:namen).map(name=>{
+  const a=liste.filter(x=>(name==='Gesamt'||(name==='Alle Goldwetten'?x.namen.some(n=>n.startsWith('Gold ')):x.namen.includes(name)))&&Number.isFinite(x.ertrag))
+  const n=a.length,siege=a.filter(x=>x.status?x.status==='Gewonnen':x.ertrag>0).length,netto=sum(a.map(x=>x.ertrag)),einsatz=sum(a.map(x=>x.cent))
+  const gewinn=n?(netto>0?'+':'')+euro(netto):'–'
+  return '<tr><th scope="row">'+name+'</th><td>'+siege+'/'+n+'</td><td>'+(n?zahl(100*siege/n)+' %':'–')+'</td><td class="'+(netto<0?'nein':'ok')+'">'+gewinn+'</td><td>'+(n?zahl(100*netto/einsatz)+' %':'–')+'</td></tr>'
+ })
+ return '<div class="strategieScroll"><table><thead><tr><th>Strategie</th><th>Treffer</th><th>Trefferquote</th><th>Netto</th><th>ROI</th></tr></thead><tbody>'+zeilen.join('')+'</tbody></table></div>'
+}
+function bisherigeTipps(){
+ const jetzt=Date.now()
+ return alleStrategien(tipps.filter(t=>Date.parse(t.stand)<Date.parse(t.zeit)&&Date.parse(t.zeit)<=jetzt))
+}
+function persoenlicheStrategien(liste){
+ const eigen=liste.map(({w,status,ertrag})=>{
+  const stand=w.strategieStand
+  const namen=(stand?.namen||[]).filter(n=>strategieQuotePasst(n,w.kurs))
+  const t=stand&&!stand.merkmale&&namen.some(n=>n.startsWith('Gold '))&&tipps.find(t=>t.spiel===w.spiel&&t.id===w.id&&t.markt===w.markt&&t.linie===w.linie)
+  const merkmale=stand?.merkmale||(t?goldMerkmale(t):null)
+  return {zeit:w.zeit,kurs:w.kurs,namen:[...namen,...strategieKombis(namen,merkmale)],cent:w.cent,ertrag:['Gewonnen','Verloren'].includes(status)?ertrag:null,status}
+ })
+ const namen=['Alle Goldwetten',...strategieListe,...kombiListe.slice(1)]
+ const bereich=el('kVergleich')
+ bereich.innerHTML='<h3>Deine Einsätze</h3>'+bilanzTabelle(eigen,namen,true)
+ const begonnen=eigen.filter(x=>Date.parse(x.zeit)<=Date.now()&&x.namen.length)
+ if(!begonnen.length){
+  bereich.innerHTML+='<p>Der Vergleich beginnt mit deiner ersten gestarteten Strategiewette.</p>'
+  return
+ }
+ const ab=Math.min(...begonnen.map(x=>Date.parse(x.zeit)))
+ const alle=bisherigeTipps().filter(x=>Date.parse(x.zeit)>=ab)
+ const norm=begonnen.map(x=>({...x,cent:100,ertrag:x.ertrag===null?null:x.status==='Gewonnen'?Math.round(100*x.kurs)-100:-100}))
+ const vergleich=['Gesamt',...namen].map(name=>{
+  function auswertung(liste){
+   const a=liste.filter(x=>Number.isFinite(x.ertrag)&&(name==='Gesamt'||(name==='Alle Goldwetten'?x.namen.some(n=>n.startsWith('Gold ')):x.namen.includes(name))))
+   return [a.length,a.length?sum(a.map(x=>x.ertrag))/a.length:null]
+  }
+  const [n,e]=auswertung(norm),[m,v]=auswertung(alle)
+  const roi=x=>x===null?'–':zahl(x)+' %'
+  return '<tr><th>'+name+'</th><td>'+n+'</td><td>'+roi(e)+'</td><td>'+m+'</td><td>'+roi(v)+'</td></tr>'
+ }).join('')
+ bereich.innerHTML+='<h3>Auswahlvergleich ab '+datum(ab)+' Uhr</h3><p class="leise">Je 1 € pro entschiedener Strategiewette. Deine Auswahl nutzt deine Quote, alle Vorschläge den letzten gespeicherten Stand vor Spielbeginn. Unterschiedliche Quoten und der Zeitpunkt der Auswahl können das Ergebnis beeinflussen.</p>'+
+  '<div class="strategieScroll"><table><thead><tr><th>Strategie</th><th>Deine</th><th>Dein ROI</th><th>Alle</th><th>ROI aller</th></tr></thead><tbody>'+vergleich+'</tbody></table></div>'+
+  '<details><summary>Treffer und Netto bei je 1 €</summary><h4>Deine Auswahl</h4>'+bilanzTabelle(norm,namen,true)+'<h4>Alle Vorschläge</h4>'+bilanzTabelle(alle,namen,true)+'</details>'
+}
+function kombiTest(){
+ const alle=bisherigeTipps()
+ const archiv=alleStrategien(goldArchiv,true)
+ const start=Date.parse('2026-12-29T12:00:00Z')
+ const alt=alle.filter(x=>Date.parse(x.zeit)<start),neu=alle.filter(x=>Date.parse(x.zeit)>=start)
+ const block=(titel,daten,mitAbwehr=true)=>{
+  const gold=daten.filter(x=>x.namen.some(n=>n.startsWith('Gold '))&&Number.isFinite(x.ertrag))
+  const deckung=gold.filter(x=>x.merkmale?.schwach!=null).length
+  return '<h3>'+titel+'</h3><p class="leise">'+gold.length+' entschiedene Goldwetten'+(mitAbwehr?' · davon '+deckung+' mit Abwehrdaten':' · keine Abwehrdaten')+'</p>'+
+   bilanzTabelle(daten,['Alle Goldwetten',...kombiListe.slice(1,4),...(mitAbwehr?['Gold · schwache Abwehr']:[])])
+ }
+ el('kombiInhalt').innerHTML=block('Neue Spiele ab 29.12.2026 · 13 Uhr Berlin',neu)+block('Bisherige gespeicherte Spiele',alt)+block('Archiv 2025/26 · zur Regelauswahl verwendet',archiv,false)
+}
+
+el('kombiTest').ontoggle=()=>{if(el('kombiTest').open)kombiTest()}
+el('kVergleichBox').ontoggle=()=>{if(el('kVergleichBox').open)kontoZeigen()}
 function kontoStatistik(liste){
+ if(el('kVergleichBox').open)persoenlicheStrategien(liste)
  const entschieden=liste.filter(x=>['Gewonnen','Verloren'].includes(x.status))
  const treffer=a=>a.filter(x=>x.status==='Gewonnen').length
  const n=entschieden.length,k=treffer(entschieden)
