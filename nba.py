@@ -784,13 +784,22 @@ def bauen(nur_nba, nur_design=False):
                          for t in h.get("tipps", [])), default=0)
     ausfallvergleich(h)
     geprueft = h.get("einsatz", {}).get("geprueft")
-    stand = dict(lauf=h.get("lauf"), letzterStart=letzter_start * 1000, geprueft=geprueft)
+    # Auch neue Endstände ohne geänderten Verletzungsbericht melden.
+    h["abgerechnet"] = sum("wert" in t for t in h.get("tipps", []))
+    stand = dict(lauf=h.get("lauf"), letzterStart=letzter_start * 1000, geprueft=geprueft,
+                 abgerechnet=h["abgerechnet"])
     (ziel / "nba-stand.json").write_text(json.dumps(stand), encoding="utf8")
     if geprueft:
         # Nur die seit dem Tagesabruf relevanten Angebote, ohne Rücktestarchive.
         daten = {k: h.get(k, {}) for k in ("einsatz", "gold", "goldForm", "gesamt", "strategien")}
         ab = datetime.fromisoformat(h["lauf"])
-        daten.update(lauf=h["lauf"], tipps=[t for t in h["tipps"] if datetime.fromisoformat(t["zeit"]) > ab])
+        daten.update(lauf=h["lauf"], abgerechnet=h["abgerechnet"], tipps=[t for t in h["tipps"] if datetime.fromisoformat(t["zeit"]) > ab])
+        # Verspätete Endstände älterer Goldwetten können die Rangfolge verändern.
+        daten["goldErgebnisse"] = {}
+        for t in h["tipps"]:
+            if (t.get("markt") == "Über" and "wert" in t and
+                    h.get("gold", {}).get(t["spiel"], {}).get(t["id"])):
+                daten["goldErgebnisse"].setdefault(t["spiel"], {})[t["id"]] = t["wert"]
         (ziel / "nba-live.json").write_text(
             json.dumps(daten, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     (ziel / "nba.html").write_text(

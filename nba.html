@@ -245,9 +245,39 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 .abwehrMarke,#konto .kStrategien .abwehrMarke{display:inline-block;width:fit-content;margin:5px 0;padding:4px 8px;border:1px solid #ffd68077;border-radius:7px;background:#ffca5114;color:#ffda90;font-size:12px;line-height:1.4;font-weight:700;white-space:normal}
 .abwehrMarke span{display:block;color:var(--foreground);font-weight:400}
 #karten article:has(>.abwehrMarke),#karten .spielerkopf:has(.abwehrMarke),#plusliste button:has(.abwehrMarke){box-shadow:inset 3px 0 #ffce6b}
+
+#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:16px}
+#tabs:before{display:none}
+#tabs button{padding:9px 0;border-radius:12px}
+#tabs button[aria-label="Bester Filter"]{color:#ffda90}
+#tabs button[aria-pressed=true]{background:#9fe4e91c;color:var(--tone)}
+#best{max-width:780px;margin:18px auto}
+#bestKopf{padding:14px;border:1px solid #ffda9045;background:#ffda9008;border-radius:16px}
+#bestKopf h2{color:#ffda90;font-size:19px;margin:4px 0 10px}
+#bestKopf p{margin:6px 0;font-size:13px}
+#bestListe h3{display:flex;justify-content:space-between;font-size:14px;margin:22px 0 8px;gap:8px;flex-wrap:wrap}
+#bestListe time{color:var(--tone)}
+#bestListe>details{border-top:1px solid var(--border)}
+#bestListe>details>summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;color:inherit;padding:13px 2px}
+#bestListe summary strong{font-size:15px;overflow-wrap:anywhere}
+#bestListe summary small{display:block;color:var(--muted-foreground);margin-top:4px;font-size:12px}
+#bestListe summary .preis{text-align:right;font-variant-numeric:tabular-nums;color:var(--tone)}
+#bestListe article{margin:0 0 12px}
+#bestInfo{font-size:13px;margin:16px 0}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
+<section id="best" hidden>
+<div id="bestKopf">
+<small>Höchster historischer Nettogewinn · 5 € je Wette</small>
+<h2 id="bestTitel"></h2>
+<div id="bestBilanz"></div>
+<details><summary>Alle sechs Filter vergleichen</summary>
+<div id="bestRang"></div>
+<p class="leise">Nur entschiedene Goldwetten gegen schwache Abwehr. Jede Linie zählt pro Filter einmal. Bei gleichem Gewinn führt der Filter mit mehr Wetten. Die Regeln wurden anhand der historischen Daten ausgewählt. Der Rücktest belegt keinen künftigen Vorteil.</p></details>
+</div>
+<p id="bestInfo" role="status"></p><div id="bestListe"></div>
+</section>
 <section id="konto" hidden>
 <h2>Meine Wetten</h2>
 <p class="leise">Lokal gespeichert. Beim Löschen der Websitedaten gehen die Einträge dieses Geräts verloren. Hier wird keine Wette platziert.</p>
@@ -551,8 +581,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Nach Spielende prüfen wir etwa alle 20 Minuten, ob der endgültige Spielbericht vorliegt. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
 Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Vergleichsquoten von <a href="https://the-odds-api.com/">The Odds API</a>, keine bestätigten Winamax-DE-Quoten. Spielerquoten werden für alle verfügbaren Partien des NBA-Spieltags einmal abgerufen, solange das Monatsguthaben reicht. Bei knappem Guthaben haben Spielerpunkte und Gesamtpunkte Vorrang vor Double-Double.</footer></div></main>
 <script>
-const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien','Meine Wetten']
-const PROFIL=5, GESAMT=6, GOLD=7, KONTO=8, reihenfolge=[0,PROFIL,GOLD,GESAMT,1,2,3,4,KONTO]
+const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien','Meine Wetten','Bester Filter']
+const PROFIL=5, GESAMT=6, GOLD=7, KONTO=8, BEST=9, reihenfolge=[0,BEST,PROFIL,GOLD,GESAMT,1,2,3,4,KONTO]
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const zahl=(x,n=1)=>x.toFixed(n).replace('.',','), datum=x=>new Date(x).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
 const sum=a=>a.reduce((s,x)=>s+x,0), dd=r=>r.slice(3,8).filter(x=>x>=10).length>=2
@@ -560,7 +590,7 @@ const spieler=Object.entries(d.spieler||{}).map(([id,p])=>({...p,id})), tipps=d.
 let tab=0,limit=24
 const adresse=new URL(location.href)
 const wartetab=Number(adresse.searchParams.get('nbaTab'))
-if(adresse.searchParams.has('nbaTab')&&[0,1,2,PROFIL,GOLD].includes(wartetab)){
+if(adresse.searchParams.has('nbaTab')&&[0,1,2,PROFIL,GOLD,BEST].includes(wartetab)){
  tab=wartetab
  adresse.searchParams.delete('nbaTab')
  history.replaceState(null,'',adresse)
@@ -1085,7 +1115,7 @@ function karte(t,i,liste=gruppen){
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
  return '<article id="spielerkarte-'+(liste===plusGruppen?'plus-':'')+i+'" data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
- (tab===4?'':abwehrMarke(t)+hinweis+einsatz(t.id))+(tab===GOLD?goldLinien(liste[i])+goldZuwachs(t):'')+(liste[i].gold?Object.entries(liste[i].gold).filter(([,w])=>w===t).map(([k])=>'<b class="vorteil">'+k+' · '+goldText(goldRegeln[k])+'</b>').join(''):'')+profilHinweis(liste[i])+(tab===PROFIL||tab===GOLD?'':untertabs(liste[i]))+prozent(t)+'<button class="merken" type="button" data-buchen>+ Meine Wetten</button>'+kalibrierKarte(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
+ (tab===4?'':abwehrMarke(t)+hinweis+einsatz(t.id))+(tab===GOLD||tab===BEST?goldLinien(liste[i])+goldZuwachs(t):'')+(liste[i].gold?Object.entries(liste[i].gold).filter(([,w])=>w===t).map(([k])=>'<b class="vorteil">'+k+' · '+goldText(goldRegeln[k])+'</b>').join(''):'')+profilHinweis(liste[i])+(tab===PROFIL||tab===GOLD||tab===BEST?'':untertabs(liste[i]))+prozent(t)+'<button class="merken" type="button" data-buchen>+ Meine Wetten</button>'+kalibrierKarte(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  (tab===4?'<div class="punkte">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>':folge(t))+
  (tab===4&&trio(t)?'<small>'+methoden.map(m=>m.name+' '+zahl(m.wert(t))+' %'+(m.wahl(t)?' ★':'')).join(' · ')+'</small>':'')+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+
@@ -1219,6 +1249,17 @@ function goldLabel(t){
  return (namen.length?'Profil '+namen.join(' + '):'Ohne Profilstrategie')+(aus.length?' · Ohne '+aus.join(', '):'')
 }
 const kombiStart=Date.parse('2026-12-29T12:00:00Z')
+function abwehrAuswahl(kandidaten,art='abwehr'){
+ const auswahl=new Map()
+ for(const [name,r] of Object.entries(goldRegeln)){
+  for(const t of goldTipps(kandidaten,r,(a,b)=>b.matchup.wert-a.matchup.wert||b.matchup.abstand-a.matchup.abstand)){
+   if(!goldMerkmale(t).schwach||(art==='eng'&&!engerGoldfilter(t)))continue
+   if(!auswahl.has(t))auswahl.set(t,[])
+   auswahl.get(t).push(name)
+  }
+ }
+ return auswahl
+}
 function abwehrAuswertung(art='abwehr'){
  const box=el(art+'Saldo'),cent=abCent(el(art+'Einsatz').value)
  const zeit=el(art+'Zeit').value
@@ -1227,14 +1268,7 @@ function abwehrAuswertung(art='abwehr'){
   (t.name+' '+t.team+' '+t.teams.join(' ')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)):[]
  const kandidaten=zeit==='archiv'?archiv:zeit==='gesamt'?archiv.concat(goldPunkte):
   goldPunkte.filter(t=>zeit==='alle'||(Date.parse(t.zeit)>=kombiStart)===(zeit==='neu'))
- const auswahl=new Map()
- for(const [name,r] of Object.entries(goldRegeln)){
-  for(const t of goldTipps(kandidaten,r)){
-   if(!goldMerkmale(t).schwach||(art==='eng'&&!engerGoldfilter(t)))continue
-   if(!auswahl.has(t))auswahl.set(t,[])
-   auswahl.get(t).push(name)
-  }
- }
+ const auswahl=abwehrAuswahl(kandidaten,art)
  if(!cent){box.textContent='Bitte einen Einsatz von 0,01 bis 999999,99 € eingeben.';return}
  if(!auswahl.size){box.textContent='Noch keine passenden Goldwetten ab Spielbeginn für diese Auswahl.';return}
  const basisListe=[...auswahl].sort(([a],[b])=>Date.parse(b.zeit)-Date.parse(a.zeit)).map(([t,namen])=>{
@@ -1455,13 +1489,60 @@ const wettfilter=['gAbstand','gSeite','gQuote']
 wettfilter.forEach(id=>el(id).onchange=anzeigen)
 el('gReset').onclick=()=>{wettfilter.forEach(id=>el(id).selectedIndex=0);anzeigen()}
 el('gesamtgruppe').onchange=el('gesamtmethode').onchange=el('mitBericht').onchange=anzeigen
+function filterRang(archiv){
+ const rang=[]
+ for(const eng of [false,true])for(const faktor of [0,1.75,1.70]){
+  const passt=t=>(!eng||engerGoldfilter(t))&&(!faktor||wurfPasst(t,faktor))
+  const liste=archiv.filter(passt)
+  const name=(eng?'Eng':'Abwehr')+(faktor?' · '+zahl(faktor,2):' · ohne Wurffilter')
+  rang.push({name,eng,faktor,passt,liste,netto:gewinnbilanz(liste,500).netto})
+ }
+ return rang.sort((a,b)=>b.netto-a.netto||b.liste.length-a.liste.length)
+}
+function besteZeigen(){
+ const jetzt=Date.now()
+ const alt=tipps.filter(t=>d.gold?.[t.spiel]?.[t.id]&&Date.parse(t.stand)<Date.parse(t.zeit)&&Date.parse(t.zeit)<=jetzt)
+ const archiv=[...abwehrAuswahl(goldArchiv.concat(alt)).keys()].filter(t=>Number.isFinite(t.wert)&&t.wert!==t.linie)
+ const rang=filterRang(archiv),sieger=rang[0]
+ const saldo=x=>(x>0?'+':'')+euro(x)
+ const bilanz=a=>a.length?a.filter(getroffen).length+'/'+a.length+' Treffer · '+saldo(gewinnbilanz(a,500).netto):'Noch keine abgerechneten Wetten'
+ const neu=sieger.liste.filter(t=>Date.parse(t.zeit)>=kombiStart)
+ el('bestTitel').textContent='Gold · schwache Abwehr'+(sieger.eng?' · eng':'')+(sieger.faktor?' · Faktor '+zahl(sieger.faktor,2):' · ohne Wurffilter')
+ el('bestBilanz').innerHTML='<p>Inkl. Archiv · '+bilanz(sieger.liste)+'</p><p>Seit 29.12.2026, 13 Uhr · '+bilanz(neu)+'</p>'
+ const daten=archiv.map(t=>({namen:rang.filter(f=>f.passt(t)).map(f=>f.name),cent:500,ertrag:gewinnbilanz([t],500).netto}))
+ el('bestRang').innerHTML=bilanzTabelle(daten,rang.map(f=>f.name))
+ const liste=el('bestListe')
+ const offen=new Set(Array.from(liste.querySelectorAll('details[data-wette][open]'),e=>e.dataset.wette))
+ liste.replaceChildren()
+ const aktuell=tipps.filter(t=>Date.parse(t.zeit)>jetzt&&Date.parse(t.stand)<Date.parse(t.zeit)&&plus.has(t.id))
+ gruppen=[...abwehrAuswahl(aktuell)].filter(([t])=>sieger.passt(t)).map(([t,namen])=>({
+  wahl:t,angebote:[t],gold:Object.fromEntries(namen.map(n=>[n,t]))
+ })).sort((a,b)=>Date.parse(a.wahl.zeit)-Date.parse(b.wahl.zeit)||a.wahl.spiel.localeCompare(b.wahl.spiel)||a.wahl.name.localeCompare(b.wahl.name)||a.wahl.linie-b.wahl.linie)
+ el('bestInfo').textContent=gruppen.length?gruppen.length+(gruppen.length===1?' passende Wette':' passende Wetten')+' · Spieler antippen für Details':
+  !tipps.some(t=>Date.parse(t.zeit)>jetzt)?naechsterLauf(jetzt):veraltet()?'Warte auf eine aktuelle Einsatzprüfung.':'Aktuell erfüllt keine Wette den führenden Filter.'
+ gruppen.forEach((g,i)=>{
+  const t=g.wahl
+  if(!i||gruppen[i-1].wahl.spiel!==t.spiel){
+   const h=document.createElement('h3')
+   h.innerHTML='<span>'+esc(t.teams.join(' – '))+'</span><time>'+datum(t.zeit)+' Uhr</time>'
+   liste.append(h)
+  }
+  const zeile=document.createElement('details')
+  zeile.dataset.wette=schluessel(t)+'|'+t.linie
+  zeile.innerHTML='<summary><span><strong>'+esc(t.name)+'</strong><small>'+esc(t.team)+' · '+Object.keys(g.gold).join(' + ')+'</small></span><span class="preis"><strong>Über '+zahl(t.linie)+' Pkt.</strong><small>Quote '+zahl(quote(t),2)+' · '+chanceText(t)+'</small></span></summary>'+karte(t,i)
+  zeile.open=offen.has(zeile.dataset.wette)
+  liste.append(zeile)
+ })
+}
 function anzeigen(){
  el('konto').hidden=tab!==KONTO
- el('nbaAnsicht').hidden=tab===KONTO
- if(tab===KONTO){
+ el('best').hidden=tab!==BEST
+ el('nbaAnsicht').hidden=tab===KONTO||tab===BEST
+ if(tab===KONTO||tab===BEST){
   el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
   Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
-  kontoZeigen()
+  if(tab===BEST){ausfallPlus('');besteZeigen()}
+  else kontoZeigen()
   return
  }
  goldSortierungAnpassen()
@@ -1622,7 +1703,7 @@ function zeichnen(von){
  el('mehr').hidden=limit>=liste.length
 }
 reihenfolge.forEach(i=>{const name=namen[i],b=document.createElement('button');b.setAttribute('aria-label',name)
- const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil','Gesamt','Gold','Wetten'][i]
+ const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil','Gesamt','Gold','Wetten','Bestfilter'][i]
  if(kurz===name)b.textContent=name
  else b.innerHTML='<span class="lang">'+name+'</span><span class="kurz">'+kurz+'</span>'
  b.onclick=()=>{tab=i;limit=24;anzeigen()};el('tabs').append(b)})
@@ -1673,12 +1754,17 @@ function prognosenAktualisieren(neu){
  const oben=plusDialog.scrollTop
  const ab=Date.parse(neu.lauf)
  const bisher=tipps.filter(t=>Date.parse(t.zeit)<=ab)
+ for(const t of bisher){
+  const wert=neu.goldErgebnisse?.[t.spiel]?.[t.id]
+  if(t.markt!=='DD'&&Number.isFinite(wert))t.wert=wert
+ }
  tipps.splice(0,tipps.length,...bisher,...neu.tipps)
  Object.assign(d,neu,{tipps})
  bericht=d.einsatz
  berichtText()
  if(tab===KONTO){kontoZeigen();strategieVorschau();return}
  if(tab===4)return
+ if(tab===BEST)return anzeigen()
  anzeigen()
  kartenZurueck(karten,gruppen,stand)
  if(dialog&&!el('plus').hidden){
@@ -2250,7 +2336,7 @@ window.addEventListener('storage',e=>{
 async function neueAngebote(){
  if(datenAbruf||document.hidden||location.protocol==='file:')return
  const aktiv=tipps.some(t=>Date.parse(t.zeit)>Date.now())||Object.values(d.gesamt||{}).some(s=>Date.parse(s.zeit)>Date.now())
- if(!aktiv&&(el('pause').hidden||Date.now()<Date.parse(d.plan?.ab)))return
+ if(!aktiv&&tab!==BEST&&(el('pause').hidden||Date.now()<Date.parse(d.plan?.ab)))return
  datenAbruf=true
  try{
   const antwort=await fetch('nba-stand.json',{cache:'no-store'})
@@ -2258,14 +2344,16 @@ async function neueAngebote(){
   const stand=await antwort.json()
   if(document.hidden)return
   if(stand.lauf===d.lauf){
-   if(!stand.geprueft||Date.parse(stand.geprueft)<=Date.parse(bericht.geprueft||'1970-01-01'))return
-   const daten=await fetch('nba-live.json?v='+encodeURIComponent(stand.geprueft),{cache:'no-store'})
+   if(!stand.geprueft)return
+   const neueResultate=stand.abgerechnet>(d.abgerechnet||0)
+   if(!neueResultate&&Date.parse(stand.geprueft)<=Date.parse(bericht.geprueft||'1970-01-01'))return
+   const daten=await fetch('nba-live.json?v='+encodeURIComponent(stand.geprueft)+'-'+stand.abgerechnet,{cache:'no-store'})
    if(!daten.ok)return
    const neu=await daten.json()
-   if(!document.hidden&&neu.lauf===d.lauf&&neu.einsatz?.geprueft===stand.geprueft&&Array.isArray(neu.tipps))prognosenAktualisieren(neu)
+   if(!document.hidden&&neu.lauf===d.lauf&&neu.abgerechnet===stand.abgerechnet&&neu.einsatz?.geprueft===stand.geprueft&&Array.isArray(neu.tipps))prognosenAktualisieren(neu)
    return
   }
-  if(el('pause').hidden||!(stand.letzterStart>Date.now())||
+  if((tab!==BEST&&el('pause').hidden)||!(stand.letzterStart>Date.now())||
      !(Date.parse(stand.lauf)>Date.parse(d.lauf))||adresse.searchParams.get('v')===stand.lauf)return
   adresse.searchParams.set('v',stand.lauf)
   adresse.searchParams.set('nbaTab',tab)
@@ -2280,6 +2368,10 @@ document.addEventListener('visibilitychange',neueAngebote)
 setInterval(()=>{
  berichtText()
  if(tab===KONTO)return
+ if(tab===BEST){
+  if(veraltet()||gruppen.some(g=>Date.parse(g.wahl.zeit)<=Date.now())||!gruppen.length)anzeigen()
+  return
+ }
  if(plusDialog.open&&plusGruppen.some(g=>Date.parse(g.wahl.zeit)<=Date.now()))return anzeigen()
  if(plus.size&&veraltet()){anzeigen();return}
  if(tab===GESAMT){
