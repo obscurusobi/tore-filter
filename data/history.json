@@ -1053,7 +1053,10 @@
   },
   "562037": {
    "anstoss": "2026-12-29T19:45:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    0,
+    6
+   ],
    "gast": "Preston North End FC",
    "heim": "West Bromwich Albion FC",
    "liga": "Championship",
@@ -1232,7 +1235,10 @@
   },
   "562038": {
    "anstoss": "2026-12-29T19:45:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    2,
+    2
+   ],
    "gast": "Sheffield United FC",
    "heim": "Derby County FC",
    "liga": "Championship",
@@ -2082,7 +2088,10 @@
   },
   "560716": {
    "anstoss": "2026-12-29T19:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    0,
+    5
+   ],
    "gast": "Leeds United FC",
    "heim": "Hull City AFC",
    "liga": "Premier League",
@@ -2200,7 +2209,10 @@
   },
   "562037": {
    "anstoss": "2026-12-29T19:45:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    0,
+    6
+   ],
    "gast": "Preston North End FC",
    "heim": "West Bromwich Albion FC",
    "liga": "Championship",
@@ -2225,7 +2237,10 @@
   },
   "562038": {
    "anstoss": "2026-12-29T19:45:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    2,
+    2
+   ],
    "gast": "Sheffield United FC",
    "heim": "Derby County FC",
    "liga": "Championship",
@@ -4410,7 +4425,10 @@
   },
   "562038": {
    "anstoss": "2026-12-29T19:45:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    2,
+    2
+   ],
    "erste_tipps": {
     "quote": {
      "anstoss": "2026-12-29T19:45:00+00:00",
@@ -4557,7 +4575,10 @@
   },
   "562040": {
    "anstoss": "2026-12-29T19:45:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    0,
+    0
+   ],
    "erste_tipps": {
     "quote": {
      "anstoss": "2026-12-29T19:45:00+00:00",
@@ -4701,7 +4722,10 @@
   },
   "562041": {
    "anstoss": "2026-12-29T20:15:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    0,
+    3
+   ],
    "erste_tipps": {
     "quote": {
      "anstoss": "2026-12-29T20:15:00+00:00",
@@ -4849,7 +4873,10 @@
   },
   "562042": {
    "anstoss": "2026-12-29T19:45:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    1,
+    0
+   ],
    "erste_tipps": {
     "quote": {
      "anstoss": "2026-12-29T19:45:00+00:00",
@@ -4992,7 +5019,10 @@
   },
   "562043": {
    "anstoss": "2026-12-29T19:45:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    1,
+    0
+   ],
    "erste_tipps": {
     "quote": {
      "anstoss": "2026-12-29T19:45:00+00:00",
@@ -5133,7 +5163,10 @@
   },
   "562045": {
    "anstoss": "2026-12-29T20:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    3,
+    4
+   ],
    "erste_tipps": {
     "quote": {
      "anstoss": "2026-12-29T20:00:00+00:00",
@@ -5282,7 +5315,10 @@
   },
   "562046": {
    "anstoss": "2026-12-29T19:45:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    3,
+    2
+   ],
    "erste_tipps": {
     "quote": {
      "anstoss": "2026-12-29T19:45:00+00:00",
