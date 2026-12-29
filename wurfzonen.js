@@ -1,0 +1,72 @@
+const zonenNamen=['Korb','Zone','Mitteldistanz','Ecke links','Dreier außen','Ecke rechts']
+const zonenModelle=['Gegnerprofil','+ Wurfzonen','+ Ausfallrolle','+ Beides']
+function wurfkarte(t){
+ const p=d.wurfkarten?.[schluessel(t)],w=t.zonenwerte
+ if(!p||!w||tab===4)return ''
+ const plus=x=>(x>0?'+':'')+zahl(x)
+ const werte=zeile('Gegnerprofil',zahl(w[0])+' %')+
+  (p.wurf?zeile('Mit Wurfzonen',zahl(w[1])+' %'):'')+
+  (p.mit?zeile('Mit Ausfallrolle',zahl(w[2])+' %'):'')
+ const karte=p.wurf?'<div class="zKarte"><select aria-label="Ansicht der Wurfzonen" onchange="this.parentNode.dataset.bild=this.value">'+
+  ['Spieler · Wurfanteile','Gegner · Punkte je Spiel','Matchup · Zonenvergleich',...(sum(p.ausfall.slice(0,6))?['Ohne Mitspieler · Wurfanteile']:[])].map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select>'+
+  [0,1,2,...(sum(p.ausfall.slice(0,6))?[3]:[])].map(i=>zonenBild(p,i)).join('')+'</div>':'<small>Zu wenige Würfe für eine Wurfkarte.</small>'
+ const rolle=p.mit?'<h3>Ohne '+p.stars.map(esc).join(' und ')+'</h3><div class="strategieScroll"><table><thead><tr><th>Offensive</th><th>Mit</th><th>Ohne</th></tr></thead><tbody>'+
+  ['Spiele','Ø Minuten','Würfe / 36 Min.','Dreier / 36 Min.','Freiwürfe / 36 Min.','Usage Rate %'].map((name,i)=>'<tr><th>'+name+'</th><td>'+zahl(p.mit[i],i?1:0)+'</td><td>'+zahl(p.ohne[i],i?1:0)+'</td></tr>').join('')+
+  '</tbody></table></div><small>Usage Rate schätzt den Anteil der Teamabschlüsse inklusive Ballverlusten. Das Rollenmodell nutzt die Würfe und Freiwürfe pro Minute. Bei mehreren Ausfällen müssen alle genannten Spieler gemeinsam fehlen bzw. spielen.</small>':
+  '<small>Kein auswertbarer Vergleich mit und ohne gemeldeten Hauptscorer.</small>'
+ return '<details class="zProfil"><summary>Wurfkarte &amp; Rolle · Test '+zahl(w[3])+' %</summary>'+
+  '<small>Alternatives Modell · Stand '+esc(p.stand)+' · kein Einfluss auf die Filterauswahl</small>'+werte+
+  zeile('Testprognose',zahl(w[3])+' % · '+plus(w[3]-w[0])+' Pp.')+
+  zeile('Erwartete Punkte',zahl(t.matchup.punkte)+' → '+zahl(t.matchup.punkte+(p.zusammen??p.rolle)))+
+  karte+rolle+'</details>'
+}
+function zonenBild(p,typ){
+ const a=typ===3?p.ausfall:p.wurf,g=p.gegner,l=p.liga
+ const anteil=i=>a[i]/sum(a.slice(0,6))
+ const punkte=(z,n,i)=>z[i+6]*(i<3?2:3)/n
+ const diff=i=>punkte(g,p.n,i)-punkte(l,p.nl,i)
+ const wert=i=>typ===1?punkte(g,p.n,i):typ===2?diff(i):100*anteil(i)
+ const farbe=i=>{
+  const x=wert(i)
+  if(typ===2)return x>0.5?'#16795f':x<-.5?'#9c424c':'#40516a'
+  return ['#23344e','#285486','#217991','#157a66','#a35417'][Math.min(4,Math.floor(x/(typ===1?5:8)))]
+ }
+ const label=i=>(typ===2&&wert(i)>0?'+':'')+zahl(wert(i),typ===1||typ===2?1:0)+(typ===0||typ===3?'%':'')
+ const feld=(i,d)=>'<path d="'+d+'" fill="'+farbe(i)+'" stroke="#bacedc" stroke-width="1.2"/>'
+ const svg='<svg viewBox="0 0 360 245" role="img" aria-label="Wurfkarte mit sechs Zonen">'+
+  feld(4,'M0 0H360V245H0Z')+feld(3,'M0 0H36V99H0Z')+feld(5,'M324 0H360V99H324Z')+
+  feld(2,'M36 0H324V99A155 155 0 0 1 36 99Z')+feld(1,'M122 0H238V133H122Z')+
+  '<circle cx="180" cy="40" r="32" fill="'+farbe(0)+'" stroke="#bacedc"/><path d="M163 18h34" stroke="white" stroke-width="2"/>'+
+  [[180,48],[180,106],[180,166],[18,57],[180,223],[342,57]].map(([x,y],i)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="white" font-size="'+(i===3||i===5?11:14)+'" font-weight="700">'+label(i)+'</text>').join('')+'</svg>'
+ const legende=['Anteil aller Würfe · hellere Zonen werden häufiger genutzt.','Zugelassene Feldpunkte pro Spiel · '+p.n+' Spiele.','Zugelassene Punkte pro Spiel gegenüber der Liga. Grün = mehr, Rot = weniger. Die Tabelle zeigt dazu den Wurfanteil des Spielers.','Wurfverteilung bei Ausfall von '+(p.stars||[]).map(esc).join(' und ')][typ]
+ return '<div class="zBild">'+svg+'<small>'+legende+'</small><div class="strategieScroll"><table><thead><tr><th>Bereich</th>'+
+  (typ===2?'<th>Anteil</th><th>Δ Pkt.</th>':'<th>Treffer</th><th>Quote</th>')+'</tr></thead><tbody>'+
+  zonenNamen.map((name,i)=>{
+   const z=typ===1?g:a
+   return '<tr><th>'+name+'</th><td>'+(typ===2?zahl(100*anteil(i))+' %':z[i+6]+'/'+z[i])+'</td><td>'+(typ===2?label(i):z[i]?zahl(100*z[i+6]/z[i])+' %':'–')+'</td></tr>'
+  }).join('')+'</tbody></table></div></div>'
+}
+function zonenBilanz(){
+ const feld=el('zBilanz'),art=el('zArt').value,cent=abCent(el('zCent').value)
+ if(!cent){feld.textContent='Bitte einen gültigen Einsatz eingeben.';return}
+ const archiv=art==='filter'?[...abwehrAuswahl(goldArchiv).keys()].filter(t=>wurfPasst(t,1.70)):goldArchiv
+ const live=art==='live'
+ const quelle=live?tipps.filter(t=>t.bestfilter&&t.zonenwerte&&Date.parse(t.zeit)<=Date.now()):archiv.filter(t=>art!=='spaet'||t.zeit.slice(0,10)>='2026-03-01')
+ const prognose=t=>live?t.zonenwerte:d.zonenTest[schluessel(t)]
+ const liste=quelle.filter(t=>prognose(t)&&Number.isFinite(t.wert)&&t.wert!==t.linie)
+ const tage=new Set(liste.map(t=>spieltag(t)))
+ if(!liste.length){feld.textContent=live?'Noch keine abgerechneten Bestfilter-Wetten mit Testprognose.':'Keine vergleichbaren Wetten.';return}
+ const zeilen=zonenModelle.map((name,i)=>{
+  const wert=t=>prognose(t)[i]
+  const brier=sum(liste.map(t=>(wert(t)/100-Number(getroffen(t)))**2))/liste.length
+  const auswahl=liste.filter(t=>wert(t)>=100/quote(t)+5)
+  const {netto,einsatz}=gewinnbilanz(auswahl,cent)
+  return '<tr><th>'+name+'</th><td>'+zahl(brier,5)+'</td><td>'+auswahl.filter(getroffen).length+'/'+auswahl.length+'</td><td class="'+(netto<0?'nein':'ok')+'">'+(netto>0?'+':'')+euro(netto)+'</td><td>'+(einsatz?zahl(100*netto/einsatz)+' %':'–')+'</td></tr>'
+ }).join('')
+ const b=gewinnbilanz(liste,cent)
+ feld.innerHTML='<p>'+liste.length+' von '+quelle.length+' Linien · '+tage.size+' Spieltage</p>'+
+  '<div class="strategieScroll"><table><thead><tr><th>Modell</th><th>Brier ↓</th><th>Treffer</th><th>Netto</th><th>ROI</th></tr></thead><tbody>'+zeilen+'</tbody></table></div>'+
+  '<small>Ohne Zusatzschwelle · '+liste.filter(getroffen).length+'/'+liste.length+' Treffer · '+(b.netto>0?'+':'')+euro(b.netto)+'</small>'
+}
+einsatzFeld(el('zCent'),'nba.zonen.cent',zonenBilanz,500)
+el('zArt').onchange=zonenBilanz

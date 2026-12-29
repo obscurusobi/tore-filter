@@ -1,6 +1,7 @@
 """NBA-Tagesübersicht und Auswertung, unabhängig vom Fußballabruf."""
 
 import matchup
+import wurfzonen
 import nba_kalibrierung
 import gesamt
 import csv
@@ -820,7 +821,11 @@ def bauen(nur_nba, nur_design=False):
         gesamt.strategien(h,datetime.now(timezone.utc),sys.modules[__name__])
         DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     gold_archiv = json.loads(Path("data/gold-archiv.json").read_text(encoding="utf8"))
-    if bestfilter_sichern(h, gold_archiv["tipps"], datetime.now(timezone.utc)):
+    jetzt = datetime.now(timezone.utc)
+    neu_berechnen = bool(h.get("tipps")) and (not nur_design or "--einsatz" in sys.argv or "wurfAbruf" not in h)
+    if neu_berechnen:
+        wurfzonen.aktualisieren(h, jetzt, abruf)
+    if bestfilter_sichern(h, gold_archiv["tipps"], jetzt) or neu_berechnen:
         DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     # Bereits gespeicherte Spiele vor dem nächsten Statistikabruf ergänzen.
     if any("varianten" not in l for s in h.get("gesamt",{}).values()
@@ -833,6 +838,8 @@ def bauen(nur_nba, nur_design=False):
                         alt.update({k:r[k] for k in ("versuche","treffer3","trefferFrei")})
         gesamt.rechnen(h,datetime.now(timezone.utc))
     h.pop("teamform",None)
+    h.pop("wurfBasis", None)
+    h["zonenTest"] = json.loads(Path("data/zonen-test.json").read_text(encoding="utf8"))
     for name in ("neu","vorjahr","januar"):
         h[name]=json.loads(Path("data/gesamt-"+name+".json").read_text(encoding="utf8"))
     h["gesamttest"]=json.loads(Path("data/gesamt-test.json").read_text(encoding="utf8"))
@@ -848,6 +855,7 @@ def bauen(nur_nba, nur_design=False):
     inhalt = inhalt.replace("/* FUSSBALL_STIL */", STIL)
     inhalt = inhalt.replace("/* GESAMT */", Path("gesamt.js").read_text(encoding="utf-8-sig"))
     inhalt = inhalt.replace("/* VALIDIERUNG */", Path("validierung.js").read_text(encoding="utf-8-sig"))
+    inhalt = inhalt.replace("/* WURFZONEN */", Path("wurfzonen.js").read_text(encoding="utf-8-sig"))
     if h.get("plan"):
         h["plan"]["ab"] = abruf_ab(h["plan"]).isoformat()
     # Kleine Datei für wartende Browser, ohne erneuten Abruf der gesamten Seite.
@@ -862,7 +870,7 @@ def bauen(nur_nba, nur_design=False):
     (ziel / "nba-stand.json").write_text(json.dumps(stand), encoding="utf8")
     if geprueft:
         # Nur die seit dem Tagesabruf relevanten Angebote, ohne Rücktestarchive.
-        daten = {k: h.get(k, {}) for k in ("einsatz", "gold", "goldForm", "gesamt", "strategien")}
+        daten = {k: h.get(k, {}) for k in ("einsatz", "gold", "goldForm", "gesamt", "strategien", "wurfkarten")}
         ab = datetime.fromisoformat(h["lauf"])
         daten.update(lauf=h["lauf"], abgerechnet=h["abgerechnet"], tipps=[t for t in h["tipps"] if datetime.fromisoformat(t["zeit"]) > ab])
         # Verspätete Endstände älterer Goldwetten können die Rangfolge verändern.

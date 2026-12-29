@@ -22,7 +22,7 @@ def get(url, name):
     return p
 
 
-def erstellen():
+def erstellen(zonen=False):
     root = "https://raw.githubusercontent.com/"
     csvlink = "xtheredshirtx/fanduel-player-data/42c9c8c7898410c4bb7d3dd4fe4b188cde885491/NBA/csv/NBA_players_game_log_2025-26_as_of_2026-12-21.csv"
     log = get(root + csvlink, "log.csv").read_text(encoding="utf8")
@@ -30,6 +30,13 @@ def erstellen():
     from datetime import datetime, timedelta
     from collections import defaultdict, Counter
 
+    if zonen:
+        import wurfzonen as w
+        def csv_datei(pfad):
+            return get(w.QUELLE + pfad, pfad.split("/")[-1]).read_text(encoding="utf8")
+        saison = w.Saison(w.laden(csv_datei("nba_stats_player_game_logs/player_game_logs_2026.csv"),
+                                  csv_datei("nba_shot_lineups/shot_lineups_2026.csv")))
+        test = {}
     daten = r.spiellog(log, "2026-06-30")
     d = datetime.fromisoformat
     preise = defaultdict(list)
@@ -99,6 +106,8 @@ def erstellen():
     spiele = []
     grund = Counter()
     for tag in sorted(set(x[0] for x in preise)):
+        if zonen:
+            saison.vor(tag)
         hist = nba.gruppen({i: v for i, v in daten.items() if i[1] < tag})
         rollen = nba.rollenvergleich(hist)
         profile = matchup.profile(hist)
@@ -162,6 +171,11 @@ def erstellen():
                     t["modell"] = m
                     v = matchup.prognose(t, p, rollen.get(pid, {}), profile)
                     if v:
+                        if zonen:
+                            t["matchup"] = v
+                            profil = saison.profil(t, rollen.get(pid, {}), hist)
+                            if "wurf" in profil and "mit" in profil:
+                                test[sid+"|"+pid] = w.prognosen(t, profil, p["tage"])
                         t["matchup"] = {feld:v[feld] for feld in ("wert","abstand","wuerfe","defense","liga","gegner")}
                 # Tatsächliche Punkte erst nach der Auswahl zuordnen.
                 erg = daten.get((pid, tag))
@@ -174,10 +188,18 @@ def erstellen():
                 tipps.append(t)
     assert len(tipps) == len({(t["spiel"], t["id"]) for t in tipps})
     print(len(spiele),len(tipps),len({t["zeit"][:10] for t in tipps}),grund)
+    if zonen:
+        alt = json.loads(Path("data/gold-archiv.json").read_text(encoding="utf8"))["tipps"]
+        assert alt == tipps, "Archiv passt nicht zu den Ausgangsdaten"
+        ergebnis = {key: test[key] for t in alt if (key := t["spiel"]+"|"+t["id"]) in test}
+        print("Zonen und Rolle", len(ergebnis))
+        Path("data/zonen-test.json").write_text(json.dumps(ergebnis, separators=(",", ":")), encoding="utf8")
+        return
     Path("data/gold-archiv.json").write_text(json.dumps(
         dict(spiele=spiele, tipps=tipps, ausgelassen=grund), ensure_ascii=False,
         separators=(",",":")),encoding="utf8")
 
 
 if __name__ == "__main__":
-    erstellen()
+    import sys
+    erstellen("--zonen" in sys.argv)
