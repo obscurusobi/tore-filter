@@ -236,6 +236,11 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 .strategieScroll thead{color:var(--muted-foreground)}
 #kombiTest,#kVergleichBox{padding:12px;border:1px solid var(--border);border-radius:14px;margin:12px 0}
 #kombiTest summary,#kVergleichBox summary{color:var(--tone);font-weight:bold}
+#abwehrFilter{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#ffda90;font-size:14px;cursor:pointer}
+#abwehrFilter input{flex:none;width:18px;height:18px;margin:0;accent-color:#ffda90}
+.abwehrMarke,#konto .kStrategien .abwehrMarke{display:inline-block;width:fit-content;margin:5px 0;padding:4px 8px;border:1px solid #ffd68077;border-radius:7px;background:#ffca5114;color:#ffda90;font-size:12px;line-height:1.4;font-weight:700;white-space:normal}
+.abwehrMarke span{display:block;color:var(--foreground);font-weight:400}
+#karten article:has(>.abwehrMarke),#karten .spielerkopf:has(.abwehrMarke),#plusliste button:has(.abwehrMarke){box-shadow:inset 3px 0 #ffce6b}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
@@ -284,6 +289,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p class="leise" style="margin-top:7px"><span id="bericht"></span> · <a href="https://www.espn.com/nba/injuries">ESPN</a> · <a href="https://www.nba.com/players/injury-report" target="_blank" rel="noopener">Offizieller NBA-Verletzungsbericht ↗</a></p>
 <div class="filter"><input type="search" id="suche" placeholder="Spieler oder Team suchen" aria-label="Spieler oder Team"><select id="sortierung" aria-label="Wetten sortieren"><option value="chance">Höchste Wahrscheinlichkeit</option><option value="abstand">Größter Quotenabstand</option><option value="spiel" selected>Spielbeginn · früheste zuerst</option></select><select id="richtung" aria-label="Punkterichtung"><option>Alle Richtungen</option><option>Über</option><option>Unter</option></select></div>
 <select id="goldFilter" aria-label="Goldstrategien eingrenzen" hidden><option value="">Alle Goldstrategien</option></select>
+<label id="abwehrFilter" hidden><input type="checkbox" id="nurAbwehr"><span>Nur Goldwetten gegen schwache Abwehr <b id="abwehrZahl"></b></span></label>
 <select id="profilfilter" aria-label="Profilwetten eingrenzen" hidden style="width:100%;margin-bottom:12px">
 <option>Alle Profilwetten</option><option>Profil A · Über Punkte, Quote 1,80 bis unter 2,00</option>
 <option>Profil B · Quote unter 2,00</option><option>Profil C · Form und Minuten</option>
@@ -640,6 +646,12 @@ function goldReihenfolge(){
  const zweitwert=feld==='minuten'?'punkte':'minuten'
  return (a,b)=>b[feld]-a[feld]||b[zweitwert]-a[zweitwert]
 }
+const abwehrTipps=new Set()
+function abwehrMarke(t,kurz=false){
+ if(!abwehrTipps.has(t)||veraltet()||Date.parse(t.zeit)<=Date.now())return ''
+ const m=t.matchup
+ return '<b class="abwehrMarke">★ Gold · schwache Abwehr'+(kurz?'':'<span>'+esc(m.gegner)+' lässt '+zahl(m.defense,2)+' Punkte je 100 Ballbesitze zu · Liga '+zahl(m.liga,2)+'</span>')+'</b>'
+}
 function goldKarten(liste){
  const auswahl=new Map(),filter=el('goldFilter').value
  const kandidaten=veraltet()?[]:liste.filter(t=>plus.has(t.id)&&Date.parse(t.stand)<Date.parse(t.zeit))
@@ -656,6 +668,16 @@ function goldKarten(liste){
    if(!g.angebote.includes(t))g.angebote.push(t)
   }
  }
+ let anzahl=0
+ for(const [key,g] of auswahl){
+  const passend=g.angebote.filter(t=>abwehrTipps.has(t))
+  anzahl+=passend.length
+  if(el('nurAbwehr').checked){
+   g.angebote=passend
+   if(!passend.length)auswahl.delete(key)
+  }
+ }
+ el('abwehrZahl').textContent='('+anzahl+')'
  const rang=goldReihenfolge()
  for(const g of auswahl.values()){
   g.wahl=g.angebote.sort(sortiere)[0]
@@ -731,6 +753,13 @@ function ausfallPlus(q){
    plus.get(id).push({id,p,kollege,n,min,pkt,g})
   }
  }
+ abwehrTipps.clear()
+ if(plus.size){
+  const kandidaten=tipps.filter(t=>plus.has(t.id)&&Date.parse(t.zeit)>Date.now()&&Date.parse(t.stand)<Date.parse(t.zeit))
+  for(const regel of Object.values(goldRegeln)){
+   for(const t of goldTipps(kandidaten,regel))if(goldMerkmale(t).schwach)abwehrTipps.add(t)
+  }
+ }
  el('plus').hidden=tab!==0||!plus.size
  if(el('plus').hidden)return
  const reihenfolge=(a,b)=>Number(b.n>=5)-Number(a.n>=5)||b.pkt-a.pkt
@@ -772,8 +801,9 @@ function goldZeigen(spieler){
   b.innerHTML+=ausfallEffekt(t)+'<span class="profile">'+(profile.length?profile.map(k=>
    '<b class="ab'+(k==='C+'?'CPlus':k)+'" title="'+esc(profilRegeln[k].text)+'">Profil '+k+'</b>'
   ).join(''):'<small>Keine Profilstrategie</small>')+'</span>'
-  for(const [k,w] of Object.entries(gold)){
-   b.innerHTML+='<small class="vorteil"><b>'+k+'</b> · Über '+zahl(w.linie)+' · Quote '+zahl(quote(w),2)+' · '+chanceText(w)+'</small>'
+  for(const w of new Set(Object.values(gold))){
+   const label=Object.keys(gold).filter(k=>gold[k]===w).join(' + ')
+   b.innerHTML+='<small class="vorteil"><b>'+label+'</b> · Über '+zahl(w.linie)+' · Quote '+zahl(quote(w),2)+' · '+chanceText(w)+'</small>'+abwehrMarke(w,true)
   }
   b.onclick=()=>{
    if(veraltet()||karten.some(g=>Date.parse(g.wahl.zeit)<=Date.now()))return anzeigen()
@@ -875,7 +905,7 @@ function spielerKurz(t,i){
  const marke=tab===GOLD?Object.keys(gruppen[i].gold).filter(k=>gruppen[i].gold[k]===t).join(' + ')+(gruppen[i].angebote.length>1?' · weitere Linie':''):gruppen[i].profil===t?profilMarke(t):!veraltet()&&auffaellig(t)?'★ Auffällig':''
  return '<span><strong>'+esc(t.name)+'</strong><small>'+esc(t.team)+' · '+markt+'</small>'+
   (marke||hinweis?'<small class="signal">'+[marke,hinweis].filter(Boolean).join(' · ')+'</small>':'')+
-  ausfallEffekt(t)+(tab===GOLD?goldZuwachs(t):'')+
+  abwehrMarke(t,true)+ausfallEffekt(t)+(tab===GOLD?goldZuwachs(t):'')+
   '</span><span class="zahl"><strong>'+chanceText(t)+'</strong><small>Quote '+zahl(quote(t),2)+'</small></span>'
 }
 el('karten').addEventListener('click',e=>{
@@ -981,7 +1011,7 @@ function karte(t,i,liste=gruppen){
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
  return '<article id="spielerkarte-'+(liste===plusGruppen?'plus-':'')+i+'" data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
- (tab===4?'':hinweis+einsatz(t.id))+(tab===GOLD?goldLinien(liste[i])+goldZuwachs(t):'')+(liste[i].gold?Object.entries(liste[i].gold).filter(([,w])=>w===t).map(([k])=>'<b class="vorteil">'+k+' · '+goldText(goldRegeln[k])+'</b>').join(''):'')+profilHinweis(liste[i])+(tab===PROFIL||tab===GOLD?'':untertabs(liste[i]))+prozent(t)+'<button class="merken" type="button" data-buchen>+ Meine Wetten</button>'+kalibrierKarte(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
+ (tab===4?'':abwehrMarke(t)+hinweis+einsatz(t.id))+(tab===GOLD?goldLinien(liste[i])+goldZuwachs(t):'')+(liste[i].gold?Object.entries(liste[i].gold).filter(([,w])=>w===t).map(([k])=>'<b class="vorteil">'+k+' · '+goldText(goldRegeln[k])+'</b>').join(''):'')+profilHinweis(liste[i])+(tab===PROFIL||tab===GOLD?'':untertabs(liste[i]))+prozent(t)+'<button class="merken" type="button" data-buchen>+ Meine Wetten</button>'+kalibrierKarte(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  (tab===4?'<div class="punkte">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>':folge(t))+
  (tab===4&&trio(t)?'<small>'+methoden.map(m=>m.name+' '+zahl(m.wert(t))+' %'+(m.wahl(t)?' ★':'')).join(' · ')+'</small>':'')+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+
@@ -1277,7 +1307,7 @@ if(vorab.length){
 for(const tag of tageTest)testtag.add(new Option(tag.split('-').reverse().join('.')+' · '+(tag<='2026-12-19'?'Rückrechnung':'Vorab'),tag))
 testtag.onchange=()=>{el('bilanzfilter').selectedIndex=0;limit=24;anzeigen()}
 el('pruefmethode').onchange=anzeigen
-el('goldFilter').onchange=el('profilfilter').onchange=el('filterzeit').onchange=()=>{limit=24;anzeigen()}
+el('nurAbwehr').onchange=el('goldFilter').onchange=el('profilfilter').onchange=el('filterzeit').onchange=()=>{limit=24;anzeigen()}
 el('filterkarten').onchange=()=>{
  el('bilanzfilter').selectedIndex=el('filterkarten').selectedIndex?12:0
  limit=24;anzeigen()
@@ -1303,7 +1333,7 @@ function anzeigen(){
  el('sortierung').hidden=tab===3||tab===4||tab===GESAMT
  el('richtung').hidden=tab!==1
  el('profilfilter').hidden=tab!==PROFIL
- el('goldFilter').hidden=tab!==GOLD
+ el('abwehrFilter').hidden=el('goldFilter').hidden=tab!==GOLD
  el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
  el('abHeute').hidden=tab!==GESAMT
@@ -1565,10 +1595,11 @@ function strategieAnzeige(stand,kurs){
   const art=name.startsWith('Gold ')?'kGold':name.startsWith('Gesamt ')?'abB':'abA'
   return '<b class="'+art+'">'+esc(name)+'</b>'
  }).join('')
+ const marke=stand.merkmale?.schwach&&stand.namen.some(n=>goldRegeln[n]&&!abweichend.includes(n))?'<b class="abwehrMarke">★ Gold · schwache Abwehr</b>':''
  const info=stand.rueckblick?['Nachträglich ermittelt']:[]
  if(abweichend.length)info.push('Quotenfilter nicht erfüllt für '+abweichend.map(esc).join(', '))
  if(stand.namen.length&&kurs>1&&Number.isFinite(stand.kurs)&&stand.kurs!==kurs)info.push('Strategiequote '+zahl(stand.kurs,2)+' · deine Quote weicht ab')
- return '<div class="kStrategien">'+(badges||'<small class="leise">Keine passende Strategie</small>')+
+ return '<div class="kStrategien">'+ (badges||'<small class="leise">Keine passende Strategie</small>')+marke+
   (info.length?'<small class="leise">'+info.join(' · ')+'</small>':'')+'</div>'
 }
 function strategieVorschau(){
