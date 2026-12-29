@@ -21,9 +21,9 @@ function abCent(wert){
  if(!/^\d{1,6}([,.]\d{1,2})?$/.test(wert.trim()))return 0
  return Math.round(Number(wert.replace(',','.'))*100)
 }
-function einsatzFeld(feld,key,aktualisieren){
- let cent=100
- try{cent=abCent(localStorage.getItem(key)||'')||100}catch{}
+function einsatzFeld(feld,key,aktualisieren,standard=100){
+ let cent=standard
+ try{cent=abCent(localStorage.getItem(key)||'')||standard}catch{}
  feld.value=zahl(cent/100,2)
  feld.oninput=()=>{
   const neu=abCent(feld.value)

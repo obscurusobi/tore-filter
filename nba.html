@@ -322,14 +322,16 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <small>Über Punkte gegen Teams, die je 100 Ballbesitze mehr Punkte zulassen als der Ligadurchschnitt.</small>
 <div class="abEinsaetze">
 <label>Zeitraum<select id="abwehrZeit">
-<option value="alle">Alle gespeicherten Spiele</option>
+<option value="gesamt">Gesamt inkl. Archiv 2025/26</option>
+<option value="archiv">Nur Archiv 2025/26</option>
+<option value="alle">Gespeicherte Spiele ohne Archiv</option>
 <option value="neu">Ab 29.12.2026 · 13 Uhr Berlin</option>
 <option value="alt">Vor 29.12.2026 · 13 Uhr Berlin</option>
 </select></label>
-<label>€ pro Wette<input id="abwehrEinsatz" inputmode="decimal" value="1,00" maxlength="9"></label>
+<label>€ pro Wette<input id="abwehrEinsatz" inputmode="decimal" value="5,00" maxlength="9"></label>
 </div>
 <div id="abwehrSaldo"></div>
-<small>Letzter Stand vor Spielbeginn. Eine Linie zählt insgesamt einmal, je Strategie separat. Offene Wetten und Rückzahlungen zählen nicht zur Rendite. Im Archiv 2025/26 fehlen die Abwehrwerte.</small>
+<small>Bei gespeicherten Spielen gilt der letzte Stand vor Spielbeginn. Eine Linie zählt insgesamt einmal, je Strategie separat. Offene Wetten und Rückzahlungen zählen nicht zur Rendite. Archiv 2025/26 · Abwehrwerte aus früheren Spielen rekonstruiert. Die Goldregeln wurden an diesem Archiv ausgewählt. Der genaue Quotenzeitpunkt ist unbekannt.</small>
 </section>
 <details id="kombiTest"><summary>Gold-Kombinationen · Rücktest und neue Spiele</summary>
 <p>Je 1 € pro entschiedener Wette. Gold B + C verlangt dieselbe Linie. Die anderen Filter gelten für jede Goldstrategie. +5 bedeutet mindestens fünf zusätzliche Minuten oder Punkte im Schnitt bei einem Ausfall. Schwache Abwehr bedeutet mehr zugelassene Punkte pro 100 Ballbesitze als der Ligadurchschnitt.</p>
@@ -1165,7 +1167,11 @@ const kombiStart=Date.parse('2026-12-29T12:00:00Z')
 function abwehrAuswertung(){
  const box=el('abwehrSaldo'),cent=abCent(el('abwehrEinsatz').value)
  const zeit=el('abwehrZeit').value
- const kandidaten=goldPunkte.filter(t=>zeit==='alle'||(Date.parse(t.zeit)>=kombiStart)===(zeit==='neu'))
+ const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+ const archiv=zeit==='gesamt'||zeit==='archiv'?goldArchiv.filter(t=>
+  (t.name+' '+t.team+' '+t.teams.join(' ')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)):[]
+ const kandidaten=zeit==='archiv'?archiv:zeit==='gesamt'?archiv.concat(goldPunkte):
+  goldPunkte.filter(t=>zeit==='alle'||(Date.parse(t.zeit)>=kombiStart)===(zeit==='neu'))
  const auswahl=new Map()
  for(const [name,r] of Object.entries(goldRegeln)){
   for(const t of goldTipps(kandidaten,r)){
@@ -1182,16 +1188,24 @@ function abwehrAuswertung(){
  })
  const n=liste.filter(x=>x.ertrag!==null).length
  const offen=liste.filter(x=>x.status==='Offen').length
- const auf=box.querySelector('details[open]')
- box.innerHTML=zeile('Abgerechnet / offen',n+' / '+offen)+zeile('Zurückgezahlt',liste.length-n-offen)+
+ const auf=box.querySelector('.abwehrEinzeln[open]')
+ const tage=new Set(liste.map(x=>spieltag(x.t)))
+ const monate=[...new Set([...tage].map(tag=>tag.slice(0,7)))].sort().reverse()
+ const monatlich=monate.map(monat=>{
+  const a=liste.filter(x=>spieltag(x.t).startsWith(monat)&&x.ertrag!==null)
+  const netto=sum(a.map(x=>x.ertrag))
+  return zeile(monat.slice(5)+'.'+monat.slice(0,4),a.length?a.filter(x=>x.status==='Gewonnen').length+'/'+a.length+' Treffer · '+(netto>0?'+':'')+euro(netto):'Noch offen')
+ }).join('')
+ box.innerHTML=zeile('Spieltage mit passenden Wetten',tage.size)+zeile('Abgerechnet / offen',n+' / '+offen)+zeile('Zurückgezahlt',liste.length-n-offen)+
   zeile('Abgerechneter Einsatz',euro(n*cent))+bilanzTabelle(liste,Object.keys(goldRegeln),true)+
-  '<details'+(auf?' open':'')+'><summary>Einzelwetten · '+liste.length+'</summary>'+
+  '<details class="abwehrMonate"'+(box.querySelector('.abwehrMonate[open]')?' open':'')+'><summary>Monatsbilanz</summary>'+monatlich+'</details>'+
+  '<details class="abwehrEinzeln"'+(auf?' open':'')+'><summary>Einzelwetten · '+liste.length+'</summary>'+
   liste.map(({t,namen,status,ertrag})=>'<p><b>'+esc(t.name)+' · Über '+zahl(t.linie)+' Punkte</b><br>'+
    esc(t.teams.join(' – '))+' · '+datum(t.zeit)+' Uhr<br>'+namen.join(' + ')+' · Quote '+zahl(quote(t),2)+
    '<small>'+esc(t.matchup.gegner)+' · '+zahl(t.matchup.defense,2)+' Punkte je 100 Ballbesitze · Liga '+zahl(t.matchup.liga,2)+'</small>'+
    (Number.isFinite(t.wert)?t.wert+' Punkte · ':'')+status+(ertrag===null?'':' · '+(ertrag>0?'+':'')+euro(ertrag))+'</p>').join('')+'</details>'
 }
-einsatzFeld(el('abwehrEinsatz'),'nba.gold.abwehr.einsatz',abwehrAuswertung)
+einsatzFeld(el('abwehrEinsatz'),'nba.gold.abwehr.einsatz.v2',abwehrAuswertung,500)
 el('abwehrZeit').onchange=abwehrAuswertung
 function goldAuswahl(q){
  const kandidaten=tipps.filter(t=>d.gold?.[t.spiel]?.[t.id]&&Date.parse(t.stand)<Date.parse(t.zeit)&&
@@ -1820,7 +1834,7 @@ function kombiTest(){
   return '<h3>'+titel+'</h3><p class="leise">'+gold.length+' entschiedene Goldwetten'+(mitAbwehr?' · davon '+deckung+' mit Abwehrdaten':' · keine Abwehrdaten')+'</p>'+
    bilanzTabelle(daten,['Alle Goldwetten',...kombiListe.slice(1,4),...(mitAbwehr?['Gold · schwache Abwehr']:[])])
  }
- el('kombiInhalt').innerHTML=block('Neue Spiele ab 29.12.2026 · 13 Uhr Berlin',neu)+block('Bisherige gespeicherte Spiele',alt)+block('Archiv 2025/26 · zur Regelauswahl verwendet',archiv,false)
+ el('kombiInhalt').innerHTML=block('Neue Spiele ab 29.12.2026 · 13 Uhr Berlin',neu)+block('Bisherige gespeicherte Spiele',alt)+block('Archiv 2025/26 · zur Regelauswahl verwendet',archiv)
 }
 
 el('kombiTest').ontoggle=()=>{if(el('kombiTest').open)kombiTest()}
