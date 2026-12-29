@@ -240,7 +240,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 #kombiTest,#kVergleichBox{padding:12px;border:1px solid var(--border);border-radius:14px;margin:12px 0}
 #kombiTest summary,#kVergleichBox summary{color:var(--tone);font-weight:bold}
 #wurfFilter,#engerFilter,#abwehrFilter{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#ffda90;font-size:14px;cursor:pointer}
-#wurfFilter input,#engerFilter input,#abwehrFilter input{flex:none;width:18px;height:18px;margin:0;accent-color:#ffda90}
+#wurfFilter{flex-wrap:wrap}#wurfFilter small:last-child{width:100%}#wurfFilter select{flex:0 1 200px;max-width:100%}
+#engerFilter input,#abwehrFilter input{flex:none;width:18px;height:18px;margin:0;accent-color:#ffda90}
 .abwehrMarke,#konto .kStrategien .abwehrMarke{display:inline-block;width:fit-content;margin:5px 0;padding:4px 8px;border:1px solid #ffd68077;border-radius:7px;background:#ffca5114;color:#ffda90;font-size:12px;line-height:1.4;font-weight:700;white-space:normal}
 .abwehrMarke span{display:block;color:var(--foreground);font-weight:400}
 #karten article:has(>.abwehrMarke),#karten .spielerkopf:has(.abwehrMarke),#plusliste button:has(.abwehrMarke){box-shadow:inset 3px 0 #ffce6b}
@@ -294,7 +295,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <select id="goldFilter" aria-label="Goldstrategien eingrenzen" hidden><option value="">Alle Goldstrategien</option></select>
 <label hidden id="engerFilter"><input type="checkbox" id="nurEng"><span>Nur enger Goldfilter <b id="engZahl"></b> · schwache Abwehr, ab +4 Min. und +3 Pkt., Quote unter 2,75 und mindestens 7 prognostizierte Feldwürfe</span></label>
 <label id="abwehrFilter" hidden><input type="checkbox" id="nurAbwehr"><span>Nur Goldwetten gegen schwache Abwehr <b id="abwehrZahl"></b></span></label>
-<label id="wurfFilter" hidden><input type="checkbox" id="nurWurf"><span>Wurffilter · schwache Abwehr <b id="wurfZahl"></b><small style="display:block">Punktelinie höchstens 1,75 × erwartete Feldwürfe. Mit dem engen Filter kombinierbar.</small></span></label>
+<label id="wurfFilter" hidden>Wurffilter · schwache Abwehr<select id="nurWurf"><option value="">Ohne Wurffilter</option><option value="1.75">Faktor 1,75</option><option value="1.70">Faktor 1,70</option></select><small id="wurfZahl"></small><small>Punktelinie höchstens Faktor × erwartete Feldwürfe. Mit dem engen Filter kombinierbar.</small></label>
 <select id="profilfilter" aria-label="Profilwetten eingrenzen" hidden style="width:100%;margin-bottom:12px">
 <option>Alle Profilwetten</option><option>Profil A · Über Punkte, Quote 1,80 bis unter 2,00</option>
 <option>Profil B · Quote unter 2,00</option><option>Profil C · Form und Minuten</option>
@@ -332,8 +333,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </select></label>
 <label>€ pro Wette<input id="abwehrEinsatz" inputmode="decimal" value="5,00" maxlength="9"></label>
 </div>
-<label><input id="abwehrWurf" type="checkbox" style="width:auto;vertical-align:middle"> Detailbilanz auf Wurffilter eingrenzen</label>
-<small>Testregel · Punktelinie höchstens 1,75 × erwartete Feldwürfe. Der Vergleich gilt für den gewählten Zeitraum und Einsatz. Ab 29.12.2026 um 13 Uhr Berlin zählen neue Spiele separat.</small>
+<label>Detailbilanz<select id="abwehrWurf"><option value="">Ohne Wurffilter</option><option value="1.75">Faktor 1,75</option><option value="1.70">Faktor 1,70</option></select></label>
+<small>Punktelinie höchstens Faktor × erwartete Feldwürfe. 1,70 ist strenger als 1,75. Die Auswahlen überschneiden sich. Der Vergleich gilt für den gewählten Zeitraum und Einsatz. Ab 29.12.2026 um 13 Uhr Berlin zählen neue Spiele separat.</small>
 <div id="abwehrSaldo"></div>
 <small>Bei gespeicherten Spielen gilt der letzte Stand vor Spielbeginn. Eine Linie zählt insgesamt einmal, je Strategie separat. Offene Wetten und Rückzahlungen zählen nicht zur Rendite. Archiv 2025/26 · Abwehrwerte aus früheren Spielen rekonstruiert. Die Goldregeln wurden an diesem Archiv ausgewählt. Der genaue Quotenzeitpunkt ist unbekannt.</small>
 </section>
@@ -350,8 +351,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </select></label>
 <label>€ pro Wette<input id="engEinsatz" inputmode="decimal" value="5,00" maxlength="9"></label>
 </div>
-<label><input id="engWurf" type="checkbox" style="width:auto;vertical-align:middle"> Detailbilanz auf Wurffilter eingrenzen</label>
-<small>Testregel · Punktelinie höchstens 1,75 × erwartete Feldwürfe. Der Vergleich gilt für den gewählten Zeitraum und Einsatz. Ab 29.12.2026 um 13 Uhr Berlin zählen neue Spiele separat.</small>
+<label>Detailbilanz<select id="engWurf"><option value="">Ohne Wurffilter</option><option value="1.75">Faktor 1,75</option><option value="1.70">Faktor 1,70</option></select></label>
+<small>Punktelinie höchstens Faktor × erwartete Feldwürfe. 1,70 ist strenger als 1,75. Die Auswahlen überschneiden sich. Der Vergleich gilt für den gewählten Zeitraum und Einsatz. Ab 29.12.2026 um 13 Uhr Berlin zählen neue Spiele separat.</small>
 <div id="engSaldo"></div>
 <small>Jede Linie zählt einmal. Der Filter wurde anhand der bisherigen Ergebnisse ausgewählt. Erst die Spiele ab 29.12.2026 um 13 Uhr Berliner Zeit prüfen ihn unabhängig. Der Quotenzeitpunkt im Archiv ist unbekannt.</small>
 </section>
@@ -689,12 +690,17 @@ function goldReihenfolge(){
 }
 const abwehrTipps=new Set()
 // Erst nach der ursprünglichen Linienauswahl prüfen, wie im Rücktest.
-function wurfPasst(t){
+function wurfPasst(t,faktor=1.75){
  const f=t.matchup?.wuerfe
- return Number.isFinite(f)&&f>0&&Number.isFinite(t.linie)&&t.linie<=1.75*f
+ return Number.isFinite(f)&&f>0&&Number.isFinite(t.linie)&&t.linie<=faktor*f
+}
+function wurfMarke(weit,eng){
+ return eng?' · Wurffilter 1,70 + 1,75':weit?' · Wurffilter 1,75':''
 }
 function wurfInfo(t){
- return (wurfPasst(t)?'Wurffilter erfüllt':'Außerhalb des Wurffilters')+' · '+zahl(t.matchup.wuerfe,2)+' erwartete Feldwürfe · Grenze '+zahl(1.75*t.matchup.wuerfe,2)+' Pkt.'
+ const f=t.matchup.wuerfe
+ return zahl(f,2)+' erwartete Feldwürfe · '+[1.70,1.75].map(k=>
+  (wurfPasst(t,k)?'✓ ':'✗ ')+zahl(k,2)+' bis '+zahl(k*f,2)+' Pkt.').join(' · ')
 }
 function engerGoldfilter(t){
  const m=goldMerkmale(t)
@@ -703,7 +709,7 @@ function engerGoldfilter(t){
 function abwehrMarke(t,kurz=false){
  if(!abwehrTipps.has(t)||veraltet()||Date.parse(t.zeit)<=Date.now())return ''
  const m=t.matchup
- return '<b class="abwehrMarke">★ Gold · schwache Abwehr'+(engerGoldfilter(t)?' · Enger Filter':'')+(wurfPasst(t)?' · Wurffilter':'')+(kurz?'':'<span>'+esc(m.gegner)+' lässt '+zahl(m.defense,2)+' Punkte je 100 Ballbesitze zu · Liga '+zahl(m.liga,2)+'<br>'+wurfInfo(t)+'</span>')+'</b>'
+ return '<b class="abwehrMarke">★ Gold · schwache Abwehr'+(engerGoldfilter(t)?' · Enger Filter':'')+wurfMarke(wurfPasst(t),wurfPasst(t,1.70))+(kurz?'':'<span>'+esc(m.gegner)+' lässt '+zahl(m.defense,2)+' Punkte je 100 Ballbesitze zu · Liga '+zahl(m.liga,2)+'<br>'+wurfInfo(t)+'</span>')+'</b>'
 }
 function goldKarten(liste){
  const auswahl=new Map(),filter=el('goldFilter').value
@@ -721,21 +727,22 @@ function goldKarten(liste){
    if(!g.angebote.includes(t))g.angebote.push(t)
   }
  }
- let anzahl=0,eng=0,wurf=0
+ const faktor=Number(el('nurWurf').value)
+ let anzahl=0,eng=0,wurf=0,streng=0
  for(const [key,g] of auswahl){
   const passend=g.angebote.filter(t=>abwehrTipps.has(t))
   anzahl+=passend.length
   const enger=passend.filter(engerGoldfilter)
   eng+=enger.length
   const basis=el('nurEng').checked?enger:passend
-  const mitWurf=basis.filter(wurfPasst)
-  wurf+=mitWurf.length
-  if(el('nurAbwehr').checked||el('nurEng').checked||el('nurWurf').checked){
-   g.angebote=el('nurWurf').checked?mitWurf:basis
+  wurf+=basis.filter(t=>wurfPasst(t)).length
+  streng+=basis.filter(t=>wurfPasst(t,1.70)).length
+  if(el('nurAbwehr').checked||el('nurEng').checked||faktor){
+   g.angebote=faktor?basis.filter(t=>wurfPasst(t,faktor)):basis
    if(!g.angebote.length)auswahl.delete(key)
   }
  }
- el('wurfZahl').textContent='('+wurf+')'
+ el('wurfZahl').textContent='1,75 ('+wurf+') · 1,70 ('+streng+')'
  el('engZahl').textContent='('+eng+')'
  el('abwehrZahl').textContent='('+anzahl+')'
  const rang=goldReihenfolge()
@@ -1234,9 +1241,16 @@ function abwehrAuswertung(art='abwehr'){
   const status=!Number.isFinite(t.wert)?'Offen':t.wert===t.linie?'Zurückgezahlt':getroffen(t)?'Gewonnen':'Verloren'
   return {t,namen,cent,status,ertrag:['Offen','Zurückgezahlt'].includes(status)?null:gewinnbilanz([t],cent).netto}
  })
- const mitWurf=basisListe.filter(x=>wurfPasst(x.t))
- const vergleich=bilanzTabelle(basisListe.map(x=>({...x,namen:['Bisher',wurfPasst(x.t)?'Mit Wurffilter':'Ausgefiltert']})),['Bisher','Mit Wurffilter','Ausgefiltert'])
- const liste=el(art+'Wurf').checked?mitWurf:basisListe
+ const faktor=Number(el(art+'Wurf').value)
+ const vergleich=bilanzTabelle(basisListe.map(x=>{
+  const namen=['Ohne Wurffilter']
+  if(wurfPasst(x.t))namen.push('Faktor 1,75')
+  else namen.push('Über 1,75')
+  if(wurfPasst(x.t,1.70))namen.push('Faktor 1,70')
+  else if(wurfPasst(x.t))namen.push('Nur 1,75')
+  return {...x,namen}
+ }),['Ohne Wurffilter','Faktor 1,75','Faktor 1,70','Nur 1,75','Über 1,75'])
+ const liste=faktor?basisListe.filter(x=>wurfPasst(x.t,faktor)):basisListe
  if(!liste.length){box.innerHTML=vergleich+'<p>Keine Wette erfüllt den Wurffilter.</p>';return}
  const n=liste.filter(x=>x.ertrag!==null).length
  const offen=liste.filter(x=>x.status==='Offen').length
@@ -1248,7 +1262,7 @@ function abwehrAuswertung(art='abwehr'){
   const netto=sum(a.map(x=>x.ertrag))
   return zeile(monat.slice(5)+'.'+monat.slice(0,4),a.length?a.filter(x=>x.status==='Gewonnen').length+'/'+a.length+' Treffer · '+(netto>0?'+':'')+euro(netto):'Noch offen')
  }).join('')
- box.innerHTML=vergleich+'<h3>Detailbilanz · '+(el(art+'Wurf').checked?'mit Wurffilter':'bisherige Auswahl')+'</h3>'+zeile('Spieltage mit passenden Wetten',tage.size)+zeile('Abgerechnet / offen',n+' / '+offen)+zeile('Zurückgezahlt',liste.length-n-offen)+
+ box.innerHTML=vergleich+'<h3>Detailbilanz · '+(faktor?'Faktor '+zahl(faktor,2):'ohne Wurffilter')+'</h3>'+zeile('Spieltage mit passenden Wetten',tage.size)+zeile('Abgerechnet / offen',n+' / '+offen)+zeile('Zurückgezahlt',liste.length-n-offen)+
   zeile('Abgerechneter Einsatz',euro(n*cent))+bilanzTabelle(liste,Object.keys(goldRegeln),true)+
   '<details class="abwehrMonate"'+(box.querySelector('.abwehrMonate[open]')?' open':'')+'><summary>Monatsbilanz</summary>'+monatlich+'</details>'+
   '<details class="abwehrEinzeln"'+(auf?' open':'')+'><summary>Einzelwetten · '+liste.length+'</summary>'+
@@ -1726,7 +1740,7 @@ function strategieAnzeige(stand,kurs){
   const art=name.startsWith('Gold ')?'kGold':name.startsWith('Gesamt ')?'abB':'abA'
   return '<b class="'+art+'">'+esc(name)+'</b>'
  }).join('')
- const marke=stand.merkmale?.schwach&&stand.namen.some(n=>goldRegeln[n]&&!abweichend.includes(n))?'<b class="abwehrMarke">★ Gold · schwache Abwehr'+(stand.merkmale.eng&&stand.kurs<2.75&&kurs<2.75?' · Enger Filter':'')+(stand.merkmale.wurf?' · Wurffilter':'')+'</b>':''
+ const marke=stand.merkmale?.schwach&&stand.namen.some(n=>goldRegeln[n]&&!abweichend.includes(n))?'<b class="abwehrMarke">★ Gold · schwache Abwehr'+(stand.merkmale.eng&&stand.kurs<2.75&&kurs<2.75?' · Enger Filter':'')+wurfMarke(stand.merkmale.wurf,stand.merkmale.wurf170)+'</b>':''
  const info=stand.rueckblick?['Nachträglich ermittelt']:[]
  if(abweichend.length)info.push('Quotenfilter nicht erfüllt für '+abweichend.map(esc).join(', '))
  if(stand.namen.length&&kurs>1&&Number.isFinite(stand.kurs)&&stand.kurs!==kurs)info.push('Strategiequote '+zahl(stand.kurs,2)+' · deine Quote weicht ab')
@@ -1815,12 +1829,14 @@ function strategieKombis(namen,werte,kurs){
   namen.includes('Gold B')&&namen.includes('Gold C'),
   werte?.minuten>=5,werte?.punkte>=5,werte?.schwach===true
  ][i]).concat(werte?.schwach&&werte.eng&&kurs<2.75?['Gold · enger Filter']:[],
-  werte?.schwach&&werte.wurf?['Abwehr + Wurffilter']:[],
-  werte?.schwach&&werte.wurf&&werte.eng&&kurs<2.75?['Eng + Wurffilter']:[])
+  werte?.schwach&&werte.wurf?['Abwehr + 1,75']:[],
+  werte?.schwach&&werte.wurf&&werte.eng&&kurs<2.75?['Eng + 1,75']:[],
+  werte?.schwach&&werte.wurf170?['Abwehr + 1,70']:[],
+  werte?.schwach&&werte.wurf170&&werte.eng&&kurs<2.75?['Eng + 1,70']:[])
 }
 function goldMerkmale(t){
  const v=goldVergleiche(t),m=t.matchup
- return {wurf:wurfPasst(t),eng:m?.wuerfe>=7&&v.some(x=>x.minuten>=4&&x.punkte>=3),minuten:Math.max(0,...v.map(x=>x.minuten)),punkte:Math.max(0,...v.map(x=>x.punkte)),
+ return {wurf:wurfPasst(t),wurf170:wurfPasst(t,1.70),eng:m?.wuerfe>=7&&v.some(x=>x.minuten>=4&&x.punkte>=3),minuten:Math.max(0,...v.map(x=>x.minuten)),punkte:Math.max(0,...v.map(x=>x.punkte)),
   schwach:Number.isFinite(m?.defense)&&Number.isFinite(m?.liga)?m.defense>m.liga:null}
 }
 function alleStrategien(quelle,archiv=false){
@@ -1864,11 +1880,11 @@ function persoenlicheStrategien(liste){
  const eigen=liste.map(({w,status,ertrag})=>{
   const stand=w.strategieStand
   const namen=(stand?.namen||[]).filter(n=>strategieQuotePasst(n,w.kurs))
-  const t=stand&&stand.merkmale?.wurf===undefined&&namen.some(n=>n.startsWith('Gold '))&&tipps.find(t=>t.spiel===w.spiel&&t.id===w.id&&t.markt===w.markt&&t.linie===w.linie)
+  const t=stand&&stand.merkmale?.wurf170===undefined&&namen.some(n=>n.startsWith('Gold '))&&tipps.find(t=>t.spiel===w.spiel&&t.id===w.id&&t.markt===w.markt&&t.linie===w.linie)
   const merkmale=t?{...goldMerkmale(t),...stand.merkmale}:stand?.merkmale
   return {zeit:w.zeit,kurs:w.kurs,namen:[...namen,...strategieKombis(namen,merkmale,Math.max(w.kurs,stand?.kurs||0))],cent:w.cent,ertrag:['Gewonnen','Verloren'].includes(status)?ertrag:null,status}
  })
- const namen=['Alle Goldwetten',...strategieListe,...kombiListe.slice(1),'Gold · enger Filter','Abwehr + Wurffilter','Eng + Wurffilter']
+ const namen=['Alle Goldwetten',...strategieListe,...kombiListe.slice(1),'Gold · enger Filter','Abwehr + 1,75','Eng + 1,75','Abwehr + 1,70','Eng + 1,70']
  const bereich=el('kVergleich')
  bereich.innerHTML='<h3>Deine Einsätze</h3>'+bilanzTabelle(eigen,namen,true)
  const begonnen=eigen.filter(x=>Date.parse(x.zeit)<=Date.now()&&x.namen.length)
