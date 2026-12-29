@@ -239,8 +239,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 .strategieScroll thead{color:var(--muted-foreground)}
 #kombiTest,#kVergleichBox{padding:12px;border:1px solid var(--border);border-radius:14px;margin:12px 0}
 #kombiTest summary,#kVergleichBox summary{color:var(--tone);font-weight:bold}
-#engerFilter,#abwehrFilter{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#ffda90;font-size:14px;cursor:pointer}
-#engerFilter input,#abwehrFilter input{flex:none;width:18px;height:18px;margin:0;accent-color:#ffda90}
+#wurfFilter,#engerFilter,#abwehrFilter{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#ffda90;font-size:14px;cursor:pointer}
+#wurfFilter input,#engerFilter input,#abwehrFilter input{flex:none;width:18px;height:18px;margin:0;accent-color:#ffda90}
 .abwehrMarke,#konto .kStrategien .abwehrMarke{display:inline-block;width:fit-content;margin:5px 0;padding:4px 8px;border:1px solid #ffd68077;border-radius:7px;background:#ffca5114;color:#ffda90;font-size:12px;line-height:1.4;font-weight:700;white-space:normal}
 .abwehrMarke span{display:block;color:var(--foreground);font-weight:400}
 #karten article:has(>.abwehrMarke),#karten .spielerkopf:has(.abwehrMarke),#plusliste button:has(.abwehrMarke){box-shadow:inset 3px 0 #ffce6b}
@@ -294,6 +294,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <select id="goldFilter" aria-label="Goldstrategien eingrenzen" hidden><option value="">Alle Goldstrategien</option></select>
 <label hidden id="engerFilter"><input type="checkbox" id="nurEng"><span>Nur enger Goldfilter <b id="engZahl"></b> · schwache Abwehr, ab +4 Min. und +3 Pkt., Quote unter 2,75 und mindestens 7 prognostizierte Feldwürfe</span></label>
 <label id="abwehrFilter" hidden><input type="checkbox" id="nurAbwehr"><span>Nur Goldwetten gegen schwache Abwehr <b id="abwehrZahl"></b></span></label>
+<label id="wurfFilter" hidden><input type="checkbox" id="nurWurf"><span>Wurffilter · schwache Abwehr <b id="wurfZahl"></b><small style="display:block">Punktelinie höchstens 1,75 × erwartete Feldwürfe. Mit dem engen Filter kombinierbar.</small></span></label>
 <select id="profilfilter" aria-label="Profilwetten eingrenzen" hidden style="width:100%;margin-bottom:12px">
 <option>Alle Profilwetten</option><option>Profil A · Über Punkte, Quote 1,80 bis unter 2,00</option>
 <option>Profil B · Quote unter 2,00</option><option>Profil C · Form und Minuten</option>
@@ -331,6 +332,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </select></label>
 <label>€ pro Wette<input id="abwehrEinsatz" inputmode="decimal" value="5,00" maxlength="9"></label>
 </div>
+<label><input id="abwehrWurf" type="checkbox" style="width:auto;vertical-align:middle"> Detailbilanz auf Wurffilter eingrenzen</label>
+<small>Testregel · Punktelinie höchstens 1,75 × erwartete Feldwürfe. Der Vergleich gilt für den gewählten Zeitraum und Einsatz. Ab 29.12.2026 um 13 Uhr Berlin zählen neue Spiele separat.</small>
 <div id="abwehrSaldo"></div>
 <small>Bei gespeicherten Spielen gilt der letzte Stand vor Spielbeginn. Eine Linie zählt insgesamt einmal, je Strategie separat. Offene Wetten und Rückzahlungen zählen nicht zur Rendite. Archiv 2025/26 · Abwehrwerte aus früheren Spielen rekonstruiert. Die Goldregeln wurden an diesem Archiv ausgewählt. Der genaue Quotenzeitpunkt ist unbekannt.</small>
 </section>
@@ -347,6 +350,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </select></label>
 <label>€ pro Wette<input id="engEinsatz" inputmode="decimal" value="5,00" maxlength="9"></label>
 </div>
+<label><input id="engWurf" type="checkbox" style="width:auto;vertical-align:middle"> Detailbilanz auf Wurffilter eingrenzen</label>
+<small>Testregel · Punktelinie höchstens 1,75 × erwartete Feldwürfe. Der Vergleich gilt für den gewählten Zeitraum und Einsatz. Ab 29.12.2026 um 13 Uhr Berlin zählen neue Spiele separat.</small>
 <div id="engSaldo"></div>
 <small>Jede Linie zählt einmal. Der Filter wurde anhand der bisherigen Ergebnisse ausgewählt. Erst die Spiele ab 29.12.2026 um 13 Uhr Berliner Zeit prüfen ihn unabhängig. Der Quotenzeitpunkt im Archiv ist unbekannt.</small>
 </section>
@@ -683,6 +688,14 @@ function goldReihenfolge(){
  return (a,b)=>b[feld]-a[feld]||b[zweitwert]-a[zweitwert]
 }
 const abwehrTipps=new Set()
+// Erst nach der ursprünglichen Linienauswahl prüfen, wie im Rücktest.
+function wurfPasst(t){
+ const f=t.matchup?.wuerfe
+ return Number.isFinite(f)&&f>0&&Number.isFinite(t.linie)&&t.linie<=1.75*f
+}
+function wurfInfo(t){
+ return (wurfPasst(t)?'Wurffilter erfüllt':'Außerhalb des Wurffilters')+' · '+zahl(t.matchup.wuerfe,2)+' erwartete Feldwürfe · Grenze '+zahl(1.75*t.matchup.wuerfe,2)+' Pkt.'
+}
 function engerGoldfilter(t){
  const m=goldMerkmale(t)
  return m.schwach&&m.eng&&quote(t)<2.75
@@ -690,7 +703,7 @@ function engerGoldfilter(t){
 function abwehrMarke(t,kurz=false){
  if(!abwehrTipps.has(t)||veraltet()||Date.parse(t.zeit)<=Date.now())return ''
  const m=t.matchup
- return '<b class="abwehrMarke">★ Gold · schwache Abwehr'+(engerGoldfilter(t)?' · Enger Filter':'')+(kurz?'':'<span>'+esc(m.gegner)+' lässt '+zahl(m.defense,2)+' Punkte je 100 Ballbesitze zu · Liga '+zahl(m.liga,2)+'</span>')+'</b>'
+ return '<b class="abwehrMarke">★ Gold · schwache Abwehr'+(engerGoldfilter(t)?' · Enger Filter':'')+(wurfPasst(t)?' · Wurffilter':'')+(kurz?'':'<span>'+esc(m.gegner)+' lässt '+zahl(m.defense,2)+' Punkte je 100 Ballbesitze zu · Liga '+zahl(m.liga,2)+'<br>'+wurfInfo(t)+'</span>')+'</b>'
 }
 function goldKarten(liste){
  const auswahl=new Map(),filter=el('goldFilter').value
@@ -708,17 +721,21 @@ function goldKarten(liste){
    if(!g.angebote.includes(t))g.angebote.push(t)
   }
  }
- let anzahl=0,eng=0
+ let anzahl=0,eng=0,wurf=0
  for(const [key,g] of auswahl){
   const passend=g.angebote.filter(t=>abwehrTipps.has(t))
   anzahl+=passend.length
   const enger=passend.filter(engerGoldfilter)
   eng+=enger.length
-  if(el('nurAbwehr').checked||el('nurEng').checked){
-   g.angebote=el('nurEng').checked?enger:passend
+  const basis=el('nurEng').checked?enger:passend
+  const mitWurf=basis.filter(wurfPasst)
+  wurf+=mitWurf.length
+  if(el('nurAbwehr').checked||el('nurEng').checked||el('nurWurf').checked){
+   g.angebote=el('nurWurf').checked?mitWurf:basis
    if(!g.angebote.length)auswahl.delete(key)
   }
  }
+ el('wurfZahl').textContent='('+wurf+')'
  el('engZahl').textContent='('+eng+')'
  el('abwehrZahl').textContent='('+anzahl+')'
  const rang=goldReihenfolge()
@@ -1213,10 +1230,14 @@ function abwehrAuswertung(art='abwehr'){
  }
  if(!cent){box.textContent='Bitte einen Einsatz von 0,01 bis 999999,99 € eingeben.';return}
  if(!auswahl.size){box.textContent='Noch keine passenden Goldwetten ab Spielbeginn für diese Auswahl.';return}
- const liste=[...auswahl].sort(([a],[b])=>Date.parse(b.zeit)-Date.parse(a.zeit)).map(([t,namen])=>{
+ const basisListe=[...auswahl].sort(([a],[b])=>Date.parse(b.zeit)-Date.parse(a.zeit)).map(([t,namen])=>{
   const status=!Number.isFinite(t.wert)?'Offen':t.wert===t.linie?'Zurückgezahlt':getroffen(t)?'Gewonnen':'Verloren'
   return {t,namen,cent,status,ertrag:['Offen','Zurückgezahlt'].includes(status)?null:gewinnbilanz([t],cent).netto}
  })
+ const mitWurf=basisListe.filter(x=>wurfPasst(x.t))
+ const vergleich=bilanzTabelle(basisListe.map(x=>({...x,namen:['Bisher',wurfPasst(x.t)?'Mit Wurffilter':'Ausgefiltert']})),['Bisher','Mit Wurffilter','Ausgefiltert'])
+ const liste=el(art+'Wurf').checked?mitWurf:basisListe
+ if(!liste.length){box.innerHTML=vergleich+'<p>Keine Wette erfüllt den Wurffilter.</p>';return}
  const n=liste.filter(x=>x.ertrag!==null).length
  const offen=liste.filter(x=>x.status==='Offen').length
  const auf=box.querySelector('.abwehrEinzeln[open]')
@@ -1227,19 +1248,19 @@ function abwehrAuswertung(art='abwehr'){
   const netto=sum(a.map(x=>x.ertrag))
   return zeile(monat.slice(5)+'.'+monat.slice(0,4),a.length?a.filter(x=>x.status==='Gewonnen').length+'/'+a.length+' Treffer · '+(netto>0?'+':'')+euro(netto):'Noch offen')
  }).join('')
- box.innerHTML=zeile('Spieltage mit passenden Wetten',tage.size)+zeile('Abgerechnet / offen',n+' / '+offen)+zeile('Zurückgezahlt',liste.length-n-offen)+
+ box.innerHTML=vergleich+'<h3>Detailbilanz · '+(el(art+'Wurf').checked?'mit Wurffilter':'bisherige Auswahl')+'</h3>'+zeile('Spieltage mit passenden Wetten',tage.size)+zeile('Abgerechnet / offen',n+' / '+offen)+zeile('Zurückgezahlt',liste.length-n-offen)+
   zeile('Abgerechneter Einsatz',euro(n*cent))+bilanzTabelle(liste,Object.keys(goldRegeln),true)+
   '<details class="abwehrMonate"'+(box.querySelector('.abwehrMonate[open]')?' open':'')+'><summary>Monatsbilanz</summary>'+monatlich+'</details>'+
   '<details class="abwehrEinzeln"'+(auf?' open':'')+'><summary>Einzelwetten · '+liste.length+'</summary>'+
   liste.map(({t,namen,status,ertrag})=>'<p><b>'+esc(t.name)+' · Über '+zahl(t.linie)+' Punkte</b><br>'+
    esc(t.teams.join(' – '))+' · '+datum(t.zeit)+' Uhr<br>'+namen.join(' + ')+' · Quote '+zahl(quote(t),2)+
-   '<small>'+esc(t.matchup.gegner)+' · '+zahl(t.matchup.defense,2)+' Punkte je 100 Ballbesitze · Liga '+zahl(t.matchup.liga,2)+'</small>'+
+   '<small>'+esc(t.matchup.gegner)+' · '+zahl(t.matchup.defense,2)+' Punkte je 100 Ballbesitze · Liga '+zahl(t.matchup.liga,2)+'<br>'+wurfInfo(t)+'</small>'+
    (Number.isFinite(t.wert)?t.wert+' Punkte · ':'')+status+(ertrag===null?'':' · '+(ertrag>0?'+':'')+euro(ertrag))+'</p>').join('')+'</details>'
 }
 for(const art of ['abwehr','eng']){
  const aktualisieren=()=>abwehrAuswertung(art)
  einsatzFeld(el(art+'Einsatz'),'nba.gold.'+art+'.einsatz.v2',aktualisieren,500)
- el(art+'Zeit').onchange=aktualisieren
+ el(art+'Wurf').onchange=el(art+'Zeit').onchange=aktualisieren
 }
 function goldAuswahl(q){
  const kandidaten=tipps.filter(t=>d.gold?.[t.spiel]?.[t.id]&&Date.parse(t.stand)<Date.parse(t.zeit)&&
@@ -1410,7 +1431,7 @@ for(const id of ['nurEng','nurAbwehr'])el(id).onchange=()=>{
  if(el(id).checked)el(id==='nurEng'?'nurAbwehr':'nurEng').checked=false
  limit=24;anzeigen()
 }
-el('goldFilter').onchange=el('profilfilter').onchange=el('filterzeit').onchange=()=>{limit=24;anzeigen()}
+el('nurWurf').onchange=el('goldFilter').onchange=el('profilfilter').onchange=el('filterzeit').onchange=()=>{limit=24;anzeigen()}
 el('filterkarten').onchange=()=>{
  el('bilanzfilter').selectedIndex=el('filterkarten').selectedIndex?12:0
  limit=24;anzeigen()
@@ -1436,7 +1457,7 @@ function anzeigen(){
  el('sortierung').hidden=tab===3||tab===4||tab===GESAMT
  el('richtung').hidden=tab!==1
  el('profilfilter').hidden=tab!==PROFIL
- el('engerFilter').hidden=el('abwehrFilter').hidden=el('goldFilter').hidden=tab!==GOLD
+ el('wurfFilter').hidden=el('engerFilter').hidden=el('abwehrFilter').hidden=el('goldFilter').hidden=tab!==GOLD
  el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
  el('abHeute').hidden=tab!==GESAMT
@@ -1705,7 +1726,7 @@ function strategieAnzeige(stand,kurs){
   const art=name.startsWith('Gold ')?'kGold':name.startsWith('Gesamt ')?'abB':'abA'
   return '<b class="'+art+'">'+esc(name)+'</b>'
  }).join('')
- const marke=stand.merkmale?.schwach&&stand.namen.some(n=>goldRegeln[n]&&!abweichend.includes(n))?'<b class="abwehrMarke">★ Gold · schwache Abwehr'+(stand.merkmale.eng&&stand.kurs<2.75&&kurs<2.75?' · Enger Filter':'')+'</b>':''
+ const marke=stand.merkmale?.schwach&&stand.namen.some(n=>goldRegeln[n]&&!abweichend.includes(n))?'<b class="abwehrMarke">★ Gold · schwache Abwehr'+(stand.merkmale.eng&&stand.kurs<2.75&&kurs<2.75?' · Enger Filter':'')+(stand.merkmale.wurf?' · Wurffilter':'')+'</b>':''
  const info=stand.rueckblick?['Nachträglich ermittelt']:[]
  if(abweichend.length)info.push('Quotenfilter nicht erfüllt für '+abweichend.map(esc).join(', '))
  if(stand.namen.length&&kurs>1&&Number.isFinite(stand.kurs)&&stand.kurs!==kurs)info.push('Strategiequote '+zahl(stand.kurs,2)+' · deine Quote weicht ab')
@@ -1793,11 +1814,13 @@ function strategieKombis(namen,werte,kurs){
   namen.includes('Gold A')&&namen.includes('Profil C'),
   namen.includes('Gold B')&&namen.includes('Gold C'),
   werte?.minuten>=5,werte?.punkte>=5,werte?.schwach===true
- ][i]).concat(werte?.schwach&&werte.eng&&kurs<2.75?['Gold · enger Filter']:[])
+ ][i]).concat(werte?.schwach&&werte.eng&&kurs<2.75?['Gold · enger Filter']:[],
+  werte?.schwach&&werte.wurf?['Abwehr + Wurffilter']:[],
+  werte?.schwach&&werte.wurf&&werte.eng&&kurs<2.75?['Eng + Wurffilter']:[])
 }
 function goldMerkmale(t){
  const v=goldVergleiche(t),m=t.matchup
- return {eng:m?.wuerfe>=7&&v.some(x=>x.minuten>=4&&x.punkte>=3),minuten:Math.max(0,...v.map(x=>x.minuten)),punkte:Math.max(0,...v.map(x=>x.punkte)),
+ return {wurf:wurfPasst(t),eng:m?.wuerfe>=7&&v.some(x=>x.minuten>=4&&x.punkte>=3),minuten:Math.max(0,...v.map(x=>x.minuten)),punkte:Math.max(0,...v.map(x=>x.punkte)),
   schwach:Number.isFinite(m?.defense)&&Number.isFinite(m?.liga)?m.defense>m.liga:null}
 }
 function alleStrategien(quelle,archiv=false){
@@ -1841,11 +1864,11 @@ function persoenlicheStrategien(liste){
  const eigen=liste.map(({w,status,ertrag})=>{
   const stand=w.strategieStand
   const namen=(stand?.namen||[]).filter(n=>strategieQuotePasst(n,w.kurs))
-  const t=stand&&stand.merkmale?.eng===undefined&&namen.some(n=>n.startsWith('Gold '))&&tipps.find(t=>t.spiel===w.spiel&&t.id===w.id&&t.markt===w.markt&&t.linie===w.linie)
+  const t=stand&&stand.merkmale?.wurf===undefined&&namen.some(n=>n.startsWith('Gold '))&&tipps.find(t=>t.spiel===w.spiel&&t.id===w.id&&t.markt===w.markt&&t.linie===w.linie)
   const merkmale=t?{...goldMerkmale(t),...stand.merkmale}:stand?.merkmale
   return {zeit:w.zeit,kurs:w.kurs,namen:[...namen,...strategieKombis(namen,merkmale,Math.max(w.kurs,stand?.kurs||0))],cent:w.cent,ertrag:['Gewonnen','Verloren'].includes(status)?ertrag:null,status}
  })
- const namen=['Alle Goldwetten',...strategieListe,...kombiListe.slice(1),'Gold · enger Filter']
+ const namen=['Alle Goldwetten',...strategieListe,...kombiListe.slice(1),'Gold · enger Filter','Abwehr + Wurffilter','Eng + Wurffilter']
  const bereich=el('kVergleich')
  bereich.innerHTML='<h3>Deine Einsätze</h3>'+bilanzTabelle(eigen,namen,true)
  const begonnen=eigen.filter(x=>Date.parse(x.zeit)<=Date.now()&&x.namen.length)
