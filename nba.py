@@ -667,6 +667,74 @@ def ausfallvergleich(h):
         t["ohneAusfallgewicht"] = basis
 
 
+def bestfilter_sichern(h, archiv, jetzt):
+    """Wie im Reiter Bester Filter nur vor Spielbeginn die Auswahl aktualisieren."""
+    bericht = h.get("einsatz", {}).get("stand")
+    frisch = bericht and (jetzt - datetime.fromisoformat(bericht)).total_seconds() <= 14400
+    auswahl, kommende = {}, []
+    for index, t in enumerate(archiv + h.get("tipps", [])):
+        if t["markt"] != "Über":
+            continue
+        if index >= len(archiv):
+            start = datetime.fromisoformat(t["zeit"])
+            if start > jetzt:
+                kommende.append(t)
+                if not frisch:
+                    continue
+            if (not h.get("gold", {}).get(t["spiel"], {}).get(t["id"])
+                    or not t.get("stand") or datetime.fromisoformat(t["stand"]) >= start):
+                continue
+        m = t.get("matchup") or {}
+        w = m.get("wuerfe")
+        if w is None or not t.get("kurse"):
+            continue
+        q = max(t["kurse"].values())
+        v = t.get("vergleich", h.get("goldForm", {}).get(t["spiel"], {}).get(t["id"], []))
+        rang = (m.get("wert"), m.get("abstand"))
+        for plus, von, bis, limit in [(2, 2.30, float("inf"), 18), (3, 1.70, 1.85, 12), (5, 1.70, 1.85, 13)]:
+            if w >= limit or not von <= q < bis or not any(
+                    x["minuten"] >= plus and x["punkte"] >= plus for x in v):
+                continue
+            key = t["spiel"], t["id"], plus
+            if key not in auswahl or rang > auswahl[key][0]:
+                auswahl[key] = rang, t, q, v
+
+    # Eine Linie kann mehrere Goldstrategien erfüllen. Nur einmal abrechnen.
+    basis = {}
+    for _, t, q, v in auswahl.values():
+        m = t["matchup"]
+        if m.get("defense") is None or m.get("liga") is None or m["defense"] <= m["liga"]:
+            continue
+        eng = m["wuerfe"] >= 7 and q < 2.75 and any(
+            x["minuten"] >= 4 and x["punkte"] >= 3 for x in v)
+        basis[id(t)] = t, q, eng
+    varianten = []
+    for eng in (False, True):
+        for faktor in (0, 1.75, 1.70):
+            name = ("Eng" if eng else "Abwehr") + (" · %.2f" % faktor if faktor else " · ohne Wurffilter")
+            passend = {k for k, (t, q, enger) in basis.items() if (not eng or enger)
+                       and (not faktor or t["linie"] <= faktor * t["matchup"]["wuerfe"])}
+            netto = anzahl = 0
+            for k in passend:
+                t, q, _ = basis[k]
+                if t.get("wert") in (None, t["linie"]) or datetime.fromisoformat(t["zeit"]) > jetzt:
+                    continue
+                netto += 5 * int(q * 100 + 0.5) - 500 if t["wert"] > t["linie"] else -500
+                anzahl += 1
+            varianten.append(((netto, anzahl), name.replace(".", ","), passend))
+    _, name, passend = max(varianten, key=lambda x: x[0])
+    geaendert = False
+    for t in kommende:
+        neu = name if id(t) in passend else None
+        if t.get("bestfilter") != neu:
+            geaendert = True
+            if neu:
+                t["bestfilter"] = neu
+            else:
+                t.pop("bestfilter", None)
+    return geaendert
+
+
 def bauen(nur_nba, nur_design=False):
     from app import STIL
     ziel = Path("public")
@@ -751,6 +819,9 @@ def bauen(nur_nba, nur_design=False):
         spielerergebnisse(h, datetime.now(timezone.utc))
         gesamt.strategien(h,datetime.now(timezone.utc),sys.modules[__name__])
         DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
+    gold_archiv = json.loads(Path("data/gold-archiv.json").read_text(encoding="utf8"))
+    if bestfilter_sichern(h, gold_archiv["tipps"], datetime.now(timezone.utc)):
+        DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     # Bereits gespeicherte Spiele vor dem nächsten Statistikabruf ergänzen.
     if any("varianten" not in l for s in h.get("gesamt",{}).values()
            if datetime.fromisoformat(s["zeit"])>datetime.now(timezone.utc) for l in s["linien"]):
@@ -767,7 +838,7 @@ def bauen(nur_nba, nur_design=False):
     h["gesamttest"]=json.loads(Path("data/gesamt-test.json").read_text(encoding="utf8"))
     h["profilCPlus"] = json.loads(Path("data/profil-c-plus.json").read_text(encoding="utf8"))
     h["profilCAlt"] = json.loads(Path("data/profil-c-2425.json").read_text(encoding="utf8"))
-    h["goldArchiv"] = json.loads(Path("data/gold-archiv.json").read_text(encoding="utf8"))
+    h["goldArchiv"] = gold_archiv
     h["profilCArchiv"] = json.loads(Path("data/profil-c-archiv.json").read_text(encoding="utf8"))
     h["profilCVorsaison"] = json.loads(Path("data/profil-c-2526.json").read_text(encoding="utf8"))
     h["profilCZusatz"] = json.loads(Path("data/profil-c-zusatz.json").read_text(encoding="utf8"))
