@@ -38,6 +38,7 @@ OP_PRO_MONAT = 220
 MIN_SUMME_25 = 3.5         # Summe der Torschnitte; Poisson-Schaetzung dafuer: ca. 68 % Ueber 2,5
 MIN_H2H_25 = 3.0           # direkte Duelle im Schnitt mindestens so viele Tore
 MIN_GEGENTORE_TEST = 1.0   # je Team, nur für den parallelen Über-2,5-Test
+MIN_GEGENTORE_TEST_15 = 1.6  # je Team, nur für den parallelen Über-1,5-Test
 
 # Mannschaftstore: Ø eigene Tore, Spiele mit 2+ Toren, Ø Gegentore des Gegners,
 # Spiele des Gegners mit 2+ Gegentoren. Die strengste passende Stufe zählt einmal.
@@ -421,7 +422,7 @@ def speichern(h):
     os.replace(HISTORIE + ".tmp", HISTORIE)
 
 
-def gegentortest(s):
+def gegentortest(s, grenze=MIN_GEGENTORE_TEST):
     """Die Form enthält bereits die letzten fünf Spiele ohne direkte Duelle."""
     werte = []
     for team in ("a", "b"):
@@ -429,7 +430,7 @@ def gegentortest(s):
         if len(spiele) != SPIELE or any(m.get("fremde") is None for m in spiele):
             return None
         werte.append(sum(m["fremde"] for m in spiele) / SPIELE)
-    return {"heim": werte[0], "gast": werte[1], "passt": min(werte) >= MIN_GEGENTORE_TEST}
+    return {"heim": werte[0], "gast": werte[1], "passt": min(werte) >= grenze}
 
 
 def merken(h, treffer):
@@ -469,8 +470,9 @@ def merken(h, treffer):
                                                     p25=s["p25"] if feld=="quote25" else None,
                                                     p25_neu=s.get("p25_neu") if feld=="quote25" else None,
                                                     anstoss=eintrag["anstoss"], fixtureId=s.get("fixtureId")))
-                if feld == "quote25" and not bestand:
-                    tipps[feld]["gegentortest"] = gegentortest(s)
+                if not bestand:
+                    grenze = MIN_GEGENTORE_TEST_15 if feld == "quote" else MIN_GEGENTORE_TEST
+                    tipps[feld]["gegentortest"] = gegentortest(s, grenze)
             erster = tipps.get(feld, {})
             if (frisch and quelle and erster.get("preis") and erster.get("fixtureId")
                     and erster["fixtureId"] == s.get("fixtureId")
@@ -1146,14 +1148,17 @@ def seite(treffer, geprueft, hinweis, h, weitere=(), analyse=None):
             extra = (f'<div class="k25"><b>Über 2,5 möglich</b> · Quote <b>{q25}</b><br>'
                      f'<span class="leise">Ø-Summe {z(s["summe"])} · H2H Ø {z(s["h2h"]["schnitt"])} · '
                      f'Poisson {pr(s["p25"])}</span><br><b>Kalibrierte Schätzung {pr(neu)}</b></div>')
-            eintrag = h["spiele"].get(str(s["id"]), {})
-            tipp = eintrag.get("erste_tipps", {}).get("quote25", {})
+        eintrag = h["spiele"].get(str(s["id"]), {})
+        for feld, linie in (("quote", "1,5"), ("quote25", "2,5")):
+            if feld == "quote25" and not s["kandidat25"]:
+                continue
+            tipp = eintrag.get("erste_tipps", {}).get(feld, {})
             test = tipp.get("gegentortest") if tipp.get("anstoss") == s["anstoss"].isoformat() else None
             if test:
                 if test["passt"]:
-                    kennzeichen += ' <small class="hit">Gegentorfilter ✓</small>'
+                    kennzeichen += f' <small class="hit">Gegentorfilter ✓ Über {linie}</small>'
                 status = "erfüllt" if test["passt"] else "nicht erfüllt"
-                extra += (f'<p><b>Gegentorfilter · {status}</b><br>Ø Gegentore beim Ersttipp '
+                extra += (f'<p><b>Gegentorfilter Über {linie} · {status}</b><br>Ø Gegentore beim Ersttipp '
                           f'· Heim {z(test["heim"])} · Gast {z(test["gast"])}</p>')
         tage.setdefault(tag_id, (tagname(zeit), f"{wochenkurz[zeit.weekday()]} {zeit:%d.%m.}", []))[2].append(
             f'<article data-art="ueber" data-liga="{e(s["liga"])}" data-tag="{tag_id}" data-text="{e((s["heim"] + " " + s["gast"]).lower())}">'
@@ -1287,7 +1292,8 @@ def seite(treffer, geprueft, hinweis, h, weitere=(), analyse=None):
             f'und direkte Duelle · Statistik ohne Buchmacherquoten</p>'
             f'{tag_pills}<p hidden id="leer">Keine Spiele für diese Suche.</p>{aktuell}</div>'
             f'{kombis.ansicht(h, BERLIN)}<div class="tab" hidden id="t-ergebnisse">{filteransicht.auswahl()}'
-            f'<div data-bilanz="ueber">{fussballtest.gegentorbilanz(h, BERLIN, p_ueber, MIN_GEGENTORE_TEST)}'
+            f'<div data-bilanz="ueber">{fussballtest.gegentorbilanz(h, BERLIN, p_ueber, MIN_GEGENTORE_TEST_15, markt=0)}'
+            f'{fussballtest.gegentorbilanz(h, BERLIN, p_ueber, MIN_GEGENTORE_TEST)}'
             f'{ergebnisse_html}</div>{filteransicht.bilanz(h, BERLIN)}</div>'
             f'<div class="tab" hidden id="t-auswertung">{auswertung}{quotenanalyse.ansicht(h, BERLIN, form, h2h, auswahl, beendet, tore, p_ueber)}{wettkonto.ansicht(h)}<h2 class="analysen">Weitere Analysen</h2>{torverlauf.ansicht(TAGE_VORAUS)}{analyse}{paralleltest.ansicht(h)}{optimierung.bericht(form, h2h, wilson)}{ruecktest()}</div>'
             f'<footer>Stand {stand}<button id="bewegung" aria-label="Animation"></button><button id="glas" aria-pressed="true">Glaseffekt an</button></footer>'

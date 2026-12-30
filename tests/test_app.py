@@ -86,6 +86,30 @@ class TestApp(unittest.TestCase):
         self.assertNotIn("Marktschätzung ohne Marge", html)
         self.assertEqual(app.laden()["spiele"]["10"]["erste_tipps"]["quote"], t)
 
+    def test_gegentorfilter_15(self):
+        def form(n):
+            return {"spiele": [{"fremde": x} for x in [2, 2, 2, 1, n]]}
+
+        s = {"a": form(1), "b": form(1)}
+        self.assertTrue(app.gegentortest(s, app.MIN_GEGENTORE_TEST_15)["passt"])
+        s["b"] = form(0)
+        self.assertFalse(app.gegentortest(s, app.MIN_GEGENTORE_TEST_15)["passt"])
+        self.assertTrue(app.gegentortest(s)["passt"])
+
+        # Nur die 1,5-Linie ist ein Kandidat. Zwei Tore ergeben einen Treffer.
+        with patch.object(app, "MIN_SUMME_25", 10):
+            app.main()
+        seite = Path("public/index.html").read_text(encoding="utf8")
+        self.assertIn("Gegentorfilter ✓ Über 1,5", seite)
+        self.assertNotIn("Gegentorfilter ✓ Über 2,5", seite)
+        h = app.laden()
+        h["spiele"]["10"]["ergebnis"] = [1, 1]
+        h["spiele"]["20"]["erste_tipps"]["quote"].pop("gegentortest")
+        bilanz = app.fussballtest.gegentorbilanz(h, app.BERLIN, app.p_ueber, 1.6, markt=0)
+        self.assertIn("1 von 1 Ersttipps", bilanz)
+        self.assertIn("0,80 €", bilanz)
+        self.assertIn("0 von 0 Ersttipps", app.fussballtest.gegentorbilanz(h, app.BERLIN, app.p_ueber, 1))
+
     def test_gegentorfilter(self):
         def form(tore):
             return {"spiele": [{"fremde": x} for x in tore]}

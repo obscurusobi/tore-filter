@@ -73,7 +73,7 @@ def archiv(h, zone, poisson):
             gruppen[bool(alt)].append(
                 dict(
                     markt=i,
-                    gegentortest=t.get("gegentortest") if i else None,
+                    gegentortest=t.get("gegentortest"),
                     tag=str(start.astimezone(zone).date()),
                     liga=s["liga"],
                     p=p,
@@ -127,14 +127,16 @@ def statistik(liste):
     ]
 
 
-def gegentorbilanz(h, zone, poisson, grenze):
-    basis = [x for x in archiv(h, zone, poisson)[False] if x["gegentortest"]]
+def gegentorbilanz(h, zone, poisson, grenze, markt=1):
+    linie = ("Über 1,5", "Über 2,5")[markt]
+    kennung = ("gegentortest15", "gegentortest")[markt]
+    basis = [x for x in archiv(h, zone, poisson)[False] if x["markt"] == markt and x["gegentortest"]]
     test = [x for x in basis if x["gegentortest"]["passt"]]
     links, rechts = statistik(basis), statistik(test)
     labels = ["Offen", "Treffer / beendet", "Trefferquote", "Beendet ohne Quote",
               "Einsatz", "Auszahlung", "Saldo", "Rendite"]
     return (
-        '<details id="gegentortest"><summary><span class="teams">Gegentorfilter · Über 2,5'
+        f'<details id="{kennung}" class="gegentortest"><summary><span class="teams">Gegentorfilter · {linie}'
         f'<small>Paralleltest · {len(test)} von {len(basis)} Ersttipps erfüllen die Zusatzregel</small>'
         '</span><b>Details</b></summary>'
         f'<p>Beide Teams haben in ihren letzten fünf Spielen ohne direkte Duelle jeweils '
@@ -142,10 +144,10 @@ def gegentorbilanz(h, zone, poisson, grenze):
         '<p>Ab Teststart zählen nur neue Ersttipps vor Anpfiff. Die Testspiele sind Teil der '
         'Grundauswahl. Endstände nach 90 Minuten zählen auch ohne Quote. Für die Simulation '
         'gilt 1 € je Spiel mit belegter Winamax-Erstquote, ohne Abzüge.</p>'
-        '<style>#gegentortest table{width:100%;font-size:14px;border-collapse:collapse}'
-        '#gegentortest :is(th,td){text-align:right;padding:7px 2px;border-bottom:1px solid var(--border)}'
-        '#gegentortest :is(th,td):first-child{text-align:left}</style>'
-        + tabelle(["Über 2,5", "Alle", "Mit Filter"], zip(labels, links, rechts))
+        '<style>.gegentortest table{width:100%;font-size:14px;border-collapse:collapse}'
+        '.gegentortest :is(th,td){text-align:right;padding:7px 2px;border-bottom:1px solid var(--border)}'
+        '.gegentortest :is(th,td):first-child{text-align:left}</style>'
+        + tabelle([linie, "Alle", "Mit Filter"], zip(labels, links, rechts))
         + '</details>'
     )
 
