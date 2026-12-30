@@ -2,7 +2,7 @@ name: Heimquoten im Jahr 2026 prüfen
 on: workflow_dispatch
 permissions:
   contents: read
-concurrency: tore-filter-suche
+concurrency: siegarchiv
 jobs:
   probe:
     runs-on: ubuntu-latest
