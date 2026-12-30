@@ -784,6 +784,9 @@ def bauen(nur_nba, nur_design=False):
     if nur_nba:
         # Vorschau und Quotenstand beibehalten, Bilanzen aus dem aktuellen Verlauf
         # erzeugen. So kann auch eine zwischengespeicherte Seite keine Ergebnisse zurücksetzen.
+        # Bestehende Spielkarten behalten, aber ihre Klicks dürfen den Tag nicht zurücksetzen.
+        html = html.replace("document.querySelectorAll('[data-art]')",
+                            "document.querySelectorAll('button[data-art]')")
         from app import laden, seite
         neu = seite([], 0, "", laden())
         marke = '<div class="tab" hidden id="t-kombis">'

@@ -819,15 +819,16 @@ function filtern(){
   document.querySelectorAll('#t-aktuell section').forEach(s=>{const n=zahlen[s.dataset.tag]||0;s.hidden=!n||!!aktiverTag&&s.dataset.tag!==aktiverTag;s.querySelector('.day-badge').textContent=n+(n===1?' Spiel':' Spiele');});
   document.getElementById('leer').hidden=!!document.querySelector('#t-aktuell article:not([hidden])');
 }
+const artKnoepfe=document.querySelectorAll('button[data-art]');
 function waehleArt(art){
   tippart=art;
   aktiverTag='';
   tagKnoepfe.forEach(b=>b.setAttribute('aria-pressed',!b.dataset.tag));
-  document.querySelectorAll('[data-art]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.art===art));
+  artKnoepfe.forEach(b=>b.setAttribute('aria-pressed',b.dataset.art===art));
   document.querySelectorAll('[data-bilanz]').forEach(el=>el.hidden=el.dataset.bilanz!==art);
   filtern();
 }
-document.querySelectorAll('[data-art]').forEach(b=>b.onclick=()=>waehleArt(b.dataset.art));
+artKnoepfe.forEach(b=>b.onclick=()=>waehleArt(b.dataset.art));
 waehleArt('ueber');
 q.addEventListener('input',filtern);l.addEventListener('change',filtern);
 tagKnoepfe.forEach(b=>b.addEventListener('click',()=>{

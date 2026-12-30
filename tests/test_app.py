@@ -184,6 +184,11 @@ class TestApp(unittest.TestCase):
             self.assertIsNone(spiele[str(nr)]["quote"])
         self.assertEqual(self.aufrufe, ["markets", "fixtures", "odds"])
 
+    def test_nur_filterknoepfe_wechseln_die_tippart(self):
+        # Auch article trägt data-art. Ein Klick auf details darf den Tag nicht löschen.
+        self.assertIn("document.querySelectorAll('button[data-art]')", app.SKRIPT)
+        self.assertNotIn("document.querySelectorAll('[data-art]')", app.SKRIPT)
+
     def test_zuordnung(self):
         self.plan[0]["participant1Name"] = "Unbekannt"
         app.main()
