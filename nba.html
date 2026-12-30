@@ -280,6 +280,12 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 #goldTopBox select,#goldBasisBox select,#vergleich172 select{width:100%;margin-top:5px}
 #goldBasisBox label,#vergleich172 label{min-width:0}
 @media(max-width:640px){#wahl172{grid-template-columns:repeat(2,1fr)}#wahl172 button:last-child{grid-column:1/-1}}
+#risiko .abEinsaetze label{min-width:0;flex:1 1 165px}
+#risiko select{width:100%;margin-top:5px}
+#risiko svg{width:100%;height:auto;display:block;margin:10px 0}
+#risiko .auswahl{background:#ffda9015}
+#risiko h3{margin:16px 0 6px}
+#risiko p{font-size:13px;line-height:1.55}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
@@ -358,6 +364,22 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <div id="plusWetten"></div>
 </dialog>
 <section id="vergleich" hidden>
+<section class="abTipp abB" id="risiko">
+<h2 class="vorteil">Zukunftstest &amp; Risiko</h2>
+<div class="abEinsaetze">
+<label>Daten<select id="risQuelle"><option value="live">Zukunftstest ab 30.12.2026</option><option value="alt">Rücktest 2025/26</option></select></label>
+<label>Einsatz pro Wette in €<input inputmode="decimal" id="risCent"></label>
+</div>
+<p id="risInfo"></p><div id="risTabelle"></div>
+<label>Risiko und Gewinnverlauf für<select id="risWahl"></select></label>
+<div id="risDetails"></div>
+<details><summary>Wie wird verglichen?</summary>
+<p>Alle acht Strategien verwenden die gleiche Einsatzhöhe und denselben Zeitraum. Eine Linie zählt je Strategie einmal. Die Gruppen überschneiden sich, Gewinne deshalb nicht addieren. Die Spielersuche hat hier keinen Einfluss.</p>
+<p>Vor Spielbeginn ist die Auswahl vorläufig. Danach zählen die zuletzt gespeicherte Zuordnung und Quote. Nur entschiedene Wetten fließen in Gewinn und Rendite ein. Rückzahlungen bleiben neutral. Bei fehlenden Wurfkarten oder Ausfalldaten entfallen die 1,72-Varianten.</p>
+<p>Der größte Rückgang misst den Verlust vom bisherigen Höchststand bis zum nächsten Tief auf Basis der Tagesbilanzen, beginnend bei 0 €. Offene Spieltage können sich noch ändern. Verlustserien folgen der Startzeit, bei Gleichstand dem Spielernamen und der Linie.</p>
+<p>Ab 20 ausgewerteten Spieltagen schätzen 2.000 Stichproben ganzer Spieltage einen 95-%-Bereich für die Rendite. Der einseitige Zufallstest zieht Tagesgewinne mit zurückgesetztem Mittelwert und korrigiert für acht Strategien. Er setzt unabhängige Spieltage voraus und ist keine Gewinnprognose. Im optimierten Archiv wird kein Signifikanztest ausgewiesen.</p>
+</details>
+</section>
 <section id="bestErgebnisse" class="abTipp abB">
 <h2 class="vorteil">★ Bester Filter · Ergebnisse</h2>
 <div class="abEinsaetze">
@@ -1570,6 +1592,7 @@ el('nurAusfall').onchange=el('bilanzfilter').onchange=()=>{limit=24;anzeigen()}
 /* GESAMT */
 /* VALIDIERUNG */
 /* WURFZONEN */
+/* RISIKO */
 const archivSpiele=new Set(d.ruecktest.map(t=>t.spiel))
 const vollstaendig=t=>trio(t)&&Number.isFinite(t.wert)&&Number.isFinite(t.matchup?.wert)&&typeof t.matchup.auffaellig==='boolean'
 const archiv=d.ruecktest.filter(vollstaendig)
@@ -1675,7 +1698,7 @@ function anzeigen(){
  el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
  el('abHeute').hidden=tab!==GESAMT
- if(tab===4){strategieBilanz(q);goldAuswahl(q);bestAuswertung();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz()}
+ if(tab===4){strategieBilanz(q);goldAuswahl(q);risikoZeigen();bestAuswertung();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz()}
  el('gesamtarchiv').hidden=el('gesamtinfo').hidden=tab!==GESAMT
  if(tab===GESAMT){gesamtRuecktest(q);gesamtZeigen(q);return}
  const rueckblick=tab===4&&el('zeitraum').selectedIndex===1
@@ -1882,7 +1905,7 @@ function prognosenAktualisieren(neu){
  bericht=d.einsatz
  berichtText()
  if(tab===KONTO){kontoZeigen();strategieVorschau();return}
- if(tab===4){bestAuswertung();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz();return}
+ if(tab===4){risikoZeigen();bestAuswertung();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz();return}
  if(tab===BEST)return anzeigen()
  anzeigen()
  kartenZurueck(karten,gruppen,stand)

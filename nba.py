@@ -751,7 +751,44 @@ def bestfilter_sichern(h, archiv, jetzt):
                 t["bestfilter"] = neu
             else:
                 t.pop("bestfilter", None)
-    return gold_plaetze(h["tipps"], jetzt) or geaendert
+    plaetze = gold_plaetze(h["tipps"], jetzt)
+    return zukunft_sichern(kommende, basis, jetzt) or plaetze or geaendert
+
+
+def zukunft_sichern(kommende, basis, jetzt):
+    """Version 1 ab dem US-Spieltag 30.12.2026. Nur noch nicht gestartete Linien."""
+    neu = False
+    for t in kommende:
+        start = datetime.fromisoformat(t["zeit"])
+        if start <= jetzt or spieltag(start).isoformat() < "2026-12-30":
+            continue
+        stand = None
+        if t.get("goldBasis"):
+            q = max(t["kurse"].values())
+            gruppen = ["gold"]
+            for n in (5, 6):
+                if t.get("goldPlatz", 7) <= n:
+                    gruppen.append("top" + str(n))
+            if t.get("gold172"):
+                p = t["zonenwerte"][3]
+                if p >= 40:
+                    gruppen.append("p40")
+                if p >= 100/q:
+                    gruppen.append("p0")
+                if p >= 100/q + 5:
+                    gruppen.append("p5")
+            if id(t) in basis:
+                gruppen.append("abwehr")
+                if basis[id(t)][2]:
+                    gruppen.append("eng")
+            stand = {"gruppen": gruppen, "quote": q}
+        if t.get("zukunft1") != stand:
+            neu = True
+            if stand:
+                t["zukunft1"] = stand
+            else:
+                t.pop("zukunft1", None)
+    return neu
 
 
 def gold_plaetze(tipps, jetzt):
@@ -904,6 +941,7 @@ def bauen(nur_nba, nur_design=False):
     inhalt = inhalt.replace("/* GESAMT */", Path("gesamt.js").read_text(encoding="utf-8-sig"))
     inhalt = inhalt.replace("/* VALIDIERUNG */", Path("validierung.js").read_text(encoding="utf-8-sig"))
     inhalt = inhalt.replace("/* WURFZONEN */", Path("wurfzonen.js").read_text(encoding="utf-8-sig"))
+    inhalt = inhalt.replace("/* RISIKO */", Path("risiko.js").read_text(encoding="utf8"))
     if h.get("plan"):
         h["plan"]["ab"] = abruf_ab(h["plan"]).isoformat()
     # Kleine Datei für wartende Browser, ohne erneuten Abruf der gesamten Seite.

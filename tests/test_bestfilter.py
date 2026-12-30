@@ -73,3 +73,25 @@ class BestfilterTest(unittest.TestCase):
         a[6]["kurse"]["q"] = 1.70
         gold_plaetze(a, jetzt+timedelta(hours=1))
         self.assertEqual([x.get("goldPlatz") for x in a], [1,None,3,4,5,6,2,1])
+
+    def test_zukunft_gemeinsamer_start(self):
+        from nba import zukunft_sichern
+        jetzt = datetime(2026, 12, 30, 21, tzinfo=timezone.utc)
+        start = jetzt + timedelta(hours=4)
+        t = dict(zeit=start.isoformat(), goldBasis=["Gold B", "Gold C"],
+                 gold172=["Gold B"], goldPlatz=5, kurse={"q": 1.8},
+                 zonenwerte=[0, 0, 0, 61])
+        basis = {id(t): (t, 1.8, True)}
+        self.assertTrue(zukunft_sichern([t], basis, jetzt))
+        self.assertEqual(t["zukunft1"]["gruppen"],
+                         ["gold", "top5", "top6", "p40", "p0", "p5", "abwehr", "eng"])
+        t.update(goldPlatz=6, zonenwerte=[0, 0, 0, 42])
+        self.assertTrue(zukunft_sichern([t], {}, jetzt))
+        self.assertEqual(t["zukunft1"]["gruppen"], ["gold", "top6", "p40"])
+        t.pop("goldBasis")
+        self.assertFalse(zukunft_sichern([t], {}, start))
+        self.assertEqual(t["zukunft1"]["quote"], 1.8)
+        vorher = dict(t, zeit=(jetzt-timedelta(days=1)).isoformat(), goldBasis=["Gold B"])
+        vorher.pop("zukunft1")
+        self.assertFalse(zukunft_sichern([vorher], {}, jetzt-timedelta(days=2)))
+        self.assertNotIn("zukunft1", vorher)
