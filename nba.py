@@ -1,5 +1,6 @@
 """NBA-Tagesübersicht und Auswertung, unabhängig vom Fußballabruf."""
 
+import kursverlauf
 import matchup
 import wurfzonen
 import nba_kalibrierung
@@ -256,7 +257,7 @@ def spielerergebnisse(h, jetzt):
                 print("NBA-Spielbericht fehlt", tag, type(exc).__name__)
 
 
-def analysieren(event, spieler, jetzt):
+def marktpreise(event, spieler, ganze=False):
     teams = sorted(TEAMS[event[k].split()[-1]] for k in ("home_team", "away_team"))
     lookup = {}
     for pid, p in spieler.items():
@@ -277,9 +278,14 @@ def analysieren(event, spieler, jetzt):
                     continue
                 markt = {"Yes": "DD", "Over": "Über", "Under": "Unter"}[o["name"]]
                 linie = o.get("point") if markt != "DD" else None
-                if markt != "DD" and (linie is None or float(linie).is_integer()):
+                if markt != "DD" and (linie is None or (not ganze and float(linie).is_integer())):
                     continue
                 preise.setdefault((ids[0], markt, linie), {})[b["title"]] = o["price"]
+    return preise, nein, teams
+
+
+def analysieren(event, spieler, jetzt):
+    preise, nein, teams = marktpreise(event, spieler)
     for (pid, markt, linie), kurse in preise.items():
         p = spieler[pid]
         tage = p["tage"][:20]
@@ -587,7 +593,7 @@ def monatsplan(h, jetzt, heute):
 def dd_budget(rest, heute, weitere, tage):
     """Eine Gesamtquoten-Abfrage je Tag. Fehlende Credits anteilig auf Spieltage verteilen."""
     spiele = heute + weitere
-    frei = max(0, rest - (tage + 1) - spiele)
+    frei = max(0, rest - (tage + 1) - spiele - kursverlauf.PUFFER - kursverlauf.PRO_TAG*(tage+1))
     return min(heute, frei * heute // spiele) if spiele else 0
 
 
@@ -898,6 +904,7 @@ def bauen(nur_nba, nur_design=False):
                 print("Minuten fehlen", type(e).__name__)
         if nur_nba and not nur_design:
             gesamt.laden(h,datetime.now(timezone.utc),sys.modules[__name__])
+        gold_vorher = dict(h.get("gold", {}))
         pruefe_einsaetze(h, datetime.now(timezone.utc))
         nba_kalibrierung.berechnen(historie, h["tipps"], datetime.now(timezone.utc))
         gesamt.rechnen(h,datetime.now(timezone.utc))
@@ -909,7 +916,13 @@ def bauen(nur_nba, nur_design=False):
     neu_berechnen = bool(h.get("tipps")) and (not nur_design or "--einsatz" in sys.argv or "wurfAbruf" not in h)
     if neu_berechnen:
         wurfzonen.aktualisieren(h, jetzt, abruf)
-    if bestfilter_sichern(h, gold_archiv["tipps"], jetzt) or neu_berechnen:
+    geaendert = bestfilter_sichern(h, gold_archiv["tipps"], jetzt)
+    if "--einsatz" in sys.argv and os.environ.get("THE_ODDS_API_KEY"):
+        try:
+            kursverlauf.speichern(h, sys.modules[__name__], gold_vorher)
+        except Exception as exc:
+            print("::warning::Quotenvergleich nicht verfügbar", type(exc).__name__)
+    if geaendert or neu_berechnen:
         DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     # Bereits gespeicherte Spiele vor dem nächsten Statistikabruf ergänzen.
     if any("varianten" not in l for s in h.get("gesamt",{}).values()
@@ -941,6 +954,7 @@ def bauen(nur_nba, nur_design=False):
     inhalt = inhalt.replace("/* GESAMT */", Path("gesamt.js").read_text(encoding="utf-8-sig"))
     inhalt = inhalt.replace("/* VALIDIERUNG */", Path("validierung.js").read_text(encoding="utf-8-sig"))
     inhalt = inhalt.replace("/* WURFZONEN */", Path("wurfzonen.js").read_text(encoding="utf-8-sig"))
+    inhalt = inhalt.replace("/* KURSVERLAUF */", Path("kursverlauf.js").read_text(encoding="utf-8-sig"))
     inhalt = inhalt.replace("/* RISIKO */", Path("risiko.js").read_text(encoding="utf8"))
     if h.get("plan"):
         h["plan"]["ab"] = abruf_ab(h["plan"]).isoformat()
@@ -958,7 +972,10 @@ def bauen(nur_nba, nur_design=False):
         # Nur die seit dem Tagesabruf relevanten Angebote, ohne Rücktestarchive.
         daten = {k: h.get(k, {}) for k in ("einsatz", "gold", "goldForm", "gesamt", "strategien", "wurfkarten")}
         ab = datetime.fromisoformat(h["lauf"])
-        daten.update(lauf=h["lauf"], abgerechnet=h["abgerechnet"], tipps=[t for t in h["tipps"] if datetime.fromisoformat(t["zeit"]) > ab])
+        daten["kursverlauf"] = {sid: h["kursverlauf"][sid] for sid in
+                                {t["spiel"] for t in h["tipps"] if datetime.fromisoformat(t["zeit"]) > ab}
+                                if sid in h.get("kursverlauf", {})}
+        daten.update(kursAb=h.get("kursAb"), rest=h.get("rest"), lauf=h["lauf"], abgerechnet=h["abgerechnet"], tipps=[t for t in h["tipps"] if datetime.fromisoformat(t["zeit"]) > ab])
         # Verspätete Endstände älterer Goldwetten können die Rangfolge verändern.
         daten["goldErgebnisse"] = {}
         for t in h["tipps"]:
@@ -979,7 +996,7 @@ if __name__ == "__main__":
         jetzt = datetime.now(timezone.utc)
         if not 6 <= jetzt.hour < 12 and faellig(h, jetzt):
             print("start=nba")
-        elif einsatz_faellig(h, jetzt):
+        elif einsatz_faellig(h, jetzt) or kursverlauf.faellig(h, jetzt):
             print("start=einsatz")
         elif ergebnisse_offen(h, jetzt):
             print("start=ergebnisse")

@@ -85,9 +85,11 @@ jobs:
       - name: NBA-Endstände ohne Quotenabruf prüfen
         if: needs.termin.outputs.start == 'ergebnisse'
         run: python nba.py --ergebnisse
-      - name: Nur Einsatzstatus aktualisieren
+      - name: Einsatzstatus und fällige Goldquoten aktualisieren
         if: env.EINSATZ == 'true'
         run: python nba.py --einsatz
+        env:
+          THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
       - name: Nur NBA-Spielplan laden
         if: inputs.plan == true
         run: python nba.py --plan

@@ -115,8 +115,8 @@ class TestNBA(unittest.TestCase):
               patch.object(nba, "api", side_effect=[spiele, *spiele]) as api):
             nba.aktualisieren(h, self.jetzt)
         self.assertEqual([x.kwargs["markets"] for x in api.call_args_list[1:]],
-                         ["player_points,player_double_double", "player_points"])
-        self.assertEqual(h["ohneDD"], ["Atlanta Hawks – Denver Nuggets"])
+                         ["player_points", "player_points"])
+        self.assertEqual(h["ohneDD"], ["Atlanta Hawks – Denver Nuggets"] * 2)
 
     def test_monatsbudget(self):
         # 236 Partien plus 31 Tagesabrufe kosten mit beiden Märkten 503 Credits.
@@ -127,9 +127,9 @@ class TestNBA(unittest.TestCase):
             danach = spiele[i+1:]
             dd = nba.dd_budget(rest, n, sum(danach), len(danach))
             gespart += n - dd
-            rest -= n + dd + 1
+            rest -= n + dd + 1 + 4
             self.assertGreaterEqual(rest, sum(danach) + len(danach))
-        self.assertEqual((rest, gespart), (0, 3))
+        self.assertEqual((rest, gespart), (20, 147))
         self.assertEqual(nba.dd_budget(422, 3, 68, 9), 3)
         self.assertEqual(nba.dd_budget(2, 1, 0, 0), 0)
 

@@ -331,6 +331,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <label>Spieler oder Gesamtpunkte<select id="kSpieler" required></select></label>
 <label>Wette<select id="kMarkt" required></select></label>
 <div class="breit" id="kStrategie" aria-live="polite"></div>
+<label id="buchZeile" hidden>Buchmacher für Quotenvergleich<select id="kBuch"></select></label>
 <label>Meine Quote<input id="kQuote" inputmode="decimal" placeholder="z. B. 1,85" required></label>
 <label>Einsatz in €<input id="kEinsatz" inputmode="decimal" placeholder="z. B. 5,00" required></label>
 <label>Ergebnis<select id="kStatus"><option>Automatisch</option><option>Gewonnen</option><option>Verloren</option><option>Zurückgezahlt</option><option>Offen</option></select></label>
@@ -379,6 +380,13 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Der größte Rückgang misst den Verlust vom bisherigen Höchststand bis zum nächsten Tief auf Basis der Tagesbilanzen, beginnend bei 0 €. Offene Spieltage können sich noch ändern. Verlustserien folgen der Startzeit, bei Gleichstand dem Spielernamen und der Linie.</p>
 <p>Ab 20 ausgewerteten Spieltagen schätzen 2.000 Stichproben ganzer Spieltage einen 95-%-Bereich für die Rendite. Der einseitige Zufallstest zieht Tagesgewinne mit zurückgesetztem Mittelwert und korrigiert für acht Strategien. Er setzt unabhängige Spieltage voraus und ist keine Gewinnprognose. Im optimierten Archiv wird kein Signifikanztest ausgewiesen.</p>
 </details>
+</section>
+<section class="abTipp abB" id="kursvergleich">
+<h2>Goldwetten · Früh oder kurz vor Spielstart?</h2>
+<p>Wir vergleichen die erste Bestquote mit dem späteren Angebot desselben Buchmachers in den letzten 25 Minuten vor dem geplanten Start. Positive Linienänderungen begünstigen die frühe Über-Wette.</p>
+<label>Einsatz je Wette in €<input id="kursCent" inputmode="decimal"></label>
+<div id="kursSaldo"></div>
+<small>CLV = erste Quote ÷ spätere Quote − 1, nur bei gleicher Linie, ohne Margenkorrektur. Der letzte Abruf ist keine bestätigte Schlussquote. Beide Gewinne verwenden dieselben abgerechneten Paare, auch bei Linienwechsel. Fehlende Angebote bleiben außen vor.</small>
 </section>
 <section id="bestErgebnisse" class="abTipp abB">
 <h2 class="vorteil">★ Bester Filter · Ergebnisse</h2>
@@ -687,7 +695,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Die Hervorhebung zeigt Spieler mit mindestens zwei zusätzlichen Minuten und zwei zusätzlichen Punkten im Schnitt bei mindestens drei Einsätzen je Gruppe. Sie ist unabhängig von der Wettlinie. Für die beiden besten Punktesammler pro Team (Ø Punkte, mindestens 10 Einsätze) vergleichen wir diese Saison mit und ohne ihren Einsatz. Gezählt werden eigene Einsätze seit dem ersten gemeinsamen Teamzeitraum mit mindestens acht erfassten Spielern des Teams. Ein fehlender Einsatz kann auch andere Gründe als eine Verletzung haben.</p>
 <p>Die geschätzte Wahrscheinlichkeit bezieht sich auf die ausgewählte Wette bei einem Einsatz des Spielers. Ohne Gewichtung zeigt sie die historische Trefferhäufigkeit. Auch 100 % in der Stichprobe garantieren keinen Treffer.</p><p>Gewichtete Schätzung für 20 Einsätze im selben Team. Jedes Spiel zählt mit Gewicht 1. Pro Minute Unterschied zwischen dem Schnitt der letzten 5 und 20 Einsätze kommen bis zu 0,1 hinzu (maximal 0,5). Das Zusatzgewicht sinkt mit dem Abstand zum 5er-Schnitt und entfällt ab 10 Minuten Abweichung. Bei einem gemeldeten Ausfall zählen alle passenden Saisonspiele ohne den Topscorer als eigene Gruppe. Bei zwei Ausfällen zählen nur Spiele ohne beide. Ihr Gewicht beträgt mindestens n / (n + 3), wobei n die Zahl dieser Einsätze ist. Ein Spiel erhält damit 25 %, drei Spiele 50 %. Ein höherer bisheriger Gewichtsanteil bleibt erhalten. Der Rest stammt aus den übrigen Einsätzen der letzten 20. Kein Spiel zählt doppelt. Das Gewicht ist eine Modellannahme. Sie ist keine geprüfte Gewinnwahrscheinlichkeit. Ohne passende Daten gilt der historische Anteil.</p>
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Nach Spielende prüfen wir etwa alle 20 Minuten, ob der endgültige Spielbericht vorliegt. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
-Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Vergleichsquoten von <a href="https://the-odds-api.com/">The Odds API</a>, keine bestätigten Winamax-DE-Quoten. Spielerquoten werden für alle verfügbaren Partien des NBA-Spieltags einmal abgerufen, solange das Monatsguthaben reicht. Bei knappem Guthaben haben Spielerpunkte und Gesamtpunkte Vorrang vor Double-Double.</footer></div></main>
+Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Vergleichsquoten von <a href="https://the-odds-api.com/">The Odds API</a>, keine bestätigten Winamax-DE-Quoten. Spielerquoten werden für alle verfügbaren Partien des NBA-Spieltags abgerufen, solange das Monatsguthaben reicht. Für Goldspiele prüfen wir Spielerpunkte vor dem Start erneut, soweit der Zeitplan und das Guthaben es erlauben. Bei knappem Guthaben haben Spielerpunkte und Gesamtpunkte Vorrang vor Double-Double.</footer></div></main>
 <script>
 const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien','Meine Wetten','Bester Filter']
 const PROFIL=5, GESAMT=6, GOLD=7, KONTO=8, BEST=9, reihenfolge=[0,BEST,PROFIL,GOLD,GESAMT,1,2,3,4,KONTO]
@@ -703,7 +711,8 @@ if(adresse.searchParams.has('nbaTab')&&[0,1,2,PROFIL,GOLD,BEST].includes(warteta
  adresse.searchParams.delete('nbaTab')
  history.replaceState(null,'',adresse)
 }
-el('stand').textContent=d.lauf?datum(d.lauf)+' Uhr Berlin · Statistik bis '+d.stand+' · '+spieler.length+' Spieler · '+d.rest+' Credits übrig. '+(d.zusatz===null?'Zweitquelle fehlt. ':'')+d.meldung:'Erster NBA-Abruf steht aus.'
+function kreditstand(){el('stand').textContent=d.lauf?datum(d.lauf)+' Uhr Berlin · Statistik bis '+d.stand+' · '+spieler.length+' Spieler · '+d.rest+' Credits übrig. '+(d.zusatz===null?'Zweitquelle fehlt. ':'')+d.meldung:'Erster NBA-Abruf steht aus.'}
+kreditstand()
 if(d.ohneDD?.length)el('stand').textContent+=' Um Credits zu sparen, entfällt der Double-Double-Abruf bei '+d.ohneDD.join(', ')+'.'
 let bericht=d.einsatz||{}
 function veraltet(){return !bericht.stand||Date.now()-Date.parse(bericht.stand)>4*3600000}
@@ -1227,7 +1236,7 @@ function karte(t,i,liste=gruppen){
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
  return '<article id="spielerkarte-'+(liste===plusGruppen?'plus-':'')+i+'" data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
- (tab===4?'':abwehrMarke(t)+hinweis+einsatz(t.id))+(tab===GOLD||tab===BEST?goldLinien(liste[i])+goldZuwachs(t):'')+(liste[i].gold?Object.entries(liste[i].gold).filter(([,w])=>w===t).map(([k])=>'<b class="vorteil">'+k+' · '+goldText(goldRegeln[k])+'</b>').join(''):'')+profilHinweis(liste[i])+(tab===PROFIL||tab===GOLD||tab===BEST?'':untertabs(liste[i]))+prozent(t)+'<button class="merken" type="button" data-buchen>+ Meine Wetten</button>'+kalibrierKarte(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
+ (tab===4?'':abwehrMarke(t)+hinweis+einsatz(t.id))+(tab===GOLD||tab===BEST?goldLinien(liste[i])+goldZuwachs(t):'')+(liste[i].gold?Object.entries(liste[i].gold).filter(([,w])=>w===t).map(([k])=>'<b class="vorteil">'+k+' · '+goldText(goldRegeln[k])+'</b>').join(''):'')+profilHinweis(liste[i])+(tab===PROFIL||tab===GOLD||tab===BEST?'':untertabs(liste[i]))+prozent(t)+'<button class="merken" type="button" data-buchen>+ Meine Wetten</button>'+kalibrierKarte(t)+kursKarte(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  (tab===4?'<div class="punkte">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>':folge(t))+
  (tab===4&&trio(t)?'<small>'+methoden.map(m=>m.name+' '+zahl(m.wert(t))+' %'+(m.wahl(t)?' ★':'')).join(' · ')+'</small>':'')+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+
@@ -1593,6 +1602,7 @@ el('nurAusfall').onchange=el('bilanzfilter').onchange=()=>{limit=24;anzeigen()}
 /* VALIDIERUNG */
 /* WURFZONEN */
 /* RISIKO */
+/* KURSVERLAUF */
 const archivSpiele=new Set(d.ruecktest.map(t=>t.spiel))
 const vollstaendig=t=>trio(t)&&Number.isFinite(t.wert)&&Number.isFinite(t.matchup?.wert)&&typeof t.matchup.auffaellig==='boolean'
 const archiv=d.ruecktest.filter(vollstaendig)
@@ -1698,7 +1708,7 @@ function anzeigen(){
  el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
  el('abHeute').hidden=tab!==GESAMT
- if(tab===4){strategieBilanz(q);goldAuswahl(q);risikoZeigen();bestAuswertung();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz()}
+ if(tab===4){strategieBilanz(q);goldAuswahl(q);risikoZeigen();kursBilanz();bestAuswertung();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz()}
  el('gesamtarchiv').hidden=el('gesamtinfo').hidden=tab!==GESAMT
  if(tab===GESAMT){gesamtRuecktest(q);gesamtZeigen(q);return}
  const rueckblick=tab===4&&el('zeitraum').selectedIndex===1
@@ -1901,11 +1911,12 @@ function prognosenAktualisieren(neu){
   if(t.markt!=='DD'&&Number.isFinite(wert))t.wert=wert
  }
  tipps.splice(0,tipps.length,...bisher,...neu.tipps)
- Object.assign(d,neu,{tipps})
+ Object.assign(d,neu,{tipps,kursverlauf:{...d.kursverlauf,...neu.kursverlauf}})
+ kreditstand()
  bericht=d.einsatz
  berichtText()
  if(tab===KONTO){kontoZeigen();strategieVorschau();return}
- if(tab===4){risikoZeigen();bestAuswertung();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz();return}
+ if(tab===4){risikoZeigen();kursBilanz();bestAuswertung();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz();return}
  if(tab===BEST)return anzeigen()
  anzeigen()
  kartenZurueck(karten,gruppen,stand)
@@ -2037,7 +2048,12 @@ function formularKonto(vorlage=null){
   markt.onchange()
  }
  markt.onchange=()=>{
-  const kurs=auswahlKonto[markt.value]?.kurs
+  const angebot=auswahlKonto[markt.value],kurs=angebot?.kurs
+  const anbieter=Object.keys(kontoTipp(angebot)?.kurse||{})
+  if(angebot?.buch&&!anbieter.includes(angebot.buch))anbieter.push(angebot.buch)
+  el('buchZeile').hidden=!anbieter.length
+  el('kBuch').replaceChildren(new Option('Andere / unbekannt',''),...anbieter.map(b=>new Option(b,b)))
+  el('kBuch').value=angebot?.buch||''
   el('kQuote').value=Number.isFinite(kurs)?String(kurs).replace('.',','):''
   strategieVorschau()
  }
@@ -2274,7 +2290,7 @@ function kontoZeigen(){
    const tag=kDatum.format(new Date(w.zeit))
    const titel=modus!=='neu'&&tag!==letzterTag?'<h3>'+tag+'</h3>':''
    letzterTag=tag
-   return titel+'<article><small>'+datum(w.zeit)+' Uhr · '+esc(w.teams.join(' – '))+'</small><strong>'+esc(w.name)+' · '+esc(marktKonto(w))+'</strong>'+strategieAnzeige(w.strategieStand,w.kurs)+'<small>Quote '+esc(String(w.kurs).replace('.',','))+' · Einsatz '+euro(w.cent)+'</small><b style="color:'+(ertrag<0?'#ff9191':'var(--tone)')+'">'+esc(status)+(status==='Offen'?'':' · '+(ertrag>0?'+':'')+euro(ertrag))+'</b><div><button data-edit="'+esc(w.kennung)+'">Bearbeiten</button><button data-del="'+esc(w.kennung)+'">Löschen</button></div></article>'
+   return titel+'<article><small>'+datum(w.zeit)+' Uhr · '+esc(w.teams.join(' – '))+'</small><strong>'+esc(w.name)+' · '+esc(marktKonto(w))+'</strong>'+strategieAnzeige(w.strategieStand,w.kurs)+kontoKurs(w)+'<small>Quote '+esc(String(w.kurs).replace('.',','))+' · Einsatz '+euro(w.cent)+'</small><b style="color:'+(ertrag<0?'#ff9191':'var(--tone)')+'">'+esc(status)+(status==='Offen'?'':' · '+(ertrag>0?'+':'')+euro(ertrag))+'</b><div><button data-edit="'+esc(w.kennung)+'">Bearbeiten</button><button data-del="'+esc(w.kennung)+'">Löschen</button></div></article>'
   }).join('')||'<p>Noch keine Wetten gespeichert.</p>'
   el('kontoZahlen').innerHTML=[['Offener Einsatz',offen],['Abgerechnet',einsatz],['Gewinn / Verlust',netto]].map(([k,v])=>'<span>'+k+'<b>'+euro(v)+'</b></span>').join('')
   if(neu)kontoSchreiben(daten)
@@ -2298,6 +2314,9 @@ el('buchung').onsubmit=e=>{
  const kurs=lesen('kQuote',3),cent=Math.round(lesen('kEinsatz',2)*100)
  if(kurs<=1||!cent){el('kInfo').textContent='Bitte Quote über 1 und positiven Einsatz mit maximal zwei Nachkommastellen eingeben.';return}
  const w={...auswahlKonto[el('kMarkt').value],kurs,cent,status:el('kStatus').value,kennung:bearbeitung||crypto.randomUUID()}
+ const alt=auswahlKonto[el('kMarkt').value]
+ w.buch=el('kBuch').value
+ w.kursZeit=alt.kennung&&alt.buch===w.buch&&alt.kurs===kurs?alt.kursZeit:new Date().toISOString()
  w.strategieStand=kontoStrategien(w,!!auswahlKonto[el('kMarkt').value].kennung)
  w.geaendert=Date.now()
  delete w.erledigt
