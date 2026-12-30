@@ -1,5 +1,6 @@
 ﻿"""Spielzeit zu fünft und Wurfanteile im Team aus früheren Spielen."""
 import csv
+import offensive
 from collections import defaultdict
 from io import StringIO
 
@@ -53,6 +54,7 @@ def pruefen(zeiten, gruppen, personen):
 
 def berechnen(spiele, pid, stars, mit, ohne, m, namen, profil):
     # Nur Spiele mit allen Stars für den Vergleich auf dem Feld / auf der Bank.
+    teamwuerfe = [0, 0]
     zeilen = [[0, 0, 0], [0, 0, 0]]
     for tag in sorted(mit):
         for ids, sek, zahlen in spiele[tag][1]:
@@ -63,6 +65,7 @@ def berechnen(spiele, pid, stars, mit, ohne, m, namen, profil):
                 continue
             i = ids.index(pid)
             z = zeilen[int(anzahl == 0)]
+            teamwuerfe[int(anzahl == 0)] += sum(zahlen[:5])
             z[0] += sek/60
             z[1] += zahlen[i]
             z[2] += zahlen[i+5]
@@ -104,3 +107,4 @@ def berechnen(spiele, pid, stars, mit, ohne, m, namen, profil):
         empfaenger=[[namen.get(i, {}).get("name", i), round(delta[i], 2)]
                     for i in sorted(delta, key=lambda i: (-delta[i], i))[:4] if delta[i]>0],
         punkte=[effekt(bank), effekt(team), effekt((bank+team)/2)])
+    offensive.rolle(profil, m, teamwuerfe)

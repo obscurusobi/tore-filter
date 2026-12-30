@@ -1,6 +1,7 @@
 """Zonen und Abschlussanteile für NBA-Punkte. Nur beendete frühere Spieltage."""
 import csv
 import rotation
+import offensive
 from collections import defaultdict
 from datetime import datetime
 from io import StringIO
@@ -194,11 +195,12 @@ def aktualisieren(h, jetzt, abruf):
         except Exception as e:
             print("::warning::Wurfkarten fehlen", type(e).__name__)
     saison = Saison(h.get("wurfBasis", {}) if h.get("wurfJahr") == jahr else {})
-    karten = {}
+    karten, cache = {}, {}
     for t in sorted(h.get("tipps", []), key=lambda t: datetime.fromisoformat(t["zeit"])):
         start = datetime.fromisoformat(t["zeit"])
         if start <= jetzt:
             continue
+        t.pop("offensive", None)
         t.pop("zonenwerte", None)
         if not t.get("matchup") or t["markt"] == "DD":
             continue
@@ -208,5 +210,9 @@ def aktualisieren(h, jetzt, abruf):
             karten[key] = saison.profil(t, h.get("rollen", {}).get(t["id"], {}), h["spieler"])
         p = karten[key]
         if "wurf" in p or "mit" in p:
-            t["zonenwerte"] = prognosen(t, p, h["spieler"][t["id"]]["tage"])
+            rows = h["spieler"][t["id"]]["tage"]
+            t["zonenwerte"] = prognosen(t, p, rows)
+            if neu := offensive.prognose(t,p,rows,cache):
+                t["offensive"] = neu
     h["wurfkarten"] = karten
+    h["offensiveVersion"] = 1

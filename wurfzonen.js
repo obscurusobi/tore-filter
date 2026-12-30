@@ -18,7 +18,7 @@ function wurfkarte(t){
   '<small>Alternatives Modell · Stand '+esc(p.stand)+' · Grundlage für Gold 1,72 bei vollständigen Daten</small>'+werte+
   zeile('Testprognose',zahl(w[3])+' % · '+plus(w[3]-w[0])+' Pp.')+
   zeile('Erwartete Punkte',zahl(t.matchup.punkte)+' → '+zahl(t.matchup.punkte+(p.zusammen??p.rolle)))+
-  karte+rolle+rotationKarte(p,w)+'</details>'
+  karte+rolle+rotationKarte(p,w,t)+'</details>'
 }
 function zonenBild(p,typ){
  const a=typ===3?p.ausfall:p.wurf,g=p.gegner,l=p.liga
@@ -155,10 +155,19 @@ el('zeit172').onchange=el('detail172').onchange=bilanz172
 einsatzFeld(el('cent172'),'nba.gold172.einsatz',bilanz172,500)
 
 const rotationsModelle=['Zonen & Rolle','+ Bankphasen','+ Wurfverteilung','+ Beides']
-function rotationKarte(p,w){
+function rotationKarte(p,w,t){
  const r=p.rotation
  if(!r||w.length<7)return p.mit?'<small>Zu wenige vollständige Spielphasen für den zusätzlichen Vergleich.</small>':''
  const [mit,ohne]=r.phasen
+ const a=t.offensive,o=r.offensive
+ const vergleich=a&&o?'<h3>Offensive Rolle &amp; Simulation</h3>'+
+  zeile('Anteil Teamwürfe · mit → ohne',o.anteile.map(x=>zahl(x)+' %').join(' → '))+
+  zeile('Erwartete Würfe',zahl(o.wuerfe))+
+  zeile('Davon Dreier',zahl(o.drei))+zeile('Freiwürfe',zahl(o.frei))+
+  zeile('Neue Rolle · '+t.markt+' '+zahl(t.linie),zahl(a.rolle)+' %')+
+  zeile('Simulation · '+t.markt+' '+zahl(t.linie),zahl(a.simulation)+' %')+
+  zeile('Ø Punkte',zahl(a.mittel))+zeile('Mittlere 80 %',a.band.join(' – ')+' Punkte')+
+  '<small>10.000 Simulationen mit Einsatzzeit und Würfen aus früheren Spielen. Tempo und Gegner fließen in die Erwartungswerte ein. Beide Prognosen laufen im Vergleich.</small>':''
  return '<h3>Wenn '+p.stars.map(esc).join(' und ')+' pausieren</h3>'+
   '<small>Nur Spiele, in denen alle Genannten eingesetzt wurden. Mindestens 10 Minuten je Situation.</small>'+
   '<div class="strategieScroll"><table><thead><tr><th>Spielphase</th><th>Mit</th><th>Ohne</th></tr></thead><tbody>'+
@@ -168,17 +177,17 @@ function rotationKarte(p,w){
   zeile('Würfe der Ausfälle',zahl(r.frei))+zeile('Eigene Würfe · mit → ohne',zahl(r.vorher)+' → '+zahl(r.danach))+
   r.empfaenger.map(([name,x])=>zeile(esc(name),'+'+zahl(x,2))).join('')+
   '<h3>Prognosen im Vergleich</h3>'+rotationsModelle.map((name,i)=>zeile(name,zahl(w[i+3])+' %')).join('')+
-  '<small>Bankphasen und Wurfverteilung werden separat getestet. Die Kombination mittelt beide Anpassungen.</small>'
+  '<small>Bankphasen und Wurfverteilung werden separat getestet. Die Kombination mittelt beide Anpassungen.</small>'+vergleich
 }
 function rotationBilanz(){
  const feld=el('rotBilanz'),art=el('rotArt').value,cent=abCent(el('rotCent').value)
  if(!cent){feld.textContent='Bitte einen gültigen Einsatz eingeben.';return}
  const live=art==='live'
- const quelle=live?tipps.filter(t=>t.gold172&&t.zonenwerte?.length===7):art==='gold'?archiv172():goldArchiv
- const prognose=t=>live?t.zonenwerte.slice(3):[d.zonenTest[schluessel(t)][3],...d.rotationTest[schluessel(t)]]
- const liste=quelle.filter(t=>(live||d.rotationTest[schluessel(t)])&&Number.isFinite(t.wert)&&t.wert!==t.linie)
- if(!liste.length){feld.textContent='Noch keine abgerechneten Linien mit allen vier Prognosen.';return}
- modellTabelle(feld,liste,quelle.length,cent,rotationsModelle,prognose,varianten172[el('rotGrenze').selectedIndex].passt)
+ const quelle=live?tipps.filter(t=>t.gold172&&t.zonenwerte?.length===7&&t.offensive):art==='gold'?archiv172():goldArchiv
+ const prognose=t=>live?[...t.zonenwerte.slice(3),t.offensive.rolle,t.offensive.simulation]:[d.zonenTest[schluessel(t)][3],...d.rotationTest[schluessel(t)],...d.offensiveTest[schluessel(t)]]
+ const liste=quelle.filter(t=>(live||d.offensiveTest[schluessel(t)])&&Number.isFinite(t.wert)&&t.wert!==t.linie)
+ if(!liste.length){feld.textContent='Noch keine abgerechneten Linien mit allen sechs Prognosen.';return}
+ modellTabelle(feld,liste,quelle.length,cent,[...rotationsModelle,'Neue Rolle','Monte Carlo'],prognose,varianten172[el('rotGrenze').selectedIndex].passt)
 }
 el('rotArt').onchange=el('rotGrenze').onchange=rotationBilanz
 einsatzFeld(el('rotCent'),'nba.rotation.cent',rotationBilanz,500)
