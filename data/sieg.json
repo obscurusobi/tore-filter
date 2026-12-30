@@ -1,0 +1,112 @@
+{
+  "bl3-84913": {
+    "fixtureId": "id1000049172680364",
+    "grenze": "2026-12-12T13:00:00+00:00",
+    "heim": "TSV Havelse",
+    "gast": "TSG Hoffenheim II",
+    "status": "aktiv",
+    "quote": {
+      "preis": 4.6,
+      "zeit": "2026-12-12T12:31:36.982000+00:00"
+    }
+  },
+  "bl1-83268": {
+    "fixtureId": "id1000003572513372",
+    "grenze": "2026-12-12T17:30:00+00:00",
+    "heim": "Borussia Monchengladbach",
+    "gast": "Eintracht Frankfurt",
+    "status": "aktiv",
+    "quote": {
+      "preis": 2.75,
+      "zeit": "2026-12-12T04:02:13.448000+00:00"
+    }
+  },
+  "bl2-83750": {
+    "fixtureId": "id1000004472514046",
+    "grenze": "2026-12-13T12:30:00+00:00",
+    "heim": "Greuther Furth",
+    "gast": "VFL Wolfsburg",
+    "status": "aktiv",
+    "quote": {
+      "preis": 2.75,
+      "zeit": "2026-12-13T11:42:41.812000+00:00"
+    }
+  },
+  "bl2-83751": {
+    "fixtureId": "id1000004472514048",
+    "grenze": "2026-12-13T12:30:00+00:00",
+    "heim": "VfL 1899 Osnabruck",
+    "gast": "FC St. Pauli",
+    "status": "aktiv",
+    "quote": {
+      "preis": 3.5,
+      "zeit": "2026-12-13T12:29:32.466000+00:00"
+    }
+  },
+  "bl1-83267": {
+    "fixtureId": "id1000003572513370",
+    "grenze": "2026-12-13T14:30:00+00:00",
+    "heim": "FSV Mainz",
+    "gast": "SC Freiburg",
+    "status": "aktiv",
+    "quote": {
+      "preis": 2.5,
+      "zeit": "2026-12-13T14:29:32.137000+00:00"
+    }
+  },
+  "bl1-83271": {
+    "fixtureId": "id1000003572513378",
+    "grenze": "2026-12-13T18:30:00+00:00",
+    "heim": "Werder Bremen",
+    "gast": "Bayer Leverkusen",
+    "status": "aktiv",
+    "quote": {
+      "preis": 3.7,
+      "zeit": "2026-12-13T18:29:37.813000+00:00"
+    }
+  },
+  "bl2-83765": {
+    "fixtureId": "id1000004472514064",
+    "grenze": "2026-12-19T12:00:00+00:00",
+    "heim": "Karlsruher SC",
+    "gast": "Dynamo Dresden",
+    "status": "aktiv",
+    "quote": {
+      "preis": 2.5,
+      "zeit": "2026-12-19T11:59:34.100000+00:00"
+    }
+  },
+  "bl3-84923": {
+    "fixtureId": "id1000049172680384",
+    "grenze": "2026-12-19T15:30:00+00:00",
+    "heim": "SV Meppen 1912",
+    "gast": "FC Ingolstadt 04",
+    "status": "aktiv",
+    "quote": {
+      "preis": 2.4,
+      "zeit": "2026-12-19T15:09:08.557000+00:00"
+    }
+  },
+  "bl2-83762": {
+    "fixtureId": "id1000004472514062",
+    "grenze": "2026-12-19T19:30:00+00:00",
+    "heim": "VfL Bochum",
+    "gast": "1. FC Magdeburg",
+    "status": "aktiv",
+    "quote": {
+      "preis": 2.2,
+      "zeit": "2026-12-19T19:29:33.700000+00:00"
+    }
+  },
+  "bl1-83279": {
+    "fixtureId": "id1000003572513394",
+    "grenze": "2026-12-20T16:30:00+00:00",
+    "heim": "Union Berlin",
+    "gast": "TSG Hoffenheim",
+    "status": "aktiv",
+    "quote": {
+      "preis": 3.9,
+      "zeit": "2026-12-20T16:29:36.132000+00:00"
+    }
+  }
+}

@@ -64,3 +64,12 @@ class Konto(TestCase):
         self.assertTrue(scheine()[0]["sieg"])
         k["stand"] = a["anstoss"]
         self.assertEqual(scheine()[0]["status"], "unklar")
+
+    def test_vorsprung_getrennte_datenbasis(self):
+        import vorsprung
+        historisch, modell = vorsprung.vergleich().values()
+        self.assertEqual(len(historisch), 10)
+        self.assertTrue(any(x["zwei"] and not x["sieg"] for x in modell))
+        self.assertTrue(all("quote" not in x for x in modell))
+        self.assertTrue(all(float(x["quote"]) > 1 for x in historisch if x["status"] == "abgerechnet"))
+        self.assertTrue(all(x["zeit"] in {m["zeit"] for m in modell} for x in historisch))

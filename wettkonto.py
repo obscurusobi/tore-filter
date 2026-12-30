@@ -83,6 +83,7 @@ def konten(h):
 
 
 def ansicht(h):
-    daten = dict(start=START, einsatz=EINSATZ, gruppen=konten(h))
+    from vorsprung import vergleich
+    daten = dict(start=START, einsatz=EINSATZ, gruppen={**konten(h), **vergleich()})
     jsontext = json.dumps(daten, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     return VORLAGE.read_text(encoding="utf-8").replace("KONTODATEN", jsontext)

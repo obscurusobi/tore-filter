@@ -25,9 +25,16 @@
 <label>Startkapital in €<input id="wk-start" type="number" step="0.01" min="0.01" max="1000000" inputmode="decimal"></label>
 <label>Einsatz pro Tipp in €<input id="wk-satz" type="number" step="0.01" min="0.01" max="1000000" inputmode="decimal"></label>
 </div>
+<div id="wk-modell" hidden><label>Angenommene einheitliche Siegquote<input type="number" id="wk-quote" min="1.01" max="100" step="0.01" value="3.00"></label></div>
 <p class="leise" id="wk-hinweis"></p>
 <p id="wk-status" class="leise" role="status"></p>
 <div id="wk-bilanz" hidden>
+<div id="wk-vergleich" hidden>
+<p>Heim-Außenseiter · 0,40 bis unter 0,70 Punkte Rückstand pro Spiel. Beide Rechnungen verwenden dieselben Spiele, Quoten und Einsätze.</p>
+<p id="wk-differenz"></p>
+<label>Kontoverlauf und Kennzahlen<select id="wk-regel"><option value="normal">Sieg nach 90 Minuten</option><option value="frueh">Sieg oder zwei Tore Vorsprung</option></select></label>
+<p class="leise">Hypothetische Vollauszahlung beim ersten Zwei-Tore-Vorsprung. Die Teilnahme an einer Winamax-Aktion ist nicht belegt. Ein späterer Sieg zählt nur einmal.</p>
+</div>
 <div class="wk-zahlen" id="wk-zahlen"></div>
 <div class="wk-zeile"><span>Kapitalverlauf</span><small id="wk-spanne"></small></div>
 <div class="wk-plot" id="wk-plot">
@@ -44,7 +51,7 @@
 <details><summary>Wie wird gerechnet?</summary>
 <p class="leise">Jede Strategie startet separat. Ein Treffer bringt Einsatz × Quote abzüglich Einsatz, ein Verlust kostet den Einsatz. Die Rendite (ROI) ist das Nettoergebnis geteilt durch alle abgerechneten Einsätze. Der maximale Rückgang (Drawdown) ist der größte Verlust vom bis dahin höchsten Kontostand.</p>
 <p class="leise">Die gestrichelte Linie zeigt den Startwert. Ein Schritt entspricht einem Anstoßzeitpunkt, bei Kombis dem letzten Anstoß. Gleichzeitig gestartete Tipps werden zusammen verbucht. Für Serien zählt bei Gleichstand die Reihenfolge im Archiv nach Kennung. Offene, entfallene und unklare Tipps sowie Tipps ohne gültige Quote zählen nicht. Die Simulation rechnet mit konstantem Einsatz auch bei negativem Saldo.</p>
-<p class="leise">Teamtore, Unter-Tipps und Außenseitertests haben bisher keine zugehörigen Tippquoten. Sie bleiben außerhalb der Geldbilanz. Alle Beträge sind virtuell.</p>
+<p class="leise">Für Teamtore, Unter-Tipps und die übrigen Außenseitertests fehlen Tippquoten. Sie bleiben außerhalb der Geldbilanz. Alle Beträge sind virtuell.</p>
 </details></section>
 <script>
 (()=>{
@@ -100,11 +107,16 @@ function diagramm(punkte){
   zeige(n);
 }
 function aktualisieren(){
-  const alle=daten.gruppen[art.value],liste=alle.filter(fertig);
+  const heim=art.value.startsWith('Heimfilter'),modell=heim&&art.value.endsWith('Modellquote');
+  el('modell').hidden=!modell;el('vergleich').hidden=!heim;
+  const alle=daten.gruppen[art.value];
+  let liste=alle.filter(fertig);
   el('hinweis').textContent=art.value.includes('Altbestand')?'Rückrechnung mit gespeicherten Quoten ohne belegten Tippzeitpunkt. Diese Spiele bleiben getrennt von den Ersttipps.':
     art.value.includes('Kombi')?'Modellrechnung mit dem Produkt der Einzelquoten. Jeder Schein zählt einmal. Kombis können sich überschneiden.':
     'Erste vor Anpfiff gespeicherte Auswahl mit zugehöriger Winamax-Quote. Spätere Änderungen bleiben unberücksichtigt.';
+  if(heim)el('hinweis').textContent=modell?'Rechenbeispiel für alle drei Ligen mit frei gewählter Quote. Keine historischen Marktpreise.':'12.–20. Dezember 2026 · Letzte aktive Winamax-Heimquote vor Anpfiff, sofern der Markt zum letzten erfassten Stand aktiv war. Keine belegte Tippquote.';
   el('bilanz').hidden=true;
+  if(modell&&(!el('quote').value||!el('quote').validity.valid)){el('status').textContent='Bitte eine Modellquote von 1,01 bis 100 eingeben.';return}
   const kapital=Math.round(start.valueAsNumber*100),einsatz=Math.round(satz.valueAsNumber*100);
   if(![start,satz].every(x=>x.value&&x.validity.valid)||einsatz>kapital){
     el('status').textContent='Bitte Beträge von 0,01 bis 1.000.000 € mit maximal zwei Nachkommastellen eingeben. Der Einsatz darf das Startkapital nicht übersteigen.';return;
@@ -112,6 +124,14 @@ function aktualisieren(){
   const status=['abgerechnet','offen','ohne Quote','entfallen','unklar'].map(k=>[k,alle.filter(x=>x.status===k).length]);
   el('status').textContent=alle.length?status.filter(([k,n])=>n||k==='abgerechnet').map(([k,n])=>n+' '+k).join(' · '):'Noch keine Tipps für diese Auswahl.';
   if(!liste.length)return;
+  if(heim){
+    if(modell)liste=liste.map(x=>({...x,quote:el('quote').valueAsNumber.toFixed(2)}));
+    const alternativ=liste.map(x=>({...x,sieg:x.sieg||x.zwei,name:x.name+(x.zwei&&!x.sieg?' · zusätzlicher Treffer':'')}));
+    const netto=l=>bilanz(l,kapital,einsatz).saldo-kapital;
+    const a=netto(liste),b=netto(alternativ);
+    el('differenz').textContent='Netto nach 90 Minuten '+euro(a)+' · Mit Zwei-Tore-Regel '+euro(b)+' · Unterschied '+euro(b-a)+' bei '+liste.filter(x=>x.zwei&&!x.sieg).length+' zusätzlichen Treffern aus '+liste.length+' Spielen.';
+    if(el('regel').value==='frueh')liste=alternativ;
+  }
   el('bilanz').hidden=false;
   const {punkte,saldo,tief,gewinn,verlust}=bilanz(liste,kapital,einsatz),netto=saldo-kapital;
   const box=el('zahlen');box.replaceChildren();
@@ -131,7 +151,7 @@ function aktualisieren(){
     text(row,'b',euro(x.betrag));
   }
 }
-art.onchange=start.oninput=satz.oninput=aktualisieren;
+el('regel').onchange=el('quote').oninput=art.onchange=start.oninput=satz.oninput=aktualisieren;
 aktualisieren();
 })();
 </script>
