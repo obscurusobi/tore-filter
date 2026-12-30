@@ -68,8 +68,21 @@ class Konto(TestCase):
     def test_vorsprung_getrennte_datenbasis(self):
         import vorsprung
         historisch, modell = vorsprung.vergleich().values()
-        self.assertEqual(len(historisch), 10)
+        self.assertEqual(len(historisch), sum(x["zeit"].startswith("2026-") for x in modell))
+        self.assertGreaterEqual(sum(x["status"] == "abgerechnet" for x in historisch), 10)
         self.assertTrue(any(x["zwei"] and not x["sieg"] for x in modell))
         self.assertTrue(all("quote" not in x for x in modell))
         self.assertTrue(all(float(x["quote"]) > 1 for x in historisch if x["status"] == "abgerechnet"))
         self.assertTrue(all(x["zeit"] in {m["zeit"] for m in modell} for x in historisch))
+
+    def test_siegquote_vor_anstoss(self):
+        from vorsprung import mit_quote
+        z = dict(zeit="2026-12-10T12:00:00Z")
+        s = dict(anstoss=z["zeit"], grenze=z["zeit"], status="aktiv",
+                 quote=dict(zeit="2026-12-10T11:59:00Z", preis=3.1))
+        self.assertEqual(mit_quote(z, s)["quote"], "3.1")
+        self.assertEqual(mit_quote(z, {})["status"], "ohne Quote")
+        self.assertEqual(mit_quote(z, dict(s, status="inaktiv"))["status"], "ohne Quote")
+        for aenderung in (dict(anstoss=None), dict(grenze=s["quote"]["zeit"]),
+                          dict(quote=dict(s["quote"], preis=1))):
+            self.assertEqual(mit_quote(z, {**s, **aenderung})["status"], "unklar")

@@ -18,26 +18,20 @@ def sammeln(bericht):
         bericht["budget"] += 1
         return q.app.op("fixtures", statusId=2, **params)
 
-    probe = plan(sportId=10, **{"from":"2026-12-12","to":"2026-12-21"})
-    ligen = {}
-    for key, s in archiv.items():
-        for f in probe:
-            if f["fixtureId"] == s.get("fixtureId"):
-                ligen.setdefault(key.split("-")[0], set()).add(f["tournamentId"])
     ((markt, auswahl),) = json.loads(q.CACHE.read_bytes())["katalog"]["1"]
-    for liga in ("bl1", "bl2", "bl3"):
-        turnier, = ligen[liga]
+    for liga, turnier in (("bl1", 35), ("bl3", 491)):
+        fehlend = [x for x in vorsprung.spiele() if x["liga"] == liga and x["tag"].startswith("2026-")
+                   and not archiv[liga+"-"+x["id"]].get("fixtureId")]
+        if not fehlend:
+            continue
         daten = plan(tournamentId=turnier, **{"from":"2026-01-01","to":"2026-12-31"})
-        print(liga, turnier, len(daten), flush=True)
-        for x in vorsprung.spiele():
-            key = liga+"-"+x["id"]
-            if liga != x["liga"] or not x["tag"].startswith("2026-") or key in archiv:
-                continue
-            s = q.zuordnung(dict(heim=x["team"], gast=x["favorit"], anstoss=x["anstoss"]), daten)
-            archiv[key] = dict(s, anstoss=x["anstoss"])
+        for x in fehlend:
+            name = "1. FC Cologne" if x["team"] == "1. FC Köln" else x["team"]
+            s = q.zuordnung(dict(heim=name, gast=x["favorit"], anstoss=x["anstoss"]), daten)
+            archiv[liga+"-"+x["id"]] = dict(s, anstoss=x["anstoss"])
             if not s.get("fixtureId"):
-                print(key, x["team"], x["favorit"], [(f["participant1Name"], f["participant2Name"])
-                      for f in daten if q.zeit(f["startTime"])==q.zeit(x["anstoss"])], flush=True)
+                print(x["team"], [(f["participant2Name"], f["startTime"]) for f in daten
+                                  if q.app.aehnlich(x["team"],f["participant1Name"]) > .8], flush=True)
     ids = [s["fixtureId"] for s in archiv.values() if s.get("fixtureId")]
     if len(ids)!=len(set(ids)):
         raise ValueError("Doppelte ID")
@@ -47,7 +41,14 @@ def sammeln(bericht):
         if bericht["abrufe"]:
             time.sleep(2.3)
         bericht["abrufe"] += 1
-        d = q.app.op("historical-odds", fixtureId=s["fixtureId"], bookmakers=q.ANBIETER)
+        try:
+            d = q.app.op("historical-odds", fixtureId=s["fixtureId"], bookmakers=q.ANBIETER)
+        except q.HTTPError as e:
+            if e.code != 404:
+                raise
+            s.update(status="keine Historie", quote=None)
+            print(key, "404", flush=True)
+            continue
         if d.get("fixtureId") != s["fixtureId"]:
             raise ValueError("ID")
         m = d.get("bookmakers", {}).get(q.ANBIETER, {}).get("markets", {}).get(markt, {})

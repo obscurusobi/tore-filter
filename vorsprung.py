@@ -1,4 +1,4 @@
-"""Heimfilter aus Phase 5.3 und einmalige Quotenstichprobe."""
+"""Heimfilter aus Phase 5.3 und historische Heimquoten 2026."""
 import json
 from datetime import datetime
 from pathlib import Path
@@ -21,16 +21,26 @@ def vergleich():
     archiv = json.loads(Path(__file__).with_name("data").joinpath("sieg.json").read_bytes())
     modell, historisch = [], []
     for x in sorted(spiele(), key=lambda s: (s["anstoss"], s["liga"], s["id"])):
-        zeile = dict(name=x["team"]+" – "+x["favorit"], zeit=wettkonto.zeit(x["anstoss"]).isoformat(),
+        zeile = dict(liga=x["liga"], name=x["team"]+" – "+x["favorit"], zeit=wettkonto.zeit(x["anstoss"]).isoformat(),
                      status="abgerechnet", sieg=x["sieg"], zwei=x["zwei"])
         modell.append(zeile)
-        s = archiv.get(x["liga"]+"-"+x["id"])
-        if not s:
+        if not x["tag"].startswith("2026-"):
             continue
-        preis = s.get("quote")
-        if (s["status"] == "aktiv" and preis and wettkonto.zeit(preis["zeit"]) < wettkonto.zeit(s["grenze"])
-                <= wettkonto.zeit(x["anstoss"]) and preis["preis"] > 1):
-            historisch.append(dict(zeile, quote=str(preis["preis"])))
-        else:
-            historisch.append(dict(zeile, status="ohne Quote"))
-    return {"Heimfilter · Winamax Dezember 2026": historisch, "Heimfilter · Modellquote": modell}
+        s = archiv.get(x["liga"]+"-"+x["id"], {})
+        historisch.append(mit_quote(zeile, s))
+    return {"Heimfilter · Winamax 2026": historisch, "Heimfilter · Modellquote": modell}
+
+
+def mit_quote(zeile, s):
+    """Verlegte Spiele, unklare Meldungen und fehlende Preise bleiben außerhalb der Bilanz."""
+    preis = s.get("quote") or {}
+    start = wettkonto.zeit(zeile["zeit"])
+    grenze = wettkonto.zeit(s.get("grenze"))
+    zeit = wettkonto.zeit(preis.get("zeit"))
+    wert = wettkonto.quote(preis.get("preis"))
+    if s.get("status") != "aktiv":
+        return dict(zeile, status="ohne Quote")
+    if (not wert or not zeit or not grenze or not start or not zeit < grenze <= start
+            or wettkonto.zeit(s.get("anstoss")) != start):
+        return dict(zeile, status="unklar")
+    return dict(zeile, quote=wert, preiszeit=zeit.isoformat())

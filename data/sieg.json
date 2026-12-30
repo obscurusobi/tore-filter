@@ -8,7 +8,8 @@
     "quote": {
       "preis": 4.6,
       "zeit": "2026-12-12T12:31:36.982000+00:00"
-    }
+    },
+    "anstoss": "2026-12-12T13:00:00Z"
   },
   "bl1-83268": {
     "fixtureId": "id1000003572513372",
@@ -19,7 +20,8 @@
     "quote": {
       "preis": 2.75,
       "zeit": "2026-12-12T04:02:13.448000+00:00"
-    }
+    },
+    "anstoss": "2026-12-12T17:30:00Z"
   },
   "bl2-83750": {
     "fixtureId": "id1000004472514046",
@@ -30,7 +32,8 @@
     "quote": {
       "preis": 2.75,
       "zeit": "2026-12-13T11:42:41.812000+00:00"
-    }
+    },
+    "anstoss": "2026-12-13T12:30:00Z"
   },
   "bl2-83751": {
     "fixtureId": "id1000004472514048",
@@ -41,7 +44,8 @@
     "quote": {
       "preis": 3.5,
       "zeit": "2026-12-13T12:29:32.466000+00:00"
-    }
+    },
+    "anstoss": "2026-12-13T12:30:00Z"
   },
   "bl1-83267": {
     "fixtureId": "id1000003572513370",
@@ -52,7 +56,8 @@
     "quote": {
       "preis": 2.5,
       "zeit": "2026-12-13T14:29:32.137000+00:00"
-    }
+    },
+    "anstoss": "2026-12-13T14:30:00Z"
   },
   "bl1-83271": {
     "fixtureId": "id1000003572513378",
@@ -63,7 +68,8 @@
     "quote": {
       "preis": 3.7,
       "zeit": "2026-12-13T18:29:37.813000+00:00"
-    }
+    },
+    "anstoss": "2026-12-13T18:30:00Z"
   },
   "bl2-83765": {
     "fixtureId": "id1000004472514064",
@@ -74,7 +80,8 @@
     "quote": {
       "preis": 2.5,
       "zeit": "2026-12-19T11:59:34.100000+00:00"
-    }
+    },
+    "anstoss": "2026-12-19T12:00:00Z"
   },
   "bl3-84923": {
     "fixtureId": "id1000049172680384",
@@ -85,7 +92,8 @@
     "quote": {
       "preis": 2.4,
       "zeit": "2026-12-19T15:09:08.557000+00:00"
-    }
+    },
+    "anstoss": "2026-12-19T15:30:00Z"
   },
   "bl2-83762": {
     "fixtureId": "id1000004472514062",
@@ -96,7 +104,8 @@
     "quote": {
       "preis": 2.2,
       "zeit": "2026-12-19T19:29:33.700000+00:00"
-    }
+    },
+    "anstoss": "2026-12-19T19:30:00Z"
   },
   "bl1-83279": {
     "fixtureId": "id1000003572513394",
@@ -107,6 +116,758 @@
     "quote": {
       "preis": 3.9,
       "zeit": "2026-12-20T16:29:36.132000+00:00"
-    }
+    },
+    "anstoss": "2026-12-20T16:30:00Z"
+  },
+  "bl1-77393": {
+    "fixtureId": "id1000003561513882",
+    "grenze": "2026-01-09T19:30:00+00:00",
+    "heim": "Eintracht Frankfurt",
+    "gast": "Borussia Dortmund",
+    "anstoss": "2026-01-09T19:30:00Z"
+  },
+  "bl1-77406": {
+    "fixtureId": "id1000003561513906",
+    "grenze": "2026-01-15T19:30:00+00:00",
+    "heim": "FC Augsburg",
+    "gast": "Union Berlin",
+    "anstoss": "2026-01-15T19:30:00Z"
+  },
+  "bl1-77412": {
+    "fixtureId": "id1000003561513918",
+    "grenze": "2026-01-16T19:30:00+00:00",
+    "heim": "Werder Bremen",
+    "gast": "Eintracht Frankfurt",
+    "anstoss": "2026-01-16T19:30:00Z"
+  },
+  "bl1-77415": {
+    "fixtureId": "id1000003561513924",
+    "grenze": "2026-01-18T16:30:00+00:00",
+    "heim": "FC Augsburg",
+    "gast": "SC Freiburg",
+    "anstoss": "2026-01-18T16:30:00Z"
+  },
+  "bl1-77445": {
+    "status": "keine Zuordnung",
+    "anstoss": "2026-02-08T14:30:00Z"
+  },
+  "bl1-77458": {
+    "fixtureId": "id1000003561514010",
+    "grenze": "2026-02-21T17:30:00+00:00",
+    "heim": "RB Leipzig",
+    "gast": "Borussia Dortmund",
+    "anstoss": "2026-02-21T17:30:00Z"
+  },
+  "bl1-77472": {
+    "fixtureId": "id1000003561514038",
+    "grenze": "2026-03-01T18:29:56+00:00",
+    "heim": "Hamburger SV",
+    "gast": "RB Leipzig",
+    "anstoss": "2026-03-01T18:30:00Z"
+  },
+  "bl1-77409": {
+    "fixtureId": "id1000003567872358",
+    "grenze": "2026-03-04T19:30:00+00:00",
+    "heim": "Hamburger SV",
+    "gast": "Bayer Leverkusen",
+    "anstoss": "2026-03-04T19:30:00Z"
+  },
+  "bl1-77474": {
+    "fixtureId": "id1000003561514042",
+    "grenze": "2026-03-07T14:30:00+00:00",
+    "heim": "SC Freiburg",
+    "gast": "Bayer Leverkusen",
+    "anstoss": "2026-03-07T14:30:00Z"
+  },
+  "bl1-77479": {
+    "fixtureId": "id1000003561514052",
+    "grenze": "2026-03-08T14:30:00+00:00",
+    "heim": "FC St. Pauli",
+    "gast": "Eintracht Frankfurt",
+    "anstoss": "2026-03-08T14:30:00Z"
+  },
+  "bl1-77494": {
+    "fixtureId": "id1000003561514082",
+    "grenze": "2026-03-20T19:30:00+00:00",
+    "heim": "RB Leipzig",
+    "gast": "TSG Hoffenheim",
+    "anstoss": "2026-03-20T19:30:00Z"
+  },
+  "bl1-77499": {
+    "status": "keine Zuordnung",
+    "anstoss": "2026-03-21T14:30:00Z"
+  },
+  "bl1-77497": {
+    "fixtureId": "id1000003561514088",
+    "grenze": "2026-03-22T16:30:00+00:00",
+    "heim": "FC St. Pauli",
+    "gast": "SC Freiburg",
+    "anstoss": "2026-03-22T16:30:00Z"
+  },
+  "bl1-77496": {
+    "fixtureId": "id1000003561514086",
+    "grenze": "2026-03-22T18:30:00+00:00",
+    "heim": "FC Augsburg",
+    "gast": "VfB Stuttgart",
+    "anstoss": "2026-03-22T18:30:00Z"
+  },
+  "bl1-77504": {
+    "fixtureId": "id1000003561514102",
+    "grenze": "2026-04-04T16:30:00+00:00",
+    "heim": "VfB Stuttgart",
+    "gast": "Borussia Dortmund",
+    "anstoss": "2026-04-04T16:30:00Z"
+  },
+  "bl1-77514": {
+    "fixtureId": "id1000003561514122",
+    "grenze": "2026-04-10T18:30:00+00:00",
+    "heim": "FC Augsburg",
+    "gast": "TSG Hoffenheim",
+    "anstoss": "2026-04-10T18:30:00Z"
+  },
+  "bl1-77513": {
+    "fixtureId": "id1000003561514120",
+    "grenze": "2026-04-11T13:30:00+00:00",
+    "heim": "VFL Wolfsburg",
+    "gast": "Eintracht Frankfurt",
+    "anstoss": "2026-04-11T13:30:00Z"
+  },
+  "bl1-77516": {
+    "fixtureId": "id1000003561514126",
+    "grenze": "2026-04-11T13:30:00+00:00",
+    "heim": "1. FC Heidenheim",
+    "gast": "Union Berlin",
+    "anstoss": "2026-04-11T13:30:00Z"
+  },
+  "bl1-77526": {
+    "fixtureId": "id1000003561514146",
+    "grenze": "2026-04-18T13:30:00+00:00",
+    "heim": "TSG Hoffenheim",
+    "gast": "Borussia Dortmund",
+    "anstoss": "2026-04-18T13:30:00Z"
+  },
+  "bl1-77535": {
+    "fixtureId": "id1000003561514164",
+    "grenze": "2026-04-25T16:30:00+00:00",
+    "heim": "Hamburger SV",
+    "gast": "TSG Hoffenheim",
+    "anstoss": "2026-04-25T16:30:00Z"
+  },
+  "bl1-77540": {
+    "fixtureId": "id1000003561514174",
+    "grenze": "2026-05-02T13:30:00+00:00",
+    "heim": "Werder Bremen",
+    "gast": "FC Augsburg",
+    "anstoss": "2026-05-02T13:30:00Z"
+  },
+  "bl1-77543": {
+    "fixtureId": "id1000003561514180",
+    "grenze": "2026-05-03T13:30:00+00:00",
+    "heim": "FC St. Pauli",
+    "gast": "FSV Mainz",
+    "anstoss": "2026-05-03T13:30:00Z"
+  },
+  "bl1-77557": {
+    "fixtureId": "id1000003561515282",
+    "grenze": "2026-05-16T13:30:00+00:00",
+    "heim": "SC Freiburg",
+    "gast": "RB Leipzig",
+    "anstoss": "2026-05-16T13:30:00Z"
+  },
+  "bl1-77560": {
+    "fixtureId": "id1000003561515290",
+    "grenze": "2026-05-16T13:30:00+00:00",
+    "heim": "Union Berlin",
+    "gast": "FC Augsburg",
+    "anstoss": "2026-05-16T13:30:00Z"
+  },
+  "bl1-83166": {
+    "fixtureId": "id1000003572513168",
+    "grenze": "2026-09-05T13:30:00+00:00",
+    "heim": "TSG Hoffenheim",
+    "gast": "Borussia Dortmund",
+    "anstoss": "2026-09-05T13:30:00Z"
+  },
+  "bl1-83170": {
+    "fixtureId": "id1000003572513176",
+    "grenze": "2026-09-06T13:30:00+00:00",
+    "heim": "Hamburger SV",
+    "gast": "FSV Mainz",
+    "anstoss": "2026-09-06T13:30:00Z"
+  },
+  "bl1-83168": {
+    "fixtureId": "id1000003572513172",
+    "grenze": "2026-09-06T15:30:00+00:00",
+    "heim": "Eintracht Frankfurt",
+    "gast": "FC Augsburg",
+    "anstoss": "2026-09-06T15:30:00Z"
+  },
+  "bl1-83186": {
+    "fixtureId": "id1000003572513208",
+    "grenze": "2026-09-19T13:30:00+00:00",
+    "heim": "Eintracht Frankfurt",
+    "gast": "SC Freiburg",
+    "anstoss": "2026-09-19T13:30:00Z"
+  },
+  "bl1-83187": {
+    "fixtureId": "id1000003572513210",
+    "grenze": "2026-09-19T13:30:00+00:00",
+    "heim": "Borussia Monchengladbach",
+    "gast": "FSV Mainz",
+    "anstoss": "2026-09-19T13:30:00Z"
+  },
+  "bl1-83184": {
+    "fixtureId": "id1000003572513204",
+    "grenze": "2026-09-19T16:30:00+00:00",
+    "heim": "VfB Stuttgart",
+    "gast": "Borussia Dortmund",
+    "anstoss": "2026-09-19T16:30:00Z"
+  },
+  "bl1-83213": {
+    "fixtureId": "id1000003572513262",
+    "grenze": "2026-10-25T14:30:00+00:00",
+    "heim": "TSG Hoffenheim",
+    "gast": "Bayer Leverkusen",
+    "anstoss": "2026-10-25T14:30:00Z"
+  },
+  "bl1-83252": {
+    "status": "keine Zuordnung",
+    "anstoss": "2026-11-28T14:30:00Z"
+  },
+  "bl2-78101": {
+    "fixtureId": "id1000004461514956",
+    "grenze": "2026-01-18T12:30:00+00:00",
+    "heim": "VfL Bochum",
+    "gast": "SV Darmstadt 98",
+    "anstoss": "2026-01-18T12:30:00Z"
+  },
+  "bl2-78120": {
+    "fixtureId": "id1000004461514994",
+    "grenze": "2026-01-30T17:30:00+00:00",
+    "heim": "1. FC Magdeburg",
+    "gast": "Hannover 96",
+    "anstoss": "2026-01-30T17:30:00Z"
+  },
+  "bl2-78124": {
+    "fixtureId": "id1000004461515004",
+    "grenze": "2026-01-31T12:00:00+00:00",
+    "heim": "Eintracht Braunschweig",
+    "gast": "Karlsruher SC",
+    "anstoss": "2026-01-31T12:00:00Z"
+  },
+  "bl2-78123": {
+    "fixtureId": "id1000004461515002",
+    "grenze": "2026-02-01T12:30:00+00:00",
+    "heim": "Hertha BSC",
+    "gast": "SV Darmstadt 98",
+    "anstoss": "2026-02-01T12:30:00Z"
+  },
+  "bl2-78136": {
+    "fixtureId": "id1000004461515026",
+    "grenze": "2026-02-15T12:30:00+00:00",
+    "heim": "Holstein Kiel",
+    "gast": "Schalke 04",
+    "anstoss": "2026-02-15T12:30:00Z"
+  },
+  "bl2-78137": {
+    "fixtureId": "id1000004461515028",
+    "grenze": "2026-02-15T12:30:00+00:00",
+    "heim": "VfL Bochum",
+    "gast": "SC Paderborn 07",
+    "anstoss": "2026-02-15T12:30:00Z"
+  },
+  "bl2-78153": {
+    "fixtureId": "id1000004461515060",
+    "grenze": "2026-02-22T12:30:00+00:00",
+    "heim": "SC Preussen 06 Munster",
+    "gast": "1 FC Kaiserslautern",
+    "anstoss": "2026-02-22T12:30:00Z"
+  },
+  "bl2-78161": {
+    "fixtureId": "id1000004461515076",
+    "grenze": "2026-02-28T12:00:00+00:00",
+    "heim": "Arminia Bielefeld",
+    "gast": "Hannover 96",
+    "anstoss": "2026-02-28T12:00:00Z"
+  },
+  "bl2-78172": {
+    "fixtureId": "id1000004461515098",
+    "grenze": "2026-03-14T12:00:00+00:00",
+    "heim": "Holstein Kiel",
+    "gast": "1 FC Nuremberg",
+    "anstoss": "2026-03-14T12:00:00Z"
+  },
+  "bl2-78184": {
+    "fixtureId": "id1000004461515122",
+    "grenze": "2026-03-22T12:30:00+00:00",
+    "heim": "Fortuna Dusseldorf",
+    "gast": "Hertha BSC",
+    "anstoss": "2026-03-22T12:30:00Z"
+  },
+  "bl2-78198": {
+    "fixtureId": "id1000004461515150",
+    "grenze": "2026-04-04T18:30:00+00:00",
+    "heim": "Dynamo Dresden",
+    "gast": "Hertha BSC",
+    "anstoss": "2026-04-04T18:30:00Z"
+  },
+  "bl2-78196": {
+    "fixtureId": "id1000004461515146",
+    "grenze": "2026-04-05T11:30:00+00:00",
+    "heim": "Eintracht Braunschweig",
+    "gast": "1 FC Nuremberg",
+    "anstoss": "2026-04-05T11:30:00Z"
+  },
+  "bl2-78215": {
+    "fixtureId": "id1000004461515184",
+    "grenze": "2026-04-18T11:00:00+00:00",
+    "heim": "Arminia Bielefeld",
+    "gast": "1 FC Nuremberg",
+    "anstoss": "2026-04-18T11:00:00Z"
+  },
+  "bl2-78212": {
+    "fixtureId": "id1000004461515178",
+    "grenze": "2026-04-19T11:30:00+00:00",
+    "heim": "Greuther Furth",
+    "gast": "SV Darmstadt 98",
+    "anstoss": "2026-04-19T11:30:00Z"
+  },
+  "bl2-78221": {
+    "fixtureId": "id1000004461515196",
+    "grenze": "2026-04-25T11:00:00+00:00",
+    "heim": "Karlsruher SC",
+    "gast": "Hannover 96",
+    "anstoss": "2026-04-25T11:00:00Z"
+  },
+  "bl2-78233": {
+    "fixtureId": "id1000004461515220",
+    "grenze": "2026-05-02T11:00:00+00:00",
+    "heim": "Arminia Bielefeld",
+    "gast": "VfL Bochum",
+    "anstoss": "2026-05-02T11:00:00Z"
+  },
+  "bl2-78229": {
+    "fixtureId": "id1000004461515212",
+    "grenze": "2026-05-03T11:30:00+00:00",
+    "heim": "Karlsruher SC",
+    "gast": "SV Darmstadt 98",
+    "anstoss": "2026-05-03T11:30:00Z"
+  },
+  "bl2-78236": {
+    "fixtureId": "id1000004461515226",
+    "grenze": "2026-05-09T11:00:00+00:00",
+    "heim": "VfL Bochum",
+    "gast": "Hannover 96",
+    "anstoss": "2026-05-09T11:00:00Z"
+  },
+  "bl2-78240": {
+    "fixtureId": "id1000004461515234",
+    "grenze": "2026-05-09T18:30:00+00:00",
+    "heim": "1 FC Nuremberg",
+    "gast": "Schalke 04",
+    "anstoss": "2026-05-09T18:30:00Z"
+  },
+  "bl2-78238": {
+    "fixtureId": "id1000004461515230",
+    "grenze": "2026-05-10T11:30:00+00:00",
+    "heim": "Fortuna Dusseldorf",
+    "gast": "SV 07 Elversberg",
+    "anstoss": "2026-05-10T11:30:00Z"
+  },
+  "bl2-78251": {
+    "fixtureId": "id1000004461515256",
+    "grenze": "2026-05-17T13:30:00+00:00",
+    "heim": "Arminia Bielefeld",
+    "gast": "Hertha BSC",
+    "anstoss": "2026-05-17T13:30:00Z"
+  },
+  "bl2-83541": {
+    "fixtureId": "id1000004472513818",
+    "grenze": "2026-08-30T11:30:00+00:00",
+    "heim": "SV Darmstadt 98",
+    "gast": "Hannover 96",
+    "anstoss": "2026-08-30T11:30:00Z"
+  },
+  "bl2-83558": {
+    "fixtureId": "id1000004472513844",
+    "grenze": "2026-09-05T11:00:00+00:00",
+    "heim": "Holstein Kiel",
+    "gast": "1 FC Nuremberg",
+    "anstoss": "2026-09-05T11:00:00Z"
+  },
+  "bl2-83588": {
+    "fixtureId": "id1000004472513866",
+    "grenze": "2026-09-12T11:00:00+00:00",
+    "heim": "Eintracht Braunschweig",
+    "gast": "Dynamo Dresden",
+    "anstoss": "2026-09-12T11:00:00Z"
+  },
+  "bl2-83597": {
+    "fixtureId": "id1000004472513876",
+    "grenze": "2026-09-19T11:00:00+00:00",
+    "heim": "Karlsruher SC",
+    "gast": "1 FC Nuremberg",
+    "anstoss": "2026-09-19T11:00:00Z"
+  },
+  "bl2-83598": {
+    "fixtureId": "id1000004472513878",
+    "grenze": "2026-09-19T18:30:00+00:00",
+    "heim": "Dynamo Dresden",
+    "gast": "Hertha BSC",
+    "anstoss": "2026-09-19T18:30:00Z"
+  },
+  "bl2-83660": {
+    "fixtureId": "id1000004472513938",
+    "grenze": "2026-10-25T12:30:00+00:00",
+    "heim": "Eintracht Braunschweig",
+    "gast": "Hannover 96",
+    "anstoss": "2026-10-25T12:30:00Z"
+  },
+  "bl2-83668": {
+    "fixtureId": "id1000004472513950",
+    "grenze": "2026-10-31T12:00:00+00:00",
+    "heim": "1 FC Kaiserslautern",
+    "gast": "Hertha BSC",
+    "anstoss": "2026-10-31T12:00:00Z"
+  },
+  "bl2-83688": {
+    "fixtureId": "id1000004472513976",
+    "grenze": "2026-11-07T12:00:00+00:00",
+    "heim": "VfL 1899 Osnabruck",
+    "gast": "1 FC Kaiserslautern",
+    "anstoss": "2026-11-07T12:00:00Z"
+  },
+  "bl2-83707": {
+    "fixtureId": "id1000004472513996",
+    "grenze": "2026-11-27T17:30:00+00:00",
+    "heim": "1. FC Heidenheim",
+    "gast": "1 FC Nuremberg",
+    "anstoss": "2026-11-27T17:30:00Z"
+  },
+  "bl2-83712": {
+    "fixtureId": "id1000004472514004",
+    "grenze": "2026-11-28T12:00:00+00:00",
+    "heim": "Holstein Kiel",
+    "gast": "1 FC Kaiserslautern",
+    "anstoss": "2026-11-28T12:00:00Z"
+  },
+  "bl2-83722": {
+    "fixtureId": "id1000004472514012",
+    "grenze": "2026-11-28T19:30:00+00:00",
+    "heim": "VfL 1899 Osnabruck",
+    "gast": "Hannover 96",
+    "anstoss": "2026-11-28T19:30:00Z"
+  },
+  "bl2-83719": {
+    "fixtureId": "id1000004472514010",
+    "grenze": "2026-11-29T12:30:00+00:00",
+    "heim": "Greuther Furth",
+    "gast": "Arminia Bielefeld",
+    "anstoss": "2026-11-29T12:30:00Z"
+  },
+  "bl2-83732": {
+    "fixtureId": "id1000004472514020",
+    "grenze": "2026-12-06T12:30:00+00:00",
+    "heim": "SV Darmstadt 98",
+    "gast": "Eintracht Braunschweig",
+    "anstoss": "2026-12-06T12:30:00Z"
+  },
+  "bl3-78443": {
+    "fixtureId": "id1000049161709340",
+    "grenze": "2026-01-17T13:00:00+00:00",
+    "heim": "1. FC Saarbrucken",
+    "gast": "Energie Cottbus",
+    "anstoss": "2026-01-17T13:00:00Z"
+  },
+  "bl3-78449": {
+    "status": "keine Zuordnung",
+    "anstoss": "2026-01-17T15:30:00Z"
+  },
+  "bl3-78463": {
+    "fixtureId": "id1000049161709380",
+    "grenze": "2026-01-31T13:00:00+00:00",
+    "heim": "1. FC Saarbrucken",
+    "gast": "VfL 1899 Osnabruck",
+    "anstoss": "2026-01-31T13:00:00Z"
+  },
+  "bl3-78474": {
+    "fixtureId": "id1000049161709402",
+    "grenze": "2026-02-07T13:00:00+00:00",
+    "heim": "FC Ingolstadt 04",
+    "gast": "Energie Cottbus",
+    "anstoss": "2026-02-07T13:00:00Z"
+  },
+  "bl3-78481": {
+    "fixtureId": "id1000049161709416",
+    "grenze": "2026-02-08T15:30:00+00:00",
+    "heim": "Alemannia Aachen",
+    "gast": "Rot-Weiss Essen",
+    "anstoss": "2026-02-08T15:30:00Z"
+  },
+  "bl3-78483": {
+    "fixtureId": "id1000049161709420",
+    "grenze": "2026-02-14T13:00:00+00:00",
+    "heim": "1. FC Saarbrucken",
+    "gast": "VfB Stuttgart II",
+    "anstoss": "2026-02-14T13:00:00Z"
+  },
+  "bl3-78489": {
+    "fixtureId": "id1000049161709432",
+    "grenze": "2026-02-14T13:00:00+00:00",
+    "heim": "TSV Havelse",
+    "gast": "TSV 1860 Munich",
+    "anstoss": "2026-02-14T13:00:00Z"
+  },
+  "bl3-78498": {
+    "fixtureId": "id1000049161709450",
+    "grenze": "2026-02-21T13:00:00+00:00",
+    "heim": "Jahn Regensburg",
+    "gast": "SV Wehen Wiesbaden",
+    "anstoss": "2026-02-21T13:00:00Z"
+  },
+  "bl3-78512": {
+    "fixtureId": "id1000049161709478",
+    "grenze": "2026-03-01T18:29:54+00:00",
+    "heim": "1. FC Schweinfurt 05",
+    "gast": "1. FC Saarbrucken",
+    "anstoss": "2026-03-01T18:30:00Z"
+  },
+  "bl3-78515": {
+    "fixtureId": "id1000049161709484",
+    "grenze": "2026-03-03T17:59:54+00:00",
+    "heim": "VfB Stuttgart II",
+    "gast": "Energie Cottbus",
+    "anstoss": "2026-03-03T18:00:00Z"
+  },
+  "bl3-78525": {
+    "fixtureId": "id1000049161709504",
+    "grenze": "2026-03-06T18:00:00+00:00",
+    "heim": "FC Viktoria Cologne",
+    "gast": "TSV 1860 Munich",
+    "anstoss": "2026-03-06T18:00:00Z"
+  },
+  "bl3-78526": {
+    "fixtureId": "id1000049161709506",
+    "grenze": "2026-03-07T13:00:00+00:00",
+    "heim": "Erzgebirge Aue",
+    "gast": "Alemannia Aachen",
+    "anstoss": "2026-03-07T13:00:00Z"
+  },
+  "bl3-78531": {
+    "fixtureId": "id1000049161709516",
+    "grenze": "2026-03-07T13:00:00+00:00",
+    "heim": "TSG Hoffenheim II",
+    "gast": "Rot-Weiss Essen",
+    "anstoss": "2026-03-07T13:00:00Z"
+  },
+  "bl3-78529": {
+    "fixtureId": "id1000049161709512",
+    "grenze": "2026-03-07T15:29:49+00:00",
+    "heim": "Jahn Regensburg",
+    "gast": "VfL 1899 Osnabruck",
+    "anstoss": "2026-03-07T15:30:00Z"
+  },
+  "bl3-78539": {
+    "fixtureId": "id1000049161709532",
+    "grenze": "2026-03-13T18:00:00+00:00",
+    "heim": "Alemannia Aachen",
+    "gast": "Energie Cottbus",
+    "anstoss": "2026-03-13T18:00:00Z"
+  },
+  "bl3-78533": {
+    "fixtureId": "id1000049161709520",
+    "grenze": "2026-03-14T13:00:00+00:00",
+    "heim": "1. FC Saarbrucken",
+    "gast": "Jahn Regensburg",
+    "anstoss": "2026-03-14T13:00:00Z"
+  },
+  "bl3-78538": {
+    "fixtureId": "id1000049161709530",
+    "grenze": "2026-03-14T13:00:00+00:00",
+    "heim": "TSV Havelse",
+    "gast": "FC Viktoria Cologne",
+    "anstoss": "2026-03-14T13:00:00Z"
+  },
+  "bl3-78549": {
+    "fixtureId": "id1000049161709552",
+    "grenze": "2026-03-22T15:30:00+00:00",
+    "heim": "MSV Duisburg",
+    "gast": "TSV 1860 Munich",
+    "anstoss": "2026-03-22T15:30:00Z"
+  },
+  "bl3-78545": {
+    "fixtureId": "id1000049161709544",
+    "grenze": "2026-03-22T18:30:00+00:00",
+    "heim": "FC Viktoria Cologne",
+    "gast": "Rot-Weiss Essen",
+    "anstoss": "2026-03-22T18:30:00Z"
+  },
+  "bl3-78562": {
+    "fixtureId": "id1000049161709578",
+    "grenze": "2026-04-04T12:00:00+00:00",
+    "heim": "Erzgebirge Aue",
+    "gast": "TSG Hoffenheim II",
+    "anstoss": "2026-04-04T12:00:00Z"
+  },
+  "bl3-78554": {
+    "fixtureId": "id1000049161709562",
+    "grenze": "2026-04-04T14:30:00+00:00",
+    "heim": "VfB Stuttgart II",
+    "gast": "Jahn Regensburg",
+    "anstoss": "2026-04-04T14:30:00Z"
+  },
+  "bl3-78587": {
+    "fixtureId": "id1000049161709626",
+    "grenze": "2026-04-18T14:30:00+00:00",
+    "heim": "SSV Ulm 1846",
+    "gast": "TSV Havelse",
+    "anstoss": "2026-04-18T14:30:00Z"
+  },
+  "bl3-78594": {
+    "fixtureId": "id1000049161709642",
+    "grenze": "2026-04-26T11:30:00+00:00",
+    "heim": "FC Viktoria Cologne",
+    "gast": "Energie Cottbus",
+    "anstoss": "2026-04-26T11:30:00Z"
+  },
+  "bl3-78608": {
+    "fixtureId": "id1000049161709668",
+    "grenze": "2026-05-03T14:30:00+00:00",
+    "heim": "SV Wehen Wiesbaden",
+    "gast": "VfL 1899 Osnabruck",
+    "anstoss": "2026-05-03T14:30:00Z"
+  },
+  "bl3-78615": {
+    "fixtureId": "id1000049161709682",
+    "grenze": "2026-05-10T14:30:00+00:00",
+    "heim": "FC Viktoria Cologne",
+    "gast": "Alemannia Aachen",
+    "anstoss": "2026-05-10T14:30:00Z"
+  },
+  "bl3-78623": {
+    "fixtureId": "id1000049161709698",
+    "grenze": "2026-05-10T17:30:00+00:00",
+    "heim": "TSG Hoffenheim II",
+    "gast": "1. FC Saarbrucken",
+    "anstoss": "2026-05-10T17:30:00Z"
+  },
+  "bl3-78624": {
+    "fixtureId": "id1000049161709700",
+    "grenze": "2026-05-16T11:30:00+00:00",
+    "heim": "1. FC Saarbrucken",
+    "gast": "Hansa Rostock",
+    "anstoss": "2026-05-16T11:30:00Z"
+  },
+  "bl3-84759": {
+    "fixtureId": "id1000049172680054",
+    "grenze": "2026-08-15T14:30:00+00:00",
+    "heim": "SC Verl",
+    "gast": "MSV Duisburg",
+    "anstoss": "2026-08-15T14:30:00Z"
+  },
+  "bl3-84773": {
+    "fixtureId": "id1000049172680082",
+    "grenze": "2026-08-29T14:30:00+00:00",
+    "heim": "TSG Hoffenheim II",
+    "gast": "Jahn Regensburg",
+    "anstoss": "2026-08-29T14:30:00Z"
+  },
+  "bl3-84772": {
+    "fixtureId": "id1000049172680080",
+    "grenze": "2026-08-30T11:30:00+00:00",
+    "heim": "1. FC Saarbrucken",
+    "gast": "Hansa Rostock",
+    "anstoss": "2026-08-30T11:30:00Z"
+  },
+  "bl3-84765": {
+    "fixtureId": "id1000049173269708",
+    "grenze": "2026-08-30T14:30:00+00:00",
+    "heim": "TSV Havelse",
+    "gast": "SV Waldhof Mannheim 07",
+    "anstoss": "2026-08-30T14:30:00Z"
+  },
+  "bl3-84780": {
+    "fixtureId": "id1000049172680096",
+    "grenze": "2026-09-05T12:00:00+00:00",
+    "heim": "Jahn Regensburg",
+    "gast": "MSV Duisburg",
+    "anstoss": "2026-09-05T12:00:00Z"
+  },
+  "bl3-84790": {
+    "fixtureId": "id1000049172680116",
+    "grenze": "2026-09-11T17:00:00+00:00",
+    "heim": "FC Viktoria Cologne",
+    "gast": "Hansa Rostock",
+    "anstoss": "2026-09-11T17:00:00Z"
+  },
+  "bl3-84833": {
+    "fixtureId": "id1000049172680202",
+    "grenze": "2026-10-13T17:00:00+00:00",
+    "heim": "1. FC Saarbrucken",
+    "gast": "MSV Duisburg",
+    "anstoss": "2026-10-13T17:00:00Z"
+  },
+  "bl3-84839": {
+    "fixtureId": "id1000049172680214",
+    "grenze": "2026-10-18T11:30:00+00:00",
+    "heim": "TSG Hoffenheim II",
+    "gast": "SC Verl",
+    "anstoss": "2026-10-18T11:30:00Z"
+  },
+  "bl3-84853": {
+    "fixtureId": "id1000049172680242",
+    "grenze": "2026-10-25T12:30:00+00:00",
+    "heim": "TSV Havelse",
+    "gast": "1. FC Saarbrucken",
+    "anstoss": "2026-10-25T12:30:00Z"
+  },
+  "bl3-84855": {
+    "fixtureId": "id1000049172680246",
+    "grenze": "2026-10-31T13:00:00+00:00",
+    "heim": "TSG Hoffenheim II",
+    "gast": "FC Viktoria Cologne",
+    "anstoss": "2026-10-31T13:00:00Z"
+  },
+  "bl3-84860": {
+    "fixtureId": "id1000049172680256",
+    "grenze": "2026-10-31T13:00:00+00:00",
+    "heim": "Jahn Regensburg",
+    "gast": "Hansa Rostock",
+    "anstoss": "2026-10-31T13:00:00Z"
+  },
+  "bl3-84884": {
+    "fixtureId": "id1000049172680304",
+    "grenze": "2026-11-21T13:00:00+00:00",
+    "heim": "Fortuna Cologne",
+    "gast": "SV Meppen 1912",
+    "anstoss": "2026-11-21T13:00:00Z"
+  },
+  "bl3-84893": {
+    "fixtureId": "id1000049172680322",
+    "grenze": "2026-11-28T13:00:00+00:00",
+    "heim": "1. FC Saarbrucken",
+    "gast": "Alemannia Aachen",
+    "anstoss": "2026-11-28T13:00:00Z"
+  },
+  "bl3-84897": {
+    "fixtureId": "id1000049172680332",
+    "grenze": "2026-12-05T13:00:00+00:00",
+    "heim": "SC Verl",
+    "gast": "FC Ingolstadt 04",
+    "anstoss": "2026-12-05T13:00:00Z"
+  },
+  "bl3-84901": {
+    "fixtureId": "id1000049172680340",
+    "grenze": "2026-12-05T13:00:00+00:00",
+    "heim": "Fortuna Cologne",
+    "gast": "Hansa Rostock",
+    "anstoss": "2026-12-05T13:00:00Z"
+  },
+  "bl3-84902": {
+    "fixtureId": "id1000049172680342",
+    "grenze": "2026-12-05T13:00:00+00:00",
+    "heim": "SV Meppen 1912",
+    "gast": "Rot-Weiss Essen",
+    "anstoss": "2026-12-05T13:00:00Z"
   }
 }

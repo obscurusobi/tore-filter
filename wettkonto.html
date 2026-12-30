@@ -25,6 +25,7 @@
 <label>Startkapital in €<input id="wk-start" type="number" step="0.01" min="0.01" max="1000000" inputmode="decimal"></label>
 <label>Einsatz pro Tipp in €<input id="wk-satz" type="number" step="0.01" min="0.01" max="1000000" inputmode="decimal"></label>
 </div>
+<div id="wk-ligen" hidden><label>Spielklasse<select id="wk-liga"><option value="">Alle drei Ligen</option><option value="bl1">Bundesliga</option><option value="bl2">2. Bundesliga</option><option value="bl3">3. Liga</option></select></label></div>
 <div id="wk-modell" hidden><label>Angenommene einheitliche Siegquote<input type="number" id="wk-quote" min="1.01" max="100" step="0.01" value="3.00"></label></div>
 <p class="leise" id="wk-hinweis"></p>
 <p id="wk-status" class="leise" role="status"></p>
@@ -109,12 +110,13 @@ function diagramm(punkte){
 function aktualisieren(){
   const heim=art.value.startsWith('Heimfilter'),modell=heim&&art.value.endsWith('Modellquote');
   el('modell').hidden=!modell;el('vergleich').hidden=!heim;
-  const alle=daten.gruppen[art.value];
+  el('ligen').hidden=!heim;
+  const alle=daten.gruppen[art.value].filter(x=>!heim||!el('liga').value||x.liga===el('liga').value);
   let liste=alle.filter(fertig);
   el('hinweis').textContent=art.value.includes('Altbestand')?'Rückrechnung mit gespeicherten Quoten ohne belegten Tippzeitpunkt. Diese Spiele bleiben getrennt von den Ersttipps.':
     art.value.includes('Kombi')?'Modellrechnung mit dem Produkt der Einzelquoten. Jeder Schein zählt einmal. Kombis können sich überschneiden.':
     'Erste vor Anpfiff gespeicherte Auswahl mit zugehöriger Winamax-Quote. Spätere Änderungen bleiben unberücksichtigt.';
-  if(heim)el('hinweis').textContent=modell?'Rechenbeispiel für alle drei Ligen mit frei gewählter Quote. Keine historischen Marktpreise.':'12.–20. Dezember 2026 · Letzte aktive Winamax-Heimquote vor Anpfiff, sofern der Markt zum letzten erfassten Stand aktiv war. Keine belegte Tippquote.';
+  if(heim)el('hinweis').textContent=modell?'Rechenbeispiel für alle drei Ligen mit frei gewählter Quote. Keine historischen Marktpreise.':'Jahr 2026 · Letzter erfasster Preis vor Anpfiff bei winamax.de. Nur aktive Heimsiegquoten zählen. Der Preis zum damaligen Tippzeitpunkt ist unbekannt.';
   el('bilanz').hidden=true;
   if(modell&&(!el('quote').value||!el('quote').validity.valid)){el('status').textContent='Bitte eine Modellquote von 1,01 bis 100 eingeben.';return}
   const kapital=Math.round(start.valueAsNumber*100),einsatz=Math.round(satz.valueAsNumber*100);
@@ -147,11 +149,11 @@ function aktualisieren(){
   for(const p of punkte.slice(1).reverse())for(const x of p.spiele){
     const row=text(log,'div','');row.className='wk-zeile';
     const name=text(row,'span',x.name);
-    text(name,'small',datum(p.zeit)+' · Quote '+x.quote.replace('.',','));
+    text(name,'small',datum(p.zeit)+' · Quote '+x.quote.replace('.',',')+(x.preiszeit?' · Preisstand '+datum(x.preiszeit):''));
     text(row,'b',euro(x.betrag));
   }
 }
-el('regel').onchange=el('quote').oninput=art.onchange=start.oninput=satz.oninput=aktualisieren;
+el('liga').onchange=el('regel').onchange=el('quote').oninput=art.onchange=start.oninput=satz.oninput=aktualisieren;
 aktualisieren();
 })();
 </script>
