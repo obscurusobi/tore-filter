@@ -751,7 +751,33 @@ def bestfilter_sichern(h, archiv, jetzt):
                 t["bestfilter"] = neu
             else:
                 t.pop("bestfilter", None)
-    return geaendert
+    return gold_plaetze(h["tipps"], jetzt) or geaendert
+
+
+def gold_plaetze(tipps, jetzt):
+    """Gestartete Wetten behalten ihren Platz. Nur freie Plätze neu vergeben."""
+    belegt, offen = {}, {}
+    for t in tipps:
+        if not (t.get("goldBasis") or t.get("goldPlatz")):
+            continue
+        start = datetime.fromisoformat(t["zeit"])
+        tag = spieltag(start)
+        if start > jetzt:
+            offen.setdefault(tag, []).append(t)
+        elif t.get("goldPlatz"):
+            belegt.setdefault(tag, set()).add(t["goldPlatz"])
+    neu = False
+    for tag, liste in offen.items():
+        frei = (i for i in range(1, 7) if i not in belegt.get(tag, ()))
+        for t in sorted(liste, key=lambda x: (max(x["kurse"].values()), x.get("name", ""), x["linie"])):
+            platz = next(frei, None) if t.get("goldBasis") else None
+            if t.get("goldPlatz") != platz:
+                neu = True
+                if platz:
+                    t["goldPlatz"] = platz
+                else:
+                    t.pop("goldPlatz", None)
+    return neu
 
 
 def bauen(nur_nba, nur_design=False):

@@ -58,3 +58,18 @@ class BestfilterTest(unittest.TestCase):
         self.assertFalse(bestfilter_sichern(h, [], start))
         self.assertEqual(t["gold172"], ["Gold B", "Gold C"])
         self.assertEqual(t["goldBasis"], ["Gold B", "Gold C"])
+
+    def test_tageslimit(self):
+        from nba import gold_plaetze
+        jetzt = datetime(2026, 12, 30, 18, tzinfo=timezone.utc)
+        def angebot(i):
+            return dict(zeit=(jetzt+timedelta(hours=i)).isoformat(), name=str(i),
+                        linie=10.5, goldBasis=["Gold B", "Gold C"], kurse={"q":1.7+i/100})
+        a = [angebot(i) for i in range(1, 8)]
+        a.append(angebot(25))
+        self.assertTrue(gold_plaetze(a, jetzt))
+        self.assertEqual([x.get("goldPlatz") for x in a], [1,2,3,4,5,6,None,1])
+        a[1].pop("goldBasis")
+        a[6]["kurse"]["q"] = 1.70
+        gold_plaetze(a, jetzt+timedelta(hours=1))
+        self.assertEqual([x.get("goldPlatz") for x in a], [1,None,3,4,5,6,2,1])

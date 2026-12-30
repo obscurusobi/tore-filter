@@ -84,6 +84,9 @@ let wahl172=0
 function passende172(t,p=t.zonenwerte?.[3]){
  return Number.isFinite(p)?varianten172.filter(v=>v.passt(p,quote(t))):[]
 }
+function topText(t){
+ return t.goldPlatz&&t.goldBasis?' · '+(t.goldPlatz<=5?'Top 5 + 6':'Top 6'):''
+}
 function marke172(t){
  if(!t.gold172||veraltet()||Date.parse(t.zeit)<=Date.now())return ''
  const namen=passende172(t).map(v=>v.name)
@@ -92,9 +95,10 @@ function marke172(t){
 function auswahl172(aktuell,standard){
  const listen=[standard,...varianten172.map(v=>aktuell.filter(t=>t.gold172&&passende172(t).includes(v)).map(t=>[t,t.gold172]))]
  listen.push(aktuell.filter(t=>t.goldBasis).map(t=>[t,t.goldBasis]))
+ for(const n of [5,6])listen.push(listen[basisIndex].filter(([t])=>t.goldPlatz<=n))
  const box=el('wahl172')
  if(!box.children.length){
-  for(const [i,name] of ['Bestfilter',...varianten172.map(v=>v.name),'Ohne Schwelle'].entries()){
+  for(const [i,name] of ['Bestfilter',...varianten172.map(v=>v.name),'Ohne Schwelle','Top 5','Top 6'].entries()){
    const b=document.createElement('button')
    b.type='button'
    b.append(name,document.createElement('small'))
@@ -104,11 +108,12 @@ function auswahl172(aktuell,standard){
  }
  Array.from(box.children).forEach((b,i)=>{
   b.setAttribute('aria-pressed',i===wahl172)
-  b.lastChild.textContent=(i===basisIndex?'Gold A/B/C':i?'Gold 1,72':'Automatisch')+' · '+listen[i].length
+  b.lastChild.textContent=(i>=basisIndex?'Gold A/B/C':i?'Gold 1,72':'Automatisch')+' · '+listen[i].length
  })
  el('bestKopf').hidden=!!wahl172
  el('regeln172').hidden=!wahl172
- if(wahl172===basisIndex)el('regeln172').textContent=el('goldBasisBox').querySelector('p').textContent
+ if(wahl172>basisIndex)el('regeln172').textContent='Gold A/B/C ohne Schwelle · Die niedrigsten Quoten je NBA-Spieltag. Gestartete Wetten behalten ihren Platz. Nur bevorstehende Spiele werden angezeigt.'
+ else if(wahl172===basisIndex)el('regeln172').textContent=el('goldBasisBox').querySelector('p').textContent
  else if(wahl172)el('regeln172').textContent='Gold A, B oder C · alle Gegner · Linie höchstens 1,72 × erwartete Würfe. '+varianten172[wahl172-1].text+' Grundlage sind die Wurfzonen und die offensive Rolle bei Ausfällen.'
  return listen[wahl172]
 }
@@ -178,8 +183,7 @@ function rotationBilanz(){
 el('rotArt').onchange=el('rotGrenze').onchange=rotationBilanz
 einsatzFeld(el('rotCent'),'nba.rotation.cent',rotationBilanz,500)
 
-function goldBasisBilanz(){
- const art=el('basisZeit').value,box=el('basisSaldo'),cent=abCent(el('basisCent').value)
+function basisWetten(art){
  const auswahl=new Map()
  if(art==='live'){
   for(const t of tipps)if(t.goldBasis)auswahl.set(t,t.goldBasis)
@@ -192,6 +196,11 @@ function goldBasisBilanz(){
    }
   }
  }
+ return auswahl
+}
+function goldBasisBilanz(){
+ const art=el('basisZeit').value,box=el('basisSaldo'),cent=abCent(el('basisCent').value)
+ const auswahl=basisWetten(art)
  el('basisInfo').textContent=(art==='live'?'Bis Spielbeginn vorläufig. Danach zählt der letzte gespeicherte Stand. ':art==='test'?'Gleiche Datenbasis wie beim Vergleich der Bankphasen und Wurfverteilung. ':'Auch Spiele ohne vollständige Wechselzeiten. ')+'Jede Linie zählt insgesamt einmal, auch wenn sie B und C erfüllt.'
  const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  const q=norm(el('suche').value.trim())
@@ -202,3 +211,29 @@ function goldBasisBilanz(){
 }
 el('basisZeit').onchange=goldBasisBilanz
 einsatzFeld(el('basisCent'),'nba.gold.basis.einsatz',goldBasisBilanz,500)
+
+function topBilanz(){
+ const art=el('topZeit').value,cent=abCent(el('topCent').value),box=el('topDetails'),saldo=el('topSaldo')
+ el('topInfo').textContent=art==='live'?'Bis Spielbeginn vorläufig. Gestartete Wetten behalten ihren Platz.':'Historische Tagesauswahl mit allen Archivangeboten. Spätere Ausfälle waren vor dem ersten Spiel eventuell noch unbekannt.'
+ saldo.replaceChildren()
+ if(!cent){box.textContent='Bitte einen gültigen Einsatz eingeben.';return}
+ const zaehler=new Map(),liste=[]
+ const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ const q=norm(el('suche').value.trim())
+ for(const [t,namen] of [...basisWetten(art)].sort(([a],[b])=>quote(a)-quote(b)||(a.name<b.name?-1:a.name>b.name?1:a.linie-b.linie))){
+  const tag=t.spiel.slice(0,10)
+  const platz=art==='live'?t.goldPlatz:(zaehler.get(tag)||0)+1
+  zaehler.set(tag,platz)
+  if(platz<=6&&norm(t.name+' '+t.team+' '+t.teams.join(' ')).includes(q))liste.push([t,namen,platz])
+ }
+ const gruppen=[5,6].map(n=>abrechnungen(liste.filter(x=>x[2]<=n),cent))
+ const namen=['Top 5','Top 6']
+ saldo.innerHTML=bilanzTabelle(gruppen.flatMap((g,i)=>g.map(x=>({...x,namen:[namen[i]]}))),namen,false,true)
+ const w=gruppen[el('topLimit').selectedIndex]
+ if(!w.length){box.textContent='Noch keine passenden Wetten für diese Auswahl.';return}
+ const kurse=w.map(x=>quote(x.t)).sort((a,b)=>a-b),n=kurse.length
+ const median=(kurse[Math.floor(n/2)]+kurse[Math.floor((n-1)/2)])/2
+ detailBilanz(box,w,cent,[],zeile('Ø Quote / Median',zahl(sum(kurse)/n,2)+' / '+zahl(median,2))+zeile('Quotenspanne',zahl(kurse[0],2)+' – '+zahl(kurse[n-1],2)))
+}
+el('topZeit').onchange=el('topLimit').onchange=topBilanz
+einsatzFeld(el('topCent'),'nba.gold.top.einsatz',topBilanz,500)
