@@ -70,3 +70,75 @@ function zonenBilanz(){
 }
 einsatzFeld(el('zCent'),'nba.zonen.cent',zonenBilanz,500)
 el('zArt').onchange=zonenBilanz
+
+const varianten172=[
+ {name:'Ab 40 %',passt:(p,q)=>p>=40,text:'Die neue Wahrscheinlichkeit beträgt mindestens 40 %.'},
+ {name:'Ab 0 Pp.',passt:(p,q)=>p>=100/q,text:'Die neue Wahrscheinlichkeit erreicht mindestens 100 / Quote.'},
+ {name:'Ab +5 Pp.',passt:(p,q)=>p>=100/q+5,text:'Die neue Wahrscheinlichkeit liegt mindestens 5 Prozentpunkte über 100 / Quote.'}
+]
+let wahl172=0
+function passende172(t,p=t.zonenwerte?.[3]){
+ return Number.isFinite(p)?varianten172.filter(v=>v.passt(p,quote(t))):[]
+}
+function marke172(t){
+ if(!t.gold172||veraltet()||Date.parse(t.zeit)<=Date.now())return ''
+ const namen=passende172(t).map(v=>v.name)
+ return namen.length?'<b class="marke172">1,72 · '+namen.join(' / ')+'</b>':''
+}
+function auswahl172(aktuell,standard){
+ const listen=[standard,...varianten172.map(v=>aktuell.filter(t=>t.gold172&&passende172(t).includes(v)).map(t=>[t,t.gold172]))]
+ const box=el('wahl172')
+ if(!box.children.length){
+  for(const [i,name] of ['Bestfilter',...varianten172.map(v=>v.name)].entries()){
+   const b=document.createElement('button')
+   b.type='button'
+   b.append(name,document.createElement('small'))
+   b.onclick=()=>{wahl172=i;besteZeigen()}
+   box.append(b)
+  }
+ }
+ Array.from(box.children).forEach((b,i)=>{
+  b.setAttribute('aria-pressed',i===wahl172)
+  b.lastChild.textContent=(i?'Gold 1,72':'Automatisch')+' · '+listen[i].length
+ })
+ el('bestKopf').hidden=!!wahl172
+ el('regeln172').hidden=!wahl172
+ if(wahl172)el('regeln172').textContent='Gold A, B oder C · alle Gegner · Linie höchstens 1,72 × erwartete Würfe. '+varianten172[wahl172-1].text+' Grundlage sind die Wurfzonen und die offensive Rolle bei Ausfällen.'
+ return listen[wahl172]
+}
+function archiv172(){
+ const auswahl=new Set()
+ for(const regel of Object.values(goldRegeln)){
+  for(const t of goldTipps(goldArchiv,regel)){
+   if(wurfPasst(t,1.72)&&d.zonenTest[schluessel(t)])auswahl.add(t)
+  }
+ }
+ return [...auswahl]
+}
+function bilanz172(){
+ const test=el('zeit172').value==='test',cent=abCent(el('cent172').value)
+ const saldo=el('saldo172'),box=el('liste172')
+ el('hinweis172').textContent=test?'Rücktest mit den Daten, auf denen die Regeln ausgewählt wurden.':'Bis Spielbeginn vorläufig. Danach zählen die zuletzt gespeicherte Prognose und Quote.'
+ if(!cent){saldo.textContent='Bitte einen gültigen Einsatz eingeben.';box.replaceChildren();return}
+ const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ const wetten=(test?archiv172():tipps.filter(t=>t.gold172)).filter(t=>
+  (t.name+' '+t.team+' '+t.teams.join(' ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))
+ const wert=t=>test?d.zonenTest[schluessel(t)][3]:t.zonenwerte[3]
+ const listen=varianten172.map(v=>abrechnungen(wetten.filter(t=>v.passt(wert(t),quote(t))).map(t=>{
+  const delta=wert(t)-100/quote(t)
+  return [t,[v.name+' · Neu '+zahl(wert(t))+' % · '+(delta>=0?'+':'')+zahl(delta)+' Pp.']]
+ }),cent))
+ const namen=varianten172.map(v=>v.name)
+ saldo.innerHTML=bilanzTabelle(listen.flatMap((liste,i)=>liste.map(x=>({...x,namen:[namen[i]]}))),namen,false,!test)
+ const feld=el('detail172')
+ listen.forEach((liste,i)=>{
+  const offen=liste.filter(x=>x.status==='Offen').length
+  feld.options[i].textContent=namen[i]+' · '+liste.length+' Wetten'+(offen?' · '+offen+' offen':'')
+ })
+ const liste=listen[feld.selectedIndex]
+ if(!liste.length){box.textContent='Keine passenden Wetten für diese Auswahl.';return}
+ detailBilanz(box,liste,cent,[],'')
+}
+for(const v of varianten172)el('detail172').add(new Option(v.name))
+el('zeit172').onchange=el('detail172').onchange=bilanz172
+einsatzFeld(el('cent172'),'nba.gold172.einsatz',bilanz172,500)

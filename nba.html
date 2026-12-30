@@ -271,10 +271,21 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 .zBild{display:none}
 .zKarte:not([data-bild]) .zBild:nth-of-type(1),.zKarte[data-bild="0"] .zBild:nth-of-type(1),.zKarte[data-bild="1"] .zBild:nth-of-type(2),.zKarte[data-bild="2"] .zBild:nth-of-type(3),.zKarte[data-bild="3"] .zBild:nth-of-type(4){display:block}
 #zTest label{min-width:0}
+#wahl172{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+#wahl172 button{padding:10px 3px;border:1px solid var(--border);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+#wahl172 button[aria-pressed=true]{color:#ffda90;border-color:#ffda90;background:#ffda9012;font-weight:700}
+#wahl172 small{display:block;color:inherit;font-size:11px}
+.marke172{display:block;color:var(--tone);font-size:12px;margin:5px 0;line-height:1.45}
+#regeln172,#vergleich172 p{font-size:13px;line-height:1.5}
+#vergleich172 select{width:100%;margin-top:5px}
+#vergleich172 label{min-width:0}
+@media(max-width:500px){#wahl172{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
 <section id="best" hidden>
+<div id="wahl172" role="group" aria-label="Bestfilter und Goldvarianten"></div>
+<div id="regeln172" hidden></div>
 <div id="bestKopf">
 <small>Höchster historischer Nettogewinn · 5 € je Wette</small>
 <h2 id="bestTitel"></h2>
@@ -358,6 +369,19 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </div>
 <small id="bestHinweis"></small>
 <div id="bestSaldo"></div>
+</section>
+<section id="vergleich172" class="abTipp abB">
+<h2 class="vorteil">Gold · Faktor 1,72</h2>
+<p>Gold A, B oder C · Über Punkte · alle Gegner. Die Linie darf höchstens das 1,72-Fache der erwarteten Feldwürfe betragen. Es zählt die neue Prognose mit Wurfzonen und Ausfallrolle.</p>
+<div class="abEinsaetze">
+<label>Zeitraum<select id="zeit172"><option value="live">Gespeichert ab 30.12.2026</option><option value="test">Rücktest 2025/26</option></select></label>
+<label>Einsatz je Wette in €<input inputmode="decimal" id="cent172"></label>
+</div>
+<small id="hinweis172"></small>
+<div id="saldo172"></div>
+<small>Die Varianten können dieselbe Wette enthalten. Gewinne nicht addieren. Der Abstand in Prozentpunkten ist die Prognose abzüglich 100 / Quote.</small>
+<label>Details für<select id="detail172"></select></label>
+<div id="liste172"></div>
 </section>
 <section id="zTest" class="abTipp abB">
 <h2>Wurfzonen &amp; Ausfallrolle ? R?cktest</h2>
@@ -760,7 +784,7 @@ function wurfMarke(weit,eng){
 }
 function wurfInfo(t){
  const f=t.matchup.wuerfe
- return zahl(f,2)+' erwartete Feldwürfe · '+[1.70,1.75].map(k=>
+ return zahl(f,2)+' erwartete Feldwürfe · '+[1.70,1.72,1.75].map(k=>
   (wurfPasst(t,k)?'✓ ':'✗ ')+zahl(k,2)+' bis '+zahl(k*f,2)+' Pkt.').join(' · ')
 }
 function engerGoldfilter(t){
@@ -768,6 +792,10 @@ function engerGoldfilter(t){
  return m.schwach&&m.eng&&quote(t)<2.75
 }
 function abwehrMarke(t,kurz=false){
+ const extra=marke172(t)
+ return extra+abwehrHinweis(t,kurz)
+}
+function abwehrHinweis(t,kurz){
  if(!abwehrTipps.has(t)||veraltet()||Date.parse(t.zeit)<=Date.now())return ''
  const m=t.matchup
  return '<b class="abwehrMarke">★ Gold · schwache Abwehr'+(engerGoldfilter(t)?' · Enger Filter':'')+wurfMarke(wurfPasst(t),wurfPasst(t,1.70))+(kurz?'':'<span>'+esc(m.gegner)+' lässt '+zahl(m.defense,2)+' Punkte je 100 Ballbesitze zu · Liga '+zahl(m.liga,2)+'<br>'+wurfInfo(t)+'</span>')+'</b>'
@@ -1574,11 +1602,12 @@ function besteZeigen(){
  const offen=new Set(Array.from(liste.querySelectorAll('details[data-wette][open]'),e=>e.dataset.wette))
  liste.replaceChildren()
  const aktuell=tipps.filter(t=>Date.parse(t.zeit)>jetzt&&Date.parse(t.stand)<Date.parse(t.zeit)&&plus.has(t.id))
- gruppen=[...abwehrAuswahl(aktuell)].filter(([t])=>sieger.passt(t)).map(([t,namen])=>({
+ const standard=[...abwehrAuswahl(aktuell)].filter(([t])=>sieger.passt(t))
+ gruppen=auswahl172(aktuell,standard).map(([t,namen])=>({
   wahl:t,angebote:[t],gold:Object.fromEntries(namen.map(n=>[n,t]))
  })).sort((a,b)=>Date.parse(a.wahl.zeit)-Date.parse(b.wahl.zeit)||a.wahl.spiel.localeCompare(b.wahl.spiel)||a.wahl.name.localeCompare(b.wahl.name)||a.wahl.linie-b.wahl.linie)
  el('bestInfo').textContent=gruppen.length?gruppen.length+(gruppen.length===1?' passende Wette':' passende Wetten')+' · Spieler antippen für Details':
-  !tipps.some(t=>Date.parse(t.zeit)>jetzt)?naechsterLauf(jetzt):veraltet()?'Warte auf eine aktuelle Einsatzprüfung.':'Aktuell erfüllt keine Wette den führenden Filter.'
+  !tipps.some(t=>Date.parse(t.zeit)>jetzt)?naechsterLauf(jetzt):veraltet()?'Warte auf eine aktuelle Einsatzprüfung.':wahl172?'Aktuell erfüllt keine Wette diese Variante.':'Aktuell erfüllt keine Wette den führenden Filter.'
  gruppen.forEach((g,i)=>{
   const t=g.wahl
   if(!i||gruppen[i-1].wahl.spiel!==t.spiel){
@@ -1588,7 +1617,7 @@ function besteZeigen(){
   }
   const zeile=document.createElement('details')
   zeile.dataset.wette=schluessel(t)+'|'+t.linie
-  zeile.innerHTML='<summary><span><strong>'+esc(t.name)+'</strong><small>'+esc(t.team)+' · '+Object.keys(g.gold).join(' + ')+'</small></span><span class="preis"><strong>Über '+zahl(t.linie)+' Pkt.</strong><small>Quote '+zahl(quote(t),2)+' · '+chanceText(t)+'</small></span></summary>'+karte(t,i)
+  zeile.innerHTML='<summary><span><strong>'+esc(t.name)+'</strong><small>'+esc(t.team)+' · '+Object.keys(g.gold).join(' + ')+'</small>'+marke172(t)+'</span><span class="preis"><strong>Über '+zahl(t.linie)+' Pkt.</strong><small>Quote '+zahl(quote(t),2)+' · '+(wahl172?'Neu '+zahl(t.zonenwerte[3])+' %':chanceText(t))+'</small></span></summary>'+karte(t,i)
   zeile.open=offen.has(zeile.dataset.wette)
   liste.append(zeile)
  })
@@ -1615,7 +1644,7 @@ function anzeigen(){
  el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
  el('abHeute').hidden=tab!==GESAMT
- if(tab===4){strategieBilanz(q);goldAuswahl(q);bestAuswertung();zonenBilanz()}
+ if(tab===4){strategieBilanz(q);goldAuswahl(q);bestAuswertung();bilanz172();zonenBilanz()}
  el('gesamtarchiv').hidden=el('gesamtinfo').hidden=tab!==GESAMT
  if(tab===GESAMT){gesamtRuecktest(q);gesamtZeigen(q);return}
  const rueckblick=tab===4&&el('zeitraum').selectedIndex===1
@@ -1822,7 +1851,7 @@ function prognosenAktualisieren(neu){
  bericht=d.einsatz
  berichtText()
  if(tab===KONTO){kontoZeigen();strategieVorschau();return}
- if(tab===4){bestAuswertung();zonenBilanz();return}
+ if(tab===4){bestAuswertung();bilanz172();zonenBilanz();return}
  if(tab===BEST)return anzeigen()
  anzeigen()
  kartenZurueck(karten,gruppen,stand)
@@ -2008,14 +2037,14 @@ function alleStrategien(quelle,archiv=false){
  }
  return ausgabe
 }
-function bilanzTabelle(liste,namen,gesamt=false){
+function bilanzTabelle(liste,namen,gesamt=false,mitOffen=false){
  const zeilen=(gesamt?['Gesamt',...namen]:namen).map(name=>{
   const a=liste.filter(x=>(name==='Gesamt'||(name==='Alle Goldwetten'?x.namen.some(n=>n.startsWith('Gold ')):x.namen.includes(name)))&&Number.isFinite(x.ertrag))
   const n=a.length,siege=a.filter(x=>x.status?x.status==='Gewonnen':x.ertrag>0).length,netto=sum(a.map(x=>x.ertrag)),einsatz=sum(a.map(x=>x.cent))
   const gewinn=n?(netto>0?'+':'')+euro(netto):'–'
-  return '<tr><th scope="row">'+name+'</th><td>'+siege+'/'+n+'</td><td>'+(n?zahl(100*siege/n)+' %':'–')+'</td><td class="'+(netto<0?'nein':'ok')+'">'+gewinn+'</td><td>'+(n?zahl(100*netto/einsatz)+' %':'–')+'</td></tr>'
+  return '<tr><th scope="row">'+name+'</th>'+(mitOffen?'<td>'+liste.filter(x=>x.namen.includes(name)&&x.status==='Offen').length+'</td>':'')+'<td>'+siege+'/'+n+'</td><td>'+(n?zahl(100*siege/n)+' %':'–')+'</td><td class="'+(netto<0?'nein':'ok')+'">'+gewinn+'</td><td>'+(n?zahl(100*netto/einsatz)+' %':'–')+'</td></tr>'
  })
- return '<div class="strategieScroll"><table><thead><tr><th>Strategie</th><th>Treffer</th><th>Trefferquote</th><th>Netto</th><th>ROI</th></tr></thead><tbody>'+zeilen.join('')+'</tbody></table></div>'
+ return '<div class="strategieScroll"><table><thead><tr><th>Strategie</th>'+(mitOffen?'<th>Offen</th>':'')+'<th>Treffer</th><th>Trefferquote</th><th>Netto</th><th>ROI</th></tr></thead><tbody>'+zeilen.join('')+'</tbody></table></div>'
 }
 function bisherigeTipps(){
  const jetzt=Date.now()
