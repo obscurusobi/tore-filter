@@ -1,0 +1,17 @@
+name: Heimquoten im Dezember prüfen
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: tore-filter-suche
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python vorsprung.py
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sieg
+          path: sieg.json
