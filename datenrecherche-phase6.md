@@ -68,3 +68,11 @@ Der reguläre Fußballlauf erfasst neue Heim-Außenseiter vor Anpfiff im Archiv 
 Auswahl und Abwehrwert stammen aus dem ersten Suchlauf. Die Winamax-Heimquote stammt aus demselben Lauf. Die Spielplansuche und verfügbare Preise werden wiederverwendet. Zusätzliche Quotenabrufe erfolgen erst nach den bisherigen Tipps innerhalb der bisherigen Obergrenzen. Fehlende Preise werden nicht nachgetragen. Die nächste reguläre Aktualisierung der OpenLigaDB-Daten liefert den Torverlauf. Abweichende Anstoßzeiten und unbrauchbare Torfolgen bleiben außerhalb der Geldbilanz.
 
 Die Rückrechnung für 2026 und der neue Test werden getrennt angezeigt. Ein Spiel kann in mehreren Auswertungen erscheinen. Der Vergleich ohne höchsten Gewinn entfernt genau einen gewonnenen Tipp samt Einsatz. Die Saisonaufteilung ist beschreibend. Die 3. Liga enthält nur 26 historische Spiele mit Quote und weist erhebliche Datenlücken auf.
+
+## Phase 6.6 · Variantenvergleich
+
+Für die drei Quotenbereiche und zwei Abwehrgruppen gelten die Grenzen aus Phase 6.5. Ein zusätzlicher Vergleich unter 3,50 wurde nach Sichtung der Ergebnisse ergänzt, um die Abhängigkeit von den höchsten Quoten zu zeigen.
+
+Der Ortsvergleich verlangt je fünf frühere Ligaspiele innerhalb von 365 Tagen, zu Hause beim Außenseiter und auswärts beim Favoriten. Der Außenseiter muss in dieser Auswahl mehr Punkte geholt haben. Unentschieden zählen einen Punkt. Der Vergleich gegen stärkere Teams verlangt mindestens sechs Begegnungen mit damals mindestens 0,40 Punkten stärkeren Gegnern unter den letzten 50 Spielen innerhalb von 730 Tagen. In mindestens der Hälfte muss der Außenseiter gepunktet haben. Die ursprüngliche Regel aus Phase 5 bleibt eine separate Variante.
+
+Alle Merkmale werden vor dem untersuchten Spieltag berechnet. Das Archiv heimtest speichert sie beim ersten Auftreten. Ältere Paralleltesteinträge ohne diese Angaben werden nicht rückwirkend klassifiziert. Die Bilanz verwendet nur abgerechnete Tipps mit gültiger Quote. Überlappende Gruppen dürfen nicht addiert werden. Die Auswahl der regulären Tipps bleibt unverändert.

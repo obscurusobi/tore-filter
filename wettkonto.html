@@ -18,6 +18,11 @@
 #wettkonto .wk-felder>*{min-width:0}
 #wettkonto p{line-height:1.55}
 @media(max-width:620px){#wettkonto .wk-felder,#wettkonto .wk-zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}#wettkonto label:first-child{grid-column:1/-1}}
+#wk-matrix{overflow-x:auto}
+#wk-matrix table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+#wk-matrix th,#wk-matrix td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+#wk-matrix th:first-child,#wk-matrix td:first-child{text-align:left;white-space:normal;min-width:120px}
+#wk-matrix tr[data-klein] td{color:var(--muted-foreground)}
 </style>
 <section>
 <div class="wk-felder">
@@ -29,6 +34,11 @@
 <div id="wk-modell" hidden><label>Angenommene einheitliche Siegquote<input type="number" id="wk-quote" min="1.01" max="100" step="0.01" value="3.00"></label></div>
 <p class="leise" id="wk-hinweis"></p>
 <p id="wk-status" class="leise" role="status"></p>
+<details id="wk-varianten" hidden><summary>Filtervarianten direkt vergleichen</summary>
+<p class="leise">Pro Zeile zählen nur abgerechnete Spiele mit Quote. Netto nach 90 Minuten und im hypothetischen Zwei-Tore-Szenario bei gleichem Einsatz. Gruppen überschneiden sich. Unter 30 Spielen besonders vorsichtig interpretieren.</p>
+<div id="wk-matrix" tabindex="0" role="region" aria-label="Filtervergleich, seitlich scrollbar"></div>
+<p class="leise">Abwehrschwäche bedeutet mindestens 1,5 Gegentore pro Spiel beim Gast. Ortsvorteil bedeutet mehr Punkte aus den letzten fünf Heimspielen als der Gast aus fünf Auswärtsspielen innerhalb eines Jahres. Gegen Stärkere gepunktet bedeutet in mindestens der Hälfte von mindestens sechs Spielen nicht verloren. Als stärker zählt ein damaliger Vorsprung ab 0,40 Punkten pro Spiel. Der ursprüngliche Vergleich verlangt mindestens 0,30 Punkte mehr gegen stärkere als gegen schwächere Gegner bei mindestens sechs Spielen je Gruppe. Beide Gegnervergleiche nutzen bis zu 50 frühere Ligaspiele innerhalb von zwei Jahren.</p>
+</details>
 <div id="wk-offen"></div>
 <div id="wk-bilanz" hidden>
 <div id="wk-vergleich" hidden>
@@ -138,6 +148,43 @@ function gruppen(liste,einsatz,kapital){
   const top=liste.filter(x=>x.sieg).sort((a,b)=>b.quote-a.quote)[0];
   if(top)zeile('Ohne höchsten Gewinn',liste.filter(x=>x!==top));
 }
+function varianten(liste,einsatz,kapital){
+  const box=el('matrix');box.replaceChildren();
+  const t=text(box,'table',''),kopf=text(t,'tr','');
+  for(const name of ['Variante','Siege / Spiele','Netto 90′','ROI 90′','Netto mit Regel','Zusatztreffer'])text(kopf,'th',name);
+  function reihe(name,test){
+    const spiele=liste.filter(test),n=spiele.length,r=text(t,'tr','');
+    if(n<30)r.dataset.klein='';
+    const saldo=bilanz(spiele,kapital,einsatz).saldo-kapital;
+    const extra=spiele.filter(x=>x.zwei&&!x.sieg);
+    const bonus=extra.reduce((sum,x)=>sum+auszahlung(einsatz,x.quote),0);
+    text(r,'th',name);
+    for(const v of [spiele.filter(x=>x.sieg).length+' / '+n,n?euro(saldo):'–',
+      n?(100*saldo/(n*einsatz)).toFixed(1).replace('.',',')+' %':'–',
+      n?euro(saldo+bonus):'–',n?extra.length:'–'])text(r,'td',v);
+  }
+  const abwehr=x=>x.schnitt>=1.5;
+  const ort=x=>x.merkmale.heim5!=null&&x.merkmale.gast5!=null;
+  const vorteil=x=>ort(x)&&x.merkmale.heim5>x.merkmale.gast5;
+  const stark=x=>x.merkmale.stark>=6&&2*x.merkmale.gepunktet>=x.merkmale.stark;
+  reihe('Alle Heimtipps',()=>true);
+  for(const [name,frage] of [['Unter 2,50',q=>q<2.5],['2,50 bis <3,50',q=>q>=2.5&&q<3.5],['Ab 3,50',q=>q>=3.5]]){
+    reihe(name+' · Gast unter 1,5',x=>frage(+x.quote)&&x.schnitt!=null&&!abwehr(x));
+    reihe(name+' · Gast ab 1,5',x=>frage(+x.quote)&&abwehr(x));
+  }
+  reihe('Abwehrschwäche',abwehr);
+  reihe('Abwehrschwäche · Quote unter 3,50',x=>abwehr(x)&&+x.quote<3.5);
+  reihe('Ortsvorteil',vorteil);
+  reihe('Kein Ortsvorteil',x=>ort(x)&&!vorteil(x));
+  reihe('Ortsform fehlt',x=>!ort(x));
+  reihe('Gegen Stärkere gepunktet',stark);
+  reihe('Seltener gepunktet',x=>x.merkmale.stark>=6&&!stark(x));
+  reihe('Unter sechs Duelle / unbekannt',x=>!(x.merkmale.stark>=6));
+  reihe('Ursprünglicher Vergleich erfüllt',x=>x.merkmale.besser===1);
+  reihe('Abwehrschwäche + Ortsvorteil',x=>abwehr(x)&&vorteil(x));
+  reihe('Abwehrschwäche + gegen Stärkere gepunktet',x=>abwehr(x)&&stark(x));
+  reihe('Alle drei Merkmale',x=>abwehr(x)&&vorteil(x)&&stark(x));
+}
 function aktualisieren(){
   const heim=art.value.startsWith('Heimfilter'),modell=heim&&art.value.endsWith('Modellquote');
   el('modell').hidden=!modell;el('vergleich').hidden=!heim;
@@ -151,8 +198,14 @@ function aktualisieren(){
   const test=heim&&art.value.endsWith('Paralleltest');
   el('gruppen').hidden=modell;
   const offen=el('offen');offen.replaceChildren();
-  if(test)for(const x of alle.filter(x=>x.status==='offen'))text(offen,'small',datum(x.zeit)+' · '+x.name+' · '+(x.quote?'Quote '+x.quote.replace('.',','):'ohne Quote'));
+  if(test)for(const x of alle.filter(x=>x.status==='offen')){
+    const m=x.merkmale;
+    text(offen,'small',datum(x.zeit)+' · '+x.name+' · '+(x.quote?'Quote '+x.quote.replace('.',','):'ohne Quote')+
+      ' · Heimpunkte '+(m.heim5??'–')+' / Auswärtspunkte '+(m.gast5??'–')+
+      ' · Gegen Stärkere gepunktet '+(m.gepunktet??'–')+'/'+(m.stark??'–'));
+  }
   if(test)el('hinweis').textContent='Getrennter Test ab Phase 6.5. Die erste Auswahl und verfügbare Heimsiegquote werden vor Anpfiff eingefroren. Nur abgeschlossene Spiele mit gültiger Quote und Torfolge zählen.';
+  el('varianten').hidden=true;
   el('bilanz').hidden=true;
   if(modell&&(!el('quote').value||!el('quote').validity.valid)){el('status').textContent='Bitte eine Modellquote von 1,01 bis 100 eingeben.';return}
   const kapital=Math.round(start.valueAsNumber*100),einsatz=Math.round(satz.valueAsNumber*100);
@@ -166,6 +219,10 @@ function aktualisieren(){
     const gruende=[...new Set(luecken.map(x=>x.grund||x.status))];
     el('status').textContent=liste.length+' von '+alle.length+' Spielen mit Quote'+
       gruende.map(g=>' · '+luecken.filter(x=>(x.grund||x.status)===g).length+' '+g).join('');
+  }
+  if(heim&&!modell){
+    el('varianten').hidden=false;
+    varianten(liste,einsatz,kapital);
   }
   if(!liste.length)return;
   if(heim){

@@ -42,6 +42,12 @@ class Torverlauf(TestCase):
         with self.assertRaises(ValueError):
             tv.ereignisse(dict(folge="?"), True)
 
+    def test_ortspunkte_nur_fruehere_spieltage(self):
+        tag = date(2026, 12, 30)
+        reihe = [(tag-timedelta(days=i), 3) for i in [366, 6, 5, 4, 3, 2]]
+        self.assertIsNone(tv.ortspunkte(reihe[:5], tag))
+        self.assertEqual(tv.ortspunkte(reihe + [(tag-timedelta(days=1), 0), (tag, 3)], tag), 12)
+
     def test_heimfilter(self):
         self.assertFalse(tv.heimfilter(True, 0.39))
         self.assertTrue(tv.heimfilter(True, 0.4))
@@ -95,7 +101,7 @@ class Torverlauf(TestCase):
         _, vorschau = tv.analysieren(auszug, vorher, 2023, 4)
         spiel = next(x for x in vorschau if x["id"] == ziel["id"])
         self.assertNotIn("sieg", spiel)
-        for key in ["team", "heim", "gruppe", "frueh", "hinten", "gegen", "schnitt", "abstand", "heimfilter"]:
+        for key in ["team", "heim", "gruppe", "frueh", "hinten", "gegen", "schnitt", "abstand", "heimfilter", "merkmale"]:
             self.assertEqual(spiel[key], ziel[key])
 
     def test_archiv_und_heim_auswaerts(self):

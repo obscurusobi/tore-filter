@@ -21,7 +21,7 @@ def vergleich():
     archiv = json.loads(Path(__file__).with_name("data").joinpath("sieg.json").read_bytes())
     modell, historisch = [], []
     for x in sorted(spiele(), key=lambda s: (s["anstoss"], s["liga"], s["id"])):
-        zeile = dict(liga=x["liga"], schnitt=x["schnitt"], name=x["team"]+" – "+x["favorit"], zeit=wettkonto.zeit(x["anstoss"]).isoformat(),
+        zeile = dict(merkmale=x["merkmale"], liga=x["liga"], schnitt=x["schnitt"], name=x["team"]+" – "+x["favorit"], zeit=wettkonto.zeit(x["anstoss"]).isoformat(),
                      status="abgerechnet", sieg=x["sieg"], zwei=x["zwei"])
         modell.append(zeile)
         if not x["tag"].startswith("2026-"):
@@ -57,7 +57,7 @@ def vormerken(h, tage, jetzt):
             start = wettkonto.zeit(plan[x["id"]]["anstoss"])
             if key in archiv or not x["heimfilter"] or not start or start <= jetzt:
                 continue
-            archiv[key] = dict(liga=liga, id=x["id"], heim=x["team"], gast=x["favorit"],
+            archiv[key] = dict(merkmale=x.get("merkmale", {}).copy(), liga=liga, id=x["id"], heim=x["team"], gast=x["favorit"],
                                zeit=start.isoformat(), stand=jetzt.isoformat(),
                                schnitt=x["schnitt"], abstand=x["abstand"])
             neu.append(archiv[key])
@@ -71,7 +71,7 @@ def zukunft(h):
     for x in sorted(archiv.values(), key=lambda s: s["zeit"]):
         m = plan.get((x["liga"], x["id"]))
         start, stand = wettkonto.zeit(x["zeit"]), wettkonto.zeit(x["stand"])
-        z = dict(name=x["heim"]+" – "+x["gast"], liga=x["liga"], zeit=x["zeit"],
+        z = dict(merkmale=x.get("merkmale", {}), name=x["heim"]+" – "+x["gast"], liga=x["liga"], zeit=x["zeit"],
                  schnitt=x["schnitt"], status="offen", sieg=False, zwei=False)
         liste.append(z)
         if not m or not stand or not start or stand >= start or wettkonto.zeit(m["anstoss"]) != start:

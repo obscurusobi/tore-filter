@@ -68,11 +68,17 @@ def heimfilter(heim, abstand):
     return heim and 0.4 <= abstand < 0.7
 
 
+def ortspunkte(reihe, tag):
+    letzte = [punkte for t, punkte in reihe if 0 < (tag-t).days <= 365][-5:]
+    return sum(letzte) if len(letzte) == 5 else None
+
+
 def analysieren(daten, jetzt, test_ab, tage):
     """Die Stärke kommt aus Phase 5. Vorabmerkmale nutzen nur frühere Kalendertage."""
     faelle, kommende = basis.untersuchen(daten, jetzt, test_ab)
     auswahl = {x["id"]: x for x in faelle + kommende}
     vorherige = defaultdict(lambda: deque(maxlen=basis.FORM))
+    ort = defaultdict(lambda: deque(maxlen=5))
     abwehr = defaultdict(lambda: deque(maxlen=basis.FORM))
     rueckblick, vorschau = [], []
 
@@ -83,9 +89,13 @@ def analysieren(daten, jetzt, test_ab, tage):
         if tag > jetzt.date() + timedelta(days=tage):
             break
         nachtrag = []
+        ort_nachtrag = []
         for m in spiele:
             fertig = bool(m["h"]) and zeit(m) < jetzt
             if fertig:
+                diff = int(m["h"]) - int(m["g"])
+                ort_nachtrag.extend([((m["heim_id"], True), 3 if diff > 0 else int(diff == 0)),
+                                     ((m["gast_id"], False), 3 if diff < 0 else int(diff == 0))])
                 for heim in (True, False):
                     wert = None
                     if m["folge"] != "?":
@@ -106,6 +116,11 @@ def analysieren(daten, jetzt, test_ab, tage):
             eintrag = dict(id=m["id"], saison=m["saison"], tag=tag.isoformat(), heim=heim, gruppe=gruppe,
                            schnitt=schnitt, gegen=gegen, abstand=round(fall["q"]-fall["p"], 8),
                            team=fall["team"], favorit=fall["gegner"], frueh=frueh, hinten=hinten)
+            eintrag["merkmale"] = dict(heim5=ortspunkte(ort[m["heim_id"], True], tag),
+                                       gast5=ortspunkte(ort[m["gast_id"], False], tag),
+                                       stark=len(fall["stark"]),
+                                       gepunktet=sum(p > 0 for p in fall["stark"]),
+                                       besser=gruppe)
             eintrag["heimfilter"] = heimfilter(heim, eintrag["abstand"])
             if fertig:
                 eintrag.update(ereignisse(m, heim), ende=fall["ende"],
@@ -114,6 +129,8 @@ def analysieren(daten, jetzt, test_ab, tage):
             elif not m["h"] and zeit(m) > jetzt:
                 eintrag.update(zeit=zeit(m).strftime("%H:%M"), form=[fall["p"], fall["q"]])
                 vorschau.append(eintrag)
+        for key, punkte in ort_nachtrag:
+            ort[key].append((tag, punkte))
         for team, wert, gegner, tore in nachtrag:
             abwehr[gegner].append((tag, tore, wert[0] if wert else None))
             vorherige[team].append((tag, wert))

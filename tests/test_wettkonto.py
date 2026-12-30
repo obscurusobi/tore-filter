@@ -92,12 +92,14 @@ class Konto(TestCase):
         from unittest.mock import patch
         h = {}
         m = dict(id="1", anstoss="2027-01-02T12:00:00Z", h="", g="", folge="")
-        x = dict(id="1", heimfilter=True, team="A", favorit="B", schnitt=1.5, abstand=.4)
+        x = dict(id="1", heimfilter=True, merkmale={"heim5": 8, "gast5": 6}, team="A", favorit="B", schnitt=1.5, abstand=.4)
         with patch.object(v.a, "LIGEN", {"bl3": ("Liga", 380, 2024)}), patch.object(
                 v.a, "laden", return_value=[m]), patch.object(v.tv, "analysieren", return_value=([], [x])):
             t = w.zeit("2027-01-01T10:00:00Z")
             neu = v.vormerken(h, 4, t)
             neu[0].update(quote=3, preiszeit=t.isoformat())
+            x["merkmale"]["heim5"] = 0
+            self.assertEqual(v.zukunft(h)[0]["merkmale"]["heim5"], 8)
             x["schnitt"] = 2
             self.assertFalse(v.vormerken(h, 4, t))
             self.assertEqual(v.zukunft(h)[0]["schnitt"], 1.5)
