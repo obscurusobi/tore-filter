@@ -52,3 +52,11 @@ Unter Auswertung → Virtuelles Wettkonto wird jede Strategie separat mit 1.000 
 - Dezimalquoten werden mit dem Einsatz in Cent multipliziert. Die Auszahlung wird kaufmännisch auf volle Cent gerundet. Der ROI ist das Nettoergebnis geteilt durch den gesamten abgerechneten Einsatz. Ein Rückgang wird vom bisherigen Höchststand einschließlich Startkapital gemessen.
 - Da keine Abrechnungszeiten vorliegen, dient der Anstoß als Zeitachse. Kombis werden erst nach Vorliegen aller Ergebnisse dem letzten Anstoß zugeordnet. Gleichzeitige Buchungen bilden einen Punkt. Für Serien gilt bei Gleichstand die alphabetische Reihenfolge der gespeicherten Kennungen.
 - Die Simulation hält den Einsatz konstant und warnt bei rechnerisch zu geringem Guthaben. Sie reserviert kein Geld für zeitlich überlappende Spiele. Prognosen und tatsächliche Auszahlungen lassen sich daraus nicht ableiten.
+
+## Phase 6.4 · Heimfilter 2026
+
+Stand 30.12.2026. Von 383 Spielen des Heimfilters lagen 119 im Jahr 2026. Für 118 stimmten Anstoß und Mannschaften mit dem Spielplan überein. Für Aachen gegen Osnabrück fehlte die Zuordnung. 37 Historien lieferten HTTP 404. Bei zwei Spielen war die letzte Meldung vor Anpfiff inaktiv. Damit umfasst der Vergleich 79 Spiele. Die Dezember-Stichprobe ist bereits enthalten.
+
+Die [Zuordnungen und Preisstände](data/sieg.json) stammen aus dem Winamax-DE-Markt 101, Auswahl 101 (Heimsieg). Die Grenze ist der frühere von geplantem und bekanntem tatsächlichem Anstoß. Ein historischer Preis ist keine belegte Tippquote. Die Modellrechnung verwendet dieselbe Quote und unterstellt die volle Auszahlung bei zwei Toren Vorsprung. Teilnahme und Aktionsquote sind unbekannt. Die Auswahl nach Punkteabstand wurde auf denselben Spielzeiten entwickelt, die Datenlücken sind möglicherweise systematisch.
+
+Bei 10 € konstantem Einsatz ergeben sich regulär −71,30 € und im Szenario +14,70 €. Nur drei zusätzliche Treffer entscheiden über den Vorzeichenwechsel. Das Ergebnis erlaubt keine verlässliche Prognose. Der Abruf benötigte sechs Spielplananfragen inklusive der Zuordnungskorrektur. Es gibt keinen automatischen Nachabruf.

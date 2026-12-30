@@ -39,7 +39,7 @@ def mit_quote(zeile, s):
     zeit = wettkonto.zeit(preis.get("zeit"))
     wert = wettkonto.quote(preis.get("preis"))
     if s.get("status") != "aktiv":
-        return dict(zeile, status="ohne Quote")
+        return dict(zeile, status="ohne Quote", grund=s.get("status", "nicht erfasst"))
     if (not wert or not zeit or not grenze or not start or not zeit < grenze <= start
             or wettkonto.zeit(s.get("anstoss")) != start):
         return dict(zeile, status="unklar")

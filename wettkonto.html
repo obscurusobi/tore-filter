@@ -125,6 +125,12 @@ function aktualisieren(){
   }
   const status=['abgerechnet','offen','ohne Quote','entfallen','unklar'].map(k=>[k,alle.filter(x=>x.status===k).length]);
   el('status').textContent=alle.length?status.filter(([k,n])=>n||k==='abgerechnet').map(([k,n])=>n+' '+k).join(' · '):'Noch keine Tipps für diese Auswahl.';
+  if(heim&&!modell){
+    const luecken=alle.filter(x=>!fertig(x));
+    const gruende=[...new Set(luecken.map(x=>x.grund||x.status))];
+    el('status').textContent=liste.length+' von '+alle.length+' Spielen mit Quote'+
+      gruende.map(g=>' · '+luecken.filter(x=>(x.grund||x.status)===g).length+' '+g).join('');
+  }
   if(!liste.length)return;
   if(heim){
     if(modell)liste=liste.map(x=>({...x,quote:el('quote').valueAsNumber.toFixed(2)}));
