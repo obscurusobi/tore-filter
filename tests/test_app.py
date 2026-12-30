@@ -86,6 +86,37 @@ class TestApp(unittest.TestCase):
         self.assertNotIn("Marktschätzung ohne Marge", html)
         self.assertEqual(app.laden()["spiele"]["10"]["erste_tipps"]["quote"], t)
 
+    def test_gegentorfilter(self):
+        def form(tore):
+            return {"spiele": [{"fremde": x} for x in tore]}
+
+        s = {"a": form([0, 0, 0, 0, 5]), "b": form([1] * 5)}
+        self.assertTrue(app.gegentortest(s)["passt"])
+        s["b"] = form([1, 1, 1, 1, 0])
+        self.assertFalse(app.gegentortest(s)["passt"])
+        self.assertIsNone(app.gegentortest({"a": form([]), "b": s["b"]}))
+
+        self.preise["bookmakerOdds"][app.BOOKMAKER]["markets"]["2"]["outcomes"]["2"]["players"]["0"]["active"] = True
+        app.main()
+        self.assertEqual(self.aufrufe, ["markets", "fixtures", "odds", "odds"])
+        seite = Path("public/index.html").read_text(encoding="utf8")
+        self.assertIn("Gegentorfilter ✓", seite)
+        self.assertIn("2 von 2 Ersttipps", seite)
+        h = app.laden()
+        tipp = h["spiele"]["10"]["erste_tipps"]["quote25"]
+        self.assertEqual(tipp["gegentortest"], {"heim": 2, "gast": 2, "passt": True})
+        h["spiele"]["20"]["erste_tipps"]["quote25"].pop("gegentortest")
+        app.speichern(h)
+        with patch.object(app, "gegentortest", side_effect=AssertionError("Nachträgliche Auswahl")):
+            app.main()
+        h = app.laden()
+        h["spiele"]["10"]["ergebnis"] = [2, 1]
+        bilanz = app.fussballtest.gegentorbilanz(h, app.BERLIN, app.p_ueber, 1)
+        self.assertIn("1 von 1 Ersttipps", bilanz)
+        self.assertIn("0,80 €", bilanz)
+        h["spiele"]["10"]["ausgefallen"] = True
+        self.assertIn("0 von 0 Ersttipps", app.fussballtest.gegentorbilanz(h, app.BERLIN, app.p_ueber, 1))
+
     def test_verlauf_und_ergebnis(self):
         app.main()
         h = app.laden()

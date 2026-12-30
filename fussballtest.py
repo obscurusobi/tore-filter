@@ -73,6 +73,7 @@ def archiv(h, zone, poisson):
             gruppen[bool(alt)].append(
                 dict(
                     markt=i,
+                    gegentortest=t.get("gegentortest") if i else None,
                     tag=str(start.astimezone(zone).date()),
                     liga=s["liga"],
                     p=p,
@@ -124,6 +125,29 @@ def statistik(liste):
         euro(saldo - max(v[0] for v in tage.values())) if len(tage) > 1 else "–",
         euro(saldo - max(ligen.values())) if len(ligen) > 1 else "–",
     ]
+
+
+def gegentorbilanz(h, zone, poisson, grenze):
+    basis = [x for x in archiv(h, zone, poisson)[False] if x["gegentortest"]]
+    test = [x for x in basis if x["gegentortest"]["passt"]]
+    links, rechts = statistik(basis), statistik(test)
+    labels = ["Offen", "Treffer / beendet", "Trefferquote", "Beendet ohne Quote",
+              "Einsatz", "Auszahlung", "Saldo", "Rendite"]
+    return (
+        '<details id="gegentortest"><summary><span class="teams">Gegentorfilter · Über 2,5'
+        f'<small>Paralleltest · {len(test)} von {len(basis)} Ersttipps erfüllen die Zusatzregel</small>'
+        '</span><b>Details</b></summary>'
+        f'<p>Beide Teams haben in ihren letzten fünf Spielen ohne direkte Duelle jeweils '
+        f'mindestens {zahl(grenze)} Gegentore pro Spiel im Schnitt kassiert.</p>'
+        '<p>Ab Teststart zählen nur neue Ersttipps vor Anpfiff. Die Testspiele sind Teil der '
+        'Grundauswahl. Endstände nach 90 Minuten zählen auch ohne Quote. Für die Simulation '
+        'gilt 1 € je Spiel mit belegter Winamax-Erstquote, ohne Abzüge.</p>'
+        '<style>#gegentortest table{width:100%;font-size:14px;border-collapse:collapse}'
+        '#gegentortest :is(th,td){text-align:right;padding:7px 2px;border-bottom:1px solid var(--border)}'
+        '#gegentortest :is(th,td):first-child{text-align:left}</style>'
+        + tabelle(["Über 2,5", "Alle", "Mit Filter"], zip(labels, links, rechts))
+        + '</details>'
+    )
 
 
 def kalibrierung(liste):
