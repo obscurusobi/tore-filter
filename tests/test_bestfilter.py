@@ -1,4 +1,4 @@
-﻿import unittest
+import unittest
 from datetime import datetime, timedelta, timezone
 
 from nba import bestfilter_sichern
@@ -48,6 +48,7 @@ class BestfilterTest(unittest.TestCase):
         t["linie"] = 17.5
         self.assertTrue(bestfilter_sichern(h, [], jetzt))
         self.assertNotIn("gold172", t)
+        self.assertEqual(t["goldBasis"], ["Gold B", "Gold C"])
         t["linie"] = 16.5
         h["wurfkarten"]["a|p"].pop("mit")
         self.assertFalse(bestfilter_sichern(h, [], jetzt))
@@ -56,3 +57,4 @@ class BestfilterTest(unittest.TestCase):
         h["gold"].clear()
         self.assertFalse(bestfilter_sichern(h, [], start))
         self.assertEqual(t["gold172"], ["Gold B", "Gold C"])
+        self.assertEqual(t["goldBasis"], ["Gold B", "Gold C"])

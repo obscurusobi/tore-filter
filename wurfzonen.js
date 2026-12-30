@@ -79,6 +79,7 @@ const varianten172=[
  {name:'Ab 0 Pp.',passt:(p,q)=>p>=100/q,text:'Die neue Wahrscheinlichkeit erreicht mindestens 100 / Quote.'},
  {name:'Ab +5 Pp.',passt:(p,q)=>p>=100/q+5,text:'Die neue Wahrscheinlichkeit liegt mindestens 5 Prozentpunkte über 100 / Quote.'}
 ]
+const basisIndex=varianten172.length+1
 let wahl172=0
 function passende172(t,p=t.zonenwerte?.[3]){
  return Number.isFinite(p)?varianten172.filter(v=>v.passt(p,quote(t))):[]
@@ -90,9 +91,10 @@ function marke172(t){
 }
 function auswahl172(aktuell,standard){
  const listen=[standard,...varianten172.map(v=>aktuell.filter(t=>t.gold172&&passende172(t).includes(v)).map(t=>[t,t.gold172]))]
+ listen.push(aktuell.filter(t=>t.goldBasis).map(t=>[t,t.goldBasis]))
  const box=el('wahl172')
  if(!box.children.length){
-  for(const [i,name] of ['Bestfilter',...varianten172.map(v=>v.name)].entries()){
+  for(const [i,name] of ['Bestfilter',...varianten172.map(v=>v.name),'Ohne Schwelle'].entries()){
    const b=document.createElement('button')
    b.type='button'
    b.append(name,document.createElement('small'))
@@ -102,11 +104,12 @@ function auswahl172(aktuell,standard){
  }
  Array.from(box.children).forEach((b,i)=>{
   b.setAttribute('aria-pressed',i===wahl172)
-  b.lastChild.textContent=(i?'Gold 1,72':'Automatisch')+' · '+listen[i].length
+  b.lastChild.textContent=(i===basisIndex?'Gold A/B/C':i?'Gold 1,72':'Automatisch')+' · '+listen[i].length
  })
  el('bestKopf').hidden=!!wahl172
  el('regeln172').hidden=!wahl172
- if(wahl172)el('regeln172').textContent='Gold A, B oder C · alle Gegner · Linie höchstens 1,72 × erwartete Würfe. '+varianten172[wahl172-1].text+' Grundlage sind die Wurfzonen und die offensive Rolle bei Ausfällen.'
+ if(wahl172===basisIndex)el('regeln172').textContent=el('goldBasisBox').querySelector('p').textContent
+ else if(wahl172)el('regeln172').textContent='Gold A, B oder C · alle Gegner · Linie höchstens 1,72 × erwartete Würfe. '+varianten172[wahl172-1].text+' Grundlage sind die Wurfzonen und die offensive Rolle bei Ausfällen.'
  return listen[wahl172]
 }
 function archiv172(){
@@ -174,3 +177,28 @@ function rotationBilanz(){
 }
 el('rotArt').onchange=el('rotGrenze').onchange=rotationBilanz
 einsatzFeld(el('rotCent'),'nba.rotation.cent',rotationBilanz,500)
+
+function goldBasisBilanz(){
+ const art=el('basisZeit').value,box=el('basisSaldo'),cent=abCent(el('basisCent').value)
+ const auswahl=new Map()
+ if(art==='live'){
+  for(const t of tipps)if(t.goldBasis)auswahl.set(t,t.goldBasis)
+ }else{
+  const quelle=art==='test'?goldArchiv.filter(t=>d.rotationTest[schluessel(t)]):goldArchiv
+  for(const [name,r] of Object.entries(goldRegeln)){
+   for(const t of goldTipps(quelle,r,(a,b)=>b.matchup.wert-a.matchup.wert||b.matchup.abstand-a.matchup.abstand)){
+    if(!auswahl.has(t))auswahl.set(t,[])
+    auswahl.get(t).push(name)
+   }
+  }
+ }
+ el('basisInfo').textContent=(art==='live'?'Bis Spielbeginn vorläufig. Danach zählt der letzte gespeicherte Stand. ':art==='test'?'Gleiche Datenbasis wie beim Vergleich der Bankphasen und Wurfverteilung. ':'Auch Spiele ohne vollständige Wechselzeiten. ')+'Jede Linie zählt insgesamt einmal, auch wenn sie B und C erfüllt.'
+ const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ const q=norm(el('suche').value.trim())
+ const liste=[...auswahl].filter(([t])=>norm(t.name+' '+t.team+' '+t.teams.join(' ')).includes(q))
+ if(!cent){box.textContent='Bitte einen gültigen Einsatz eingeben.';return}
+ if(!liste.length){box.textContent='Noch keine passenden Goldwetten für diese Auswahl.';return}
+ detailBilanz(box,abrechnungen(liste,cent),cent,Object.keys(goldRegeln),'')
+}
+el('basisZeit').onchange=goldBasisBilanz
+einsatzFeld(el('basisCent'),'nba.gold.basis.einsatz',goldBasisBilanz,500)

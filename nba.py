@@ -702,14 +702,17 @@ def bestfilter_sichern(h, archiv, jetzt):
 
     # Eine Linie kann mehrere Goldstrategien erfüllen. Nur einmal abrechnen.
     basis = {}
+    gold_basis = {}
     gold172 = {}
     for (_, _, plus), (_, t, q, v) in auswahl.items():
+        strategie = {2: "Gold A", 3: "Gold B", 5: "Gold C"}[plus]
+        gold_basis.setdefault(id(t), []).append(strategie)
         # Wie im Zonen-Rücktest nur vollständige Prognosen. Die Abwehr
         # muss bei diesen drei Varianten nicht unterdurchschnittlich sein.
         profil = h.get("wurfkarten", {}).get(t["spiel"] + "|" + t["id"], {})
         if ("wurf" in profil and "mit" in profil and t.get("zonenwerte")
                 and t["linie"] <= 1.72 * t["matchup"]["wuerfe"]):
-            gold172.setdefault(id(t), []).append({2: "Gold A", 3: "Gold B", 5: "Gold C"}[plus])
+            gold172.setdefault(id(t), []).append(strategie)
         m = t["matchup"]
         if m.get("defense") is None or m.get("liga") is None or m["defense"] <= m["liga"]:
             continue
@@ -733,13 +736,14 @@ def bestfilter_sichern(h, archiv, jetzt):
     _, name, passend = max(varianten, key=lambda x: x[0])
     geaendert = False
     for t in kommende:
-        strategien = gold172.get(id(t))
-        if t.get("gold172") != strategien:
-            geaendert = True
-            if strategien:
-                t["gold172"] = strategien
-            else:
-                t.pop("gold172", None)
+        for feld, treffer in (("goldBasis", gold_basis), ("gold172", gold172)):
+            strategien = treffer.get(id(t))
+            if t.get(feld) != strategien:
+                geaendert = True
+                if strategien:
+                    t[feld] = strategien
+                else:
+                    t.pop(feld, None)
         neu = name if id(t) in passend else None
         if t.get("bestfilter") != neu:
             geaendert = True

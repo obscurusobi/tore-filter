@@ -271,15 +271,15 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 .zBild{display:none}
 .zKarte:not([data-bild]) .zBild:nth-of-type(1),.zKarte[data-bild="0"] .zBild:nth-of-type(1),.zKarte[data-bild="1"] .zBild:nth-of-type(2),.zKarte[data-bild="2"] .zBild:nth-of-type(3),.zKarte[data-bild="3"] .zBild:nth-of-type(4){display:block}
 #rotTest select{width:100%;margin-top:5px}#rotTest label,#zTest label{min-width:0}
-#wahl172{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+#wahl172{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
 #wahl172 button{padding:10px 3px;border:1px solid var(--border);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
 #wahl172 button[aria-pressed=true]{color:#ffda90;border-color:#ffda90;background:#ffda9012;font-weight:700}
 #wahl172 small{display:block;color:inherit;font-size:11px}
 .marke172{display:block;color:var(--tone);font-size:12px;margin:5px 0;line-height:1.45}
 #regeln172,#vergleich172 p{font-size:13px;line-height:1.5}
-#vergleich172 select{width:100%;margin-top:5px}
-#vergleich172 label{min-width:0}
-@media(max-width:500px){#wahl172{grid-template-columns:repeat(2,1fr)}}
+#goldBasisBox select,#vergleich172 select{width:100%;margin-top:5px}
+#goldBasisBox label,#vergleich172 label{min-width:0}
+@media(max-width:640px){#wahl172{grid-template-columns:repeat(2,1fr)}#wahl172 button:last-child{grid-column:1/-1}}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
@@ -369,6 +369,18 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </div>
 <small id="bestHinweis"></small>
 <div id="bestSaldo"></div>
+</section>
+<section id="goldBasisBox" class="abTipp abB">
+<h2 class="vorteil">Gold A/B/C · ohne Schwelle</h2>
+<p>Eine Goldstrategie genügt. Die Regeln für Quote, Ausfall und Würfe von A, B oder C bleiben bestehen. Keine Mindestwahrscheinlichkeit, kein zusätzlicher Wurffaktor und keine Abwehrvorgabe.</p>
+<div class="abEinsaetze">
+<label>Auswahl<select id="basisZeit">
+<option value="live">Ab Einführung gespeichert</option>
+<option value="test">Rücktest · 873 vergleichbare Linien</option>
+<option value="alle">Gesamtes Goldarchiv 2025/26</option>
+</select></label>
+<label>Einsatz je Wette in €<input inputmode="decimal" id="basisCent"></label></div>
+<small id="basisInfo"></small><div id="basisSaldo"></div>
 </section>
 <section id="vergleich172" class="abTipp abB">
 <h2 class="vorteil">Gold · Faktor 1,72</h2>
@@ -1627,7 +1639,7 @@ function besteZeigen(){
   }
   const zeile=document.createElement('details')
   zeile.dataset.wette=schluessel(t)+'|'+t.linie
-  zeile.innerHTML='<summary><span><strong>'+esc(t.name)+'</strong><small>'+esc(t.team)+' · '+Object.keys(g.gold).join(' + ')+'</small>'+marke172(t)+'</span><span class="preis"><strong>Über '+zahl(t.linie)+' Pkt.</strong><small>Quote '+zahl(quote(t),2)+' · '+(wahl172?'Neu '+zahl(t.zonenwerte[3])+' %':chanceText(t))+'</small></span></summary>'+karte(t,i)
+  zeile.innerHTML='<summary><span><strong>'+esc(t.name)+'</strong><small>'+esc(t.team)+' · '+Object.keys(g.gold).join(' + ')+'</small>'+marke172(t)+'</span><span class="preis"><strong>Über '+zahl(t.linie)+' Pkt.</strong><small>Quote '+zahl(quote(t),2)+' · '+(wahl172&&wahl172!==basisIndex?'Neu '+zahl(t.zonenwerte[3])+' %':chanceText(t))+'</small></span></summary>'+karte(t,i)
   zeile.open=offen.has(zeile.dataset.wette)
   liste.append(zeile)
  })
@@ -1654,7 +1666,7 @@ function anzeigen(){
  el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
  el('abHeute').hidden=tab!==GESAMT
- if(tab===4){strategieBilanz(q);goldAuswahl(q);bestAuswertung();bilanz172();rotationBilanz();zonenBilanz()}
+ if(tab===4){strategieBilanz(q);goldAuswahl(q);bestAuswertung();goldBasisBilanz();bilanz172();rotationBilanz();zonenBilanz()}
  el('gesamtarchiv').hidden=el('gesamtinfo').hidden=tab!==GESAMT
  if(tab===GESAMT){gesamtRuecktest(q);gesamtZeigen(q);return}
  const rueckblick=tab===4&&el('zeitraum').selectedIndex===1
@@ -1861,7 +1873,7 @@ function prognosenAktualisieren(neu){
  bericht=d.einsatz
  berichtText()
  if(tab===KONTO){kontoZeigen();strategieVorschau();return}
- if(tab===4){bestAuswertung();bilanz172();rotationBilanz();zonenBilanz();return}
+ if(tab===4){bestAuswertung();goldBasisBilanz();bilanz172();rotationBilanz();zonenBilanz();return}
  if(tab===BEST)return anzeigen()
  anzeigen()
  kartenZurueck(karten,gruppen,stand)
