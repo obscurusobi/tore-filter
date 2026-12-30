@@ -83,7 +83,7 @@ def konten(h):
 
 
 def ansicht(h):
-    from vorsprung import vergleich
-    daten = dict(start=START, einsatz=EINSATZ, gruppen={**konten(h), **vergleich()})
+    from vorsprung import vergleich, zukunft
+    daten = dict(start=START, einsatz=EINSATZ, gruppen={**konten(h), **vergleich(), 'Heimfilter · Paralleltest': zukunft(h)})
     jsontext = json.dumps(daten, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     return VORLAGE.read_text(encoding="utf-8").replace("KONTODATEN", jsontext)

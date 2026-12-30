@@ -86,3 +86,25 @@ class Konto(TestCase):
         for aenderung in (dict(anstoss=None), dict(grenze=s["quote"]["zeit"]),
                           dict(quote=dict(s["quote"], preis=1))):
             self.assertEqual(mit_quote(z, {**s, **aenderung})["status"], "unklar")
+
+    def test_heimtest_einfrieren(self):
+        import vorsprung as v
+        from unittest.mock import patch
+        h = {}
+        m = dict(id="1", anstoss="2027-01-02T12:00:00Z", h="", g="", folge="")
+        x = dict(id="1", heimfilter=True, team="A", favorit="B", schnitt=1.5, abstand=.4)
+        with patch.object(v.a, "LIGEN", {"bl3": ("Liga", 380, 2024)}), patch.object(
+                v.a, "laden", return_value=[m]), patch.object(v.tv, "analysieren", return_value=([], [x])):
+            t = w.zeit("2027-01-01T10:00:00Z")
+            neu = v.vormerken(h, 4, t)
+            neu[0].update(quote=3, preiszeit=t.isoformat())
+            x["schnitt"] = 2
+            self.assertFalse(v.vormerken(h, 4, t))
+            self.assertEqual(v.zukunft(h)[0]["schnitt"], 1.5)
+            self.assertEqual(v.zukunft(h)[0]["status"], "offen")
+            m.update(h="2", g="2", folge="HHGG", minuten="?")
+            z = v.zukunft(h)[0]
+            self.assertTrue(z["zwei"] and not z["sieg"])
+            self.assertEqual(z["status"], "abgerechnet")
+            m["anstoss"] = "2027-01-03T12:00:00Z"
+            self.assertEqual(v.zukunft(h)[0]["status"], "unklar")

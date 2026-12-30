@@ -60,3 +60,11 @@ Stand 30.12.2026. Von 383 Spielen des Heimfilters lagen 119 im Jahr 2026. Für 1
 Die [Zuordnungen und Preisstände](data/sieg.json) stammen aus dem Winamax-DE-Markt 101, Auswahl 101 (Heimsieg). Die Grenze ist der frühere von geplantem und bekanntem tatsächlichem Anstoß. Ein historischer Preis ist keine belegte Tippquote. Die Modellrechnung verwendet dieselbe Quote und unterstellt die volle Auszahlung bei zwei Toren Vorsprung. Teilnahme und Aktionsquote sind unbekannt. Die Auswahl nach Punkteabstand wurde auf denselben Spielzeiten entwickelt, die Datenlücken sind möglicherweise systematisch.
 
 Bei 10 € konstantem Einsatz ergeben sich regulär −71,30 € und im Szenario +14,70 €. Nur drei zusätzliche Treffer entscheiden über den Vorzeichenwechsel. Das Ergebnis erlaubt keine verlässliche Prognose. Der Abruf benötigte sechs Spielplananfragen inklusive der Zuordnungskorrektur. Es gibt keinen automatischen Nachabruf.
+
+## Phase 6.5 · Paralleltest ab 30.12.2026
+
+Der reguläre Fußballlauf erfasst neue Heim-Außenseiter vor Anpfiff im Archiv heimtest. Festgelegt sind 0,40 bis unter 0,70 Punkte Rückstand pro Spiel, Quotengrenzen von 2,50 und 3,50 sowie die Grenze von 1,50 Gegentoren des Gasts. Die Gruppen werden separat ausgewertet, ohne die Auswahl anhand der Ergebnisse zu verändern.
+
+Auswahl und Abwehrwert stammen aus dem ersten Suchlauf. Die Winamax-Heimquote stammt aus demselben Lauf. Die Spielplansuche und verfügbare Preise werden wiederverwendet. Zusätzliche Quotenabrufe erfolgen erst nach den bisherigen Tipps innerhalb der bisherigen Obergrenzen. Fehlende Preise werden nicht nachgetragen. Die nächste reguläre Aktualisierung der OpenLigaDB-Daten liefert den Torverlauf. Abweichende Anstoßzeiten und unbrauchbare Torfolgen bleiben außerhalb der Geldbilanz.
+
+Die Rückrechnung für 2026 und der neue Test werden getrennt angezeigt. Ein Spiel kann in mehreren Auswertungen erscheinen. Der Vergleich ohne höchsten Gewinn entfernt genau einen gewonnenen Tipp samt Einsatz. Die Saisonaufteilung ist beschreibend. Die 3. Liga enthält nur 26 historische Spiele mit Quote und weist erhebliche Datenlücken auf.

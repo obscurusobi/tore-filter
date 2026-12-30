@@ -213,6 +213,16 @@ class TestApp(unittest.TestCase):
         self.assertIn("document.querySelectorAll('button[data-art]')", app.SKRIPT)
         self.assertNotIn("document.querySelectorAll('[data-art]')", app.SKRIPT)
 
+    def test_heimpreis_aus_gleichem_abruf(self):
+        self.plan[0]["statusId"] = 0
+        self.markt.append(dict(sportId=10, marketType="1x2", period="fulltime", marketId=1,
+                               outcomes=[dict(outcomeName="1", outcomeId=1)]))
+        x = dict(heim="Alpha", gast="Beta", zeit=self.start.isoformat())
+        t = dict(heim="Alpha", gast="Beta", anstoss=self.start, quote=None, quote25=None, kandidat25=False)
+        app.quoten([t], {}, [x])
+        self.assertEqual(x["quote"], 1.8)
+        self.assertEqual(self.aufrufe, ["markets", "fixtures", "odds"])
+
     def test_zuordnung(self):
         self.plan[0]["participant1Name"] = "Unbekannt"
         app.main()

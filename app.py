@@ -12,6 +12,7 @@ import tore25
 import aussenseiter
 import torverlauf
 import wettkonto
+import vorsprung
 import optimierung
 import paralleltest
 import kombis
@@ -298,7 +299,7 @@ def lies_quote(maerkte, ids, abruf):
     return preis, quelle, grund if preis is None else ""
 
 
-def quoten(treffer, h):
+def quoten(treffer, h, heimtest=()):
     """Jeder versuchte OddsPapi-Abruf zählt, auch bei HTTP-Fehlern."""
     monat = datetime.now(timezone.utc).strftime("%Y-%m")
     verlauf = h.setdefault("oddspapi", {})
@@ -316,14 +317,20 @@ def quoten(treffer, h):
     zugeordnet = 0
     schritt = "Märkte"
     try:
-        if not treffer:
+        if not treffer and not heimtest:
             return ""
         if limit < 3:
             print("OddsPapi-Limit | Budget reicht nicht für Märkte, Spielplan und eine Quote.")
             return "· Quotenlimit erreicht"
         ids = {1.5: {}, 2.5: {}}
         unter = {1.5: {}, 2.5: {}}
+        sieg, preise = {}, {}
         for m in abruf("markets"):
+            if (m.get("sportId") == 10 and m.get("marketType") == "1x2" and m.get("period") == "fulltime"
+                    and not m.get("handicap") and not m.get("playerProp")):
+                for o in m["outcomes"]:
+                    if o["outcomeName"] == "1":
+                        sieg[str(m["marketId"])] = str(o["outcomeId"])
             if (m.get("sportId") == 10 and m.get("marketType") == "totals" and m.get("period") == "fulltime"
                     and m.get("handicap") in ids and not m.get("playerProp")):
                 for o in m["outcomes"]:
@@ -332,7 +339,7 @@ def quoten(treffer, h):
                     if o["outcomeName"].lower() == "over":
                         ids[m["handicap"]][str(m["marketId"])] = str(o["outcomeId"])
         print(f"OddsPapi-Märkte | Über 1,5: {len(ids[1.5])} | Über 2,5: {len(ids[2.5])}")
-        if not any(ids.values()):
+        if not any(ids.values()) and not (heimtest and sieg):
             print("Keine passenden Märkte gefunden. Weitere Quotenabrufe entfallen.")
             raise ValueError("Keine passenden Märkte")
 
@@ -371,6 +378,7 @@ def quoten(treffer, h):
                 if not anbieter:
                     print(f"Keine Quote | {paar} | {BOOKMAKER} fehlt")
                     continue
+                preise[f["fixtureId"]] = (anbieter["markets"], zeit)
                 for linie, feld in ((1.5, "quote"), (2.5, "quote25")):
                     spiel[feld], quelle, grund = lies_quote(anbieter["markets"], ids[linie], zeit)
                     if quelle:
@@ -386,6 +394,35 @@ def quoten(treffer, h):
                     raise  # Bei fehlendem Zugriff oder erschöpftem Limit keine weiteren Abrufe
             except (KeyError, TypeError, AttributeError, ValueError, OSError) as err:
                 print(f"Keine Quote | {paar} | {type(err).__name__}")
+        # Nur freie Plätze im bestehenden Budget nutzen. Über-Tipps haben Vorrang.
+        if len(sieg) == 1 and BOOKMAKER == "winamax.de":
+            for x in heimtest:
+                start = wettkonto.zeit(x["zeit"])
+                passend = [f for f in fixtures if f.get("fixtureId") and f.get("statusId") == 0
+                           and wettkonto.zeit(f["startTime"]) == start
+                           and aehnlich(x["heim"].replace("Köln", "Cologne"), f["participant1Name"]) > .6
+                           and aehnlich(x["gast"], f["participant2Name"]) > .6]
+                if len(passend) != 1:
+                    continue
+                fid = passend[0]["fixtureId"]
+                if fid not in preise:
+                    if sum(aufrufe.values()) >= limit or datetime.now(timezone.utc) >= start:
+                        continue
+                    schritt = "Heimtest"
+                    try:
+                        daten = abruf("odds", fixtureId=fid, bookmakers=BOOKMAKER)
+                    except urllib.error.HTTPError as err:
+                        if err.code in (401, 403, 429):
+                            break
+                        continue
+                    if daten.get("fixtureId") != fid:
+                        continue
+                    preise[fid] = (daten["bookmakerOdds"].get(BOOKMAKER, {}).get("markets", {}),
+                                   datetime.now(timezone.utc))
+                maerkte, zeit = preise[fid]
+                preis, quelle, _ = lies_quote(maerkte, sieg, zeit)
+                if preis and zeit < start:
+                    x.update(quote=preis, preiszeit=zeit.isoformat(), fixtureId=fid, quelle=quelle)
         return f"· Quotenlimit erreicht ({uebersprungen} Spiele ohne Abruf)" if uebersprungen else ""
     except Exception:
         print(f"Quotenabruf abgebrochen | Schritt: {schritt}")
@@ -1313,7 +1350,7 @@ def main():
     finally:
         print(f"football-data | Versuche: {FD_AUFRUFE['gesamt']} | Wiederholungen: {FD_AUFRUFE['wiederholt']}")
     try:
-        hinweis = quoten(treffer, h)
+        hinweis = quoten(treffer, h, vorsprung.vormerken(h, TAGE_VORAUS, datetime.now(BERLIN)))
     except Exception as err:  # Liste auch ohne Quoten anzeigen
         print("Quotenfehler:", type(err).__name__, getattr(err, "code", ""))
         hinweis = "· Quoten derzeit nicht abrufbar"

@@ -29,10 +29,16 @@
 <div id="wk-modell" hidden><label>Angenommene einheitliche Siegquote<input type="number" id="wk-quote" min="1.01" max="100" step="0.01" value="3.00"></label></div>
 <p class="leise" id="wk-hinweis"></p>
 <p id="wk-status" class="leise" role="status"></p>
+<div id="wk-offen"></div>
 <div id="wk-bilanz" hidden>
 <div id="wk-vergleich" hidden>
 <p>Heim-Außenseiter · 0,40 bis unter 0,70 Punkte Rückstand pro Spiel. Beide Rechnungen verwenden dieselben Spiele, Quoten und Einsätze.</p>
 <p id="wk-differenz"></p>
+<details id="wk-gruppen"><summary>Quoten, Abwehr und Saisonvergleich</summary>
+<p class="leise">Je Gruppe siehst du Treffer, Einsatzrendite (ROI) und Nettoergebnis für die gewählte Regel. Die Gruppen überschneiden sich. Kleine Stichproben sind besonders unsicher.</p>
+<div id="wk-reihen"></div>
+<p class="leise">Abwehr = Gegentore des Gasts pro Spiel in den letzten 10 bis 20 Ligaspielen vor Anpfiff. Die Saison wird ab Juli gezählt. Der Belastungstest lässt den höchsten Einzelgewinn weg.</p>
+</details>
 <label>Kontoverlauf und Kennzahlen<select id="wk-regel"><option value="normal">Sieg nach 90 Minuten</option><option value="frueh">Sieg oder zwei Tore Vorsprung</option></select></label>
 <p class="leise">Hypothetische Vollauszahlung beim ersten Zwei-Tore-Vorsprung. Die Teilnahme an einer Winamax-Aktion ist nicht belegt. Ein späterer Sieg zählt nur einmal.</p>
 </div>
@@ -107,6 +113,31 @@ function diagramm(punkte){
   };
   zeige(n);
 }
+function gruppen(liste,einsatz,kapital){
+  const box=el('reihen');box.replaceChildren();
+  function zeile(name,spiele){
+    const row=text(box,'div','');row.className='wk-zeile';
+    const label=text(row,'span',name);
+    if(!spiele.length){text(row,'small','Keine Daten');return}
+    const netto=bilanz(spiele,kapital,einsatz).saldo-kapital;
+    const roi=(100*netto/(einsatz*spiele.length)).toFixed(1).replace('.',',');
+    text(label,'small',spiele.filter(x=>x.sieg).length+' von '+spiele.length+' getroffen');
+    text(row,'b',roi+' % · '+euro(netto));
+  }
+  text(box,'p','Heimsiegquote');
+  zeile('Unter 2,50',liste.filter(x=>+x.quote<2.5));
+  zeile('2,50 bis unter 3,50',liste.filter(x=>+x.quote>=2.5&&+x.quote<3.5));
+  zeile('Ab 3,50',liste.filter(x=>+x.quote>=3.5));
+  text(box,'p','Abwehr des Gasts');
+  zeile('Unter 1,5 Gegentore',liste.filter(x=>x.schnitt!=null&&x.schnitt<1.5));
+  zeile('Ab 1,5 Gegentoren',liste.filter(x=>x.schnitt>=1.5));
+  if(liste.some(x=>x.schnitt==null))zeile('Unbekannt',liste.filter(x=>x.schnitt==null));
+  text(box,'p','Spielzeiten');
+  const saison=x=>Number(x.zeit.slice(0,4))-(Number(x.zeit.slice(5,7))<7?1:0);
+  for(const j of new Set(liste.map(saison)))zeile(j+'/'+String(j+1).slice(-2),liste.filter(x=>saison(x)===j));
+  const top=liste.filter(x=>x.sieg).sort((a,b)=>b.quote-a.quote)[0];
+  if(top)zeile('Ohne höchsten Gewinn',liste.filter(x=>x!==top));
+}
 function aktualisieren(){
   const heim=art.value.startsWith('Heimfilter'),modell=heim&&art.value.endsWith('Modellquote');
   el('modell').hidden=!modell;el('vergleich').hidden=!heim;
@@ -117,6 +148,11 @@ function aktualisieren(){
     art.value.includes('Kombi')?'Modellrechnung mit dem Produkt der Einzelquoten. Jeder Schein zählt einmal. Kombis können sich überschneiden.':
     'Erste vor Anpfiff gespeicherte Auswahl mit zugehöriger Winamax-Quote. Spätere Änderungen bleiben unberücksichtigt.';
   if(heim)el('hinweis').textContent=modell?'Rechenbeispiel für alle drei Ligen mit frei gewählter Quote. Keine historischen Marktpreise.':'Jahr 2026 · Letzter erfasster Preis vor Anpfiff bei winamax.de. Nur aktive Heimsiegquoten zählen. Der Preis zum damaligen Tippzeitpunkt ist unbekannt.';
+  const test=heim&&art.value.endsWith('Paralleltest');
+  el('gruppen').hidden=modell;
+  const offen=el('offen');offen.replaceChildren();
+  if(test)for(const x of alle.filter(x=>x.status==='offen'))text(offen,'small',datum(x.zeit)+' · '+x.name+' · '+(x.quote?'Quote '+x.quote.replace('.',','):'ohne Quote'));
+  if(test)el('hinweis').textContent='Getrennter Test ab Phase 6.5. Die erste Auswahl und verfügbare Heimsiegquote werden vor Anpfiff eingefroren. Nur abgeschlossene Spiele mit gültiger Quote und Torfolge zählen.';
   el('bilanz').hidden=true;
   if(modell&&(!el('quote').value||!el('quote').validity.valid)){el('status').textContent='Bitte eine Modellquote von 1,01 bis 100 eingeben.';return}
   const kapital=Math.round(start.valueAsNumber*100),einsatz=Math.round(satz.valueAsNumber*100);
@@ -125,7 +161,7 @@ function aktualisieren(){
   }
   const status=['abgerechnet','offen','ohne Quote','entfallen','unklar'].map(k=>[k,alle.filter(x=>x.status===k).length]);
   el('status').textContent=alle.length?status.filter(([k,n])=>n||k==='abgerechnet').map(([k,n])=>n+' '+k).join(' · '):'Noch keine Tipps für diese Auswahl.';
-  if(heim&&!modell){
+  if(heim&&!modell&&!test){
     const luecken=alle.filter(x=>!fertig(x));
     const gruende=[...new Set(luecken.map(x=>x.grund||x.status))];
     el('status').textContent=liste.length+' von '+alle.length+' Spielen mit Quote'+
@@ -139,6 +175,7 @@ function aktualisieren(){
     const a=netto(liste),b=netto(alternativ);
     el('differenz').textContent='Netto nach 90 Minuten '+euro(a)+' · Mit Zwei-Tore-Regel '+euro(b)+' · Unterschied '+euro(b-a)+' bei '+liste.filter(x=>x.zwei&&!x.sieg).length+' zusätzlichen Treffern aus '+liste.length+' Spielen.';
     if(el('regel').value==='frueh')liste=alternativ;
+    if(!modell)gruppen(liste,einsatz,kapital);
   }
   el('bilanz').hidden=false;
   const {punkte,saldo,tief,gewinn,verlust}=bilanz(liste,kapital,einsatz),netto=saldo-kapital;
