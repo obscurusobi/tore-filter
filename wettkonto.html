@@ -18,7 +18,12 @@
 #wettkonto .wk-felder>*{min-width:0}
 #wettkonto p{line-height:1.55}
 @media(max-width:620px){#wettkonto .wk-felder,#wettkonto .wk-zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}#wettkonto label:first-child{grid-column:1/-1}}
-#wk-matrix{overflow-x:auto}
+#wk-matrix,#wk-rang{overflow-x:auto}
+#wk-rang table{border-collapse:collapse;font-size:13px;width:100%}
+#wk-rang td,#wk-rang th{padding:10px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--border)}
+#wk-rang th:first-child{text-align:left;white-space:normal;min-width:145px}
+#wk-rang td small{margin-top:4px}
+#wk-rang tr[data-klein] th{font-weight:400}
 #wk-matrix table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
 #wk-matrix th,#wk-matrix td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
 #wk-matrix th:first-child,#wk-matrix td:first-child{text-align:left;white-space:normal;min-width:120px}
@@ -34,6 +39,17 @@
 <div id="wk-modell" hidden><label>Angenommene einheitliche Siegquote<input type="number" id="wk-quote" min="1.01" max="100" step="0.01" value="3.00"></label></div>
 <p class="leise" id="wk-hinweis"></p>
 <p id="wk-status" class="leise" role="status"></p>
+<details id="wk-ranking" hidden><summary>Rangliste und Aussagekraft</summary>
+<div class="wk-felder">
+<label>Sortierung<select id="wk-sort"><option value="anzahl">Anzahl Spiele</option><option value="roi">Rendite</option><option value="rest">Rendite ohne höchsten Gewinn</option></select></label>
+<label>Mindestens<select id="wk-min"><option value="1">1 Spiel</option><option value="10">10 Spiele</option><option value="30">30 Spiele</option></select></label>
+<label>Wertung<select id="wk-modus"><option value="0">90 Minuten</option><option value="1">Zwei-Tore-Szenario</option></select></label>
+</div>
+<p class="leise" id="wk-basis"></p>
+<div id="wk-rang" tabindex="0" role="region" aria-label="Rangliste, seitlich scrollbar"></div>
+<p class="leise">Das 95-%-Wilson-Intervall zeigt die Unsicherheit der Trefferquote. Es sagt nichts über die Sicherheit eines Gewinns aus. Wiederkehrende Teams und überlappende Gruppen schränken den Vergleich ein. Unter 30 Spielen ist die Stichprobe besonders klein.</p>
+<p class="leise">Die letzte Spalte entfernt den größten Nettogewinn samt Einsatz. Bei gleich hohen Gewinnen entfällt nur einer. Ohne Gewinn bleibt die Bilanz gleich. Die Zwei-Tore-Regel ist hypothetisch.</p>
+</details>
 <details id="wk-varianten" hidden><summary>Filtervarianten direkt vergleichen</summary>
 <p class="leise">Pro Zeile zählen nur abgerechnete Spiele mit Quote. Netto nach 90 Minuten und im hypothetischen Zwei-Tore-Szenario bei gleichem Einsatz. Gruppen überschneiden sich. Unter 30 Spielen besonders vorsichtig interpretieren.</p>
 <div id="wk-matrix" tabindex="0" role="region" aria-label="Filtervergleich, seitlich scrollbar"></div>
@@ -148,12 +164,60 @@ function gruppen(liste,einsatz,kapital){
   const top=liste.filter(x=>x.sieg).sort((a,b)=>b.quote-a.quote)[0];
   if(top)zeile('Ohne höchsten Gewinn',liste.filter(x=>x!==top));
 }
-function varianten(liste,einsatz,kapital){
+function wilson(k,n){
+  const z=1.95996398454,p=k/n,d=1+z*z/n;
+  const mitte=(p+z*z/(2*n))/d,rand=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n)/d;
+  return [Math.max(0,mitte-rand),Math.min(1,mitte+rand)];
+}
+function rangliste(gruppen,einsatz,test){
+  const box=el('rang');box.replaceChildren();
+  const bonus=el('modus').value==='1',min=Number(el('min').value),sort=el('sort').value;
+  const basis=test?'Paralleltest · vor Anpfiff gespeichert':'Rücktest 2026 · historische Winamax-Quoten';
+  el('basis').textContent=basis+' · '+el('liga').selectedOptions[0].textContent+' · Nur abgerechnete Tipps mit Quote. Varianten können dieselben Spiele enthalten.';
+  const reihen=[];
+  for(const [name,spiele] of gruppen){
+    const anzahl=spiele.length;
+    if(anzahl<min)continue;
+    let k=0,netto=0,top=0;
+    for(const x of spiele){
+      const trifft=x.sieg||(bonus&&x.zwei);
+      const betrag=(trifft?auszahlung(einsatz,x.quote):0)-einsatz;
+      if(trifft)k++;
+      netto+=betrag;top=Math.max(top,betrag);
+    }
+    const nRest=anzahl-(top>0?1:0);
+    reihen.push({name,anzahl,k,netto,top,roi:netto/(anzahl*einsatz),
+      rest:nRest?(netto-top)/(nRest*einsatz):null});
+  }
+  if(!reihen.length){
+    text(box,'p',gruppen[0][1].length?'Keine Variante erreicht die gewählte Mindestzahl.':'Noch keine abgerechneten Tipps mit Quote.');
+    return;
+  }
+  reihen.sort((a,b)=>(b[sort]??-Infinity)-(a[sort]??-Infinity)||b.anzahl-a.anzahl||a.name.localeCompare(b.name,'de'));
+  const t=text(box,'table',''),kopf=text(t,'tr','');
+  for(const name of ['Variante','Treffer','95-%-Intervall','Netto / ROI','Höchster Gewinn','Ohne diesen Gewinn'])text(kopf,'th',name);
+  const prozent=v=>(100*v).toFixed(1).replace('.',',')+' %';
+  for(const [i,x] of reihen.entries()){
+    const r=text(t,'tr','');
+    if(x.anzahl<30)r.dataset.klein='';
+    const name=text(r,'th',(i+1)+'. '+x.name);
+    if(x.anzahl<30)text(name,'small','Kleine Stichprobe');
+    text(text(r,'td',x.k+' / '+x.anzahl),'small',prozent(x.k/x.anzahl));
+    text(r,'td',wilson(x.k,x.anzahl).map(prozent).join(' – '));
+    text(text(r,'td',euro(x.netto)),'small',prozent(x.roi));
+    text(r,'td',euro(x.top));
+    const rest=text(r,'td',x.rest===null?'–':euro(x.netto-x.top));
+    if(x.rest!==null)text(rest,'small',prozent(x.rest));
+  }
+}
+function varianten(liste,einsatz,kapital,testlauf){
+  const auswahl=[];
   const box=el('matrix');box.replaceChildren();
   const t=text(box,'table',''),kopf=text(t,'tr','');
   for(const name of ['Variante','Siege / Spiele','Netto 90′','ROI 90′','Netto mit Regel','Zusatztreffer'])text(kopf,'th',name);
   function reihe(name,test){
     const spiele=liste.filter(test),n=spiele.length,r=text(t,'tr','');
+    auswahl.push([name,spiele]);
     if(n<30)r.dataset.klein='';
     const saldo=bilanz(spiele,kapital,einsatz).saldo-kapital;
     const extra=spiele.filter(x=>x.zwei&&!x.sieg);
@@ -184,6 +248,7 @@ function varianten(liste,einsatz,kapital){
   reihe('Abwehrschwäche + Ortsvorteil',x=>abwehr(x)&&vorteil(x));
   reihe('Abwehrschwäche + gegen Stärkere gepunktet',x=>abwehr(x)&&stark(x));
   reihe('Alle drei Merkmale',x=>abwehr(x)&&vorteil(x)&&stark(x));
+  rangliste(auswahl,einsatz,testlauf);
 }
 function aktualisieren(){
   const heim=art.value.startsWith('Heimfilter'),modell=heim&&art.value.endsWith('Modellquote');
@@ -205,7 +270,7 @@ function aktualisieren(){
       ' · Gegen Stärkere gepunktet '+(m.gepunktet??'–')+'/'+(m.stark??'–'));
   }
   if(test)el('hinweis').textContent='Getrennter Test ab Phase 6.5. Die erste Auswahl und verfügbare Heimsiegquote werden vor Anpfiff eingefroren. Nur abgeschlossene Spiele mit gültiger Quote und Torfolge zählen.';
-  el('varianten').hidden=true;
+  el('ranking').hidden=el('varianten').hidden=true;
   el('bilanz').hidden=true;
   if(modell&&(!el('quote').value||!el('quote').validity.valid)){el('status').textContent='Bitte eine Modellquote von 1,01 bis 100 eingeben.';return}
   const kapital=Math.round(start.valueAsNumber*100),einsatz=Math.round(satz.valueAsNumber*100);
@@ -221,8 +286,8 @@ function aktualisieren(){
       gruende.map(g=>' · '+luecken.filter(x=>(x.grund||x.status)===g).length+' '+g).join('');
   }
   if(heim&&!modell){
-    el('varianten').hidden=false;
-    varianten(liste,einsatz,kapital);
+    el('ranking').hidden=el('varianten').hidden=false;
+    varianten(liste,einsatz,kapital,test);
   }
   if(!liste.length)return;
   if(heim){
@@ -253,7 +318,9 @@ function aktualisieren(){
     text(row,'b',euro(x.betrag));
   }
 }
-el('liga').onchange=el('regel').onchange=el('quote').oninput=art.onchange=start.oninput=satz.oninput=aktualisieren;
+el('sort').onchange=el('min').onchange=el('liga').onchange=el('quote').oninput=art.onchange=start.oninput=satz.oninput=aktualisieren;
+el('modus').onchange=()=>{el('regel').value=el('modus').value==='1'?'frueh':'normal';aktualisieren()};
+el('regel').onchange=()=>{el('modus').value=el('regel').value==='frueh'?'1':'0';aktualisieren()};
 aktualisieren();
 })();
 </script>

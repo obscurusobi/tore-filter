@@ -76,3 +76,24 @@ Für die drei Quotenbereiche und zwei Abwehrgruppen gelten die Grenzen aus Phase
 Der Ortsvergleich verlangt je fünf frühere Ligaspiele innerhalb von 365 Tagen, zu Hause beim Außenseiter und auswärts beim Favoriten. Der Außenseiter muss in dieser Auswahl mehr Punkte geholt haben. Unentschieden zählen einen Punkt. Der Vergleich gegen stärkere Teams verlangt mindestens sechs Begegnungen mit damals mindestens 0,40 Punkten stärkeren Gegnern unter den letzten 50 Spielen innerhalb von 730 Tagen. In mindestens der Hälfte muss der Außenseiter gepunktet haben. Die ursprüngliche Regel aus Phase 5 bleibt eine separate Variante.
 
 Alle Merkmale werden vor dem untersuchten Spieltag berechnet. Das Archiv heimtest speichert sie beim ersten Auftreten. Ältere Paralleltesteinträge ohne diese Angaben werden nicht rückwirkend klassifiziert. Die Bilanz verwendet nur abgerechnete Tipps mit gültiger Quote. Überlappende Gruppen dürfen nicht addiert werden. Die Auswahl der regulären Tipps bleibt unverändert.
+
+## Phase 6.7 · Rangliste und Datenprüfung am 30.12.2026
+
+Die Rangliste verwendet jeweils nur die gewählte Datenbasis, Liga und Wertung. Standard ist die Anzahl abgerechneter Spiele mit Quote. Alternativ lässt sich nach ROI vor oder nach Weglassen des höchsten Nettogewinns sortieren. Dabei wird der Einsatz dieses Tipps aus dem Nenner entfernt. Bleibt kein Tipp, erscheint ein Strich. Der Vergleich ist ein Empfindlichkeitstest. Die Regel wurde auf denselben historischen Daten entwickelt.
+
+Das 95-%-Wilson-Intervall beschreibt die statistische Unsicherheit der Trefferquote unter einem Binomialmodell. Variierende Quoten, gemeinsame Teams und mehrfach verglichene Varianten begrenzen seine Aussagekraft. Es ist kein Renditeintervall und kein Nachweis für zukünftige Gewinne. Die Grenze von 30 Spielen dient nur als Hinweis.
+
+### Weitere europäische Ligen
+
+Geprüft wurden öffentliche [OpenLigaDB-Daten](https://api.openligadb.de/getavailableleagues) mit derselben Prüfung der Torfolge wie im deutschen Archiv. Ein verwertbarer Verlauf muss zum Endstand passen. Die Vollständigkeit des gesamten Spielplans lässt sich daraus allein nicht ableiten.
+
+| Wettbewerb | Gelistete Spiele | Als beendet markiert | Verwertbare Torfolgen |
+|---|---:|---:|---:|
+| [Eredivisie 2026/27](https://api.openligadb.de/getmatchdata/ere/2026) | 306 | 151 | 151 |
+| [Premier League 2026/27](https://api.openligadb.de/getmatchdata/pl/2026) | 380 | 177 | 176 |
+| [Super League Schweiz 2025/26](https://api.openligadb.de/getmatchdata/bsl/2025) | 198 | 161 | 158 |
+| [Englische Liga unter epl 2025/26](https://api.openligadb.de/getmatchdata/epl/2025) | 1 | 0 | 0 |
+
+Für pl und ere waren die Jahre 2024 und 2025 unter diesen Kürzeln leer. Für bsl fehlte 2026. Als erster Pilot bietet sich die Eredivisie an, mit getrennter Auswertung und ausreichend Vorlauf. Für jedes neue Team sind die Mindestzahlen der jeweiligen Form- und Gegnervergleiche einzuhalten. Vor Übernahme Team-IDs, Abdeckung der Spieltage und historische Winamax-Preise separat prüfen.
+
+[football-data.org](https://www.football-data.org/coverage) führt unter anderem die Premier League, Eredivisie, La Liga und Serie A. Eine vollständige historische Torfolge im vorhandenen Zugang wurde dort nicht bestätigt. [Football-Data.co.uk](https://www.football-data.co.uk/notes.txt) dokumentiert Halbzeit- und Endstände sowie Quoten. Aus Halbzeit- und Endständen allein lässt sich eine zwischenzeitliche Zwei-Tore-Führung nicht zuverlässig rekonstruieren. Keine dieser Quellen wurde neu in den regulären Ablauf eingebunden.
