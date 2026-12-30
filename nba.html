@@ -1907,6 +1907,12 @@ function strategieQuotePasst(name,kurs){
  if(name==='Gesamt A')return kurs>=1.85&&kurs<1.90
  return true
 }
+const kontoNamen172=varianten172.map(v=>'1,72 · '+v.name)
+function kontoVarianten172(namen,merkmale,kurs){
+ const p=merkmale?.chance172
+ if(!Number.isFinite(p)||!Number.isFinite(kurs)||kurs<=1||!namen.some(n=>goldRegeln[n]&&strategieQuotePasst(n,kurs)))return []
+ return kontoNamen172.filter((_,i)=>varianten172[i].passt(p,kurs))
+}
 function strategieAnzeige(stand,kurs){
  if(!stand)return '<small class="leise">Strategiezuordnung nicht verfügbar</small>'
  const abweichend=stand.namen.filter(name=>kurs>1&&!strategieQuotePasst(name,kurs))
@@ -1915,10 +1921,16 @@ function strategieAnzeige(stand,kurs){
   return '<b class="'+art+'">'+esc(name)+'</b>'
  }).join('')
  const marke=stand.merkmale?.schwach&&stand.namen.some(n=>goldRegeln[n]&&!abweichend.includes(n))?'<b class="abwehrMarke">★ Gold · schwache Abwehr'+(stand.merkmale.eng&&stand.kurs<2.75&&kurs<2.75?' · Enger Filter':'')+wurfMarke(stand.merkmale.wurf,stand.merkmale.wurf170)+'</b>':''
+ const p=stand.merkmale?.chance172
+ const varianten=kontoVarianten172(stand.namen,stand.merkmale,kurs)
+ const abstand=p-100/kurs
+ const gold172=varianten.map(n=>'<b class="kGold">'+esc(n)+'</b>').join('')
+ const details172=Number.isFinite(p)&&Number.isFinite(kurs)&&kurs>1?
+  '<small>'+(varianten.length?'Gold 1,72':'Keine passende 1,72-Variante')+' · Prognose '+zahl(p)+' % · Abstand zu deiner Quote '+(abstand>0?'+':'')+zahl(abstand,2)+' Pp.'+(stand.nachtrag172?' · nachträglich ermittelt':'')+'</small>':''
  const info=stand.rueckblick?['Nachträglich ermittelt']:[]
  if(abweichend.length)info.push('Quotenfilter nicht erfüllt für '+abweichend.map(esc).join(', '))
  if(stand.namen.length&&kurs>1&&Number.isFinite(stand.kurs)&&stand.kurs!==kurs)info.push('Strategiequote '+zahl(stand.kurs,2)+' · deine Quote weicht ab')
- return '<div class="kStrategien">'+ (badges||'<small class="leise">Keine passende Strategie</small>')+marke+
+ return '<div class="kStrategien">'+ (badges||'<small class="leise">Keine passende Strategie</small>')+marke+gold172+details172+
   (info.length?'<small class="leise">'+info.join(' · ')+'</small>':'')+'</div>'
 }
 function strategieVorschau(){
@@ -2010,7 +2022,7 @@ function strategieKombis(namen,werte,kurs){
 }
 function goldMerkmale(t){
  const v=goldVergleiche(t),m=t.matchup
- return {wurf:wurfPasst(t),wurf170:wurfPasst(t,1.70),eng:m?.wuerfe>=7&&v.some(x=>x.minuten>=4&&x.punkte>=3),minuten:Math.max(0,...v.map(x=>x.minuten)),punkte:Math.max(0,...v.map(x=>x.punkte)),
+ return {chance172:t.gold172?t.zonenwerte?.[3]??null:null,wurf:wurfPasst(t),wurf170:wurfPasst(t,1.70),eng:m?.wuerfe>=7&&v.some(x=>x.minuten>=4&&x.punkte>=3),minuten:Math.max(0,...v.map(x=>x.minuten)),punkte:Math.max(0,...v.map(x=>x.punkte)),
   schwach:Number.isFinite(m?.defense)&&Number.isFinite(m?.liga)?m.defense>m.liga:null}
 }
 function alleStrategien(quelle,archiv=false){
@@ -2028,7 +2040,7 @@ function alleStrategien(quelle,archiv=false){
  function eintrag(t,namen,kurs,wert,merkmale){
   let ertrag=null
   if(Number.isFinite(wert)&&!(t.markt!=='DD'&&wert===t.linie))ertrag=getroffen({...t,wert})?Math.round(kurs*100)-100:-100
-  ausgabe.push({zeit:t.zeit,namen:[...namen,...strategieKombis(namen,merkmale,kurs)],cent:100,ertrag,merkmale})
+  ausgabe.push({zeit:t.zeit,namen:[...namen,...strategieKombis(namen,merkmale,kurs),...kontoVarianten172(namen,merkmale,kurs)],cent:100,ertrag,merkmale})
  }
  for(const [t,namen] of wahl)eintrag(t,namen,quote(t),t.wert,goldMerkmale(t))
  if(!archiv)for(const t of Object.values(d.strategien||{})){
@@ -2056,9 +2068,9 @@ function persoenlicheStrategien(liste){
   const namen=(stand?.namen||[]).filter(n=>strategieQuotePasst(n,w.kurs))
   const t=stand&&stand.merkmale?.wurf170===undefined&&namen.some(n=>n.startsWith('Gold '))&&tipps.find(t=>t.spiel===w.spiel&&t.id===w.id&&t.markt===w.markt&&t.linie===w.linie)
   const merkmale=t?{...goldMerkmale(t),...stand.merkmale}:stand?.merkmale
-  return {zeit:w.zeit,kurs:w.kurs,namen:[...namen,...strategieKombis(namen,merkmale,Math.max(w.kurs,stand?.kurs||0))],cent:w.cent,ertrag:['Gewonnen','Verloren'].includes(status)?ertrag:null,status}
+  return {zeit:w.zeit,kurs:w.kurs,namen:[...namen,...strategieKombis(namen,merkmale,Math.max(w.kurs,stand?.kurs||0)),...kontoVarianten172(namen,stand?.merkmale,w.kurs)],cent:w.cent,ertrag:['Gewonnen','Verloren'].includes(status)?ertrag:null,status}
  })
- const namen=['Alle Goldwetten',...strategieListe,...kombiListe.slice(1),'Gold · enger Filter','Abwehr + 1,75','Eng + 1,75','Abwehr + 1,70','Eng + 1,70']
+ const namen=['Alle Goldwetten',...kontoNamen172,...strategieListe,...kombiListe.slice(1),'Gold · enger Filter','Abwehr + 1,75','Eng + 1,75','Abwehr + 1,70','Eng + 1,70']
  const bereich=el('kVergleich')
  bereich.innerHTML='<h3>Deine Einsätze</h3>'+bilanzTabelle(eigen,namen,true)
  const begonnen=eigen.filter(x=>Date.parse(x.zeit)<=Date.now()&&x.namen.length)
@@ -2153,6 +2165,17 @@ function kontoZeigen(){
    if(!w.strategieStand){
     const stand=kontoStrategien(w,true)
     if(stand){w.strategieStand=stand;neu=true}
+   }
+   // Alte Einträge nur um die belegte Prognose derselben Linie ergänzen.
+   const stand=w.strategieStand
+   if(stand?.merkmale?.chance172===undefined&&stand?.namen.some(n=>goldRegeln[n])){
+    const t=tipps.find(t=>t.gold172&&t.spiel===w.spiel&&t.id===w.id&&t.markt===w.markt&&t.linie===w.linie&&
+     Date.parse(t.stand)<Date.parse(t.zeit)&&(Date.parse(t.zeit)<=Date.now()||!veraltet()))
+    if(Number.isFinite(t?.zonenwerte?.[3])&&t.gold172.some(n=>stand.namen.includes(n))){
+     stand.merkmale={...stand.merkmale,chance172:t.zonenwerte[3]}
+     stand.nachtrag172=true
+     neu=true
+    }
    }
    const status=abrechnungKonto(w)
    if(w.status==='Automatisch'&&status!=='Offen'&&!w.erledigt){w.erledigt=status;neu=true}
