@@ -35,7 +35,8 @@ def erstellen(zonen=False):
         def csv_datei(pfad):
             return get(w.QUELLE + pfad, pfad.split("/")[-1]).read_text(encoding="utf8")
         saison = w.Saison(w.laden(csv_datei("nba_stats_player_game_logs/player_game_logs_2026.csv"),
-                                  csv_datei("nba_shot_lineups/shot_lineups_2026.csv")))
+                                  csv_datei("nba_shot_lineups/shot_lineups_2026.csv"),
+                                  csv_datei("nba_game_stints/nba_game_stints_2026.csv")))
         test = {}
     daten = r.spiellog(log, "2026-06-30")
     d = datetime.fromisoformat
@@ -193,7 +194,11 @@ def erstellen(zonen=False):
         assert alt == tipps, "Archiv passt nicht zu den Ausgangsdaten"
         ergebnis = {key: test[key] for t in alt if (key := t["spiel"]+"|"+t["id"]) in test}
         print("Zonen und Rolle", len(ergebnis))
-        Path("data/zonen-test.json").write_text(json.dumps(ergebnis, separators=(",", ":")), encoding="utf8")
+        basis = json.loads(Path("data/zonen-test.json").read_text(encoding="utf8"))
+        assert basis == {k:v[:4] for k,v in ergebnis.items()}
+        neu = {k:v[4:] for k,v in ergebnis.items() if len(v)==7}
+        print("Rotation und Verteilung",len(neu))
+        Path("data/rotation-test.json").write_text(json.dumps(neu, separators=(",", ":")), encoding="utf8")
         return
     Path("data/gold-archiv.json").write_text(json.dumps(
         dict(spiele=spiele, tipps=tipps, ausgelassen=grund), ensure_ascii=False,

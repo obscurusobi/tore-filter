@@ -270,7 +270,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 .zBild svg{width:100%;max-width:360px;display:block;margin:6px auto;border-radius:9px}
 .zBild{display:none}
 .zKarte:not([data-bild]) .zBild:nth-of-type(1),.zKarte[data-bild="0"] .zBild:nth-of-type(1),.zKarte[data-bild="1"] .zBild:nth-of-type(2),.zKarte[data-bild="2"] .zBild:nth-of-type(3),.zKarte[data-bild="3"] .zBild:nth-of-type(4){display:block}
-#zTest label{min-width:0}
+#rotTest select{width:100%;margin-top:5px}#rotTest label,#zTest label{min-width:0}
 #wahl172{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
 #wahl172 button{padding:10px 3px;border:1px solid var(--border);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
 #wahl172 button[aria-pressed=true]{color:#ffda90;border-color:#ffda90;background:#ffda9012;font-weight:700}
@@ -383,17 +383,27 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <label>Details für<select id="detail172"></select></label>
 <div id="liste172"></div>
 </section>
+<section id="rotTest" class="abTipp abB">
+<h2>Bankphasen &amp; Wurfverteilung</h2>
+<small>Vier Prognosen für dieselben Über-Punkte-Linien. Die aktiven Goldfilter verwenden weiterhin Wurfzonen und Ausfallrolle.</small>
+<div class="abEinsaetze">
+<label>Auswahl<select id="rotArt"><option value="gold">Gold 1,72 · Archiv 2025/26</option><option value="alle">Gesamtes Goldarchiv 2025/26</option><option value="live">Gold 1,72 · neu gespeichert</option></select></label>
+<label>Schwelle<select id="rotGrenze"><option>Ab 40 %</option><option>Ab 0 Prozentpunkten</option><option>Ab +5 Prozentpunkten</option></select></label>
+<label>Einsatz je Wette in €<input inputmode="decimal" id="rotCent"></label>
+</div><div id="rotBilanz"></div>
+<small>Der Brier-Wert misst den Prognosefehler vor Anwendung der Schwelle. Kleinere Werte sind besser. Die Gewinne beruhen auf den jeweils ausgewählten Wetten. Im Archiv wurden die Filter bereits optimiert.</small>
+</section>
 <section id="zTest" class="abTipp abB">
-<h2>Wurfzonen &amp; Ausfallrolle ? R?cktest</h2>
-<small>?ber Punkte ? Archiv 2025/26 oder gespeicherte Bestfilter-Wetten ab 30.12.2026. Jede Prognose nutzt ausschlie?lich fr?here Spieltage.</small>
+<h2>Wurfzonen &amp; Ausfallrolle · Rücktest</h2>
+<small>Über Punkte · Archiv 2025/26 oder gespeicherte Bestfilter-Wetten ab 30.12.2026. Jede Prognose nutzt ausschließlich frühere Spieltage.</small>
 <div class="abEinsaetze"><label>Stichprobe<select id="zArt">
 <option value="alle">Gesamtes Goldarchiv</option>
-<option value="filter">Schwache Abwehr ? 1,70</option>
-<option value="spaet">Archiv ab M?rz 2026</option>
+<option value="filter">Schwache Abwehr · 1,70</option>
+<option value="spaet">Archiv ab März 2026</option>
 <option value="live">Bestfilter ab 30.12.2026</option>
-</select></label><label>Einsatz je Wette in ?<input inputmode="decimal" id="zCent"></label></div>
+</select></label><label>Einsatz je Wette in €<input inputmode="decimal" id="zCent"></label></div>
 <div id="zBilanz"></div>
-<small>Der Brier-Wert misst den Prognosefehler auf allen vergleichbaren Linien. Kleiner ist besser. F?r Treffer, Netto und ROI z?hlt eine Wette nur bei mindestens 5 Prozentpunkten ?ber 100 / Quote. Das ist eine zus?tzliche Testregel. Die Wurfzonen und die Saisonrolle werden einzeln und zusammen mit dem Gegnerprofil verglichen. Fr?here Filter wurden an diesem Archiv entwickelt.</small>
+<small>Der Brier-Wert misst den Prognosefehler auf allen vergleichbaren Linien. Kleiner ist besser. Für Treffer, Netto und ROI zählt eine Wette nur bei mindestens 5 Prozentpunkten über 100 / Quote. Das ist eine zusätzliche Testregel. Die Wurfzonen und die Saisonrolle werden einzeln und zusammen mit dem Gegnerprofil verglichen. Frühere Filter wurden an diesem Archiv entwickelt.</small>
 </section>
 <section id="abBilanz">
 <h2>Gesamtpunkte · Strategie A und B</h2>
@@ -1644,7 +1654,7 @@ function anzeigen(){
  el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
  el('abHeute').hidden=tab!==GESAMT
- if(tab===4){strategieBilanz(q);goldAuswahl(q);bestAuswertung();bilanz172();zonenBilanz()}
+ if(tab===4){strategieBilanz(q);goldAuswahl(q);bestAuswertung();bilanz172();rotationBilanz();zonenBilanz()}
  el('gesamtarchiv').hidden=el('gesamtinfo').hidden=tab!==GESAMT
  if(tab===GESAMT){gesamtRuecktest(q);gesamtZeigen(q);return}
  const rueckblick=tab===4&&el('zeitraum').selectedIndex===1
@@ -1851,7 +1861,7 @@ function prognosenAktualisieren(neu){
  bericht=d.einsatz
  berichtText()
  if(tab===KONTO){kontoZeigen();strategieVorschau();return}
- if(tab===4){bestAuswertung();bilanz172();zonenBilanz();return}
+ if(tab===4){bestAuswertung();bilanz172();rotationBilanz();zonenBilanz();return}
  if(tab===BEST)return anzeigen()
  anzeigen()
  kartenZurueck(karten,gruppen,stand)

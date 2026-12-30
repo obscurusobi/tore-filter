@@ -1,5 +1,6 @@
 """Zonen und Abschlussanteile für NBA-Punkte. Nur beendete frühere Spieltage."""
 import csv
+import rotation
 from collections import defaultdict
 from datetime import datetime
 from io import StringIO
@@ -20,7 +21,9 @@ def zone(x, y, wert):
     return 1 if abs(x) <= 80 and y <= 138 else 2
 
 
-def laden(log, wuerfe):
+def laden(log, wuerfe, wechsel=''):
+    zeiten = rotation.zeiten(wechsel)
+    gruppen = defaultdict(dict)
     teams = defaultdict(list)
     for r in csv.DictReader(StringIO(log)):
         if float(r["min"] or 0) > 0:
@@ -29,12 +32,14 @@ def laden(log, wuerfe):
     for r in csv.DictReader(StringIO(wuerfe)):
         if not r["x_legacy"] or not r["y_legacy"] or r["made"] not in ("true", "false"):
             continue
+        if zeiten:
+            rotation.wurf(gruppen, r)
         i = zone(float(r["x_legacy"]), float(r["y_legacy"]), int(r["shot_value"]))
         a = treffer[r["game_id"], r["shooter_id"]]
         a[i] += 1
         a[i+6] += int(r["made"] == "true")
     tage = defaultdict(list)
-    for (spiel, _), kader in teams.items():
+    for (spiel, teamid), kader in teams.items():
         minuten = sum(float(r["min"]) for r in kader)
         def nutzung(r):
             return int(r["fga"]) + 0.44*int(r["fta"]) + int(r["tov"])
@@ -51,7 +56,9 @@ def laden(log, wuerfe):
             usg = 100*nutzung(r)*minuten/(5*m*gesamt)
             personen[r["player_id"]] = [m, int(r["fga"]), int(r["fg3a"]), int(r["fta"]),
                                           round(usg, 2), z if korrekt else None]
-        tage[r["game_date"]].append([r["team_abbreviation"], r["matchup"].split()[-1], personen])
+        key = spiel, teamid
+        phasen = rotation.pruefen(zeiten.get(key), gruppen.get(key), personen) if korrekt else []
+        tage[r["game_date"]].append([r["team_abbreviation"], r["matchup"].split()[-1], personen, phasen])
     return dict(tage)
 
 
@@ -62,6 +69,7 @@ def addiere(a, b):
 
 class Saison:
     def __init__(self, daten):
+        self.teams = defaultdict(dict)
         self.rest = iter(sorted(daten.items()))
         self.tag = next(self.rest, None)
         self.reihen = defaultdict(dict)
@@ -74,7 +82,8 @@ class Saison:
             raise ValueError("Spieltage chronologisch auswerten")
         while self.tag and self.tag[0] < tag:
             datum, spiele = self.tag
-            for team, gegner, personen in spiele:
+            for team, gegner, personen, *extra in spiele:
+                self.teams[team][datum] = (personen, extra[0] if extra else [])
                 for pid, row in personen.items():
                     self.reihen[pid, team][datum] = row
                     if row[5] is not None:
@@ -118,6 +127,8 @@ class Saison:
                      n=self.spiele[gegner], nl=self.spiele["Liga"])
             p["zone"] = round(zoneneffekt(p, m, False), 3)
             p["zusammen"] = round(zoneneffekt(p, m, True) + p["rolle"], 3)
+            if "mit" in p:
+                rotation.berechnen(self.teams[t["team"]], t["id"], stars, mit, ohne, m, namen, p)
         return p
 
 
@@ -162,17 +173,24 @@ def prognosen(t, p, rows):
     def wert(delta):
         unten = NormalDist(m["punkte"]+delta, sigma).cdf(t["linie"])
         return round(0.6*t["modell"]["wert"]+40*(unten if t["markt"] == "Unter" else 1-unten), 1)
-    return [m["wert"], wert(p["zone"]), wert(p["rolle"]), wert(p.get("zusammen", p["rolle"]))]
+    werte = [m["wert"], wert(p["zone"]), wert(p["rolle"]), wert(p.get("zusammen", p["rolle"]))]
+    return werte + [wert(x) for x in p.get("rotation", {}).get("punkte", [])]
+
 
 def aktualisieren(h, jetzt, abruf):
     jahr = jetzt.year + (jetzt.month >= 10)
-    if h.get("wurfAbruf") != jetzt.date().isoformat():
+    if h.get("wurfAbruf") != jetzt.date().isoformat() or not h.get("rotationCache"):
         try:
+            try:
+                wechsel = abruf(QUELLE + f"nba_game_stints/nba_game_stints_{jahr}.csv")
+            except Exception as e:
+                print("::warning::Wechselzeiten fehlen", type(e).__name__)
+                wechsel = ""
             basis = laden(abruf(QUELLE + f"nba_stats_player_game_logs/player_game_logs_{jahr}.csv"),
-                          abruf(QUELLE + f"nba_shot_lineups/shot_lineups_{jahr}.csv"))
-            if not any(row[5] for spiele in basis.values() for _, _, team in spiele for row in team.values()):
+                          abruf(QUELLE + f"nba_shot_lineups/shot_lineups_{jahr}.csv"), wechsel)
+            if not any(row[5] for spiele in basis.values() for _, _, team, *_ in spiele for row in team.values()):
                 raise ValueError("Keine vollständigen Wurfkarten")
-            h.update(wurfBasis=basis, wurfAbruf=jetzt.date().isoformat(), wurfJahr=jahr)
+            h.update(rotationCache=True, wurfBasis=basis, wurfAbruf=jetzt.date().isoformat(), wurfJahr=jahr)
         except Exception as e:
             print("::warning::Wurfkarten fehlen", type(e).__name__)
     saison = Saison(h.get("wurfBasis", {}) if h.get("wurfJahr") == jahr else {})

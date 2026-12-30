@@ -856,6 +856,7 @@ def bauen(nur_nba, nur_design=False):
         gesamt.rechnen(h,datetime.now(timezone.utc))
     h.pop("teamform",None)
     h.pop("wurfBasis", None)
+    h["rotationTest"] = json.loads(Path("data/rotation-test.json").read_text(encoding="utf8"))
     h["zonenTest"] = json.loads(Path("data/zonen-test.json").read_text(encoding="utf8"))
     for name in ("neu","vorjahr","januar"):
         h[name]=json.loads(Path("data/gesamt-"+name+".json").read_text(encoding="utf8"))

@@ -15,10 +15,10 @@ function wurfkarte(t){
   '</tbody></table></div><small>Usage Rate schätzt den Anteil der Teamabschlüsse inklusive Ballverlusten. Das Rollenmodell nutzt die Würfe und Freiwürfe pro Minute. Bei mehreren Ausfällen müssen alle genannten Spieler gemeinsam fehlen bzw. spielen.</small>':
   '<small>Kein auswertbarer Vergleich mit und ohne gemeldeten Hauptscorer.</small>'
  return '<details class="zProfil"><summary>Wurfkarte &amp; Rolle · Test '+zahl(w[3])+' %</summary>'+
-  '<small>Alternatives Modell · Stand '+esc(p.stand)+' · kein Einfluss auf die Filterauswahl</small>'+werte+
+  '<small>Alternatives Modell · Stand '+esc(p.stand)+' · Grundlage für Gold 1,72 bei vollständigen Daten</small>'+werte+
   zeile('Testprognose',zahl(w[3])+' % · '+plus(w[3]-w[0])+' Pp.')+
   zeile('Erwartete Punkte',zahl(t.matchup.punkte)+' → '+zahl(t.matchup.punkte+(p.zusammen??p.rolle)))+
-  karte+rolle+'</details>'
+  karte+rolle+rotationKarte(p,w)+'</details>'
 }
 function zonenBild(p,typ){
  const a=typ===3?p.ausfall:p.wurf,g=p.gegner,l=p.liga
@@ -54,17 +54,20 @@ function zonenBilanz(){
  const quelle=live?tipps.filter(t=>t.bestfilter&&t.zonenwerte&&Date.parse(t.zeit)<=Date.now()):archiv.filter(t=>art!=='spaet'||t.zeit.slice(0,10)>='2026-03-01')
  const prognose=t=>live?t.zonenwerte:d.zonenTest[schluessel(t)]
  const liste=quelle.filter(t=>prognose(t)&&Number.isFinite(t.wert)&&t.wert!==t.linie)
- const tage=new Set(liste.map(t=>spieltag(t)))
  if(!liste.length){feld.textContent=live?'Noch keine abgerechneten Bestfilter-Wetten mit Testprognose.':'Keine vergleichbaren Wetten.';return}
- const zeilen=zonenModelle.map((name,i)=>{
+ modellTabelle(feld,liste,quelle.length,cent,zonenModelle,prognose,(p,q)=>p>=100/q+5)
+}
+function modellTabelle(feld,liste,gesamt,cent,modelle,prognose,passt){
+ const tage=new Set(liste.map(t=>spieltag(t)))
+ const zeilen=modelle.map((name,i)=>{
   const wert=t=>prognose(t)[i]
   const brier=sum(liste.map(t=>(wert(t)/100-Number(getroffen(t)))**2))/liste.length
-  const auswahl=liste.filter(t=>wert(t)>=100/quote(t)+5)
+  const auswahl=liste.filter(t=>passt(wert(t),quote(t)))
   const {netto,einsatz}=gewinnbilanz(auswahl,cent)
   return '<tr><th>'+name+'</th><td>'+zahl(brier,5)+'</td><td>'+auswahl.filter(getroffen).length+'/'+auswahl.length+'</td><td class="'+(netto<0?'nein':'ok')+'">'+(netto>0?'+':'')+euro(netto)+'</td><td>'+(einsatz?zahl(100*netto/einsatz)+' %':'–')+'</td></tr>'
  }).join('')
  const b=gewinnbilanz(liste,cent)
- feld.innerHTML='<p>'+liste.length+' von '+quelle.length+' Linien · '+tage.size+' Spieltage</p>'+
+ feld.innerHTML='<p>'+liste.length+' von '+gesamt+' Linien · '+tage.size+' Spieltage</p>'+
   '<div class="strategieScroll"><table><thead><tr><th>Modell</th><th>Brier ↓</th><th>Treffer</th><th>Netto</th><th>ROI</th></tr></thead><tbody>'+zeilen+'</tbody></table></div>'+
   '<small>Ohne Zusatzschwelle · '+liste.filter(getroffen).length+'/'+liste.length+' Treffer · '+(b.netto>0?'+':'')+euro(b.netto)+'</small>'
 }
@@ -142,3 +145,32 @@ function bilanz172(){
 for(const v of varianten172)el('detail172').add(new Option(v.name))
 el('zeit172').onchange=el('detail172').onchange=bilanz172
 einsatzFeld(el('cent172'),'nba.gold172.einsatz',bilanz172,500)
+
+const rotationsModelle=['Zonen & Rolle','+ Bankphasen','+ Wurfverteilung','+ Beides']
+function rotationKarte(p,w){
+ const r=p.rotation
+ if(!r||w.length<7)return p.mit?'<small>Zu wenige vollständige Spielphasen für den zusätzlichen Vergleich.</small>':''
+ const [mit,ohne]=r.phasen
+ return '<h3>Wenn '+p.stars.map(esc).join(' und ')+' pausieren</h3>'+
+  '<small>Nur Spiele, in denen alle Genannten eingesetzt wurden. Mindestens 10 Minuten je Situation.</small>'+
+  '<div class="strategieScroll"><table><thead><tr><th>Spielphase</th><th>Mit</th><th>Ohne</th></tr></thead><tbody>'+
+  ['Minuten insgesamt','Würfe / 36 Min.','Feldpunkte / 36 Min.'].map((name,i)=>'<tr><th>'+name+'</th><td>'+zahl(mit[i])+'</td><td>'+zahl(ohne[i])+'</td></tr>').join('')+
+  '</tbody></table></div><h3>Wer übernimmt die Würfe?</h3>'+
+  '<small>Ganze Spiele mit und ohne die genannten Spieler, je 90 Teamwürfe. Die größten Zuwächse sind Schätzungen aus früheren Spielen.</small>'+
+  zeile('Würfe der Ausfälle',zahl(r.frei))+zeile('Eigene Würfe · mit → ohne',zahl(r.vorher)+' → '+zahl(r.danach))+
+  r.empfaenger.map(([name,x])=>zeile(esc(name),'+'+zahl(x,2))).join('')+
+  '<h3>Prognosen im Vergleich</h3>'+rotationsModelle.map((name,i)=>zeile(name,zahl(w[i+3])+' %')).join('')+
+  '<small>Bankphasen und Wurfverteilung werden separat getestet. Die Kombination mittelt beide Anpassungen.</small>'
+}
+function rotationBilanz(){
+ const feld=el('rotBilanz'),art=el('rotArt').value,cent=abCent(el('rotCent').value)
+ if(!cent){feld.textContent='Bitte einen gültigen Einsatz eingeben.';return}
+ const live=art==='live'
+ const quelle=live?tipps.filter(t=>t.gold172&&t.zonenwerte?.length===7):art==='gold'?archiv172():goldArchiv
+ const prognose=t=>live?t.zonenwerte.slice(3):[d.zonenTest[schluessel(t)][3],...d.rotationTest[schluessel(t)]]
+ const liste=quelle.filter(t=>(live||d.rotationTest[schluessel(t)])&&Number.isFinite(t.wert)&&t.wert!==t.linie)
+ if(!liste.length){feld.textContent='Noch keine abgerechneten Linien mit allen vier Prognosen.';return}
+ modellTabelle(feld,liste,quelle.length,cent,rotationsModelle,prognose,varianten172[el('rotGrenze').selectedIndex].passt)
+}
+el('rotArt').onchange=el('rotGrenze').onchange=rotationBilanz
+einsatzFeld(el('rotCent'),'nba.rotation.cent',rotationBilanz,500)
