@@ -1,0 +1,42 @@
+name: NBA PulseScore Stichprobe
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: NBA Deutschland vor Spielbeginn
+        env:
+          KEY: ${{ secrets.PULSESCORE_KEY }}
+        shell: python
+        run: |
+          import json, os, urllib.request, urllib.error, collections, re
+          for book in ['winamax-de','tipico-de']:
+              req = urllib.request.Request('https://api.pulsescore.net/api/'+book+'/basketball/leagues/NBA/events',
+                    headers={'X-Secret':os.environ['KEY'], 'Accept':'application/json'})
+              try:
+                  with urllib.request.urlopen(req,timeout=45) as r:
+                      data=json.load(r)
+              except urllib.error.HTTPError as e:
+                  print(book,e.code)
+                  continue
+              events=data.get('data',[]) if isinstance(data,dict) else data
+              print(book,len(events),list(data)[:10] if isinstance(data,dict) else '')
+              if not events: continue
+              if isinstance(events,dict):
+                  print(list(events)[:12])
+                  events=events.get('events',[])
+              if not events: continue
+              print(list(events[0]),collections.Counter(str(e.get('league')) for e in events))
+              markets=[m for e in events for m in (e.get('markets') or []) if isinstance(m,dict)]
+              print('markets',len(markets),str(markets[:1])[:450])
+              for field in ['type','key','marketType','name']:
+                  print(field,collections.Counter(str(m.get(field)) for m in markets).most_common(8))
+              for pattern in ['Mara','PLAYER_POINTS','DOUBLE_DOUBLE','OVER_UNDER']:
+                  found=[m for m in markets if pattern in str(m)]
+                  print(pattern,len(found),str(found[:1])[:650])
+              raw=json.dumps(events,ensure_ascii=False)
+              print('Mara',re.findall('.{140}Mara.{240}',raw)[:2])
