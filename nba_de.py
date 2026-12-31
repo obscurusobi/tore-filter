@@ -21,9 +21,9 @@ def probe():
 
 if __name__=="__main__":
     try:
-        probe()
+
         import app
-        sports=app.op("sports")
+        sports=[dict(sportId=11,name="basketball")]
         print("Basketball", [s for s in sports if "basketball" in str(s).lower()][:1])
         sid=next(s["sportId"] for s in sports if "basketball" in str(s).lower() and "3x3" not in str(s).lower())
         now=datetime.now(timezone.utc)
@@ -32,9 +32,15 @@ if __name__=="__main__":
         print(f["participant1Name"],f["participant2Name"])
         daten=app.op("odds",fixtureId=f["fixtureId"])
         print("Anbieter",[k for k in daten["bookmakerOdds"] if "winamax" in k or "tipico" in k or k.endswith(".de")])
+        print("Felder",list(daten),str(daten.get("players"))[:240])
         for k,b in daten["bookmakerOdds"].items():
             if k.endswith(".de") or "tipico" in k:
-                print(k,len(b["markets"]),str(list(b["markets"].keys())[:4]),"playerId" in str(b["markets"]))
+                ids=[i for i,m in b["markets"].items() if any(set(o.get("players",{}))-{"0"} for o in m.get("outcomes",{}).values())]
+                print(k,len(ids),ids[:10])
+                if ids and k in ("tipico","winamax.de","bet365.de"):print(str(b["markets"][ids[0]])[:360])
+        ms=app.op("markets",sportId=11)
+        print("Typen",list({(m.get("marketType"),m.get("marketName","")[:28]) for m in ms if m.get("playerProp") and m.get("sportId")==11})[:12])
+        print("Beispiel",str(next((m for m in ms if m.get("sportId")==11 and m.get("playerProp")),None))[:450])
     except Exception as e:
         print(type(e).__name__,getattr(e,"code",""))
         raise SystemExit(1)
