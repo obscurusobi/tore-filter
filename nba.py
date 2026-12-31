@@ -692,6 +692,38 @@ def ausfallvergleich(h):
         t["ohneAusfallgewicht"] = basis
 
 
+def abstandsfilter_sichern(tipps, jetzt):
+    """Je Filter und Spieler die größte günstige Differenz bis Spielbeginn."""
+    vorher, auswahl = [], {}
+    for t in tipps:
+        if datetime.fromisoformat(t["zeit"]) <= jetzt:
+            continue
+        vorher.append((t, t.pop("abstandsfilter", None)))
+        m = t.get("matchup") or {}
+        if (t["markt"] not in ("Über", "Unter") or m.get("punkte") is None
+                or not t.get("kurse") or not t.get("linie") or "wert" in t):
+            continue
+        q = max(t["kurse"].values())
+        delta = round(m["punkte"] - t["linie"], 10)
+        if t["markt"] == "Über":
+            if (not 1.80 <= q <= 1.85 or delta < 0 or m.get("defense") is None
+                    or m.get("liga") is None or m["defense"] <= m["liga"]):
+                continue
+            codes = "AB" if delta >= 1 else "B"
+        else:
+            delta = -delta
+            if not (1.70 <= q <= 2.20 and delta >= 1.29 and delta*10 >= t["linie"]):
+                continue
+            codes = "C"
+        for code in codes:
+            key = t["spiel"], t["id"], code
+            if key not in auswahl or (delta, q) > auswahl[key][0]:
+                auswahl[key] = (delta, q), t
+    for (_, _, code), (_, t) in auswahl.items():
+        t.setdefault("abstandsfilter", []).append(code)
+    return any(alt != t.get("abstandsfilter") for t, alt in vorher)
+
+
 def rollenvarianten(t):
     if not t.get("goldBasis"):
         return []
@@ -966,6 +998,8 @@ def bauen(nur_nba, nur_design=False):
             kursverlauf.speichern(h, sys.modules[__name__], gold_vorher)
         except Exception as exc:
             print("::warning::Quotenvergleich nicht verfügbar", type(exc).__name__)
+    if abstandsfilter_sichern(h.get("tipps", []), datetime.now(timezone.utc)):
+        geaendert = True
     if geaendert or neu_berechnen:
         DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     # Bereits gespeicherte Spiele vor dem nächsten Statistikabruf ergänzen.

@@ -290,6 +290,11 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
+<section id="distanz" hidden>
+<h2>Punkteabstand · Zukunftstest</h2>
+<p>Je Filter zählt pro Spieler und Spiel nur die passende Linie mit dem größten Vorteil für die Wettrichtung. Bis zum Spielbeginn kann sich die Auswahl ändern.</p>
+<div id="distanzListe"></div>
+</section>
 <section id="best" hidden>
 <div id="wahl172" role="group" aria-label="Bestfilter und Goldvarianten"></div>
 <div id="regeln172" hidden></div>
@@ -396,6 +401,12 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <label>Einsatz je Wette in €<input id="kursCent" inputmode="decimal"></label>
 <div id="kursSaldo"></div>
 <small>CLV = erste Quote ÷ spätere Quote − 1, nur bei gleicher Linie, ohne Margenkorrektur. Der letzte Abruf ist keine bestätigte Schlussquote. Beide Gewinne verwenden dieselben abgerechneten Paare, auch bei Linienwechsel. Fehlende Angebote bleiben außen vor.</small>
+</section>
+<section class="abTipp abB">
+<h2>Punkteabstand · Zukunftstest</h2>
+<p>Nur vor Spielbeginn gespeicherte Tipps ab Einführung. A ist auch in B enthalten. Die Gewinne der Filter daher nicht addieren.</p>
+<div class="abEinsaetze"><label>Einsatz je Wette in €<input id="distanzCent" inputmode="decimal"></label></div>
+<div id="distanzA"></div><div id="distanzB"></div><div id="distanzC"></div>
 </section>
 <section id="bestErgebnisse" class="abTipp abB">
 <h2 class="vorteil">★ Bester Filter · Ergebnisse</h2>
@@ -723,8 +734,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Nach Spielende prüfen wir etwa alle 20 Minuten, ob der endgültige Spielbericht vorliegt. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
 Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Deutsche Angebote von <a href="https://oddspapi.io/">OddsPapi</a> und <a href="https://the-odds-api.com/">The Odds API</a>. Die Bestquote gilt für die angezeigte Linie. Nicht alle Spiele und Märkte sind verfügbar. Frühere Ergebnisse enthalten auch internationale Quoten.</footer></div></main>
 <script>
-const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien','Meine Wetten','Bester Filter']
-const PROFIL=5, GESAMT=6, GOLD=7, KONTO=8, BEST=9, reihenfolge=[0,BEST,PROFIL,GOLD,GESAMT,1,2,3,4,KONTO]
+const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien','Meine Wetten','Bester Filter','Punkteabstand']
+const PROFIL=5, GESAMT=6, GOLD=7, KONTO=8, BEST=9, DISTANZ=10, reihenfolge=[0,BEST,DISTANZ,PROFIL,GOLD,GESAMT,1,2,3,4,KONTO]
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const zahl=(x,n=1)=>x.toFixed(n).replace('.',','), datum=x=>new Date(x).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
 const sum=a=>a.reduce((s,x)=>s+x,0), dd=r=>r.slice(3,8).filter(x=>x>=10).length>=2
@@ -732,7 +743,7 @@ const spieler=Object.entries(d.spieler||{}).map(([id,p])=>({...p,id})), tipps=d.
 let tab=0,limit=24
 const adresse=new URL(location.href)
 const wartetab=Number(adresse.searchParams.get('nbaTab'))
-if(adresse.searchParams.has('nbaTab')&&[0,1,2,PROFIL,GOLD,BEST].includes(wartetab)){
+if(adresse.searchParams.has('nbaTab')&&[0,1,2,PROFIL,GOLD,BEST,DISTANZ].includes(wartetab)){
  tab=wartetab
  adresse.searchParams.delete('nbaTab')
  history.replaceState(null,'',adresse)
@@ -1484,6 +1495,34 @@ function abrechnungen(auswahl,cent){
   return {t,namen,cent,status,ertrag:['Offen','Zurückgezahlt'].includes(status)?null:gewinnbilanz([t],cent).netto}
  })
 }
+const distanzRegeln={
+ A:'Über · ab 1 Punkt · schwache Abwehr · Quote 1,80–1,85',
+ B:'Über · ab 0 Punkten · schwache Abwehr · Quote 1,80–1,85',
+ C:'Unter · ab 1,29 Punkten und 10 % der Linie · Quote 1,70–2,20'
+}
+function distanzTipps(k){
+ return tipps.filter(t=>t.abstandsfilter?.includes(k))
+}
+function distanzBilanz(){
+ const cent=abCent(el('distanzCent').value)
+ for(const [k,text] of Object.entries(distanzRegeln)){
+  const liste=abrechnungen(distanzTipps(k).map(t=>[t,['Abstand '+k]]),cent)
+  detailBilanz(el('distanz'+k),liste,cent,[],'<h3>Abstand '+k+'</h3><p>'+text+'</p>')
+ }
+}
+einsatzFeld(el('distanzCent'),'nba.distanz.einsatz',distanzBilanz,500)
+function distanzZeigen(){
+ const zahl=x=>x.toFixed(2).replace('.',',')
+ el('distanzListe').innerHTML=Object.entries(distanzRegeln).map(([k,text])=>{
+  const liste=distanzTipps(k).filter(t=>Date.parse(t.zeit)>Date.now()).sort((a,b)=>Date.parse(a.zeit)-Date.parse(b.zeit))
+  return '<section class="abTipp ab'+k+'"><h3>Abstand '+k+' · '+liste.length+'</h3><p>'+text+'</p>'+
+   (liste.map(t=>{
+    const p=t.matchup.punkte, diff=Math.abs(p-t.linie)
+    const anbieter=Object.keys(t.kurse).filter(b=>t.kurse[b]===quote(t)).join(', ')
+    return '<p><small>'+new Date(t.zeit).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})+' · '+esc(t.teams.join(' – '))+'</small><br><strong>'+esc(t.name)+' · '+t.markt+' '+zahl(t.linie)+'</strong><br>Prognose '+zahl(p)+' · <b class="vorteil">Abstand '+zahl(diff)+' Pkt. ('+zahl(100*diff/t.linie)+' %)</b><br>Quote '+zahl(quote(t))+' · '+esc(anbieter)+'</p>'
+   }).join('')||'<small>Aktuell keine passende Wette.</small>')+'</section>'
+ }).join('')
+}
 function bestAuswertung(){
  const box=el('bestSaldo'),cent=abCent(el('bestEinsatz').value)
  const test=el('bestZeit').value==='test',jetzt=Date.now()
@@ -1761,11 +1800,13 @@ function besteZeigen(){
 function anzeigen(){
  el('konto').hidden=tab!==KONTO
  el('best').hidden=tab!==BEST
- el('nbaAnsicht').hidden=tab===KONTO||tab===BEST
- if(tab===KONTO||tab===BEST){
+ el('distanz').hidden=tab!==DISTANZ
+ el('nbaAnsicht').hidden=tab===KONTO||tab===BEST||tab===DISTANZ
+ if(tab===KONTO||tab===BEST||tab===DISTANZ){
   el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
   Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
   if(tab===BEST){ausfallPlus('');besteZeigen()}
+  else if(tab===DISTANZ){ausfallPlus('');distanzZeigen()}
   else kontoZeigen()
   return
  }
@@ -1783,7 +1824,7 @@ function anzeigen(){
  el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
  el('abHeute').hidden=tab!==GESAMT
- if(tab===4){strategieBilanz(q);goldAuswahl(q);risikoZeigen();kursBilanz();bestAuswertung();rollenBilanz();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz()}
+ if(tab===4){strategieBilanz(q);goldAuswahl(q);risikoZeigen();kursBilanz();distanzBilanz();bestAuswertung();rollenBilanz();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz()}
  el('gesamtarchiv').hidden=el('gesamtinfo').hidden=tab!==GESAMT
  if(tab===GESAMT){gesamtRuecktest(q);gesamtZeigen(q);return}
  const rueckblick=tab===4&&el('zeitraum').selectedIndex===1
@@ -1930,7 +1971,7 @@ function zeichnen(von){
  el('mehr').hidden=limit>=liste.length
 }
 reihenfolge.forEach(i=>{const name=namen[i],b=document.createElement('button');b.setAttribute('aria-label',name)
- const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil','Gesamt','Gold','Wetten','Bestfilter'][i]
+ const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil','Gesamt','Gold','Wetten','Bestfilter','Abstand'][i]
  if(kurz===name)b.textContent=name
  else b.innerHTML='<span class="lang">'+name+'</span><span class="kurz">'+kurz+'</span>'
  b.onclick=()=>{tab=i;limit=24;anzeigen()};el('tabs').append(b)})
@@ -1992,7 +2033,7 @@ function prognosenAktualisieren(neu){
  bericht=d.einsatz
  berichtText()
  if(tab===KONTO){kontoZeigen();strategieVorschau();return}
- if(tab===4){risikoZeigen();kursBilanz();bestAuswertung();rollenBilanz();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz();return}
+ if(tab===4){risikoZeigen();kursBilanz();distanzBilanz();bestAuswertung();rollenBilanz();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz();return}
  if(tab===BEST)return anzeigen()
  anzeigen()
  kartenZurueck(karten,gruppen,stand)
