@@ -80,6 +80,8 @@ const varianten172=[
  {name:'Ab +5 Pp.',passt:(p,q)=>p>=100/q+5,text:'Die neue Wahrscheinlichkeit liegt mindestens 5 Prozentpunkte über 100 / Quote.'}
 ]
 const basisIndex=varianten172.length+1
+const rollenStart=basisIndex+3, rollenCodes=['A','B','C']
+const rollenTexte=['Alle Goldwetten ohne Zusatzschwelle.', 'Linie bis 1,72 × erwartete Würfe und mindestens 40 % nach der neuen Rollenprognose.', 'Linie bis 1,72 × erwartete Würfe und mindestens 5 Prozentpunkte über 100 / Quote nach der neuen Rollenprognose.']
 let wahl172=0
 function passende172(t,p=t.zonenwerte?.[3]){
  return Number.isFinite(p)?varianten172.filter(v=>v.passt(p,quote(t))):[]
@@ -88,17 +90,20 @@ function topText(t){
  return t.goldPlatz&&t.goldBasis?' · '+(t.goldPlatz<=5?'Top 5 + 6':'Top 6'):''
 }
 function marke172(t){
- if(!t.gold172||veraltet()||Date.parse(t.zeit)<=Date.now())return ''
+ if(veraltet()||Date.parse(t.zeit)<=Date.now())return ''
+ const rolle=t.rolleABC?.length?'<b class="marke172">Rolle '+t.rolleABC.join(' / ')+(t.offensive?' · '+zahl(t.offensive.rolle)+' %':'')+'</b>':''
+ if(!t.gold172)return rolle
  const namen=passende172(t).map(v=>v.name)
- return namen.length?'<b class="marke172">1,72 · '+namen.join(' / ')+'</b>':''
+ return rolle+(namen.length?'<b class="marke172">1,72 · '+namen.join(' / ')+'</b>':'')
 }
 function auswahl172(aktuell,standard){
  const listen=[standard,...varianten172.map(v=>aktuell.filter(t=>t.gold172&&passende172(t).includes(v)).map(t=>[t,t.gold172]))]
  listen.push(aktuell.filter(t=>t.goldBasis).map(t=>[t,t.goldBasis]))
  for(const n of [5,6])listen.push(listen[basisIndex].filter(([t])=>t.goldPlatz<=n))
+ for(const k of rollenCodes)listen.push(aktuell.filter(t=>t.rolleABC?.includes(k)).map(t=>[t,t.goldBasis]))
  const box=el('wahl172')
  if(!box.children.length){
-  for(const [i,name] of ['Bestfilter',...varianten172.map(v=>v.name),'Ohne Schwelle','Top 5','Top 6'].entries()){
+  for(const [i,name] of ['Bestfilter',...varianten172.map(v=>v.name),'Ohne Schwelle','Top 5','Top 6',...rollenCodes.map(k=>'Rolle '+k)].entries()){
    const b=document.createElement('button')
    b.type='button'
    b.append(name,document.createElement('small'))
@@ -112,7 +117,8 @@ function auswahl172(aktuell,standard){
  })
  el('bestKopf').hidden=!!wahl172
  el('regeln172').hidden=!wahl172
- if(wahl172>basisIndex)el('regeln172').textContent='Gold A/B/C ohne Schwelle · Die niedrigsten Quoten je NBA-Spieltag. Gestartete Wetten behalten ihren Platz. Nur bevorstehende Spiele werden angezeigt.'
+ if(wahl172>=rollenStart)el('regeln172').textContent='Gold A, B oder C · '+rollenTexte[wahl172-rollenStart]
+ else if(wahl172>basisIndex)el('regeln172').textContent='Gold A/B/C ohne Schwelle · Die niedrigsten Quoten je NBA-Spieltag. Gestartete Wetten behalten ihren Platz. Nur bevorstehende Spiele werden angezeigt.'
  else if(wahl172===basisIndex)el('regeln172').textContent=el('goldBasisBox').querySelector('p').textContent
  else if(wahl172)el('regeln172').textContent='Gold A, B oder C · alle Gegner · Linie höchstens 1,72 × erwartete Würfe. '+varianten172[wahl172-1].text+' Grundlage sind die Wurfzonen und die offensive Rolle bei Ausfällen.'
  return listen[wahl172]
@@ -246,3 +252,24 @@ function topBilanz(){
 }
 el('topZeit').onchange=el('topLimit').onchange=topBilanz
 einsatzFeld(el('topCent'),'nba.gold.top.einsatz',topBilanz,500)
+
+function rollenBilanz(){
+ const test=el('rollenZeit').value==='test',cent=abCent(el('rollenCent').value)
+ const box=el('rollenListe'),saldo=el('rollenSaldo')
+ el('rollenHinweis').textContent=(test?'Feste Regeln im Optimierungsarchiv mit vollständigen Vergleichsdaten. Kein monatlicher Walk-Forward-Test.':'Bis Spielstart vorläufig. Danach zählt der zuletzt gespeicherte Stand.')+' Überschneidungen sind möglich. Gewinne nicht addieren.'
+ if(!cent){saldo.textContent='Bitte einen gültigen Einsatz eingeben.';box.replaceChildren();return}
+ const q=el('suche').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ const quelle=(test?[...basisWetten('test').keys()]:tipps.filter(t=>t.rolleABC)).filter(t=>
+  [t.name,t.team,...t.teams].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))
+ const wert=t=>test?d.offensiveTest[schluessel(t)]?.[0]:t.offensive?.rolle
+ const namen=rollenCodes.map(k=>'Rolle '+k)
+ const listen=rollenCodes.map((k,i)=>abrechnungen(quelle.filter(t=>test?
+  (k==='A'||(wurfPasst(t,1.72)&&wert(t)>=(k==='B'?40:100/quote(t)+5))):t.rolleABC.includes(k)
+ ).map(t=>[t,[namen[i]+(Number.isFinite(wert(t))?' · '+zahl(wert(t))+' %':'')]]),cent))
+ saldo.innerHTML=bilanzTabelle(listen.flatMap((liste,i)=>liste.map(x=>({...x,namen:[namen[i]]}))),namen,false,!test)
+ const liste=listen[el('rollenDetail').selectedIndex]
+ if(liste.length)detailBilanz(box,liste,cent,[],'')
+ else box.textContent='Noch keine passenden Wetten für diese Variante.'
+}
+el('rollenZeit').onchange=el('rollenDetail').onchange=rollenBilanz
+einsatzFeld(el('rollenCent'),'nba.rolleABC.cent',rollenBilanz,500)

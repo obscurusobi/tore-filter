@@ -674,6 +674,19 @@ def ausfallvergleich(h):
         t["ohneAusfallgewicht"] = basis
 
 
+def rollenvarianten(t):
+    if not t.get("goldBasis"):
+        return []
+    namen = ["A"]
+    wert = (t.get("offensive") or {}).get("rolle")
+    if wert is not None and t["linie"] <= 1.72*t["matchup"]["wuerfe"]:
+        if wert >= 40:
+            namen.append("B")
+        if wert >= 100/max(t["kurse"].values())+5:
+            namen.append("C")
+    return namen
+
+
 def bestfilter_sichern(h, archiv, jetzt):
     """Wie im Reiter Bester Filter nur vor Spielbeginn die Auswahl aktualisieren."""
     bericht = h.get("einsatz", {}).get("stand")
@@ -750,6 +763,13 @@ def bestfilter_sichern(h, archiv, jetzt):
                     t[feld] = strategien
                 else:
                     t.pop(feld, None)
+        varianten = rollenvarianten(t)
+        if t.get("rolleABC", []) != varianten:
+            geaendert = True
+            if varianten:
+                t["rolleABC"] = varianten
+            else:
+                t.pop("rolleABC", None)
         neu = name if id(t) in passend else None
         if t.get("bestfilter") != neu:
             geaendert = True
