@@ -23,7 +23,7 @@ jobs:
               except urllib.error.HTTPError as e:
                   print(book,e.code)
                   continue
-              events=data.get('data',[]) if isinstance(data,dict) else data
+              events=data.get('events',data.get('data',[])) if isinstance(data,dict) else data
               print(book,len(events),list(data)[:10] if isinstance(data,dict) else '')
               if not events: continue
               if isinstance(events,dict):
@@ -39,4 +39,5 @@ jobs:
                   found=[m for m in markets if pattern in str(m)]
                   print(pattern,len(found),str(found[:1])[:650])
               raw=json.dumps(events,ensure_ascii=False)
-              print('Mara',re.findall('.{140}Mara.{240}',raw)[:2])
+              i=raw.find('Mara');print(raw[max(0,i-150):i+350] if i>=0 else 'Keine Mara-Linie')
+
