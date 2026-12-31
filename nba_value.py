@@ -1,11 +1,18 @@
-﻿"""Prospektiver Quotenvergleich auf identischen Zweiwegmärkten."""
+"""Prospektiver Quotenvergleich auf identischen Zweiwegmärkten."""
 from datetime import datetime, timedelta
 
 zeit = datetime.fromisoformat
 
 
+def strategie_a(x, punkte):
+    return (x["markt"] == "Unter" and 1.90 <= x["quote"] <= 2.50
+            and x["ev"] >= 5 and punkte is not None
+            and punkte * 100 <= x["linie"] * 95)
+
+
 def sichern(h, jetzt):
     archiv = h.setdefault("valueArchiv", {})
+    strategie = h.setdefault("valueA", {})
     vorher = h.get("valueLive", [])
     frisch = h.get("einsatz", {}).get("stand")
     tipps = h.get("tipps", [])
@@ -14,12 +21,13 @@ def sichern(h, jetzt):
     anders = False
     for (spiel, pid, markt, linie), t in index.items():
         key = spiel + "|" + str(pid)
-        alt = archiv.get(key)
+        eintraege = [a[key] for a in (archiv, strategie) if key in a]
         if zeit(t["zeit"]) <= jetzt:
-            if (alt and "wert" not in alt and "wert" in t
-                    and (markt == "DD") == (alt["markt"] == "DD")):
-                alt["wert"] = t["wert"]
-                anders = True
+            for alt in eintraege:
+                if ("wert" not in alt and "wert" in t
+                        and (markt == "DD") == (alt["markt"] == "DD")):
+                    alt["wert"] = t["wert"]
+                    anders = True
             continue
         if not t.get("pulse"):
             continue
@@ -30,10 +38,11 @@ def sichern(h, jetzt):
             stand = t.get("pulseZeit", {}).get(b, reihe[-1][0])
             if not q or q != reihe[-1][1] or zeit(stand)>jetzt:
                 continue
-            if (alt and (markt,linie,b)==(alt["markt"],alt["linie"],alt["buch"])
-                    and zeit(stand)>zeit(alt.get("letzterStand",alt["stand"]))):
-                alt.update(letzteQuote=q, letzterStand=stand)
-                anders = True
+            for alt in eintraege:
+                if ((markt,linie,b)==(alt["markt"],alt["linie"],alt["buch"])
+                        and zeit(stand)>zeit(alt.get("letzterStand",alt["stand"]))):
+                    alt.update(letzteQuote=q, letzterStand=stand)
+                    anders = True
             if markt == "DD":
                 u = t.get("nein", {}).get(b)
             else:
@@ -54,10 +63,15 @@ def sichern(h, jetzt):
         x = {k:t[k] for k in ("spiel","id","markt","linie","zeit","name","team","teams")}
         x.update(buch=b, quote=q, gegen=u, modell=p, ev=ev, kurszeit=stand,
                  marktwert=100*u/(q+u), marge=100*(1/q+1/u-1))
+        if strategie_a(x, t["matchup"].get("punkte")):
+            x.update(strategieA=True, prognose=t["matchup"]["punkte"])
         live.append(x)
     live.sort(key=lambda x:(-x["ev"],x["zeit"],x["name"]))
     for x in live:
         key = x["spiel"]+"|"+str(x["id"])
+        if x.get("strategieA") and key not in strategie:
+            strategie[key] = dict(x,stand=jetzt.isoformat())
+            anders = True
         if key not in archiv:
             archiv[key] = dict(x,stand=jetzt.isoformat())
             anders = True

@@ -43,3 +43,31 @@ class ValueTest(unittest.TestCase):
         self.h["tipps"].pop()
         sichern(self.h,self.now)
         self.assertFalse(self.h["valueLive"])
+
+    def test_strategie_a_getrennt(self):
+        sichern(self.h,self.now)
+        self.assertFalse(self.h["valueA"])
+        t=self.h["tipps"][1]
+        t["matchup"].update(wert=55,punkte=12.825)
+        t["kurse"][self.b]=2
+        t["pulse"][self.b][0][1]=2
+        sichern(self.h,self.now)
+        a=self.h["valueA"]["s|1"]
+        self.assertEqual(a["markt"],"Unter")
+        self.assertEqual(self.h["valueArchiv"]["s|1"]["markt"],"Über")
+        t["matchup"]["punkte"]=13
+        t["pulseZeit"]={self.b:(self.now+timedelta(minutes=10)).isoformat()}
+        sichern(self.h,self.now+timedelta(minutes=10))
+        self.assertEqual(a["letzteQuote"],2)
+        self.assertEqual(a["prognose"],12.825)
+        t["wert"]=11
+        sichern(self.h,self.now+timedelta(hours=2))
+        self.assertEqual(a["wert"],11)
+
+    def test_grenzen_a(self):
+        from nba_value import strategie_a
+        for q in (1.90,2.50,1.89,2.51):
+            x=dict(markt="Unter",linie=20,ev=5,quote=q)
+            self.assertEqual(strategie_a(x,19),q in (1.90,2.50))
+            self.assertFalse(strategie_a(x,19.01))
+            self.assertFalse(strategie_a(dict(x,ev=4.99),19))
