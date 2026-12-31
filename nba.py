@@ -195,8 +195,13 @@ def ergebnisfaellig(t, jetzt):
     return timedelta(minutes=105) <= seit < timedelta(hours=8)
 
 
+def value_eintraege(h):
+    return [t for k in ("valueArchiv", "valueA", "valueB", "valueC", "fehlerArchiv")
+            for t in h.get(k, {}).values()]
+
+
 def ergebnisse_offen(h, jetzt):
-    return any("wert" not in t and ergebnisfaellig(t, jetzt) for t in h.get("tipps", [])+h.get("altDE", [])+list(h.get("valueArchiv", {}).values()) + list(h.get("valueA", {}).values()) + list(h.get("fehlerArchiv", {}).values())) or any(
+    return any("wert" not in t and ergebnisfaellig(t, jetzt) for t in h.get("tipps", [])+h.get("altDE", [])+value_eintraege(h)) or any(
         "punkte" not in t and ergebnisfaellig(t, jetzt) for t in h.get("strategien", {}).values()
     )
 
@@ -232,7 +237,7 @@ def endwerte(event, teams):
 def spielerergebnisse(h, jetzt):
     # Pro Spieltag eine Übersicht und nur für beendete Partien ein Spielbericht.
     offen = {}
-    for t in h.get("tipps", [])+h.get("altDE", [])+list(h.get("valueArchiv", {}).values()) + list(h.get("valueA", {}).values()) + list(h.get("fehlerArchiv", {}).values()):
+    for t in h.get("tipps", [])+h.get("altDE", [])+value_eintraege(h):
         if "wert" not in t and ergebnisfaellig(t, jetzt):
             tag = datetime.fromisoformat(t["zeit"]).astimezone(OST).strftime("%Y%m%d")
             offen.setdefault(tag, []).append(t)
@@ -1055,7 +1060,7 @@ def bauen(nur_nba, nur_design=False):
     ausfallvergleich(h)
     geprueft = h.get("einsatz", {}).get("geprueft")
     # Auch neue Endstände ohne geänderten Verletzungsbericht melden.
-    h["abgerechnet"] = sum("wert" in t for t in h.get("tipps", []) + list(h.get("valueArchiv", {}).values()) + list(h.get("valueA", {}).values()) + list(h.get("fehlerArchiv", {}).values()))
+    h["abgerechnet"] = sum("wert" in t for t in h.get("tipps", []) + value_eintraege(h))
     stand = dict(lauf=h.get("lauf"), letzterStart=letzter_start * 1000, geprueft=geprueft,
                  abgerechnet=h["abgerechnet"])
     (ziel / "nba-stand.json").write_text(json.dumps(stand), encoding="utf8")
@@ -1066,7 +1071,7 @@ def bauen(nur_nba, nur_design=False):
         daten["kursverlauf"] = {sid: h["kursverlauf"][sid] for sid in
                                 {t["spiel"] for t in h["tipps"] if datetime.fromisoformat(t["zeit"]) > ab}
                                 if sid in h.get("kursverlauf", {})}
-        daten.update(fehlerArchiv=h.get("fehlerArchiv", {}), fehlerLive=h.get("fehlerLive", []), valueA=h.get("valueA", {}), valueLive=h.get("valueLive", []), valueArchiv=h.get("valueArchiv", {}))
+        daten.update(valueB=h.get("valueB", {}), valueC=h.get("valueC", {}), fehlerArchiv=h.get("fehlerArchiv", {}), fehlerLive=h.get("fehlerLive", []), valueA=h.get("valueA", {}), valueLive=h.get("valueLive", []), valueArchiv=h.get("valueArchiv", {}))
         daten.update(kursAb=h.get("kursAb"), rest=h.get("rest"), lauf=h["lauf"], abgerechnet=h["abgerechnet"], tipps=[t for t in h["tipps"] if datetime.fromisoformat(t["zeit"]) > ab])
         # Verspätete Endstände älterer Goldwetten können die Rangfolge verändern.
         daten["goldErgebnisse"] = {}

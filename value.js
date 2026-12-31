@@ -17,7 +17,7 @@ function valueZeigen(){
   return (neu?z.abstand:sign*(index.get(valueKey(x)).matchup.punkte-x.linie))>z.fehler
  }
  const liste=((neu?d.fehlerLive:d.valueLive)||[]).filter(x=>!veraltet()&&Date.parse(x.zeit)>jetzt&&jetzt-Date.parse(x.kurszeit)<=14400000&&index.has(valueKey(x))&&passt(x)&&
-  (!art||(art==='A'?x.strategieA:x.markt===art))&&(x.name+' '+x.teams.join(' ')).toLowerCase().includes(suche))
+  (!art||(art==='A'?x.strategieA:x.markt===art||x.strategienBC?.includes(art)))&&(x.name+' '+x.teams.join(' ')).toLowerCase().includes(suche))
  const sort=el('valueSort').value
  if(sort==='zeit')liste.sort((a,b)=>Date.parse(a.zeit)-Date.parse(b.zeit))
  if(sort==='markt')liste.sort((a,b)=>b.modell-b.marktwert-(a.modell-a.marktwert))
@@ -34,6 +34,12 @@ function valueZeigen(){
   const start=d.valueArchiv?.[x.spiel+'|'+x.id]
   const aktiv=start&&valueKey(start)===valueKey(x)
   return '<section class="abTipp '+(x.strategieA?'abA':'abB')+'">'+
+   (x.strategienBC||[]).map(k=>{
+    const eintrag=d['value'+k]?.[x.spiel+'|'+x.id]
+    const info=k==='B'?'schwache Abwehr':'Ø Fehler '+zahl(z.fehler,2)+' Pkt.'
+    return '<strong class="vorteil">★ Value-Strategie '+k+' · '+info+'</strong>'+
+     (eintrag&&valueKey(eintrag)===valueKey(x)?'<small>Im '+k+'-Test · '+esc(eintrag.buch)+' · '+zahl(eintrag.quote,2)+'</small>':'')
+   }).join('')+
    (x.strategieA?'<strong class="vorteil">★ Value-Strategie A · '+zahl(100*diff/x.linie,1)+' % unter der Linie</strong>':'')+'<small>'+datum(x.zeit)+' · '+esc(x.teams.join(' – '))+'</small>'+
    '<h3>'+esc(x.name)+' · '+marktKonto(x)+'</h3>'+
    zeile(esc(x.buch)+' · '+zahl(x.quote,2),'EV +'+zahl(x.ev,2)+' %')+
@@ -70,15 +76,22 @@ function valueZeigen(){
 el('fehlerModell').onchange=()=>{
  const neu=el('fehlerModell').value==='neu'
  const art=el('valueArt')
- for(const o of art.options)if(['DD','A'].includes(o.value))o.disabled=neu
- if(art.selectedOptions[0].disabled)art.value=''
+ if((neu?['DD','A']:['B','C']).includes(art.value))art.value=''
  valueZeigen()
 }
-el('fehlerWahl').onchange=el('valueSuche').oninput=el('valueArt').onchange=el('valueSort').onchange=valueZeigen
+el('fehlerWahl').onchange=el('valueSuche').oninput=el('valueSort').onchange=valueZeigen
+el('valueArt').onchange=()=>{
+ const art=el('valueArt').value
+ if(['B','C'].includes(art))el('fehlerModell').value='neu'
+ if(['DD','A'].includes(art))el('fehlerModell').value=''
+ valueZeigen()
+}
 
 function valueBilanz(){
  valueTabelle('value',d.valueArchiv)
  valueTabelle('valueA',d.valueA)
+ valueTabelle('valueB',d.valueB)
+ valueTabelle('valueC',d.valueC)
  valueTabelle('fehler',d.fehlerArchiv)
 }
 function valueTabelle(id,archiv){
@@ -103,3 +116,5 @@ einsatzFeld(el('valueCent'),'nba.value.einsatz',valueBilanz,500)
 einsatzFeld(el('valueACent'),'nba.valueA.einsatz',valueBilanz,500)
 
 einsatzFeld(el('fehlerCent'),'nba.fehler.einsatz',valueBilanz,500)
+einsatzFeld(el('valueBCent'),'nba.valueB.einsatz',valueBilanz,500)
+einsatzFeld(el('valueCCent'),'nba.valueC.einsatz',valueBilanz,500)

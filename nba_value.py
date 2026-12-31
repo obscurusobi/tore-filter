@@ -11,6 +11,18 @@ def strategie_a(x, punkte):
             and punkte * 100 <= x["linie"] * 95)
 
 
+def strategien_bc(q, ev, z, m):
+    if z["n"] < 3 or ev <= 0:
+        return []
+    codes = []
+    if (1.50 <= q <= 2.50 and ev >= 20 and m.get("defense") is not None
+            and m.get("liga") is not None and m["defense"] > m["liga"]):
+        codes.append("B")
+    if z["fehler"] <= 3:
+        codes.append("C")
+    return codes
+
+
 def sichern(h, jetzt):
     archiv = h.setdefault("valueArchiv", {})
     strategie = h.setdefault("valueA", {})
@@ -22,10 +34,11 @@ def sichern(h, jetzt):
     test = []
     fehler = nba_fehler.historie(tipps)
     vergleich = h.setdefault("fehlerArchiv", {})
+    getrennt = {k: h.setdefault("value"+k, {}) for k in "BC"}
     anders = False
     for (spiel, pid, markt, linie), t in index.items():
         key = spiel + "|" + str(pid)
-        eintraege = [a[key] for a in (archiv, strategie, vergleich) if key in a]
+        eintraege = [a[key] for a in (archiv, strategie, vergleich, *getrennt.values()) if key in a]
         if zeit(t["zeit"]) <= jetzt:
             for alt in eintraege:
                 if ("wert" not in alt and "wert" in t
@@ -70,7 +83,8 @@ def sichern(h, jetzt):
             x["analyse"] = z
             neu = round(z["wert"]*q-100,4)
             if neu > 0:
-                test.append(dict(x,modell=z["wert"],ev=neu,original=p,originalEV=ev))
+                codes = strategien_bc(q, neu, z, t["matchup"])
+                test.append(dict(x,strategienBC=codes,modell=z["wert"],ev=neu,original=p,originalEV=ev))
         if ev <= 0:
             continue
         if strategie_a(x, t["matchup"].get("punkte")):
@@ -88,9 +102,14 @@ def sichern(h, jetzt):
     test.sort(key=lambda x:(-x["ev"],x["zeit"],x["name"]))
     for x in test:
         key = x["spiel"]+"|"+str(x["id"])
+        for k in x["strategienBC"]:
+            if key not in getrennt[k]:
+                getrennt[k][key] = dict(x,stand=jetzt.isoformat())
+                anders = True
         if key not in vergleich:
             vergleich[key] = dict(x,stand=jetzt.isoformat())
             anders = True
+    anders = anders or h.get("fehlerLive") != test
     h["fehlerLive"]=test
     h["valueLive"]=live
     return anders or vorher!=live

@@ -71,3 +71,32 @@ class ValueTest(unittest.TestCase):
             self.assertEqual(strategie_a(x,19),q in (1.90,2.50))
             self.assertFalse(strategie_a(x,19.01))
             self.assertFalse(strategie_a(dict(x,ev=4.99),19))
+
+    def test_bc_grenzen(self):
+        from nba_value import strategien_bc
+        z=dict(n=3,fehler=3)
+        m=dict(defense=115,liga=114)
+        for q in (1.50,2.50):
+            self.assertEqual(strategien_bc(q,20,z,m),["B","C"])
+        self.assertEqual(strategien_bc(2.51,20,z,m),["C"])
+        self.assertEqual(strategien_bc(2,19.99,z,m),["C"])
+        self.assertEqual(strategien_bc(2,20,z,{}),["C"])
+        self.assertEqual(strategien_bc(2,20,dict(z,fehler=3.01),m),["B"])
+        self.assertFalse(strategien_bc(2,0,z,m))
+        self.assertFalse(strategien_bc(2,20,dict(z,n=2),m))
+
+    def test_bc_eigenes_signal(self):
+        from unittest.mock import patch
+        t=self.h["tipps"][0]
+        t["matchup"].update(defense=115,liga=114)
+        with patch("nba_fehler.vergleich",return_value=dict(n=4,fehler=2,wert=55)) as modell:
+            sichern(self.h,self.now)
+            self.assertFalse(self.h["valueB"])
+            modell.return_value=dict(n=4,fehler=2,wert=65)
+            sichern(self.h,self.now+timedelta(minutes=1))
+            self.assertEqual(self.h["valueB"]["s|1"]["modell"],65)
+            self.assertEqual(self.h["valueC"]["s|1"]["modell"],55)
+            t["wert"]=18
+            sichern(self.h,self.now+timedelta(hours=2))
+            for k in ("valueB","valueC"):
+                self.assertEqual(self.h[k]["s|1"]["wert"],18)
