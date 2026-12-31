@@ -38,7 +38,7 @@ def erstellen(zonen=False):
                                   csv_datei("nba_shot_lineups/shot_lineups_2026.csv"),
                                   csv_datei("nba_game_stints/nba_game_stints_2026.csv")))
         import offensive
-        test, simulation = {}, {}
+        test, simulation, volumen = {}, {}, {}
     daten = r.spiellog(log, "2026-06-30")
     d = datetime.fromisoformat
     preise = defaultdict(list)
@@ -178,6 +178,7 @@ def erstellen(zonen=False):
                             profil = saison.profil(t, rollen.get(pid, {}), hist)
                             if "wurf" in profil and "mit" in profil:
                                 if neu := offensive.prognose(t, profil, p["tage"]):
+                                    volumen[sid+"|"+pid] = {k:neu[k] for k in ("mindestwurf","sicherheit","voll","kombiniert")}
                                     simulation[sid+"|"+pid] = [neu["rolle"], neu["simulation"]]
                                 test[sid+"|"+pid] = w.prognosen(t, profil, p["tage"])
                         t["matchup"] = {feld:v[feld] for feld in ("wert","abstand","wuerfe","defense","liga","gegner")}
@@ -202,6 +203,8 @@ def erstellen(zonen=False):
         neu = {k:v[4:] for k,v in ergebnis.items() if len(v)==7}
         print("Rotation und Verteilung",len(neu))
         simulation = {k:simulation[k] for k in neu if k in simulation}
+        Path("data/volumen-test.json").write_text(json.dumps(
+            {k:volumen[k] for k in simulation},separators=(",",":")),encoding="utf8")
         print("Simulation",len(simulation))
         Path("data/offensive-test.json").write_text(json.dumps(simulation,separators=(",",":")),encoding="utf8")
         Path("data/rotation-test.json").write_text(json.dumps(neu, separators=(",", ":")), encoding="utf8")

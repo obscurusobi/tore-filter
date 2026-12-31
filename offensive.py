@@ -81,5 +81,33 @@ def prognose(t, p, tage, cache=None):
     unter = sum(x<t["linie"] for x in werte)/len(werte)
     if t["markt"]=="Über":
         normal, unter = 1-normal, 1-unter
-    return dict(rolle=round(.6*t["modell"]["wert"]+40*normal,1), simulation=round(100*unter,1),
+    volumen = wurfsicherheit(rows,m["minuten"],o["wuerfe"],o["punkte"],t["linie"],t["markt"],t["modell"]["wert"])
+    return dict(**volumen,rolle=round(.6*t["modell"]["wert"]+40*normal,1), simulation=round(100*unter,1),
                 mittel=round(sum(werte)/len(werte),2), band=[werte[1000],werte[8999]])
+
+
+def wurfsicherheit(rows, minuten, ziel, punkte, linie, markt, basis):
+    """Frühere Spielverläufe auf die erwartete Einsatzzeit übertragen."""
+    from math import ceil
+    n = len(rows)
+    mittel = sum(r[8] for r in rows)/n
+    rate = sum(r[9] for r in rows)/max(1,n*mittel)
+    # Kurze Einsätze zum persönlichen Mittel glätten. Die neue Rolle
+    # bleibt die Hauptprognose, die bisherige Rate erhält 25 % Gewicht.
+    szenarien = []
+    for r in rows:
+        zeit = begrenze(minuten+r[8]-mittel,0,48)
+        relativ = (r[9]+8*rate)/max(.01,(r[8]+8)*rate)
+        szenarien.append(zeit*relativ)
+    erwartung = .75*ziel+.25*rate*minuten
+    faktor = erwartung*n/max(.01,sum(szenarien))
+    w = [s*faktor for s in szenarien]
+    grenze = ceil(.8*ziel)
+    def chance(k):
+        return round(100*(1+sum(x>=k-.5 for x in w))/(n+2),1)
+    # Reststreuung der Punkte nach Abzug des Wurfvolumens.
+    sigma = max(3,pstdev(r[3]-1.08*r[9] for r in rows))
+    unten = sum(NormalDist(punkte+1.08*(x-ziel),sigma).cdf(linie) for x in w)/n
+    anteil = 1-unten if markt=="Über" else unten
+    return dict(mindestwurf=grenze, sicherheit=chance(grenze), voll=chance(ceil(ziel)),
+                kombiniert=round(.6*basis+40*anteil,1))

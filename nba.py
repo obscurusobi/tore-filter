@@ -933,7 +933,7 @@ def bauen(nur_nba, nur_design=False):
         DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     gold_archiv = json.loads(Path("data/gold-archiv.json").read_text(encoding="utf8"))
     jetzt = datetime.now(timezone.utc)
-    neu_berechnen = bool(h.get("tipps")) and (not nur_design or "--einsatz" in sys.argv or "wurfAbruf" not in h or h.get("offensiveVersion") != 1)
+    neu_berechnen = bool(h.get("tipps")) and (not nur_design or "--einsatz" in sys.argv or "wurfAbruf" not in h or h.get("offensiveVersion") != 2)
     if neu_berechnen:
         wurfzonen.aktualisieren(h, jetzt, abruf)
     geaendert = bestfilter_sichern(h, gold_archiv["tipps"], jetzt)
@@ -956,6 +956,7 @@ def bauen(nur_nba, nur_design=False):
         gesamt.rechnen(h,datetime.now(timezone.utc))
     h.pop("teamform",None)
     h.pop("wurfBasis", None)
+    h["volumenTest"] = json.loads(Path("data/volumen-test.json").read_text(encoding="utf8"))
     h["offensiveTest"] = json.loads(Path("data/offensive-test.json").read_text(encoding="utf8"))
     h["rotationTest"] = json.loads(Path("data/rotation-test.json").read_text(encoding="utf8"))
     h["zonenTest"] = json.loads(Path("data/zonen-test.json").read_text(encoding="utf8"))

@@ -215,4 +215,4 @@ def aktualisieren(h, jetzt, abruf):
             if neu := offensive.prognose(t,p,rows,cache):
                 t["offensive"] = neu
     h["wurfkarten"] = karten
-    h["offensiveVersion"] = 1
+    h["offensiveVersion"] = 2

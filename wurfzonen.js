@@ -171,6 +171,10 @@ function rotationKarte(p,w,t){
   zeile('Erwartete Würfe',zahl(o.wuerfe))+
   zeile('Davon Dreier',zahl(o.drei))+zeile('Freiwürfe',zahl(o.frei))+
   zeile('Neue Rolle · '+t.markt+' '+zahl(t.linie),zahl(a.rolle)+' %')+
+  (Number.isFinite(a.kombiniert)?zeile('Mind. '+a.mindestwurf+' Würfe (80 % des Ziels)',zahl(a.sicherheit)+' %')+
+  zeile('Volles Wurfziel erreicht',zahl(a.voll)+' %')+
+  zeile('Rolle + Wurfvolumen · '+t.markt+' '+zahl(t.linie),zahl(a.kombiniert)+' %')+
+  '<small>Schätzung aus bis zu 20 früheren Spielen mit angepasster Einsatzzeit und Wurfrate.</small>':'')+
   zeile('Simulation · '+t.markt+' '+zahl(t.linie),zahl(a.simulation)+' %')+
   zeile('Ø Punkte',zahl(a.mittel))+zeile('Mittlere 80 %',a.band.join(' – ')+' Punkte')+
   '<small>10.000 Simulationen mit Einsatzzeit und Würfen aus früheren Spielen. Tempo und Gegner fließen in die Erwartungswerte ein. Beide Prognosen laufen im Vergleich.</small>':''
@@ -190,12 +194,13 @@ function rotationBilanz(){
  if(!cent){feld.textContent='Bitte einen gültigen Einsatz eingeben.';return}
  const live=art==='live'
  const quelle=live?tipps.filter(t=>t.gold172&&t.zonenwerte?.length===7&&t.offensive):art==='gold'?archiv172():goldArchiv
- const prognose=t=>live?[...t.zonenwerte.slice(3),t.offensive.rolle,t.offensive.simulation]:[d.zonenTest[schluessel(t)][3],...d.rotationTest[schluessel(t)],...d.offensiveTest[schluessel(t)]]
- const liste=quelle.filter(t=>(live||d.offensiveTest[schluessel(t)])&&Number.isFinite(t.wert)&&t.wert!==t.linie)
- if(!liste.length){feld.textContent='Noch keine abgerechneten Linien mit allen sechs Prognosen.';return}
- modellTabelle(feld,liste,quelle.length,cent,[...rotationsModelle,'Neue Rolle','Monte Carlo'],prognose,varianten172[el('rotGrenze').selectedIndex].passt)
+ const prognose=t=>live?[...t.zonenwerte.slice(3),t.offensive.rolle,t.offensive.simulation,t.offensive.kombiniert]:[d.zonenTest[schluessel(t)][3],...d.rotationTest[schluessel(t)],...d.offensiveTest[schluessel(t)],d.volumenTest[schluessel(t)].kombiniert]
+ const volumen=t=>live?t.offensive:d.volumenTest[schluessel(t)]
+ const liste=quelle.filter(t=>volumen(t)?.sicherheit>=Number(el('rotVol').value)&&Number.isFinite(t.wert)&&t.wert!==t.linie)
+ if(!liste.length){feld.textContent='Noch keine abgerechneten Linien mit allen sieben Prognosen.';return}
+ modellTabelle(feld,liste,quelle.length,cent,[...rotationsModelle,'Neue Rolle','Monte Carlo','Rolle + Wurfvolumen'],prognose,varianten172[el('rotGrenze').selectedIndex].passt)
 }
-el('rotArt').onchange=el('rotGrenze').onchange=rotationBilanz
+el('rotVol').onchange=el('rotArt').onchange=el('rotGrenze').onchange=rotationBilanz
 einsatzFeld(el('rotCent'),'nba.rotation.cent',rotationBilanz,500)
 
 function basisWetten(art){

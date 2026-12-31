@@ -1,4 +1,4 @@
-﻿import json
+import json
 import unittest
 from pathlib import Path
 import offensive
@@ -12,6 +12,10 @@ class TestOffensive(unittest.TestCase):
         a = offensive.prognose(t,p,rows)
         t.update(markt="Unter",wert=99)
         b = offensive.prognose(t,p,rows)
+        self.assertEqual(a["mindestwurf"],11)
+        self.assertGreaterEqual(a["sicherheit"],a["voll"])
+        self.assertEqual(a["sicherheit"],b["sicherheit"])
+        self.assertAlmostEqual(a["kombiniert"]+b["kombiniert"],106,delta=.1)
         self.assertAlmostEqual(a["simulation"]+b["simulation"],100)
         self.assertAlmostEqual(a["mittel"],18,delta=.3)
         self.assertEqual(a["band"],b["band"])
