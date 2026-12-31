@@ -294,6 +294,14 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
+<section id="valueTab" hidden>
+<h2>Valuewetten · Spieler</h2>
+<p>Positiver rechnerischer Erwartungswert laut Gegnerprofil. Beste Quote mit passender Gegenseite bei Winamax oder Tipico. Die Modellwerte sind Schätzungen.</p>
+<div class="filter"><input type="search" id="valueSuche" placeholder="Spieler oder Team" aria-label="Valuewetten suchen">
+<select id="valueSort" aria-label="Valuewetten sortieren"><option value="ev">Höchster Erwartungswert</option><option value="zeit">Frühester Spielbeginn</option><option value="markt">Größter Modellvorsprung</option></select>
+<select id="valueArt" aria-label="Wettart"><option value="">Alle Wettarten</option><option>Über</option><option>Unter</option><option>DD</option></select></div>
+<p id="valueInfo" role="status"></p><div id="valueKarten"></div>
+</section>
 <section id="distanz" hidden>
 <h2>Punkteabstand · Zukunftstest</h2>
 <p>Je Filter zählt pro Spieler und Spiel nur die passende Linie mit dem größten Vorteil für die Wettrichtung. Bis zum Spielbeginn kann sich die Auswahl ändern.</p>
@@ -406,6 +414,11 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <div id="kursSaldo"></div>
 <small>CLV = erste Quote ÷ spätere Quote − 1, nur bei gleicher Linie, ohne Margenkorrektur. Der letzte Abruf ist keine bestätigte Schlussquote. Beide Gewinne verwenden dieselben abgerechneten Paare, auch bei Linienwechsel. Fehlende Angebote bleiben außen vor.</small>
 </section>
+<section class="abTipp abB">
+<h2>Valuewetten · Zukunftstest</h2>
+<p>Erstes positives Signal je Spieler und Partie. Bei mehreren Angeboten zählt der höchste Erwartungswert zu diesem Zeitpunkt. Die Live-Auswahl kann sich ändern.</p>
+<div class="abEinsaetze"><label>Einsatz je Wette in €<input id="valueCent" inputmode="decimal"></label></div>
+<div id="valueSaldo"></div></section>
 <section class="abTipp abB">
 <h2>Punkteabstand · Zukunftstest</h2>
 <p>Nur vor Spielbeginn gespeicherte Tipps ab Einführung. A ist auch in B enthalten. Die Gewinne der Filter daher nicht addieren.</p>
@@ -739,8 +752,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Nach Spielende prüfen wir etwa alle 20 Minuten, ob der endgültige Spielbericht vorliegt. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
 Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Deutsche Angebote von <a href="https://oddspapi.io/">OddsPapi</a> und <a href="https://the-odds-api.com/">The Odds API</a>. Die Bestquote gilt für die angezeigte Linie. Nicht alle Spiele und Märkte sind verfügbar. Frühere Ergebnisse enthalten auch internationale Quoten.</footer></div></main>
 <script>
-const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien','Meine Wetten','Bester Filter','Punkteabstand']
-const PROFIL=5, GESAMT=6, GOLD=7, KONTO=8, BEST=9, DISTANZ=10, reihenfolge=[0,BEST,DISTANZ,PROFIL,GOLD,GESAMT,1,2,3,4,KONTO]
+const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien','Meine Wetten','Bester Filter','Punkteabstand','Valuewetten']
+const PROFIL=5, GESAMT=6, GOLD=7, KONTO=8, BEST=9, DISTANZ=10, VALUE=11, reihenfolge=[0,VALUE,BEST,DISTANZ,PROFIL,GOLD,GESAMT,1,2,3,4,KONTO]
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const zahl=(x,n=1)=>x.toFixed(n).replace('.',','), datum=x=>new Date(x).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
 const sum=a=>a.reduce((s,x)=>s+x,0), dd=r=>r.slice(3,8).filter(x=>x>=10).length>=2
@@ -748,7 +761,7 @@ const spieler=Object.entries(d.spieler||{}).map(([id,p])=>({...p,id})), tipps=d.
 let tab=0,limit=24
 const adresse=new URL(location.href)
 const wartetab=Number(adresse.searchParams.get('nbaTab'))
-if(adresse.searchParams.has('nbaTab')&&[0,1,2,PROFIL,GOLD,BEST,DISTANZ].includes(wartetab)){
+if(adresse.searchParams.has('nbaTab')&&[0,1,2,PROFIL,GOLD,BEST,DISTANZ,VALUE].includes(wartetab)){
  tab=wartetab
  adresse.searchParams.delete('nbaTab')
  history.replaceState(null,'',adresse)
@@ -1737,6 +1750,7 @@ el('zeitraum').onchange=()=>{el('bilanzfilter').selectedIndex=0;limit=24;anzeige
 el('nurAusfall').onchange=el('bilanzfilter').onchange=()=>{limit=24;anzeigen()}
 /* GESAMT */
 /* VALIDIERUNG */
+/* VALUE */
 /* WURFZONEN */
 /* RISIKO */
 /* KURSVERLAUF */
@@ -1826,12 +1840,14 @@ function besteZeigen(){
 function anzeigen(){
  el('konto').hidden=tab!==KONTO
  el('best').hidden=tab!==BEST
+ el('valueTab').hidden=tab!==VALUE
  el('distanz').hidden=tab!==DISTANZ
- el('nbaAnsicht').hidden=tab===KONTO||tab===BEST||tab===DISTANZ
- if(tab===KONTO||tab===BEST||tab===DISTANZ){
+ el('nbaAnsicht').hidden=tab===KONTO||tab===BEST||tab===DISTANZ||tab===VALUE
+ if(tab===KONTO||tab===BEST||tab===DISTANZ||tab===VALUE){
   el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
   Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
   if(tab===BEST){ausfallPlus('');besteZeigen()}
+  else if(tab===VALUE){ausfallPlus('');valueZeigen()}
   else if(tab===DISTANZ){ausfallPlus('');distanzZeigen()}
   else kontoZeigen()
   return
@@ -1850,7 +1866,7 @@ function anzeigen(){
  el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
  Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
  el('abHeute').hidden=tab!==GESAMT
- if(tab===4){strategieBilanz(q);goldAuswahl(q);risikoZeigen();kursBilanz();distanzBilanz();bestAuswertung();rollenBilanz();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz()}
+ if(tab===4){strategieBilanz(q);goldAuswahl(q);risikoZeigen();kursBilanz();valueBilanz();distanzBilanz();bestAuswertung();rollenBilanz();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz()}
  el('gesamtarchiv').hidden=el('gesamtinfo').hidden=tab!==GESAMT
  if(tab===GESAMT){gesamtRuecktest(q);gesamtZeigen(q);return}
  const rueckblick=tab===4&&el('zeitraum').selectedIndex===1
@@ -1997,7 +2013,7 @@ function zeichnen(von){
  el('mehr').hidden=limit>=liste.length
 }
 reihenfolge.forEach(i=>{const name=namen[i],b=document.createElement('button');b.setAttribute('aria-label',name)
- const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil','Gesamt','Gold','Wetten','Bestfilter','Abstand'][i]
+ const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil','Gesamt','Gold','Wetten','Bestfilter','Abstand','Value'][i]
  if(kurz===name)b.textContent=name
  else b.innerHTML='<span class="lang">'+name+'</span><span class="kurz">'+kurz+'</span>'
  b.onclick=()=>{tab=i;limit=24;anzeigen()};el('tabs').append(b)})
@@ -2059,8 +2075,8 @@ function prognosenAktualisieren(neu){
  bericht=d.einsatz
  berichtText()
  if(tab===KONTO){kontoZeigen();strategieVorschau();return}
- if(tab===4){risikoZeigen();kursBilanz();distanzBilanz();bestAuswertung();rollenBilanz();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz();return}
- if(tab===BEST||tab===DISTANZ)return anzeigen()
+ if(tab===4){risikoZeigen();kursBilanz();valueBilanz();distanzBilanz();bestAuswertung();rollenBilanz();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz();return}
+ if(tab===BEST||tab===DISTANZ||tab===VALUE)return anzeigen()
  anzeigen()
  kartenZurueck(karten,gruppen,stand)
  if(dialog&&!el('plus').hidden){

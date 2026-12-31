@@ -1,0 +1,65 @@
+﻿"""Prospektiver Quotenvergleich auf identischen Zweiwegmärkten."""
+from datetime import datetime, timedelta
+
+zeit = datetime.fromisoformat
+
+
+def sichern(h, jetzt):
+    archiv = h.setdefault("valueArchiv", {})
+    vorher = h.get("valueLive", [])
+    frisch = h.get("einsatz", {}).get("stand")
+    tipps = h.get("tipps", [])
+    index = {(t["spiel"], t["id"], t["markt"], t["linie"]): t for t in tipps}
+    live = []
+    anders = False
+    for (spiel, pid, markt, linie), t in index.items():
+        key = spiel + "|" + str(pid)
+        alt = archiv.get(key)
+        if zeit(t["zeit"]) <= jetzt:
+            if (alt and "wert" not in alt and "wert" in t
+                    and (markt == "DD") == (alt["markt"] == "DD")):
+                alt["wert"] = t["wert"]
+                anders = True
+            continue
+        if not t.get("pulse"):
+            continue
+        gegen = index.get((spiel,pid,"Unter" if markt=="Über" else "Über",linie), {})
+        paare = []
+        for b, reihe in t["pulse"].items():
+            q = t["kurse"].get(b)
+            stand = t.get("pulseZeit", {}).get(b, reihe[-1][0])
+            if not q or q != reihe[-1][1] or zeit(stand)>jetzt:
+                continue
+            if (alt and (markt,linie,b)==(alt["markt"],alt["linie"],alt["buch"])
+                    and zeit(stand)>zeit(alt.get("letzterStand",alt["stand"]))):
+                alt.update(letzteQuote=q, letzterStand=stand)
+                anders = True
+            if markt == "DD":
+                u = t.get("nein", {}).get(b)
+            else:
+                u = gegen.get("kurse", {}).get(b)
+                andere = gegen.get("pulse", {}).get(b)
+                if not andere or gegen.get("pulseZeit", {}).get(b,andere[-1][0])!=stand:
+                    continue
+            if u and u>1 and jetzt-zeit(stand)<=timedelta(hours=4):
+                paare.append((q,b,u,stand))
+        p = (t.get("matchup") or {}).get("wert")
+        if (not paare or not p or not frisch or jetzt-zeit(frisch)>timedelta(hours=4)
+                or pid in h["einsatz"].get("status",{}) or t.get("alt")):
+            continue
+        q,b,u,stand = max(paare)
+        ev = round(p*q-100, 4)
+        if ev <= 0:
+            continue
+        x = {k:t[k] for k in ("spiel","id","markt","linie","zeit","name","team","teams")}
+        x.update(buch=b, quote=q, gegen=u, modell=p, ev=ev, kurszeit=stand,
+                 marktwert=100*u/(q+u), marge=100*(1/q+1/u-1))
+        live.append(x)
+    live.sort(key=lambda x:(-x["ev"],x["zeit"],x["name"]))
+    for x in live:
+        key = x["spiel"]+"|"+str(x["id"])
+        if key not in archiv:
+            archiv[key] = dict(x,stand=jetzt.isoformat())
+            anders = True
+    h["valueLive"]=live
+    return anders or vorher!=live

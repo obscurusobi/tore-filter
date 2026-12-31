@@ -90,6 +90,7 @@ def einbauen(h, sid, books, jetzt, nba):
             continue
         for b,q in t["kurse"].items():
             if b in namen:
+                t.setdefault("pulseZeit",{})[b]=stand
                 verlauf = t.setdefault("pulse",{}).setdefault(b,[])
                 if not verlauf or verlauf[-1][1]!=q:
                     verlauf.append([stand,q])

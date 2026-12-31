@@ -2,6 +2,7 @@
 
 import nba_de
 import pulse_nba
+import nba_value
 import nba_tabelle
 import rollen_kalibrierung
 import kursverlauf
@@ -195,7 +196,7 @@ def ergebnisfaellig(t, jetzt):
 
 
 def ergebnisse_offen(h, jetzt):
-    return any("wert" not in t and ergebnisfaellig(t, jetzt) for t in h.get("tipps", [])+h.get("altDE", [])) or any(
+    return any("wert" not in t and ergebnisfaellig(t, jetzt) for t in h.get("tipps", [])+h.get("altDE", [])+list(h.get("valueArchiv", {}).values())) or any(
         "punkte" not in t and ergebnisfaellig(t, jetzt) for t in h.get("strategien", {}).values()
     )
 
@@ -231,7 +232,7 @@ def endwerte(event, teams):
 def spielerergebnisse(h, jetzt):
     # Pro Spieltag eine Übersicht und nur für beendete Partien ein Spielbericht.
     offen = {}
-    for t in h.get("tipps", [])+h.get("altDE", []):
+    for t in h.get("tipps", [])+h.get("altDE", [])+list(h.get("valueArchiv", {}).values()):
         if "wert" not in t and ergebnisfaellig(t, jetzt):
             tag = datetime.fromisoformat(t["zeit"]).astimezone(OST).strftime("%Y%m%d")
             offen.setdefault(tag, []).append(t)
@@ -1002,6 +1003,8 @@ def bauen(nur_nba, nur_design=False):
             print("::warning::Quotenvergleich nicht verfügbar", type(exc).__name__)
     if abstandsfilter_sichern(h.get("tipps", []), datetime.now(timezone.utc)):
         geaendert = True
+    if nba_value.sichern(h, datetime.now(timezone.utc)):
+        geaendert = True
     if geaendert or neu_berechnen:
         DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     # Bereits gespeicherte Spiele vor dem nächsten Statistikabruf ergänzen.
@@ -1038,6 +1041,7 @@ def bauen(nur_nba, nur_design=False):
     inhalt = Path("nba.html").read_text(encoding="utf-8-sig")
     inhalt = inhalt.replace("/* FUSSBALL_STIL */", STIL)
     inhalt = inhalt.replace("/* GESAMT */", Path("gesamt.js").read_text(encoding="utf-8-sig"))
+    inhalt = inhalt.replace("/* VALUE */", Path("value.js").read_text(encoding="utf-8-sig"))
     inhalt = inhalt.replace("/* VALIDIERUNG */", Path("validierung.js").read_text(encoding="utf-8-sig"))
     inhalt = inhalt.replace("/* WURFZONEN */", Path("wurfzonen.js").read_text(encoding="utf-8-sig"))
     inhalt = inhalt.replace("/* KURSVERLAUF */", Path("kursverlauf.js").read_text(encoding="utf-8-sig"))
@@ -1050,7 +1054,7 @@ def bauen(nur_nba, nur_design=False):
     ausfallvergleich(h)
     geprueft = h.get("einsatz", {}).get("geprueft")
     # Auch neue Endstände ohne geänderten Verletzungsbericht melden.
-    h["abgerechnet"] = sum("wert" in t for t in h.get("tipps", []))
+    h["abgerechnet"] = sum("wert" in t for t in h.get("tipps", []) + list(h.get("valueArchiv", {}).values()))
     stand = dict(lauf=h.get("lauf"), letzterStart=letzter_start * 1000, geprueft=geprueft,
                  abgerechnet=h["abgerechnet"])
     (ziel / "nba-stand.json").write_text(json.dumps(stand), encoding="utf8")
@@ -1061,6 +1065,7 @@ def bauen(nur_nba, nur_design=False):
         daten["kursverlauf"] = {sid: h["kursverlauf"][sid] for sid in
                                 {t["spiel"] for t in h["tipps"] if datetime.fromisoformat(t["zeit"]) > ab}
                                 if sid in h.get("kursverlauf", {})}
+        daten.update(valueLive=h.get("valueLive", []), valueArchiv=h.get("valueArchiv", {}))
         daten.update(kursAb=h.get("kursAb"), rest=h.get("rest"), lauf=h["lauf"], abgerechnet=h["abgerechnet"], tipps=[t for t in h["tipps"] if datetime.fromisoformat(t["zeit"]) > ab])
         # Verspätete Endstände älterer Goldwetten können die Rangfolge verändern.
         daten["goldErgebnisse"] = {}
