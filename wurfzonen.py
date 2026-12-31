@@ -1,6 +1,7 @@
 """Zonen und Abschlussanteile für NBA-Punkte. Nur beendete frühere Spieltage."""
 import csv
 import rotation
+import nba_tabelle
 import offensive
 from collections import defaultdict
 from datetime import datetime
@@ -180,14 +181,17 @@ def prognosen(t, p, rows):
 
 def aktualisieren(h, jetzt, abruf):
     jahr = jetzt.year + (jetzt.month >= 10)
-    if h.get("wurfAbruf") != jetzt.date().isoformat() or not h.get("rotationCache"):
+    if h.get("wurfAbruf") != jetzt.date().isoformat() or not h.get("rotationCache") or "tabSpiele" not in h:
         try:
             try:
                 wechsel = abruf(QUELLE + f"nba_game_stints/nba_game_stints_{jahr}.csv")
             except Exception as e:
                 print("::warning::Wechselzeiten fehlen", type(e).__name__)
                 wechsel = ""
-            basis = laden(abruf(QUELLE + f"nba_stats_player_game_logs/player_game_logs_{jahr}.csv"),
+            logs = abruf(QUELLE + f"nba_stats_player_game_logs/player_game_logs_{jahr}.csv")
+            h["tabSpiele"] = nba_tabelle.ergebnisse(logs)
+            h["tabJahr"] = jahr
+            basis = laden(logs,
                           abruf(QUELLE + f"nba_shot_lineups/shot_lineups_{jahr}.csv"), wechsel)
             if not any(row[5] for spiele in basis.values() for _, _, team, *_ in spiele for row in team.values()):
                 raise ValueError("Keine vollständigen Wurfkarten")
@@ -195,11 +199,15 @@ def aktualisieren(h, jetzt, abruf):
         except Exception as e:
             print("::warning::Wurfkarten fehlen", type(e).__name__)
     saison = Saison(h.get("wurfBasis", {}) if h.get("wurfJahr") == jahr else {})
-    karten, cache = {}, {}
+    karten, cache, tabellen = {}, {}, {}
     for t in sorted(h.get("tipps", []), key=lambda t: datetime.fromisoformat(t["zeit"])):
         start = datetime.fromisoformat(t["zeit"])
         if start <= jetzt:
             continue
+        tag = start.astimezone(OST).date().isoformat()
+        if tag not in tabellen:
+            tabellen[tag] = nba_tabelle.tabelle(h.get("tabSpiele", []), tag) if h.get("tabJahr")==jahr else {}
+        t["platzTeam"] = tabellen[tag].get(t.get("team"))
         t.pop("offensive", None)
         t.pop("zonenwerte", None)
         if not t.get("matchup") or t["markt"] == "DD":

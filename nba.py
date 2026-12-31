@@ -1,5 +1,6 @@
 """NBA-Tagesübersicht und Auswertung, unabhängig vom Fußballabruf."""
 
+import nba_tabelle
 import rollen_kalibrierung
 import kursverlauf
 import matchup
@@ -934,10 +935,12 @@ def bauen(nur_nba, nur_design=False):
         DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     gold_archiv = json.loads(Path("data/gold-archiv.json").read_text(encoding="utf8"))
     jetzt = datetime.now(timezone.utc)
-    neu_berechnen = bool(h.get("tipps")) and (not nur_design or "--einsatz" in sys.argv or "wurfAbruf" not in h or h.get("offensiveVersion") != 2)
+    neu_berechnen = bool(h.get("tipps")) and (not nur_design or "--einsatz" in sys.argv or "wurfAbruf" not in h or h.get("offensiveVersion") != 2 or "tabSpiele" not in h)
     if neu_berechnen:
         wurfzonen.aktualisieren(h, jetzt, abruf)
-    geaendert = bestfilter_sichern(h, gold_archiv["tipps"], jetzt)
+    # Rohdaten nur für sportliche Prognosen, nie für Renditen.
+    sauber = nba_tabelle.bereinigt(gold_archiv["tipps"])
+    geaendert = bestfilter_sichern(h, sauber, jetzt)
     rollenwerte = json.loads(Path("data/offensive-test.json").read_text(encoding="utf8"))
     kal_test, parameter = rollen_kalibrierung.ruecktest(gold_archiv["tipps"], rollenwerte)
     if rollen_kalibrierung.sichern(h.get("tipps", []), jetzt, parameter):
@@ -971,7 +974,9 @@ def bauen(nur_nba, nur_design=False):
     h["gesamttest"]=json.loads(Path("data/gesamt-test.json").read_text(encoding="utf8"))
     h["profilCPlus"] = json.loads(Path("data/profil-c-plus.json").read_text(encoding="utf8"))
     h["profilCAlt"] = json.loads(Path("data/profil-c-2425.json").read_text(encoding="utf8"))
-    h["goldArchiv"] = gold_archiv
+    h.pop("tabSpiele", None)
+    h["tabTest"] = json.loads(Path("data/tabellentest.json").read_text(encoding="utf8"))
+    h["goldArchiv"] = dict(tipps=sauber, entfernt=len(gold_archiv["tipps"])-len(sauber))
     h["profilCArchiv"] = json.loads(Path("data/profil-c-archiv.json").read_text(encoding="utf8"))
     h["profilCVorsaison"] = json.loads(Path("data/profil-c-2526.json").read_text(encoding="utf8"))
     h["profilCZusatz"] = json.loads(Path("data/profil-c-zusatz.json").read_text(encoding="utf8"))

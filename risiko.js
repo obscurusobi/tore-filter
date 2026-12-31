@@ -72,7 +72,7 @@ function risikoZeigen(){
  const cent=abCent(el('risCent').value),live=el('risQuelle').value==='live',jetzt=Date.now()
  const feld=el('risWahl'),box=el('risDetails'),tabelle=el('risTabelle')
  const daten=(live?tipps.filter(t=>t.zukunft1):risikoArchiv()).sort((a,b)=>Date.parse(a.zeit)-Date.parse(b.zeit)||a.name.localeCompare(b.name)||a.linie-b.linie)
- el('risInfo').textContent=live?'Gemeinsamer Start am NBA-Spieltag 30.12.2026. Nur vor Spielbeginn gespeicherte Tipps. '+(daten.length?'':'Noch keine Auswahl gespeichert. Der Rücktest ist unter „Daten“ verfügbar.'):'184 Goldwetten aus 873 vergleichbaren Linien. Die Regeln wurden mit diesen Daten optimiert. Im Archiv steht die gesamte Tagesauswahl zur Verfügung.'
+ el('risInfo').textContent=live?'Gemeinsamer Start am NBA-Spieltag 30.12.2026. Nur vor Spielbeginn gespeicherte Tipps. '+(daten.length?'':'Noch keine Auswahl gespeichert.'):'Nur geprüfte Archivangebote. Die Regeln wurden mit diesen Daten optimiert. Im Archiv steht die gesamte Tagesauswahl zur Verfügung.'
  if(!cent){tabelle.textContent='Bitte einen gültigen Einsatz eingeben.';box.replaceChildren();return}
  let auswahl
  const rows=Object.entries(risikoGruppen).map(([id,name])=>{

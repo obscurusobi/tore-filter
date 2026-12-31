@@ -365,6 +365,12 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <div id="plusWetten"></div>
 </dialog>
 <section id="vergleich" hidden>
+<section class="abTipp abB" id="tabTest">
+<h2>Gold · Datenprüfung und Tabellenplatz</h2>
+<p id="tabDaten"></p>
+<div id="tabZahlen"></div>
+<small>Reguläre Saison, Januar bis April. Vergleichbare Ausfälle mit mindestens 20 früheren Einsätzen und unter 18 Würfen im Schnitt. Basis ist der letzte 20-Spiele-Schnitt plus der mittlere Zuwachs aus den Vorjahren. Die zweite Prognose verwendet den Zuwachs der jeweiligen Ranggruppe. Keine Quoten oder Gewinne in diesem Test.</small>
+</section>
 <section class="abTipp abB" id="risiko">
 <h2 class="vorteil">Zukunftstest &amp; Risiko</h2>
 <div class="abEinsaetze">
@@ -404,7 +410,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <h2 class="vorteil">Gold A/B/C · Top 5 und Top 6</h2>
 <p>Die niedrigsten Quoten je NBA-Spieltag, bei Gleichstand nach Spielername. Top 6 enthält die Top 5. Gewinne daher getrennt betrachten.</p>
 <div class="abEinsaetze">
-<label>Auswahl<select id="topZeit"><option value="live">Ab Einführung gespeichert</option><option value="test">Rücktest · 184 Goldwetten</option><option value="alle">Gesamtes Goldarchiv 2025/26</option></select></label>
+<label>Auswahl<select id="topZeit"><option value="live">Ab Einführung gespeichert</option><option value="test">Rücktest · geprüft</option><option value="alle">Gesamtes Goldarchiv 2025/26</option></select></label>
 <label>Einsatz je Wette in €<input inputmode="decimal" id="topCent"></label></div>
 <small id="topInfo"></small><div id="topSaldo"></div>
 <label>Details für<select id="topLimit"><option>Top 5</option><option>Top 6</option></select></label>
@@ -415,7 +421,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <div class="abEinsaetze">
 <label>Auswahl<select id="basisZeit">
 <option value="live">Ab Einführung gespeichert</option>
-<option value="test">Rücktest · 873 vergleichbare Linien</option>
+<option value="test">Rücktest · geprüft</option>
 <option value="alle">Gesamtes Goldarchiv 2025/26</option>
 </select></label>
 <label>Einsatz je Wette in €<input inputmode="decimal" id="basisCent"></label></div>
@@ -454,7 +460,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <h2>Offensive Rolle &amp; Monte-Carlo-Simulation</h2>
 <small>Sieben Modelle für dieselben Über-Punkte-Linien. Die neue Rolle gewichtet Usage Rate, Wurfanteile mit und ohne Mitspieler sowie frei gewordene Würfe. Die Simulation spielt 10.000 mögliche Verläufe je Spieler durch. Die aktiven Goldfilter verwenden weiterhin Wurfzonen und Ausfallrolle.</small>
 <div class="abEinsaetze">
-<label>Auswahl<select id="rotArt"><option value="gold">Gold 1,72 · Archiv 2025/26</option><option value="alle">Gesamtes Goldarchiv 2025/26</option><option value="live">Gold 1,72 · neu gespeichert</option></select></label>
+<label>Auswahl<select id="rotArt"><option value="gold">Gold 1,72 · Archiv 2025/26</option><option value="alle">Gesamtes Goldarchiv 2025/26</option><option value="live" selected>Gold 1,72 · neu gespeichert</option></select></label>
 <label>Chance auf mindestens 80 % der Würfe<select id="rotVol"><option value="0">Alle</option><option>50</option><option>60</option><option>70</option><option>80</option><option>90</option></select></label>
 <label>Schwelle<select id="rotGrenze"><option>Ab 40 %</option><option>Ab 0 Prozentpunkten</option><option>Ab +5 Prozentpunkten</option></select></label>
 <label>Einsatz je Wette in €<input inputmode="decimal" id="rotCent"></label>
@@ -468,7 +474,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <option value="alle">Gesamtes Goldarchiv</option>
 <option value="filter">Schwache Abwehr · 1,70</option>
 <option value="spaet">Archiv ab März 2026</option>
-<option value="live">Bestfilter ab 30.12.2026</option>
+<option value="live" selected>Bestfilter ab 30.12.2026</option>
 </select></label><label>Einsatz je Wette in €<input inputmode="decimal" id="zCent"></label></div>
 <div id="zBilanz"></div>
 <small>Der Brier-Wert misst den Prognosefehler auf allen vergleichbaren Linien. Kleiner ist besser. Für Treffer, Netto und ROI zählt eine Wette nur bei mindestens 5 Prozentpunkten über 100 / Quote. Das ist eine zusätzliche Testregel. Die Wurfzonen und die Saisonrolle werden einzeln und zusammen mit dem Gegnerprofil verglichen. Frühere Filter wurden an diesem Archiv entwickelt.</small>
@@ -488,8 +494,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <small>Über Punkte gegen Teams, die je 100 Ballbesitze mehr Punkte zulassen als der Ligadurchschnitt.</small>
 <div class="abEinsaetze">
 <label>Zeitraum<select id="abwehrZeit">
-<option value="gesamt">Gesamt inkl. Archiv 2025/26</option>
-<option value="archiv">Nur Archiv 2025/26</option>
+<option value="gesamt">Geprüfte Angebote</option>
+<option value="archiv">Archiv 2025/26 · nicht belegt</option>
 <option value="alle">Gespeicherte Spiele ohne Archiv</option>
 <option value="neu">Ab 29.12.2026 · 13 Uhr Berlin</option>
 <option value="alt">Vor 29.12.2026 · 13 Uhr Berlin</option>
@@ -506,8 +512,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <small>Gold A, B oder C gegen schwache Abwehr · beim selben Ausfall mindestens +4 Minuten und +3 Punkte · Quote unter 2,75 · mindestens 7 prognostizierte Feldwürfe.</small>
 <div class="abEinsaetze">
 <label>Zeitraum<select id="engZeit">
-<option value="gesamt">Gesamt inkl. Archiv 2025/26</option>
-<option value="archiv">Nur Archiv 2025/26</option>
+<option value="gesamt">Geprüfte Angebote</option>
+<option value="archiv">Archiv 2025/26 · nicht belegt</option>
 <option value="alle">Gespeicherte Spiele ohne Archiv</option>
 <option value="alt">Dezember 2026 vor Einführung</option>
 <option value="neu">Seit 29.12.2026 · 13 Uhr Berlin</option>
@@ -560,8 +566,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <div id="goldUeber"></div>
 <small>Die Differenzen vergleichen Spiele mit und ohne Mitspieler. Sie sind keine Prognose für das nächste Spiel. Diese Bilanz kann dieselben Wetten wie die Standardauswahl enthalten.</small>
 <small>Die ersten Spieltage wurden aus vor Spielbeginn gespeicherten Daten rekonstruiert. Profilwetten können auch in der Profilbilanz enthalten sein. Offene Wetten zählen erst nach der Abrechnung.</small>
-<h3 class="vorteil">Über-Punkte · Rücktest 2025/26</h3>
-<small>Separat berechnet mit dem Zuwachs und Einsatz von oben sowie der Spielersuche. Pro Spieler und Partie liegt eine Linie vor. Deshalb gelten die Linienwahl und der Spieltag oben nur für die aktuelle Saison.</small>
+<h3 class="vorteil">Über-Punkte · Archiv 2025/26 ohne bestätigte Quoten</h3>
+<small>Separat berechnet mit dem Zuwachs und Einsatz von oben sowie der Spielersuche. Unbestätigte Archivquoten sind ausgeschlossen. Deshalb gelten die Linienwahl und der Spieltag oben nur für die aktuelle Saison.</small>
 <div class="abEinsaetze">
 <label>Archivmonat<select id="goldMonat"><option value="">Alle Monate</option></select></label>
 <label>Archivquote<select id="goldPreis"><option value="">Alle Quoten</option><option value="klein">Unter 2,00</option><option value="gross">Ab 2,00</option></select></label>
@@ -1253,7 +1259,7 @@ function karte(t,i,liste=gruppen){
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
  return '<article id="spielerkarte-'+(liste===plusGruppen?'plus-':'')+i+'" data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2></div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
- (tab===4?'':abwehrMarke(t)+hinweis+einsatz(t.id))+(tab===GOLD||tab===BEST?goldLinien(liste[i])+goldZuwachs(t):'')+(liste[i].gold?Object.entries(liste[i].gold).filter(([,w])=>w===t).map(([k])=>'<b class="vorteil">'+k+' · '+goldText(goldRegeln[k])+'</b>').join(''):'')+profilHinweis(liste[i])+(tab===PROFIL||tab===GOLD||tab===BEST?'':untertabs(liste[i]))+prozent(t)+'<button class="merken" type="button" data-buchen>+ Meine Wetten</button>'+kalibrierKarte(t)+kursKarte(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
+ (tab===4?'':abwehrMarke(t)+hinweis+einsatz(t.id))+(tab===GOLD||tab===BEST?goldLinien(liste[i])+goldZuwachs(t):'')+(liste[i].gold?Object.entries(liste[i].gold).filter(([,w])=>w===t).map(([k])=>'<b class="vorteil">'+k+' · '+goldText(goldRegeln[k])+'</b>').join(''):'')+profilHinweis(liste[i])+(tab===PROFIL||tab===GOLD||tab===BEST?'':untertabs(liste[i]))+prozent(t)+'<button class="merken" type="button" data-buchen>+ Meine Wetten</button>'+kalibrierKarte(t)+rangInfo(t)+kursKarte(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  (tab===4?'<div class="punkte">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>':folge(t))+
  (tab===4&&trio(t)?'<small>'+methoden.map(m=>m.name+' '+zahl(m.wert(t))+' %'+(m.wahl(t)?' ★':'')).join(' · ')+'</small>':'')+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+
@@ -1322,6 +1328,24 @@ function goldPasst(t,grenze){
  return vergleiche.length&&stark===Boolean(grenze)
 }
 const goldArchiv=d.goldArchiv.tipps
+if(!goldArchiv.length){
+ for(const id of ['risQuelle','topZeit','basisZeit','rollenZeit','zeit172','rotArt','zArt','bestZeit']){
+  const feld=el(id)
+  if(!feld?.querySelector('option[value="live"]'))continue
+  feld.value='live'
+  for(const opt of feld.options)if(opt.value!=='live'){opt.disabled=true;opt.textContent+=' · nicht belegt'}
+ }
+}
+el('tabDaten').textContent=d.goldArchiv.entfernt+' PropEdge-Linien aus den Gold-Gewinnbilanzen und der Filterrangliste entfernt. Die Zuordnung von Buchmacher, Quote und Linie fehlt. Die vor Spielbeginn gespeicherten Einzelangebote bleiben erhalten.'
+el('tabZahlen').innerHTML='<h3>Änderung gegenüber den letzten 20 Spielen</h3>'+d.tabTest.gruppen.map(g=>zeile('Platz '+g.gruppe+' · '+g.n+' Einsätze','+'+zahl(g.minuten,2)+' Min. · +'+zahl(g.punkte,2)+' Pkt.')).join('')+
+ '<h3>Ø absoluter Punktefehler · ohne → mit Rang</h3>'+d.tabTest.test.map(g=>zeile((g.jahr-1)+'/'+String(g.jahr).slice(-2)+' · '+g.n+' Einsätze',zahl(g.vor,3)+' → '+zahl(g.nach,3))).join('')
+function rangInfo(t){
+ const r=t.platzTeam
+ if(!r)return ''
+ const delta=d.tabTest.delta[r.gruppe]
+ return '<p><b>'+esc(t.team)+' · '+r.konferenz+' · Platz '+r.rang+' ('+r.bilanz.join('–')+')</b><br><small>Nach Siegquote, ohne Tie-Breaker · '+(r.rang<=6?'direkter Playoff-Rang':r.rang<=10?'Play-in-Rang':'außerhalb der Top 10')+
+ (t.goldBasis?' · Rangkorrektur im Test '+(delta>0?'+':'')+zahl(delta,2)+' Pkt.':'')+'</small></p>'
+}
 // Nur Tipps ab dem ersten NBA-Spieltag nach der Festlegung der Regeln zählen vorwärts.
 const goldStart='2026-12-22'
 function goldStrategien(){
@@ -1676,7 +1700,7 @@ function besteZeigen(){
  const bilanz=a=>a.length?a.filter(getroffen).length+'/'+a.length+' Treffer · '+saldo(gewinnbilanz(a,500).netto):'Noch keine abgerechneten Wetten'
  const neu=sieger.liste.filter(t=>Date.parse(t.zeit)>=kombiStart)
  el('bestTitel').textContent='Gold · schwache Abwehr'+(sieger.eng?' · eng':'')+(sieger.faktor?' · Faktor '+zahl(sieger.faktor,2):' · ohne Wurffilter')
- el('bestBilanz').innerHTML='<p>Inkl. Archiv · '+bilanz(sieger.liste)+'</p><p>Seit 29.12.2026, 13 Uhr · '+bilanz(neu)+'</p>'
+ el('bestBilanz').innerHTML='<p>Geprüfte Angebote · '+bilanz(sieger.liste)+'</p><p>Seit 29.12.2026, 13 Uhr · '+bilanz(neu)+'</p>'
  const daten=archiv.map(t=>({namen:rang.filter(f=>f.passt(t)).map(f=>f.name),cent:500,ertrag:gewinnbilanz([t],500).netto}))
  el('bestRang').innerHTML=bilanzTabelle(daten,rang.map(f=>f.name))
  const liste=el('bestListe')
