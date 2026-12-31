@@ -6,7 +6,17 @@ function valueZeigen(){
  const index=new Map(tipps.map(t=>[valueKey(t),t]))
  const profil=new Set(profilAuswahl(tipps))
  const jetzt=Date.now()
- const liste=(d.valueLive||[]).filter(x=>!veraltet()&&Date.parse(x.zeit)>jetzt&&jetzt-Date.parse(x.kurszeit)<=14400000&&index.has(valueKey(x))&&
+ const neu=el('fehlerModell').value==='neu',filter=el('fehlerWahl').value
+ const passt=x=>{
+  if(!filter)return true
+  const z=x.analyse
+  if(!z)return false
+  if(filter==='genau')return z.fehler<=3
+  const sign=x.markt==='Über'?1:-1
+  if(filter==='richtung')return sign*z.bias>0
+  return (neu?z.abstand:sign*(index.get(valueKey(x)).matchup.punkte-x.linie))>z.fehler
+ }
+ const liste=((neu?d.fehlerLive:d.valueLive)||[]).filter(x=>!veraltet()&&Date.parse(x.zeit)>jetzt&&jetzt-Date.parse(x.kurszeit)<=14400000&&index.has(valueKey(x))&&passt(x)&&
   (!art||(art==='A'?x.strategieA:x.markt===art))&&(x.name+' '+x.teams.join(' ')).toLowerCase().includes(suche))
  const sort=el('valueSort').value
  if(sort==='zeit')liste.sort((a,b)=>Date.parse(a.zeit)-Date.parse(b.zeit))
@@ -14,7 +24,7 @@ function valueZeigen(){
  el('valueInfo').textContent=veraltet()?'Verletzungsbericht veraltet. Die Auswahl pausiert.':
   liste.length?liste.length+' Angebote · '+new Set(liste.map(x=>x.spiel+x.id)).size+' Spieler · +EV ist keine Gewinngarantie.':'Keine passenden Angebote mit aktueller Gegenquote.'
  el('valueKarten').innerHTML=liste.map((x,i)=>{
-  const t=index.get(valueKey(x)),p=t.matchup?.punkte
+  const t=index.get(valueKey(x)),z=x.analyse,p=neu?z.punkte:t.matchup?.punkte
   const marken=[...(t.abstandsfilter||[]).map(k=>'Abstand '+k),...(t.goldBasis||[]),...(t.rolleABC||[]).map(k=>'Rolle '+k)]
   if(profil.has(t))marken.push(...profilNamen(t).map(k=>'Profil '+k))
   if(t.bestfilter)marken.push('Bestfilter')
@@ -30,6 +40,12 @@ function valueZeigen(){
    zeile('Modell / Markt ohne Marge',proz(x.modell)+' / '+proz(x.marktwert))+
    zeile('Modellvorsprung',zahl(x.modell-x.marktwert)+' %-Punkte')+
    (diff===null?'':zeile('Prognose / Abstand',zahl(p,2)+' / '+(diff>0?'+':'')+zahl(diff,2)+' Pkt.'))+
+   (z?'<details><summary>Ø Fehler '+zahl(z.fehler)+' Pkt. · '+z.n+' Einsätze</summary>'+
+    zeile('Ø erzielt minus Prognose',zahl(z.bias)+' Pkt.')+
+    zeile('Prognose alt → Test',zahl(t.matchup.punkte)+' → '+zahl(z.punkte))+
+    zeile('Chance alt → Test',proz(t.matchup.wert)+' → '+proz(z.wert))+
+    zeile('EV alt → Test',proz(t.matchup.wert*x.quote-100)+' → '+proz(z.wert*x.quote-100))+
+    '<small>Bis zu 20 frühere Prognosen. Korrektur = Summe der Abweichungen geteilt durch Anzahl + 5. Kleine Stichproben wirken dadurch schwächer.</small></details>':'<small>Weniger als drei frühere Punkteprognosen oder kein Punktemarkt.</small>')+
    '<small>'+esc(marken.join(' · '))+'</small>'+deutschePreise(t)+
    '<details><summary>Marktpreis und Historie</summary>'+
    zeile('Quote erfasst',datum(x.kurszeit))+zeile('Gegenquote · '+esc(x.buch),zahl(x.gegen,2))+
@@ -51,11 +67,19 @@ function valueZeigen(){
   el('konto').scrollIntoView()
  }
 }
-el('valueSuche').oninput=el('valueArt').onchange=el('valueSort').onchange=valueZeigen
+el('fehlerModell').onchange=()=>{
+ const neu=el('fehlerModell').value==='neu'
+ const art=el('valueArt')
+ for(const o of art.options)if(['DD','A'].includes(o.value))o.disabled=neu
+ if(art.selectedOptions[0].disabled)art.value=''
+ valueZeigen()
+}
+el('fehlerWahl').onchange=el('valueSuche').oninput=el('valueArt').onchange=el('valueSort').onchange=valueZeigen
 
 function valueBilanz(){
  valueTabelle('value',d.valueArchiv)
  valueTabelle('valueA',d.valueA)
+ valueTabelle('fehler',d.fehlerArchiv)
 }
 function valueTabelle(id,archiv){
  const cent=abCent(el(id+'Cent').value),box=el(id+'Saldo')
@@ -77,3 +101,5 @@ function valueTabelle(id,archiv){
 einsatzFeld(el('valueCent'),'nba.value.einsatz',valueBilanz,500)
 
 einsatzFeld(el('valueACent'),'nba.valueA.einsatz',valueBilanz,500)
+
+einsatzFeld(el('fehlerCent'),'nba.fehler.einsatz',valueBilanz,500)

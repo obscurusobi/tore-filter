@@ -302,6 +302,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Positiver rechnerischer Erwartungswert laut Gegnerprofil. Beste Quote mit passender Gegenseite bei Winamax oder Tipico. Die Modellwerte sind Schätzungen.</p>
 <div class="filter"><input type="search" id="valueSuche" placeholder="Spieler oder Team" aria-label="Valuewetten suchen">
 <select id="valueSort" aria-label="Valuewetten sortieren"><option value="ev">Höchster Erwartungswert</option><option value="zeit">Frühester Spielbeginn</option><option value="markt">Größter Modellvorsprung</option></select>
+<select id="fehlerModell" aria-label="Prognosemodell"><option value="">Bisherige Prognose</option><option value="neu">Spielerkorrektur · Test</option></select>
+<select id="fehlerWahl" aria-label="Prognosefehler"><option value="">Alle Fehlergrößen</option><option value="abstand">Abstand größer als Ø Fehler</option><option value="genau">Ø Fehler bis 3 Punkte</option><option value="richtung">Bisherige Abweichung passt zur Richtung</option></select>
 <select id="valueArt" aria-label="Wettart"><option value="">Alle Wettarten</option><option>Über</option><option>Unter</option><option>DD</option><option value="A">Nur Value-Strategie A</option></select></div>
 <p id="valueInfo" role="status"></p><div id="valueKarten"></div>
 </section>
@@ -427,6 +429,10 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Unter · Quote 1,90 bis 2,50 · EV ab 5 % · Punkteprognose mindestens 5 % unter der Linie. Pro Spieler und Spiel zählt das erste passende Signal, bei mehreren der höchste EV. Überschneidungen mit der allgemeinen Bilanz sind möglich.</p>
 <div class="abEinsaetze"><label>Einsatz je Wette in €<input id="valueACent" inputmode="decimal"></label></div>
 <div id="valueASaldo"></div></section>
+<section class="abTipp abB"><h2>Valuewetten · Spielerkorrektur</h2>
+<p>Eigenständiger Zukunftstest ab drei früheren Prognosen. Erster positiver EV je Spieler und Partie nach Korrektur. Die Ansichtsfilter ändern die Bilanz nicht.</p>
+<div class="abEinsaetze"><label>Einsatz je Wette in €<input id="fehlerCent" inputmode="decimal"></label></div>
+<div id="fehlerSaldo"></div></section>
 <section class="abTipp abB">
 <h2>Punkteabstand · Zukunftstest</h2>
 <p>Nur vor Spielbeginn gespeicherte Tipps ab Einführung. A ist auch in B enthalten. Die Gewinne der Filter daher nicht addieren.</p>

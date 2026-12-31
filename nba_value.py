@@ -1,4 +1,5 @@
 """Prospektiver Quotenvergleich auf identischen Zweiwegmärkten."""
+import nba_fehler
 from datetime import datetime, timedelta
 
 zeit = datetime.fromisoformat
@@ -18,10 +19,13 @@ def sichern(h, jetzt):
     tipps = h.get("tipps", [])
     index = {(t["spiel"], t["id"], t["markt"], t["linie"]): t for t in tipps}
     live = []
+    test = []
+    fehler = nba_fehler.historie(tipps)
+    vergleich = h.setdefault("fehlerArchiv", {})
     anders = False
     for (spiel, pid, markt, linie), t in index.items():
         key = spiel + "|" + str(pid)
-        eintraege = [a[key] for a in (archiv, strategie) if key in a]
+        eintraege = [a[key] for a in (archiv, strategie, vergleich) if key in a]
         if zeit(t["zeit"]) <= jetzt:
             for alt in eintraege:
                 if ("wert" not in alt and "wert" in t
@@ -58,11 +62,17 @@ def sichern(h, jetzt):
             continue
         q,b,u,stand = max(paare)
         ev = round(p*q-100, 4)
-        if ev <= 0:
-            continue
         x = {k:t[k] for k in ("spiel","id","markt","linie","zeit","name","team","teams")}
         x.update(buch=b, quote=q, gegen=u, modell=p, ev=ev, kurszeit=stand,
                  marktwert=100*u/(q+u), marge=100*(1/q+1/u-1))
+        z = nba_fehler.vergleich(t, fehler)
+        if z:
+            x["analyse"] = z
+            neu = round(z["wert"]*q-100,4)
+            if neu > 0:
+                test.append(dict(x,modell=z["wert"],ev=neu,original=p,originalEV=ev))
+        if ev <= 0:
+            continue
         if strategie_a(x, t["matchup"].get("punkte")):
             x.update(strategieA=True, prognose=t["matchup"]["punkte"])
         live.append(x)
@@ -75,5 +85,12 @@ def sichern(h, jetzt):
         if key not in archiv:
             archiv[key] = dict(x,stand=jetzt.isoformat())
             anders = True
+    test.sort(key=lambda x:(-x["ev"],x["zeit"],x["name"]))
+    for x in test:
+        key = x["spiel"]+"|"+str(x["id"])
+        if key not in vergleich:
+            vergleich[key] = dict(x,stand=jetzt.isoformat())
+            anders = True
+    h["fehlerLive"]=test
     h["valueLive"]=live
     return anders or vorher!=live
