@@ -1,3 +1,35 @@
+name: NBA PulseScore Stichprobe
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: NBA Deutschland vor Spielbeginn
+        env:
+          KEY: ${{ secrets.PULSESCORE_KEY }}
+        shell: python
+        run: |
+          import json, os, urllib.request, urllib.error
+          for book in ['winamax-de','tipico-de']:
+              req = urllib.request.Request('https://api.pulsescore.net/api/'+book+'/basketball/leagues/NBA/events',
+                    headers={'X-Secret':os.environ['KEY'], 'Accept':'application/json'})
+              try:
+                  with urllib.request.urlopen(req,timeout=45) as r:
+                      data=json.load(r)
+              except urllib.error.HTTPError as e:
+                  print(book,e.code)
+                  continue
+              events=data.get('events',data.get('data',[])) if isinstance(data,dict) else data
+              print(book,len(events),list(data)[:10] if isinstance(data,dict) else '')
+              if not events: continue
+              if isinstance(events,dict):
+                  print(list(events)[:12])
+                  events=events.get('events',[])
+              if not events: continue
               for e in events:
                   if e.get('league')!='NBA': continue
                   active=[m for m in e['markets'] if m.get('isActive') and m.get('period')=='FULL_TIME']
@@ -8,3 +40,4 @@
                       for m in lines:
                           if kind=='PLAYER_POINTS' and 'Mara' in str(m):
                               print(m['rawName'],m.get('line'),[(x['canonicalOutcome'],x['odds']) for x in m['selections'] if x.get('isActive')])
+
