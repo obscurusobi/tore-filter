@@ -1,5 +1,6 @@
 """NBA-Tagesübersicht und Auswertung, unabhängig vom Fußballabruf."""
 
+import rollen_kalibrierung
 import kursverlauf
 import matchup
 import wurfzonen
@@ -937,6 +938,10 @@ def bauen(nur_nba, nur_design=False):
     if neu_berechnen:
         wurfzonen.aktualisieren(h, jetzt, abruf)
     geaendert = bestfilter_sichern(h, gold_archiv["tipps"], jetzt)
+    rollenwerte = json.loads(Path("data/offensive-test.json").read_text(encoding="utf8"))
+    kal_test, parameter = rollen_kalibrierung.ruecktest(gold_archiv["tipps"], rollenwerte)
+    if rollen_kalibrierung.sichern(h.get("tipps", []), jetzt, parameter):
+        geaendert = True
     if "--einsatz" in sys.argv and os.environ.get("THE_ODDS_API_KEY"):
         try:
             kursverlauf.speichern(h, sys.modules[__name__], gold_vorher)
@@ -957,7 +962,8 @@ def bauen(nur_nba, nur_design=False):
     h.pop("teamform",None)
     h.pop("wurfBasis", None)
     h["volumenTest"] = json.loads(Path("data/volumen-test.json").read_text(encoding="utf8"))
-    h["offensiveTest"] = json.loads(Path("data/offensive-test.json").read_text(encoding="utf8"))
+    h["offensiveTest"] = rollenwerte
+    h["kalTest"] = kal_test
     h["rotationTest"] = json.loads(Path("data/rotation-test.json").read_text(encoding="utf8"))
     h["zonenTest"] = json.loads(Path("data/zonen-test.json").read_text(encoding="utf8"))
     for name in ("neu","vorjahr","januar"):

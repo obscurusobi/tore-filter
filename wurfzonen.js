@@ -170,6 +170,7 @@ function rotationKarte(p,w,t){
   zeile('Anteil Teamwürfe · mit → ohne',o.anteile.map(x=>zahl(x)+' %').join(' → '))+
   zeile('Erwartete Würfe',zahl(o.wuerfe))+
   zeile('Davon Dreier',zahl(o.drei))+zeile('Freiwürfe',zahl(o.frei))+
+  (Number.isFinite(t.rolleKalibriert)?zeile('Kalibriert · Über '+zahl(t.linie),zahl(t.rolleKalibriert)+' %'):'')+
   zeile('Neue Rolle · '+t.markt+' '+zahl(t.linie),zahl(a.rolle)+' %')+
   (Number.isFinite(a.kombiniert)?zeile('Mind. '+a.mindestwurf+' Würfe (80 % des Ziels)',zahl(a.sicherheit)+' %')+
   zeile('Volles Wurfziel erreicht',zahl(a.voll)+' %')+
@@ -260,6 +261,7 @@ einsatzFeld(el('topCent'),'nba.gold.top.einsatz',topBilanz,500)
 
 function rollenBilanz(){
  const test=el('rollenZeit').value==='test',cent=abCent(el('rollenCent').value)
+ el('kalVergleich').replaceChildren()
  const box=el('rollenListe'),saldo=el('rollenSaldo')
  el('rollenHinweis').textContent=(test?'Feste Regeln im Optimierungsarchiv mit vollständigen Vergleichsdaten. Kein monatlicher Walk-Forward-Test.':'Bis Spielstart vorläufig. Danach zählt der zuletzt gespeicherte Stand.')+' Überschneidungen sind möglich. Gewinne nicht addieren.'
  if(!cent){saldo.textContent='Bitte einen gültigen Einsatz eingeben.';box.replaceChildren();return}
@@ -268,6 +270,21 @@ function rollenBilanz(){
   [t.name,t.team,...t.teams].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))
  const wert=t=>test?d.offensiveTest[schluessel(t)]?.[0]:t.offensive?.rolle
  const namen=rollenCodes.map(k=>'Rolle '+k)
+ const kal=t=>test?d.kalTest[schluessel(t)]:t.rolleKalibriert
+ const paare=quelle.filter(t=>wurfPasst(t,1.72)&&Number.isFinite(kal(t))&&Number.isFinite(wert(t)))
+ el('kalText').textContent=test?'Januar bis 12. April 2026 · monatlich mit früheren Monaten kalibriert. Die Goldregeln wurden bereits am Archiv entwickelt.':'Zukunftstest ab Einführung · feste Kalibrierung aus der Saison 2025/26. Die ursprünglichen Strategien bleiben aktiv.'
+ const fertig=paare.filter(t=>Number.isFinite(t.wert)&&t.wert!==t.linie)
+ const daten=[],titel=[]
+ const fehler=[wert,kal,()=>50].map((fn,i)=>{
+  const name=['Original','Kalibriert','Kontrolle'][i]
+  for(const k of ['B','C']){
+   const label=k+' · '+name
+   titel.push(label)
+   daten.push(...abrechnungen(paare.filter(t=>fn(t)>=(k==='B'?40:100/quote(t)+5)).map(t=>[t,[label]]),cent))
+  }
+  return name+' '+(fertig.length?zahl(sum(fertig.map(t=>(fn(t)/100-Number(getroffen(t)))**2))/fertig.length,5):'–')
+ })
+ el('kalVergleich').innerHTML=paare.length?'<p>Brier · '+fertig.length+' gewertet · '+fehler.join(' · ')+'</p>'+bilanzTabelle(daten,titel,false,!test):'<p>Noch keine vergleichbaren Linien.</p>'
  const listen=rollenCodes.map((k,i)=>abrechnungen(quelle.filter(t=>test?
   (k==='A'||(wurfPasst(t,1.72)&&wert(t)>=(k==='B'?40:100/quote(t)+5))):t.rolleABC.includes(k)
  ).map(t=>[t,[namen[i]+(Number.isFinite(wert(t))?' · '+zahl(wert(t))+' %':'')]]),cent))
