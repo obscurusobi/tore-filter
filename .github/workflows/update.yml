@@ -81,6 +81,7 @@ jobs:
         if: needs.termin.outputs.start == 'nba' || (inputs.nba == true && inputs.design != true && inputs.plan != true && env.EINSATZ != 'true')
         run: python nba.py --nba
         env:
+          PULSESCORE_KEY: ${{ secrets.PULSESCORE_KEY }}
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
           THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
       - name: NBA-Endstände ohne Quotenabruf prüfen
@@ -90,6 +91,7 @@ jobs:
         if: env.EINSATZ == 'true'
         run: python nba.py --einsatz
         env:
+          PULSESCORE_KEY: ${{ secrets.PULSESCORE_KEY }}
           THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
       - name: Nur NBA-Spielplan laden
         if: inputs.plan == true

@@ -287,6 +287,10 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 #risiko .auswahl{background:#ffda9015}
 #risiko h3{margin:16px 0 6px}
 #risiko p{font-size:13px;line-height:1.55}
+.dePreise{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.dePreise>div{flex:1 1 95px;border:1px solid #8195ac55;border-radius:10px;padding:8px;text-align:center}
+.dePreise .bestPreis{color:#52e2a1;background:#103d32;padding:2px 6px;border-radius:5px}
+.dePreise details{font-size:12px}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
@@ -406,6 +410,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <h2>Punkteabstand · Zukunftstest</h2>
 <p>Nur vor Spielbeginn gespeicherte Tipps ab Einführung. A ist auch in B enthalten. Die Gewinne der Filter daher nicht addieren.</p>
 <div class="abEinsaetze"><label>Einsatz je Wette in €<input id="distanzCent" inputmode="decimal"></label></div>
+<div id="buchSaldo"></div>
 <div id="distanzA"></div><div id="distanzB"></div><div id="distanzC"></div>
 </section>
 <section id="bestErgebnisse" class="abTipp abB">
@@ -1503,8 +1508,29 @@ const distanzRegeln={
 function distanzTipps(k){
  return tipps.filter(t=>t.abstandsfilter?.includes(k))
 }
+function buchBilanz(cent){
+ const gemeinsam=tipps.filter(t=>t.pulse?.['Winamax DE']&&t.pulse?.['Tipico DE']&&t.kurse['Winamax DE']&&t.kurse['Tipico DE'])
+ const profil=new Set(profilAuswahl(tipps.filter(t=>t.matchup&&t.markt!=='DD')))
+ const auswahl=gemeinsam.map(t=>{
+  const namen=(t.abstandsfilter||[]).map(k=>'Abstand '+k)
+  if(profil.has(t))for(const k of profilNamen(t))namen.push('Profil '+k)
+  if(t.bestfilter)namen.push('Bestfilter')
+  if(t.goldBasis)namen.push(...t.goldBasis)
+  if(t.rolleABC)namen.push(...t.rolleABC.map(k=>'Rolle '+k))
+  if(t.goldPlatz&&t.goldPlatz<=5)namen.push('Top 5')
+  if(t.goldPlatz&&t.goldPlatz<=6)namen.push('Top 6')
+  return [t,namen]
+ }).filter(([,namen])=>namen.length)
+ const gruppen=[...new Set(auswahl.flatMap(([,n])=>n))].sort()
+ el('buchSaldo').innerHTML='<details><summary>Winamax und Tipico · gleiche Strategiewetten ('+auswahl.length+')</summary><p>Nur identische Spielertipps mit beiden PulseScore-Quoten. Auswahl nach Bestquote, Abrechnung je Anbieter. Gesamt zählt jede Wette einmal.</p>'+
+ ['Winamax DE','Tipico DE'].map(b=>{
+  const liste=abrechnungen(auswahl.map(([t,n])=>[{...t,kurse:{[b]:t.kurse[b]}},n]),cent)
+  return '<h3>'+b+'</h3>'+bilanzTabelle(liste,gruppen,true)
+ }).join('')+'</details>'
+}
 function distanzBilanz(){
  const cent=abCent(el('distanzCent').value)
+ buchBilanz(cent)
  for(const [k,text] of Object.entries(distanzRegeln)){
   const liste=abrechnungen(distanzTipps(k).map(t=>[t,['Abstand '+k]]),cent)
   detailBilanz(el('distanz'+k),liste,cent,[],'<h3>Abstand '+k+'</h3><p>'+text+'</p>')
@@ -1519,7 +1545,7 @@ function distanzZeigen(){
    (liste.map(t=>{
     const p=t.matchup.punkte, diff=Math.abs(p-t.linie)
     const anbieter=Object.keys(t.kurse).filter(b=>t.kurse[b]===quote(t)).join(', ')
-    return '<p><small>'+new Date(t.zeit).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})+' · '+esc(t.teams.join(' – '))+'</small><br><strong>'+esc(t.name)+' · '+t.markt+' '+zahl(t.linie)+'</strong><br>Prognose '+zahl(p)+' · <b class="vorteil">Abstand '+zahl(diff)+' Pkt. ('+zahl(100*diff/t.linie)+' %)</b><br>Quote '+zahl(quote(t))+' · '+esc(anbieter)+'</p>'
+    return '<p><small>'+new Date(t.zeit).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})+' · '+esc(t.teams.join(' – '))+'</small><br><strong>'+esc(t.name)+' · '+t.markt+' '+zahl(t.linie)+'</strong><br>Prognose '+zahl(p)+' · <b class="vorteil">Abstand '+zahl(diff)+' Pkt. ('+zahl(100*diff/t.linie)+' %)</b><br>Quote '+zahl(quote(t))+' · '+esc(anbieter)+'</p>'+deutschePreise(t)
    }).join('')||'<small>Aktuell keine passende Wette.</small>')+'</section>'
  }).join('')
 }
@@ -2034,7 +2060,7 @@ function prognosenAktualisieren(neu){
  berichtText()
  if(tab===KONTO){kontoZeigen();strategieVorschau();return}
  if(tab===4){risikoZeigen();kursBilanz();distanzBilanz();bestAuswertung();rollenBilanz();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz();return}
- if(tab===BEST)return anzeigen()
+ if(tab===BEST||tab===DISTANZ)return anzeigen()
  anzeigen()
  kartenZurueck(karten,gruppen,stand)
  if(dialog&&!el('plus').hidden){

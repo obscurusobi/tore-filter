@@ -1,6 +1,7 @@
 """NBA-Tagesübersicht und Auswertung, unabhängig vom Fußballabruf."""
 
 import nba_de
+import pulse_nba
 import nba_tabelle
 import rollen_kalibrierung
 import kursverlauf
@@ -974,6 +975,7 @@ def bauen(nur_nba, nur_design=False):
                 print("Minuten fehlen", type(e).__name__)
         if nur_nba and not nur_design:
             gesamt.laden(h,datetime.now(timezone.utc),sys.modules[__name__])
+        pulse_nba.aktualisieren(h, datetime.now(timezone.utc), sys.modules[__name__])
         gold_vorher = dict(h.get("gold", {}))
         pruefe_einsaetze(h, datetime.now(timezone.utc))
         nba_kalibrierung.berechnen(historie, h["tipps"], datetime.now(timezone.utc))
@@ -1080,7 +1082,7 @@ if __name__ == "__main__":
         jetzt = datetime.now(timezone.utc)
         if not 6 <= jetzt.hour < 12 and faellig(h, jetzt):
             print("start=nba")
-        elif einsatz_faellig(h, jetzt) or kursverlauf.faellig(h, jetzt):
+        elif einsatz_faellig(h, jetzt) or kursverlauf.faellig(h, jetzt) or pulse_nba.faellig(h, jetzt):
             print("start=einsatz")
         elif ergebnisse_offen(h, jetzt):
             print("start=ergebnisse")

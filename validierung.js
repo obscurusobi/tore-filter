@@ -136,6 +136,18 @@ function marktPaar(t){
  return null
 }
 
+function deutschePreise(t){
+ const buecher=['Winamax DE','Tipico DE']
+ const beste=quote(t)
+ const liste=[...new Set([...buecher,...Object.keys(t.kurse).filter(b=>t.kurse[b]===beste)])]
+ return '<div class="dePreise">'+liste.map(b=>{
+  const q=t.kurse[b],reihe=t.pulse?.[b]||[]
+  const verlauf=reihe.map(([stand,kurs])=>new Date(stand).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' · '+zahl(kurs,2))
+  const trend=reihe.length>1?(q>reihe.at(-2)[1]?' ↑':' ↓'):''
+  return '<div><small>'+esc(b)+'</small><br><strong '+(q===beste?'class="bestPreis"':'')+'>'+(q?zahl(q,2)+trend:'–')+'</strong>'+
+   (verlauf.length?'<details><summary>Verlauf</summary>'+verlauf.join('<br>')+'</details>':'')+'</div>'
+ }).join('')+'</div>'
+}
 function quotenKarte(t){
  const q=quote(t),p=chance(t),paar=marktPaar(t)
  const anbieter=paar?.name??Object.keys(t.kurse).find(name=>t.kurse[name]===q)
@@ -152,7 +164,7 @@ function quotenKarte(t){
    zeile('Quotenaufschlag',proz(100*paar.marge))+zeile('Markt ohne Marge',proz(100*paar.p))+
    '<small>Beide Seiten beim selben Anbieter, proportional bereinigt.</small>'
  }else html+='<small>Zur Bestquote fehlt die Gegenquote desselben Anbieters.</small>'
- return html+'<small>Ein Abruf vor Spielbeginn · keine Schlussquote.</small></details>'
+ return deutschePreise(t)+html+'<small>Gespeicherte Vorabquoten · keine bestätigten Schlussquoten.</small></details>'
 }
 
 function quotenGruppen(liste){
