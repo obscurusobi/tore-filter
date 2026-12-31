@@ -345,6 +345,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </section>
 <div id="nbaAnsicht">
 <p id="stand" class="leise"></p>
+<p id="deInfo" class="leise"></p>
 <p class="leise" style="margin-top:7px"><span id="bericht"></span> · <a href="https://www.espn.com/nba/injuries">ESPN</a> · <a href="https://www.nba.com/players/injury-report" target="_blank" rel="noopener">Offizieller NBA-Verletzungsbericht ↗</a></p>
 <div class="filter"><input type="search" id="suche" placeholder="Spieler oder Team suchen" aria-label="Spieler oder Team"><select id="sortierung" aria-label="Wetten sortieren"><option value="chance">Höchste Wahrscheinlichkeit</option><option value="abstand">Größter Quotenabstand</option><option value="spiel" selected>Spielbeginn · früheste zuerst</option></select><select id="richtung" aria-label="Punkterichtung"><option>Alle Richtungen</option><option>Über</option><option>Unter</option></select></div>
 <select id="goldFilter" aria-label="Goldstrategien eingrenzen" hidden><option value="">Alle Goldstrategien</option></select>
@@ -718,7 +719,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Die Hervorhebung zeigt Spieler mit mindestens zwei zusätzlichen Minuten und zwei zusätzlichen Punkten im Schnitt bei mindestens drei Einsätzen je Gruppe. Sie ist unabhängig von der Wettlinie. Für die beiden besten Punktesammler pro Team (Ø Punkte, mindestens 10 Einsätze) vergleichen wir diese Saison mit und ohne ihren Einsatz. Gezählt werden eigene Einsätze seit dem ersten gemeinsamen Teamzeitraum mit mindestens acht erfassten Spielern des Teams. Ein fehlender Einsatz kann auch andere Gründe als eine Verletzung haben.</p>
 <p>Die geschätzte Wahrscheinlichkeit bezieht sich auf die ausgewählte Wette bei einem Einsatz des Spielers. Ohne Gewichtung zeigt sie die historische Trefferhäufigkeit. Auch 100 % in der Stichprobe garantieren keinen Treffer.</p><p>Gewichtete Schätzung für 20 Einsätze im selben Team. Jedes Spiel zählt mit Gewicht 1. Pro Minute Unterschied zwischen dem Schnitt der letzten 5 und 20 Einsätze kommen bis zu 0,1 hinzu (maximal 0,5). Das Zusatzgewicht sinkt mit dem Abstand zum 5er-Schnitt und entfällt ab 10 Minuten Abweichung. Bei einem gemeldeten Ausfall zählen alle passenden Saisonspiele ohne den Topscorer als eigene Gruppe. Bei zwei Ausfällen zählen nur Spiele ohne beide. Ihr Gewicht beträgt mindestens n / (n + 3), wobei n die Zahl dieser Einsätze ist. Ein Spiel erhält damit 25 %, drei Spiele 50 %. Ein höherer bisheriger Gewichtsanteil bleibt erhalten. Der Rest stammt aus den übrigen Einsätzen der letzten 20. Kein Spiel zählt doppelt. Das Gewicht ist eine Modellannahme. Sie ist keine geprüfte Gewinnwahrscheinlichkeit. Ohne passende Daten gilt der historische Anteil.</p>
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Nach Spielende prüfen wir etwa alle 20 Minuten, ob der endgültige Spielbericht vorliegt. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
-Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Vergleichsquoten von <a href="https://the-odds-api.com/">The Odds API</a>, keine bestätigten Winamax-DE-Quoten. Spielerquoten werden für alle verfügbaren Partien des NBA-Spieltags abgerufen, solange das Monatsguthaben reicht. Für Goldspiele prüfen wir Spielerpunkte vor dem Start erneut, soweit der Zeitplan und das Guthaben es erlauben. Bei knappem Guthaben haben Spielerpunkte und Gesamtpunkte Vorrang vor Double-Double.</footer></div></main>
+Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Deutsche Angebote von <a href="https://oddspapi.io/">OddsPapi</a> und <a href="https://the-odds-api.com/">The Odds API</a>. Die Bestquote gilt für die angezeigte Linie. Nicht alle Spiele und Märkte sind verfügbar. Frühere Ergebnisse enthalten auch internationale Quoten.</footer></div></main>
 <script>
 const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien','Meine Wetten','Bester Filter']
 const PROFIL=5, GESAMT=6, GOLD=7, KONTO=8, BEST=9, reihenfolge=[0,BEST,PROFIL,GOLD,GESAMT,1,2,3,4,KONTO]
@@ -734,7 +735,11 @@ if(adresse.searchParams.has('nbaTab')&&[0,1,2,PROFIL,GOLD,BEST].includes(warteta
  adresse.searchParams.delete('nbaTab')
  history.replaceState(null,'',adresse)
 }
-function kreditstand(){el('stand').textContent=d.lauf?datum(d.lauf)+' Uhr Berlin · Statistik bis '+d.stand+' · '+spieler.length+' Spieler · '+d.rest+' Credits übrig. '+(d.zusatz===null?'Zweitquelle fehlt. ':'')+d.meldung:'Erster NBA-Abruf steht aus.'}
+function kreditstand(){
+ const offen=tipps.filter(t=>Date.parse(t.zeit)>Date.now())
+ const spiele=b=>new Set(offen.filter(t=>!b||Object.hasOwn(t.kurse,b)).map(t=>t.spiel)).size
+ el('deInfo').textContent='Spielerquoten · Tipico DE: '+spiele('Tipico DE')+' Spiele · Winamax DE: '+spiele('Winamax DE')+' Spiele · Alle DE-Anbieter: '+spiele()+' Spiele. '+(spiele()?'':'Derzeit keine deutschen Spielerquoten verfügbar.')
+ el('stand').textContent=d.lauf?datum(d.lauf)+' Uhr Berlin · Statistik bis '+d.stand+' · '+spieler.length+' Spieler · '+d.rest+' Credits übrig. '+(d.zusatz===null?'Zweitquelle fehlt. ':'')+d.meldung:'Erster NBA-Abruf steht aus.'}
 kreditstand()
 if(d.ohneDD?.length)el('stand').textContent+=' Um Credits zu sparen, entfällt der Double-Double-Abruf bei '+d.ohneDD.join(', ')+'.'
 let bericht=d.einsatz||{}
@@ -940,7 +945,7 @@ function goldLinien(g){
  const text=t=>Object.keys(g.gold).filter(k=>g.gold[k]===t).join(' + ')+' · Über '+zahl(t.linie)+' Pkt.'
  if(g.angebote.length===1)return '<b class="vorteil">'+text(g.wahl)+'</b>'
  return '<div class="linien"><select aria-label="Passende Goldwetten">'+g.angebote.map((t,i)=>
-  '<option value="'+i+'" '+(t===g.wahl?'selected':'')+'>'+text(t)+' · Quote '+zahl(quote(t),2)+' · '+chanceText(t)+'</option>').join('')+'</select></div>'
+  '<option value="'+i+'" '+(t===g.wahl?'selected':'')+'>'+text(t)+' · Quote '+dePreis(t)+' · '+chanceText(t)+'</option>').join('')+'</select></div>'
 }
 function goldFiltern(spieler){
  const filter=el('plusFilter')
@@ -1038,7 +1043,7 @@ function goldZeigen(spieler){
    (x.n<5?'<small class="vorteil">Kleine Stichprobe</small>':'')+
    '<small>Ohne '+esc(x.kollege.name)+'</small><b class="vorteil">+'+zahl(x.min)+' Min. · +'+zahl(x.pkt)+' Punkte</b>'+
    '<small>Einsätze mit / ohne: '+x.g.mit.length+' / '+x.g.ohne.length+'</small>').join('')
-  b.innerHTML+='<small class="preis">'+markt+' · '+chanceText(t)+' · Quote '+zahl(quote(t),2)+'</small>'
+  b.innerHTML+='<small class="preis">'+markt+' · '+chanceText(t)+' · Quote '+dePreis(t)+'</small>'
   b.innerHTML+=ausfallEffekt(t)+'<span class="profile">'+(profile.length?profile.map(k=>
    '<b class="ab'+(k==='C+'?'CPlus':k)+'" title="'+esc(profilRegeln[k].text)+'">Profil '+k+'</b>'
   ).join(''):'<small>Keine Profilstrategie</small>')+'</span>'
@@ -1099,7 +1104,7 @@ function profilHinweis(g){
  const markt=t.markt==='DD'?'Double-Double · Ja':t.markt+' '+zahl(t.linie)+' Punkte'
  const start=tab===PROFIL?'<div class="profilwahl">':'<button type="button" class="profilwahl" aria-pressed="'+aktiv+'" title="Größter Abstand zwischen Modellchance und benötigter Trefferquote unter den auffälligen Profilwetten">'
  return start+'<b>'+profilMarke(t)+' · '+(aktiv?'Beste Wette':'Zur besten Wette →')+'</b>'+
-  '<span>'+markt+' · '+chanceText(t)+' · Quote '+zahl(quote(t),2)+'</span>'+
+  '<span>'+markt+' · '+chanceText(t)+' · Quote '+dePreis(t)+'</span>'+
   (profilRegeln.C.passt(t)?'<span>'+profilCDetails(t)+'</span>':'')+
   '<span>+'+zahl(t.matchup.abstand)+' Prozentpunkte'+(warnung(t)?' · ⚠ Ausfall beachten':'')+'</span>'+(tab===PROFIL?'</div>':'</button>')
 }
@@ -1147,7 +1152,7 @@ function spielerKurz(t,i){
  return '<span><strong>'+esc(t.name)+'</strong><small>'+esc(t.team)+' · '+markt+'</small>'+
   (marke||hinweis?'<small class="signal">'+[marke,hinweis].filter(Boolean).join(' · ')+'</small>':'')+
   abwehrMarke(t,true)+ausfallEffekt(t)+(tab===GOLD?goldZuwachs(t):'')+
-  '</span><span class="zahl"><strong>'+chanceText(t)+'</strong><small>Quote '+zahl(quote(t),2)+'</small></span>'
+  '</span><span class="zahl"><strong>'+chanceText(t)+'</strong><small>Quote '+dePreis(t)+'</small></span>'
 }
 el('karten').addEventListener('click',e=>{
  const knopf=e.target.closest('.spielerkopf')
@@ -1208,6 +1213,12 @@ function ausfallEffekt(t){
   (diff>0?'↑ +':'↓ ')+zahl(diff)+' Prozentpunkte · Ausfall: '+esc(namen)+
   '<br>Ohne → mit Ausfallgewichtung: '+zahl(basis)+' % → '+zahl(wert)+' %</small>'
 }
+function deRang(b){return b==='Tipico DE'?0:b==='Winamax DE'?1:2}
+function dePreis(t){
+ const b=Object.keys(t.kurse).find(b=>t.kurse[b]===quote(t))
+ const extra=['Tipico DE','Winamax DE'].filter(k=>k!==b&&Object.hasOwn(t.kurse,k))
+ return [zahl(quote(t),2)+' · '+esc(b),...extra.map(k=>k+' '+zahl(t.kurse[k],2))].join(' · ')
+}
 function chanceText(t){
  const wert=chance(t)
  return wert===null?'Keine Daten':zahl(wert)+' %'
@@ -1265,7 +1276,7 @@ function karte(t,i,liste=gruppen){
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+
  (tab===4?'':rollen(t))+
  (!t.modell&&t.rolle&&(tab===4||!veraltet())?'<small>'+(t.rolle>0?'Vergleich stützt diese Auswahl':'Vergleich spricht gegen diese Auswahl')+'</small>':'')+
- '<details><summary>Quotenvergleich · '+Object.keys(t.kurse).length+' Anbieter</summary><small>'+(t.erfasst?'DunkAPI · Verletzungsbericht '+datum(t.bericht):'Abruf '+datum(t.stand))+' Uhr</small>'+Object.entries(t.kurse).sort((a,b)=>b[1]-a[1]).map(([b,q])=>zeile(esc(b)+(t.erfasst?' · '+datum(t.erfasst[b]):''),zahl(q,2))).join('')+'</details>'+(tab===3?spielerZusatz(t):'')+(tab===4?'':form(t))+'</article>'
+ '<details><summary>Quotenvergleich · '+Object.keys(t.kurse).length+' Anbieter</summary><small>'+(t.erfasst?'DunkAPI · Verletzungsbericht '+datum(t.bericht):'Abruf '+datum(t.stand))+' Uhr</small>'+Object.entries(t.kurse).sort((a,b)=>deRang(a[0])-deRang(b[0])||b[1]-a[1]).map(([b,q])=>zeile(esc(b)+(t.erfasst?' · '+datum(t.erfasst[b]):''),zahl(q,2))).join('')+'</details>'+(tab===3?spielerZusatz(t):'')+(tab===4?'':form(t))+'</article>'
 }
 function naechsterLauf(jetzt){
  if(!d.plan)return 'Der nächste Abruf richtet sich nach dem ersten Spiel des NBA-Spieltags.'
@@ -1308,7 +1319,7 @@ function wettenBilanz(tipps,cent,k,offen){
     '<details'+(offen?' open':'')+'><summary>Einzelwetten · '+tipps.length+'</summary>'+
     tipps.sort((a,b)=>Date.parse(b.zeit)-Date.parse(a.zeit)).map(t=>
      '<p>'+esc(t.name)+' · '+datum(t.zeit)+'<br>'+esc(t.teams.join(' – '))+'<br>'+
-     (t.markt==='DD'?'Double-Double':esc(t.markt)+' '+zahl(t.linie)+' Punkte')+' · Quote '+zahl(quote(t),2)+
+     (t.markt==='DD'?'Double-Double':esc(t.markt)+' '+zahl(t.linie)+' Punkte')+' · Quote '+dePreis(t)+
      (k==='gold'?'<small>'+esc(goldLabel(t))+' · '+chanceText(t)+(Number.isFinite(t.wert)?' · '+(t.markt==='DD'?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'')+'</small>':'')+
      (k==='ueber'?goldDetails(t):'')+
      (k.startsWith('C')?'<small>'+profilCDetails(t)+'</small>':'')+
@@ -1487,7 +1498,7 @@ function detailBilanz(box,liste,cent,strategien,titel){
   '<details class="abwehrMonate"'+(box.querySelector('.abwehrMonate[open]')?' open':'')+'><summary>Monatsbilanz</summary>'+monatlich+'</details>'+
   '<details class="abwehrEinzeln"'+(auf?' open':'')+'><summary>Einzelwetten · '+liste.length+'</summary>'+
   liste.map(({t,namen,status,ertrag})=>'<p><b>'+esc(t.name)+' · Über '+zahl(t.linie)+' Punkte</b><br>'+
-   esc(t.teams.join(' – '))+' · '+datum(t.zeit)+' Uhr<br>'+namen.join(' + ')+' · Quote '+zahl(quote(t),2)+
+   esc(t.teams.join(' – '))+' · '+datum(t.zeit)+' Uhr<br>'+namen.join(' + ')+' · Quote '+dePreis(t)+
    '<small>'+esc(t.matchup.gegner)+' · '+zahl(t.matchup.defense,2)+' Punkte je 100 Ballbesitze · Liga '+zahl(t.matchup.liga,2)+'<br>'+wurfInfo(t)+'</small>'+
    (Number.isFinite(t.wert)?t.wert+' Punkte · ':'')+status+(ertrag===null?'':' · '+(ertrag>0?'+':'')+euro(ertrag))+'</p>').join('')+'</details>'
 }
@@ -1722,7 +1733,7 @@ function besteZeigen(){
   }
   const zeile=document.createElement('details')
   zeile.dataset.wette=schluessel(t)+'|'+t.linie
-  zeile.innerHTML='<summary><span><strong>'+esc(t.name)+'</strong><small>'+esc(t.team)+' · '+Object.keys(g.gold).join(' + ')+topText(t)+'</small>'+marke172(t)+'</span><span class="preis"><strong>Über '+zahl(t.linie)+' Pkt.</strong><small>Quote '+zahl(quote(t),2)+' · '+(wahl172>=rollenStart&&t.offensive?'Rolle '+zahl(t.offensive.rolle)+' %':wahl172&&wahl172<basisIndex?'Neu '+zahl(t.zonenwerte[3])+' %':chanceText(t))+'</small></span></summary>'+karte(t,i)
+  zeile.innerHTML='<summary><span><strong>'+esc(t.name)+'</strong><small>'+esc(t.team)+' · '+Object.keys(g.gold).join(' + ')+topText(t)+'</small>'+marke172(t)+'</span><span class="preis"><strong>Über '+zahl(t.linie)+' Pkt.</strong><small>Quote '+dePreis(t)+' · '+(wahl172>=rollenStart&&t.offensive?'Rolle '+zahl(t.offensive.rolle)+' %':wahl172&&wahl172<basisIndex?'Neu '+zahl(t.zonenwerte[3])+' %':chanceText(t))+'</small></span></summary>'+karte(t,i)
   zeile.open=offen.has(zeile.dataset.wette)
   liste.append(zeile)
  })
@@ -2129,7 +2140,7 @@ function abrechnungKonto(w){
  if(w.status!=='Automatisch')return w.status
  if(w.erledigt)return w.erledigt
  const wert=w.id==='gesamt'?d.strategien?.[w.spiel]?.punkte?.reduce((a,b)=>a+b,0):
-  tipps.find(t=>t.spiel===w.spiel&&t.id===w.id&&(t.markt==='DD')===(w.markt==='DD')&&Number.isFinite(t.wert))?.wert
+  [...tipps,...(d.altDE||[])].find(t=>t.spiel===w.spiel&&t.id===w.id&&(t.markt==='DD')===(w.markt==='DD')&&Number.isFinite(t.wert))?.wert
  if(!Number.isFinite(wert))return 'Offen'
  if(w.markt!=='DD'&&wert===w.linie)return 'Zurückgezahlt'
  return getroffen({...w,wert})?'Gewonnen':'Verloren'

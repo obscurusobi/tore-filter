@@ -1,11 +1,11 @@
 const abRegeln={A:'Über oder Unter · Quote 1,85–1,89 · mit Verletzungsbericht für beide Teams am Spieltag',B:'Unter · Formprognose mindestens 10 Punkte unter der Linie · alle Quoten'}
 function abText(t){
  return esc(t.teams.join(' – '))+' · '+datum(t.zeit)+' Uhr<br>'+
-  (t.i?'Unter ':'Über ')+zahl(t.linie)+' · Quote '+zahl(t.quote,2)+
+  (t.i?'Unter ':'Über ')+zahl(t.linie)+' · Quote '+zahl(t.quote,2)+' · '+esc(t.buch||'DraftKings')+
   '<small>Formmodell '+zahl(t.modell)+' Punkte · '+proz(t.chance)+' für diese Seite</small>'
 }
 function abMarke(t){
- return t.namen.map(k=>'<div class="abTipp ab'+k+'"><strong>Strategie '+k+'</strong> · DraftKings<br>'+abText(t)+'</div>').join('')
+ return t.namen.map(k=>'<div class="abTipp ab'+k+'"><strong>Strategie '+k+'</strong><br>'+abText(t)+'</div>').join('')
 }
 function abArchiv(s){
  const m=s.varianten.form,p=m.chancen
@@ -107,12 +107,12 @@ function gesamtZeigen(q){
  el('info').hidden=false
  el('info').textContent=(d.gesamtHinweis||'')+' '+(liste.length?'Gesamtpunkte inkl. Verlängerung · Heimteam zuerst · Uhrzeit Berlin · Testmodell':alle.length?'Keine passenden Teams.':'Noch keine kommenden Partien im Gesamtpunkte-Archiv.')
  const ab=d.strategien||{}
- el('abHeute').innerHTML='<h2>Strategiewetten · Gesamtpunkte</h2><small>Formmodell · DraftKings · Nur bei positivem geschätztem Erwartungswert. Die Auswahl kann sich bis Spielbeginn ändern.</small>'+
+ el('abHeute').innerHTML='<h2>Strategiewetten · Gesamtpunkte</h2><small>Formmodell · Tipico DE / Winamax DE bevorzugt · Nur bei positivem geschätztem Erwartungswert. Die Auswahl kann sich bis Spielbeginn ändern.</small>'+
   '<div class="abZeilen">'+Object.keys(abRegeln).map(k=>{
    const spiele=liste.filter(s=>ab[s.id]?.namen.includes(k))
    return '<div class="abTipp ab'+k+'"><strong>Strategie '+k+' · '+spiele.length+'</strong><small>'+abRegeln[k]+'</small>'+
     (spiele.length?spiele.map(s=>'<button type="button" class="abTipp" data-sprung="'+liste.indexOf(s)+'">'+abText(ab[s.id])+'Zum Spiel ↓</button>').join(''):'<p>Aktuell kein passender Tipp.</p>')+'</div>'
-  }).join('')+'</div><small>Die hervorgehobene Wette verwendet die angegebene DraftKings-Quote. Die Spielkarte zeigt zusätzlich das alte Modell und Bestquoten anderer Anbieter.</small>'
+  }).join('')+'</div><small>Die hervorgehobene Wette verwendet die angegebene Anbieterquote. Die Spielkarte zeigt zusätzlich das alte Modell und Bestquoten anderer Anbieter.</small>'
  el('abHeute').querySelectorAll('button').forEach(b=>b.onclick=()=>{
   const ziel=karten.children[Number(b.dataset.sprung)]
   ziel.scrollIntoView({block:'start'})

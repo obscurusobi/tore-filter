@@ -3,6 +3,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 from statistics import mean, pstdev, NormalDist
 from zoneinfo import ZoneInfo
+import nba_de
 import json
 
 OST = ZoneInfo("America/New_York")
@@ -116,6 +117,9 @@ def laden(h,jetzt,nba):
                 continue
             teams=[nba.TEAMS.get(e[k].split()[-1]) for k in ("home_team","away_team")]
             if all(teams):
+                nba_de.deutsch(e)
+                extra=[b for b in h.get("deGesamt",{}).get(e["id"],[]) if b["markets"]]
+                e["bookmakers"]=extra+[b for b in e["bookmakers"] if b["title"] not in {a["title"] for a in extra}]
                 alt[e["id"]]=dict(teams=teams,zeit=e["commence_time"],stand=jetzt.isoformat(),linien=angebote(e))
     except Exception as exc:
         h["gesamtHinweis"]="Gesamtquoten konnten nicht aktualisiert werden."
@@ -226,9 +230,11 @@ def varianten(vor, liga, spiel, spieler, status, mittel, faktor, sigma):
 
 
 def strategie_tipp(spiel,bericht):
-    """Erste DraftKings-Linie in der nach Anbieterzahl sortierten Liste."""
+    """Tipico und Winamax zuerst, dann weitere deutsche Angebote."""
+    namenfolge=list(nba_de.OP.values())+list(nba_de.DE.values())+["DraftKings"]
+    anbieter=next((name for name in namenfolge if any(k[0]==name for l in spiel["linien"] for k in l["kurse"])),None)
     for l in spiel["linien"]:
-        paar=next((k for k in l["kurse"] if k[0]=="DraftKings"),None)
+        paar=next((k for k in l["kurse"] if k[0]==anbieter),None)
         if not paar or not l.get("varianten"):
             continue
         form=l["varianten"]["form"]
@@ -244,7 +250,7 @@ def strategie_tipp(spiel,bericht):
         if i==1 and round(l["linie"]-form["modell"],3)>=10:
             namen.append("B")
         if namen:
-            return dict(namen=namen,teams=spiel["teams"],zeit=spiel["zeit"],stand=spiel["stand"],
+            return dict(buch=paar[0],namen=namen,teams=spiel["teams"],zeit=spiel["zeit"],stand=spiel["stand"],
                         berechnet=spiel["berechnet"],linie=l["linie"],quote=quote,i=i,
                         chance=p[i],modell=form["modell"],bericht=bericht)
         return None

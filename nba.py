@@ -1,5 +1,6 @@
 """NBA-Tagesübersicht und Auswertung, unabhängig vom Fußballabruf."""
 
+import nba_de
 import nba_tabelle
 import rollen_kalibrierung
 import kursverlauf
@@ -25,7 +26,7 @@ DATEI = Path("data/nba.json")
 VORLAUF = timedelta(minutes=80)
 BERLIN = ZoneInfo("Europe/Berlin")
 OST = ZoneInfo("America/New_York")
-ANBIETER = "draftkings,fanduel,betmgm,betrivers,williamhill_us,betonlineag,bovada,winamax_fr,unibet_fr,betclic_fr"
+ANBIETER = ",".join(nba_de.DE)
 TEAMS = dict(
     zip(
         "Hawks Celtics Nets Hornets Bulls Cavaliers Mavericks Nuggets Pistons Warriors Rockets Pacers Clippers Lakers Grizzlies Heat Bucks Timberwolves Pelicans Knicks Thunder Magic 76ers Suns Blazers Kings Spurs Raptors Jazz Wizards".split(),
@@ -193,7 +194,7 @@ def ergebnisfaellig(t, jetzt):
 
 
 def ergebnisse_offen(h, jetzt):
-    return any("wert" not in t and ergebnisfaellig(t, jetzt) for t in h.get("tipps", [])) or any(
+    return any("wert" not in t and ergebnisfaellig(t, jetzt) for t in h.get("tipps", [])+h.get("altDE", [])) or any(
         "punkte" not in t and ergebnisfaellig(t, jetzt) for t in h.get("strategien", {}).values()
     )
 
@@ -229,7 +230,7 @@ def endwerte(event, teams):
 def spielerergebnisse(h, jetzt):
     # Pro Spieltag eine Übersicht und nur für beendete Partien ein Spielbericht.
     offen = {}
-    for t in h.get("tipps", []):
+    for t in h.get("tipps", [])+h.get("altDE", []):
         if "wert" not in t and ergebnisfaellig(t, jetzt):
             tag = datetime.fromisoformat(t["zeit"]).astimezone(OST).strftime("%Y%m%d")
             offen.setdefault(tag, []).append(t)
@@ -266,7 +267,7 @@ def marktpreise(event, spieler, ganze=False):
         if p["team"] in teams:
             lookup.setdefault(norm(p["name"]), []).append(pid)
     preise, nein = {}, {}
-    for b in event["bookmakers"]:
+    for b in nba_de.deutsch(event)["bookmakers"]:
         for m in b["markets"]:
             for o in m["outcomes"]:
                 ids = lookup.get(norm(o.get("description", "")), [])
@@ -622,6 +623,16 @@ def aktualisieren(h, jetzt):
     try:
         spiele = sorted(api(h), key=lambda s: s["commence_time"])
         planen(h, spiele, spieltag(jetzt) + timedelta(days=1))
+        if not h.get("nbaDE"):
+            # Bereits ausgewählte alte Angebote weiter für das Wettkonto abrechnen.
+            alt = [t for t in tipps if datetime.fromisoformat(t["zeit"])>jetzt]
+            h["altDE"] = [{k:t[k] for k in ("spiel","zeit","teams","id","markt","name","team") if k in t} for t in alt]
+            tipps[:] = [t for t in tipps if datetime.fromisoformat(t["zeit"])<=jetzt]
+            for t in alt:
+                h.get("abfragen",{}).pop(t["spiel"],None)
+            for feld in ("gesamt","strategien"):
+                h[feld]={k:v for k,v in h.get(feld,{}).items() if datetime.fromisoformat(v["zeit"])<=jetzt}
+            h["nbaDE"]=True
         abgefragt = h.setdefault("abfragen", {})
         offen = []
         for s in spiele:
@@ -634,18 +645,23 @@ def aktualisieren(h, jetzt):
             h.update(ddTag=heute, ohneDD=[])
         weitere, tage = monatsplan(h, jetzt, len(offen)) if offen and h["rest"] >= 2 else (0, 0)
         budget = dd_budget(h["rest"], len(offen), weitere, tage)
+        deutsche = nba_de.laden(h,offen,jetzt)
+        h["deGesamt"] = {sid:[dict(title=b["title"],markets=[m for m in b["markets"] if m["key"]=="totals"])
+                              for b in books] for sid,books in deutsche.items()}
         for i, s in enumerate(offen):
             # Den letzten Credit für die gemeinsame Gesamtpunkte-Abfrage freihalten.
             if h["rest"] < 2:
                 h["meldung"] = "Monatsguthaben für weitere Spielerquoten zu niedrig. Auswahl unvollständig."
                 break
             mit_dd = i < budget and h["rest"] > 1 + tage + weitere + len(offen) - i
-            event = api(h,
-                "/" + s["id"] + "/odds",
-                bookmakers=ANBIETER,
-                markets="player_points,player_double_double" if mit_dd else "player_points",
-                oddsFormat="decimal",
-            )
+            books = deutsche.get(s["id"],[])
+            if any(m["key"]=="player_points" for b in books for m in b["markets"]):
+                event = dict(s,bookmakers=[dict(title=b["title"],markets=[m for m in b["markets"] if m["key"]!="totals"]) for b in books])
+                mit_dd = any(m["key"]=="player_double_double" for b in books for m in b["markets"])
+            else:
+                event = api(h, "/"+s["id"]+"/odds", bookmakers=ANBIETER,
+                            markets="player_points,player_double_double" if mit_dd else "player_points",
+                            oddsFormat="decimal")
             abgefragt[s["id"]] = str(jetzt.date())
             if not mit_dd:
                 h["ohneDD"].append(s["away_team"] + " – " + s["home_team"])
@@ -962,6 +978,7 @@ def bauen(nur_nba, nur_design=False):
                     if alt["tag"]==r["tag"] and alt["spieler"]==r["spieler"]:
                         alt.update({k:r[k] for k in ("versuche","treffer3","trefferFrei")})
         gesamt.rechnen(h,datetime.now(timezone.utc))
+    h.pop("deKatalog",None)
     h.pop("teamform",None)
     h.pop("wurfBasis", None)
     h["volumenTest"] = json.loads(Path("data/volumen-test.json").read_text(encoding="utf8"))
