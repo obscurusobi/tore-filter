@@ -519,6 +519,7 @@ def pruefe_einsaetze(h, jetzt):
         modell = schaetzung(t, h["spieler"][t["id"]], h.get("rollen", {}).get(t["id"], {}),
                             bericht["status"]) if erlaubt else None
         t["modell"] = modell
+        t["prognoseStand"] = jetzt.isoformat()
         t["matchup"] = matchup.prognose(t,h["spieler"][t["id"]],h.get("rollen",{}).get(t["id"],{}),h.get("profile")) if modell else None
         t["auffaellig"] = erlaubt and (t["statistisch"] if not modell else
                                       sum(t["serie"][:10]) >= 7 and modell["abstand"] >= 10)

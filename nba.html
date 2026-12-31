@@ -291,6 +291,9 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 .dePreise>div{flex:1 1 95px;border:1px solid #8195ac55;border-radius:10px;padding:8px;text-align:center}
 .dePreise .bestPreis{color:#52e2a1;background:#103d32;padding:2px 6px;border-radius:5px}
 .dePreise details{font-size:12px}
+.pktVergleich{display:grid;grid-template-columns:1.75fr 1fr .65fr .85fr 1fr;gap:3px;text-align:right;font-size:clamp(11px,3vw,13px);font-variant-numeric:tabular-nums;padding:7px 0;border-bottom:1px solid #8798ae38}
+.pktVergleich>:first-child{text-align:left}
+.pktVergleich .ohne{grid-column:1/-1;text-align:left}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
@@ -794,11 +797,43 @@ function zeile(a,b){return '<div class="row"><span>'+a+'</span><b>'+b+'</b></div
 function fehlende(id,tag){
  return Object.entries(d.rollen?.[id]||{}).filter(([,g])=>g.ohne.some(r=>r[3]===tag)).map(([pid])=>d.spieler[pid]?.name).filter(Boolean)
 }
+let prognoseIndex=null
+function punkteIndex(){
+ const liste=new Map(),tage=new Map()
+ for(const [quelle,archiv] of [[d.ruecktest,true],[tipps,false]]){
+  for(const t of quelle){
+   const p=t.matchup?.punkte,stand=Date.parse(t.prognoseStand||t.stand)
+   if(!Number.isFinite(p)||!(stand<Date.parse(t.zeit))||Date.parse(t.zeit)>Date.now())continue
+   if(!tage.has(t.zeit))tage.set(t.zeit,spieltag(t))
+   const key=[t.id,tage.get(t.zeit),...t.teams.slice().sort()].join('|')
+   const alt=liste.get(key)
+   if(!alt||(!archiv&&alt.archiv)||stand>alt.stand)liste.set(key,{p,stand,archiv})
+  }
+ }
+ return liste
+}
 function spieleListe(id,r){
- return r.map(x=>{
+ if(!prognoseIndex)prognoseIndex=punkteIndex()
+ const fehler=[],nachtrag=[]
+ const vorzeichen=x=>(x>=.05?'+':'')+zahl(Math.abs(x)<.05?0:x)
+ const inhalt=r.map(x=>{
   const fehlt=fehlende(id,x[0])
-  return zeile(esc(x[0]+' · '+x[2])+(fehlt.length?'<span class="ohne">Ohne '+esc(fehlt.join(' und '))+'</span>':''),x.slice(3,6).join(' / '))
+  const wert=prognoseIndex.get([id,x[0],...x.slice(1,3).sort()].join('|'))
+  const diff=wert?x[3]-wert.p:null
+  if(wert)(wert.archiv?nachtrag:fehler).push(diff)
+  return '<div class="pktVergleich"><div>'+esc(x[0].slice(5).split('-').reverse().join('.')+' · '+x[2])+'</div>'+
+   '<span>'+(wert?zahl(wert.p)+(wert.archiv?' *':''):'–')+'</span><b>'+x[3]+'</b><span>'+(wert?vorzeichen(diff):'–')+'</span><span>'+x[4]+' / '+x[5]+'</span>'+
+   (fehlt.length?'<small class="ohne">Ohne '+esc(fehlt.join(' und '))+'</small>':'')+'</div>'
  }).join('')
+ let info='<small>Δ = erzielte minus prognostizierte Punkte. + bedeutet mehr Punkte als erwartet. R / A = Rebounds / Assists.</small>'
+ if(fehler.length){
+  const mittel=sum(fehler)/fehler.length
+  info+=zeile('Vorabprognosen',fehler.length+' von '+r.length)+
+   zeile('Ø absoluter Fehler',zahl(sum(fehler.map(Math.abs))/fehler.length)+' Pkt.')+
+   zeile('Ø erzielt gegenüber Prognose',vorzeichen(mittel)+' Pkt.')
+ }else info+='<small>Keine gespeicherten Vorabwerte für diese Einsätze.</small>'
+ if(nachtrag.length)info+='<small>* Rücktest · getrennt vom Vorab-Durchschnitt.</small>'
+ return info+'<div class="pktVergleich"><b>Spiel</b><b>Progn.</b><b>Ist</b><b>Δ</b><b>R / A</b></div>'+inhalt
 }
 function folge(t){
  const tage=d.spieler[t.id]?.tage||[]
@@ -842,9 +877,10 @@ function sortiere(a,b){
 function form(t){
  const p=d.spieler[t.id]
  if(!p)return ''
- const r=p.tage.filter(x=>x[0]<t.zeit.slice(0,10)).slice(0,20)
+ const bis=spieltag(t)
+ const r=p.tage.filter(x=>x[0]<bis).slice(0,20)
  if(!r.length)return ''
- return '<details><summary>Letzte Einsätze · Punkte / Rebounds / Assists</summary>'+spieleListe(t.id,r)+'</details>'
+ return '<details><summary>Letzte Einsätze · Prognose und tatsächliche Punkte</summary>'+spieleListe(t.id,r)+'</details>'
 }
 function rollen(t){
  const paare=Object.entries(d.rollen?.[t.id]||{})
@@ -1319,7 +1355,7 @@ function karte(t,i,liste=gruppen){
 
  if(tab===3&&t.tage){
  const r=t.tage
- return '<article><small>'+esc(t.team)+' · Letzter Einsatz '+esc(r[0][0])+'</small><h2>'+esc(t.name)+'</h2><small>Keine aktuelle Quote verfügbar</small>'+hinweis+einsatz(t.id)+wurfprofil(r)+rollen(t)+[5,10,20].filter(n=>n<=r.length||n===5).map(n=>{const a=r.slice(0,n);return zeile(a.length+' Einsätze','Ø '+zahl(sum(a.map(x=>x[3]))/a.length)+' Pkt. · '+a.filter(dd).length+' DD')}).join('')+'<details><summary>Spiele · Punkte / Rebounds / Assists</summary>'+spieleListe(t.id,r)+'</details></article>'
+ return '<article><small>'+esc(t.team)+' · Letzter Einsatz '+esc(r[0][0])+'</small><h2>'+esc(t.name)+'</h2><small>Keine aktuelle Quote verfügbar</small>'+hinweis+einsatz(t.id)+wurfprofil(r)+rollen(t)+[5,10,20].filter(n=>n<=r.length||n===5).map(n=>{const a=r.slice(0,n);return zeile(a.length+' Einsätze','Ø '+zahl(sum(a.map(x=>x[3]))/a.length)+' Pkt. · '+a.filter(dd).length+' DD')}).join('')+'<details><summary>Spiele · Prognose und tatsächliche Punkte</summary>'+spieleListe(t.id,r)+'</details></article>'
  }
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
@@ -2074,6 +2110,7 @@ function prognosenAktualisieren(neu){
   const wert=neu.goldErgebnisse?.[t.spiel]?.[t.id]
   if(t.markt!=='DD'&&Number.isFinite(wert))t.wert=wert
  }
+ prognoseIndex=null
  tipps.splice(0,tipps.length,...bisher,...neu.tipps)
  Object.assign(d,neu,{tipps,kursverlauf:{...d.kursverlauf,...neu.kursverlauf}})
  kreditstand()
