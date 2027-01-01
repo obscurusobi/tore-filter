@@ -306,6 +306,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
+<section id="heatTab" hidden><h2>Heatmap · Über Punkte</h2><p>Mindestens 30 Würfe und 2,5 % Zonenvorteil gegenüber der Liga. Pro Spieler zählt je Strategie die Linie mit dem höchsten EV.</p><select id="heatWahl" aria-label="Heatmap-Strategie"><option value="">Alle Strategien</option><option value="A">Heatmap A</option><option value="B">Heatmap B</option><option value="C">Heatmap C</option></select><details><summary>Filterregeln</summary><p><b>A</b> · 5 Spiele · Quote 1,50–3,15 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt</p><p><b>B</b> · 10 Spiele · Quote bis 2,00 · Modell ab 60 % · positiver EV</p><p><b>C</b> · 5 Spiele · Quote bis 3,15 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt. Spielerkorrektur ab drei Vorhersagen, sonst bisheriges Modell</p></details><div id="heatListe"></div></section>
 <section id="valueTab" hidden>
 <h2>Valuewetten · Spieler</h2>
 <p>Positiver rechnerischer Erwartungswert laut Gegnerprofil. Beste Quote mit passender Gegenseite bei Winamax oder Tipico. Die Modellwerte sind Schätzungen.</p>
@@ -438,6 +439,10 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Unter · Quote 1,90 bis 2,50 · EV ab 5 % · Punkteprognose mindestens 5 % unter der Linie. Pro Spieler und Spiel zählt das erste passende Signal, bei mehreren der höchste EV. Überschneidungen mit der allgemeinen Bilanz sind möglich.</p>
 <div class="abEinsaetze"><label>Einsatz je Wette in €<input id="valueACent" inputmode="decimal"></label></div>
 <div id="valueASaldo"></div></section>
+<section class="abTipp abA"><h2>Heatmap A · Zukunftstest</h2><p>Über · ab 30 Würfen und +2,5 % Zonenvorteil · 5 Spiele · Quote 1,50–3,15 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt</p><small>Erstes passendes Signal pro Spieler und Spiel. Überschneidungen zwischen Strategien möglich.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="heatACent" inputmode="decimal"></label></div><div id="heatASaldo"></div></section>
+<section class="abTipp abB"><h2>Heatmap B · Zukunftstest</h2><p>Über · ab 30 Würfen und +2,5 % Zonenvorteil · 10 Spiele · Quote bis 2,00 · Modell ab 60 % · positiver EV</p><small>Erstes passendes Signal pro Spieler und Spiel. Überschneidungen zwischen Strategien möglich.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="heatBCent" inputmode="decimal"></label></div><div id="heatBSaldo"></div></section>
+<section class="abTipp abC"><h2>Heatmap C · Zukunftstest</h2><p>Über · ab 30 Würfen und +2,5 % Zonenvorteil · 5 Spiele · Quote bis 3,15 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt. Spielerkorrektur ab drei Vorhersagen, sonst bisheriges Modell</p><small>Erstes passendes Signal pro Spieler und Spiel. Überschneidungen zwischen Strategien möglich.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="heatCCent" inputmode="decimal"></label></div><div id="heatCSaldo"></div></section>
+
 <section class="abTipp abB">
 <h2>Value-Strategie B · Zukunftstest</h2>
 <p>Schwache gegnerische Abwehr · Quote 1,50 bis 2,50 · korrigierter EV ab 20 %. Ab drei früheren Prognosen. Je Spieler und Partie zählt das erste passende Signal, bei mehreren der höchste EV. Überschneidungen mit anderen Bilanzen sind möglich.</p>
@@ -785,8 +790,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Nach Spielende prüfen wir etwa alle 20 Minuten, ob der endgültige Spielbericht vorliegt. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
 Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Deutsche Angebote von <a href="https://oddspapi.io/">OddsPapi</a> und <a href="https://the-odds-api.com/">The Odds API</a>. Die Bestquote gilt für die angezeigte Linie. Nicht alle Spiele und Märkte sind verfügbar. Frühere Ergebnisse enthalten auch internationale Quoten.</footer></div></main>
 <script>
-const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien','Meine Wetten','Bester Filter','Punkteabstand','Valuewetten']
-const PROFIL=5, GESAMT=6, GOLD=7, KONTO=8, BEST=9, DISTANZ=10, VALUE=11, reihenfolge=[0,VALUE,BEST,DISTANZ,PROFIL,GOLD,GESAMT,1,2,3,4,KONTO]
+const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien','Meine Wetten','Bester Filter','Punkteabstand','Valuewetten','Heatmap']
+const PROFIL=5, GESAMT=6, GOLD=7, KONTO=8, BEST=9, DISTANZ=10, VALUE=11, HEAT=12, reihenfolge=[0,VALUE,HEAT,BEST,DISTANZ,PROFIL,GOLD,GESAMT,1,2,3,4,KONTO]
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const zahl=(x,n=1)=>x.toFixed(n).replace('.',','), datum=x=>new Date(x).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
 const sum=a=>a.reduce((s,x)=>s+x,0), dd=r=>r.slice(3,8).filter(x=>x>=10).length>=2
@@ -794,7 +799,7 @@ const spieler=Object.entries(d.spieler||{}).map(([id,p])=>({...p,id})), tipps=d.
 let tab=0,limit=24
 const adresse=new URL(location.href)
 const wartetab=Number(adresse.searchParams.get('nbaTab'))
-if(adresse.searchParams.has('nbaTab')&&[0,1,2,PROFIL,GOLD,BEST,DISTANZ,VALUE].includes(wartetab)){
+if(adresse.searchParams.has('nbaTab')&&[0,1,2,PROFIL,GOLD,BEST,DISTANZ,VALUE,HEAT].includes(wartetab)){
  tab=wartetab
  adresse.searchParams.delete('nbaTab')
  history.replaceState(null,'',adresse)
@@ -1266,7 +1271,7 @@ function spielerKurz(t,i){
  const marke=tab===GOLD?Object.keys(gruppen[i].gold).filter(k=>gruppen[i].gold[k]===t).join(' + ')+(gruppen[i].angebote.length>1?' · weitere Linie':''):gruppen[i].profil===t?profilMarke(t):!veraltet()&&auffaellig(t)?'★ Auffällig':''
  return '<span><strong>'+esc(t.name)+punkteVorschau(t)+'</strong><small>'+esc(t.team)+' · '+markt+'</small>'+
   (marke||hinweis?'<small class="signal">'+[marke,hinweis].filter(Boolean).join(' · ')+'</small>':'')+
-  wurfPassung(t)+abwehrMarke(t,true)+ausfallEffekt(t)+(tab===GOLD?goldZuwachs(t):'')+
+  heatMarke(t,true)+wurfPassung(t)+abwehrMarke(t,true)+ausfallEffekt(t)+(tab===GOLD?goldZuwachs(t):'')+
   '</span><span class="zahl"><strong>'+chanceText(t)+'</strong><small>Quote '+dePreis(t)+'</small></span>'
 }
 el('karten').addEventListener('click',e=>{
@@ -1351,8 +1356,8 @@ function prozent(t){
  const kopf='<div class="chance"><div><span>'+ (warnung(t)?'Modellwert · unsicher':'Geschätzte Wahrscheinlichkeit') +'</span><strong>'+chanceText(t)+'</strong></div>'+ausfallEffekt(t)+'<small>'+basis+stichprobe+'</small>'+kontext+faktor+'</div>'
  const details='<details><summary>'+dist+' · Berechnung</summary>'+zeile('Historisch · '+sum(t.serie)+' von '+n,zahl(100*sum(t.serie)/n)+' %')
  const ende=zeile('Für Quote '+zahl(quote(t),2)+' benötigt',zahl(100/quote(t))+' %')+'</details>'
- if(!aktiv)return kopf+(tab===4?"":wurfHeatmap(t))+details+'<small>Ohne Gewichtung für Spielzeit und Ausfälle.</small>'+ende
- return kopf+(tab===4?"":wurfHeatmap(t))+wurfkarte(t)+gegnerprofil(t)+details+
+ if(!aktiv)return kopf+heatMarke(t)+(tab===4?"":wurfHeatmap(t))+details+'<small>Ohne Gewichtung für Spielzeit und Ausfälle.</small>'+ende
+ return kopf+heatMarke(t)+(tab===4?"":wurfHeatmap(t))+wurfkarte(t)+gegnerprofil(t)+details+
  zeile('Ø Minuten · 5 / 20',zahl(m.min5)+' / '+zahl(m.min20))+
  zeile('Nur Minuten · letzte 20',zahl(m.minutenwert)+' %')+
  (m.restwert!=null?zeile('Übrige Einsätze',zahl(m.restwert)+' %'):'')+
@@ -1906,13 +1911,15 @@ function besteZeigen(){
 function anzeigen(){
  el('konto').hidden=tab!==KONTO
  el('best').hidden=tab!==BEST
+ el('heatTab').hidden=tab!==HEAT
  el('valueTab').hidden=tab!==VALUE
  el('distanz').hidden=tab!==DISTANZ
- el('nbaAnsicht').hidden=tab===KONTO||tab===BEST||tab===DISTANZ||tab===VALUE
- if(tab===KONTO||tab===BEST||tab===DISTANZ||tab===VALUE){
+ el('nbaAnsicht').hidden=tab===KONTO||tab===BEST||tab===DISTANZ||tab===VALUE||tab===HEAT
+ if(tab===KONTO||tab===BEST||tab===DISTANZ||tab===VALUE||tab===HEAT){
   el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
   Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
   if(tab===BEST){ausfallPlus('');besteZeigen()}
+  else if(tab===HEAT){ausfallPlus('');heatZeigen()}
   else if(tab===VALUE){ausfallPlus('');valueZeigen()}
   else if(tab===DISTANZ){ausfallPlus('');distanzZeigen()}
   else kontoZeigen()
@@ -2079,7 +2086,7 @@ function zeichnen(von){
  el('mehr').hidden=limit>=liste.length
 }
 reihenfolge.forEach(i=>{const name=namen[i],b=document.createElement('button');b.setAttribute('aria-label',name)
- const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil','Gesamt','Gold','Wetten','Bestfilter','Abstand','Value'][i]
+ const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil','Gesamt','Gold','Wetten','Bestfilter','Abstand','Value','Heatmap'][i]
  if(kurz===name)b.textContent=name
  else b.innerHTML='<span class="lang">'+name+'</span><span class="kurz">'+kurz+'</span>'
  b.onclick=()=>{tab=i;limit=24;anzeigen()};el('tabs').append(b)})
@@ -2143,7 +2150,7 @@ function prognosenAktualisieren(neu){
  berichtText()
  if(tab===KONTO){kontoZeigen();strategieVorschau();return}
  if(tab===4){risikoZeigen();kursBilanz();valueBilanz();distanzBilanz();bestAuswertung();rollenBilanz();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz();return}
- if(tab===BEST||tab===DISTANZ||tab===VALUE)return anzeigen()
+ if(tab===BEST||tab===DISTANZ||tab===VALUE||tab===HEAT)return anzeigen()
  anzeigen()
  kartenZurueck(karten,gruppen,stand)
  if(dialog&&!el('plus').hidden){

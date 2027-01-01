@@ -35,10 +35,12 @@ def sichern(h, jetzt):
     fehler = nba_fehler.historie(tipps)
     vergleich = h.setdefault("fehlerArchiv", {})
     getrennt = {k: h.setdefault("value"+k, {}) for k in "BC"}
+    heat = {k:h.setdefault("heat"+k,{}) for k in "ABC"}
+    auswahl, cache = {}, {}
     anders = False
     for (spiel, pid, markt, linie), t in index.items():
         key = spiel + "|" + str(pid)
-        eintraege = [a[key] for a in (archiv, strategie, vergleich, *getrennt.values()) if key in a]
+        eintraege = [a[key] for a in (archiv, strategie, vergleich, *getrennt.values(), *heat.values()) if key in a]
         if zeit(t["zeit"]) <= jetzt:
             for alt in eintraege:
                 if ("wert" not in alt and "wert" in t
@@ -85,6 +87,10 @@ def sichern(h, jetzt):
             if neu > 0:
                 codes = strategien_bc(q, neu, z, t["matchup"])
                 test.append(dict(x,strategienBC=codes,modell=z["wert"],ev=neu,original=p,originalEV=ev))
+        for y in heat_tipps(h,x,cache):
+            gruppe=y["heat"], key
+            if gruppe not in auswahl or y["ev"]>auswahl[gruppe]["ev"]:
+                auswahl[gruppe]=y
         if ev <= 0:
             continue
         if strategie_a(x, t["matchup"].get("punkte")):
@@ -111,5 +117,63 @@ def sichern(h, jetzt):
             anders = True
     anders = anders or h.get("fehlerLive") != test
     h["fehlerLive"]=test
+    for (k,key),y in auswahl.items():
+        if key not in heat[k]:
+            heat[k][key]=dict(y,stand=jetzt.isoformat())
+            anders=True
+    liste=sorted(auswahl.values(),key=lambda x:(x["zeit"],-x["ev"]))
+    anders = anders or h.get("heatLive")!=liste
+    h["heatLive"]=liste
     h["valueLive"]=live
     return anders or vorher!=live
+
+
+def wurfprofil(h, x, n, cache):
+    """Wie die kombinierte Karte, nur abgeschlossene Tage vor dem Spiel."""
+    tag = nba_fehler.tag(x).isoformat()
+    team = next((k for k in x["teams"] if k != x["team"]), None)
+    if (tag,n) not in cache:
+        teams = {}
+        liga = [0]*6
+        anzahl = 0
+        for name, spiele in h.get("gegnerOrte", {}).items():
+            reihe = [w for datum,w in spiele if datum < tag][:n]
+            if not reihe:
+                continue
+            punkte = [0]*6
+            for spiel in reihe:
+                for a,b,p,i in spiel:
+                    if abs(a)<=250 and -52.5<=b<=417.5:
+                        punkte[i]+=p
+                        liga[i]+=p
+            teams[name]=[p/len(reihe) for p in punkte]
+            anzahl+=len(reihe)
+        cache[tag,n]=teams, [p/anzahl for p in liga] if anzahl else []
+    teams, liga = cache[tag,n]
+    if team not in teams or len(teams)<30 or not all(liga):
+        return None
+    import wurfzonen
+    reihe = [w for datum,w in h.get("wurfOrte",{}).get(x["id"],[]) if datum<tag][:n]
+    orte = [wurfzonen.zone(a,b,3 if (abs(a)>=220 and b<=92 or a*a+b*b>=237.5**2) else 2)
+            for spiel in reihe for a,b,_ in spiel if abs(a)<=250 and -52.5<=b<=417.5]
+    if len(orte)<30:
+        return None
+    return 100*sum(teams[team][i]/liga[i]-1 for i in orte)/len(orte),len(orte)
+
+
+def heat_tipps(h, x, cache):
+    if x["markt"]!="Über":
+        return
+    q=x["quote"]
+    for k in "ABC":
+        p=x["analyse"]["wert"] if k=="C" and x.get("analyse") else x["modell"]
+        ev=round(p*q-100,4)
+        if k=="B":
+            if q>2 or p<60 or ev<=0:
+                continue
+        elif q>3.15 or (k=="A" and q<1.50) or ev<15 or p-x["marktwert"]<10:
+            continue
+        n=10 if k=="B" else 5
+        wert=wurfprofil(h,x,n,cache)
+        if wert and wert[0]>=2.5:
+            yield dict(x,heat=k,modell=p,ev=ev,zone=wert[0],wuerfe=wert[1],fenster=n)

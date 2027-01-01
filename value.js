@@ -59,7 +59,7 @@ function valueZeigen(){
    zeile('Faire Modellquote',zahl(100/x.modell,2))+
    zeile('Treffer letzte Spiele',sum(t.serie)+' / '+t.serie.length)+
    '<small>Marktanteil = Kehrwert der Quote geteilt durch die Summe beider Kehrwerte. EV = Modellwahrscheinlichkeit × Quote − 1. Ohne Gebühren.</small></details>'+
-   wurfHeatmap(t)+form(t)+
+   heatMarke(t)+wurfHeatmap(t)+form(t)+
    (a&&valueKey(a)===valueKey(x)?'<p>Im A-Test · '+esc(a.buch)+' · '+zahl(a.quote,2)+'</p>':'')+
    (aktiv?'<p>Im allgemeinen Zukunftstest · '+esc(start.buch)+' · '+zahl(start.quote,2)+'</p>':'')+
    '<button type="button" class="merken" data-value-index="'+i+'">+ Meine Wetten</button></section>'
@@ -88,6 +88,7 @@ el('valueArt').onchange=()=>{
 }
 
 function valueBilanz(){
+ for(const k of 'ABC')valueTabelle('heat'+k,d['heat'+k])
  valueTabelle('value',d.valueArchiv)
  valueTabelle('valueA',d.valueA)
  valueTabelle('valueB',d.valueB)
@@ -107,7 +108,7 @@ function valueTabelle(id,archiv){
   '<small>CLV = Einstiegsquote ÷ letzte spätere Vorabquote − 1. Gleicher Anbieter, gleiche Linie und Richtung. Nur gestartete Spiele mit Folgeabruf. Keine garantierte Schlussquote. Keine Margenbereinigung beim CLV.</small>'+
   '<details'+(offen?' open':'')+'><summary>Einzelwetten</summary>'+liste.map(({t,status,ertrag})=>
    '<p><b>'+esc(t.name)+' · '+marktKonto(t)+'</b><br>'+datum(t.zeit)+' · '+esc(t.buch)+'<br>Modell '+proz(t.modell)+' · Markt '+proz(t.marktwert)+' · EV +'+proz(t.ev)+
-   (t.prognose!=null?'<br>Prognose '+zahl(t.prognose,2)+' Punkte · '+zahl(100*(t.linie-t.prognose)/t.linie,1)+' % unter Linie':'')+'<br>Einstieg '+datum(t.stand)+' · '+zahl(t.quote,2)+
+   (t.heat?'<br>Heatmap '+t.heat+' · +'+zahl(t.zone)+' % · '+t.wuerfe+' Würfe':'')+(t.prognose!=null?'<br>Prognose '+zahl(t.prognose,2)+' Punkte · '+zahl(100*(t.linie-t.prognose)/t.linie,1)+' % unter Linie':'')+'<br>Einstieg '+datum(t.stand)+' · '+zahl(t.quote,2)+
    (t.letzteQuote?'<br>Letzter Abruf '+datum(t.letzterStand)+' · '+zahl(t.letzteQuote,2)+' · '+(Date.parse(t.zeit)>Date.now()?'vorläufig ':'CLV ')+zahl(clv(t),2)+' %':' · kein Folgeabruf')+
    '<br>'+status+(ertrag===null?'':' · '+euro(ertrag))+'</p>').join('')+'</details>'
 }
@@ -118,3 +119,36 @@ einsatzFeld(el('valueACent'),'nba.valueA.einsatz',valueBilanz,500)
 einsatzFeld(el('fehlerCent'),'nba.fehler.einsatz',valueBilanz,500)
 einsatzFeld(el('valueBCent'),'nba.valueB.einsatz',valueBilanz,500)
 einsatzFeld(el('valueCCent'),'nba.valueC.einsatz',valueBilanz,500)
+for(const k of 'ABC')einsatzFeld(el('heat'+k+'Cent'),'nba.heat.'+k,valueBilanz,500)
+
+function heatMarke(t,kurz=false){
+ if(tab===4||veraltet()||Date.parse(t.zeit)<=Date.now())return ''
+ const codes=(d.heatLive||[]).filter(x=>x.spiel===t.spiel&&x.id===t.id&&(kurz||valueKey(t)===valueKey(x))&&Date.now()-Date.parse(x.kurszeit)<=14400000)
+ return codes.length?'<small class="vorteil">★ '+codes.map(x=>'Heatmap '+x.heat+(kurz?' · Über '+zahl(x.linie):'')).join(' / ')+'</small>':''
+}
+function heatZeigen(){
+ const index=new Map(tipps.map(t=>[valueKey(t),t])),wahl=el('heatWahl').value
+ const liste=(d.heatLive||[]).filter(x=>(!wahl||wahl===x.heat)&&index.has(valueKey(x))&&Date.parse(x.zeit)>Date.now()&&Date.now()-Date.parse(x.kurszeit)<=14400000&&!veraltet())
+ const box=el('heatListe')
+ box.innerHTML=liste.map((x,i)=>{
+  const t=index.get(valueKey(x)),start=d['heat'+x.heat]?.[x.spiel+'|'+x.id]
+  return '<section class="abTipp ab'+x.heat+'"><strong>★ Heatmap '+x.heat+' · '+datum(x.zeit)+'</strong><br>'+esc(x.teams.join(' – '))+
+   '<h3>'+esc(x.name)+' · Über '+zahl(x.linie)+' Punkte</h3>'+
+   zeile(esc(x.buch)+' · '+zahl(x.quote,2),'EV +'+zahl(x.ev)+' %')+
+   zeile('Zonenvorteil · '+x.fenster+' Spiele','+'+zahl(x.zone,2)+' % · '+x.wuerfe+' Würfe')+
+   zeile('Modell / Markt ohne Marge',proz(x.modell)+' / '+proz(x.marktwert))+
+   (x.heat==='C'?'<small>'+(x.analyse?'Mit Spielerkorrektur':'Bisheriges Modell · zu wenige frühere Prognosen')+'</small>':'')+
+   (start?'<small>Im Test gespeichert · Über '+zahl(start.linie)+' bei '+esc(start.buch)+' · '+zahl(start.quote,2)+'</small>':'')+
+   wurfHeatmap(t).replace('value="20" selected','value="20"').replace('value="'+x.fenster+'"','value="'+x.fenster+'" selected')+
+   form(t)+'<button type="button" class="merken" data-heat="'+i+'">+ Meine Wetten</button></section>'
+ }).join('')||'<p>'+(veraltet()?'Verletzungsbericht veraltet. Die Auswahl pausiert.':'Aktuell keine passenden Heatmap-Wetten.')+'</p>'
+ box.onclick=e=>{
+  const x=liste[e.target.closest('[data-heat]')?.dataset.heat]
+  if(!x)return
+  formularKonto({...angebotKonto(index.get(valueKey(x))),kurs:x.quote})
+  tab=KONTO
+  anzeigen()
+  el('konto').scrollIntoView()
+ }
+}
+el('heatWahl').onchange=heatZeigen

@@ -100,3 +100,25 @@ class ValueTest(unittest.TestCase):
             sichern(self.h,self.now+timedelta(hours=2))
             for k in ("valueB","valueC"):
                 self.assertEqual(self.h[k]["s|1"]["wert"],18)
+
+    def test_heatmap(self):
+        from nba_value import heat_tipps
+        from unittest.mock import patch
+        x=dict(markt="Über",quote=2,modell=60,marktwert=50,analyse=dict(wert=55))
+        with patch("nba_value.wurfprofil",return_value=(2.5,30)):
+            self.assertEqual([y["heat"] for y in heat_tipps({},x,{})],["A","B"])
+            x.pop("analyse")
+            self.assertEqual([y["heat"] for y in heat_tipps({},x,{})],["A","B","C"])
+        with patch("nba_value.wurfprofil",return_value=(2.49,30)):
+            self.assertFalse(list(heat_tipps({},x,{})))
+
+    def test_getrennte_heatmap(self):
+        from unittest.mock import patch
+        t=self.h["tipps"][0]
+        t["matchup"]["wert"]=70
+        with patch("nba_value.wurfprofil",return_value=(4,31)):
+            sichern(self.h,self.now)
+            t["wert"]=20
+            sichern(self.h,self.now+timedelta(hours=2))
+            for k in "ABC":
+                self.assertEqual(self.h["heat"+k]["s|1"]["wert"],20)
