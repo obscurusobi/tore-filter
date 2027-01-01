@@ -26,7 +26,7 @@ def lauf(daten):
         if t["markt"]!="Über":
             continue
         a = prognose(t,daten,archiv)
-        if not a:
+        if not a or not a["verlauf"]:
             continue
         angebote = [(q,b) for b,q in t["kurse"].items() if q>1 and
                     vor(t,t.get("erfasst",{}).get(b,t["stand"]))]
@@ -37,8 +37,8 @@ def lauf(daten):
         key = t["id"],t["linie"]
         tagliste = tage.setdefault(tag(t),{})
         assert key not in tagliste
-        tagliste[key] = (t,q,b,[m["wert"],*a["chancen"]],a)
-    namen = ["Bisher","Minuten","Streuung","Beides"]
+        tagliste[key] = (t,q,b,[m["wert"],*a["chancen"],*a["verlauf"]["chancen"]],a)
+    namen = ["Bisher","Minuten","Streuung","Beides","Spielverlauf","Offensive","Kombiniert"]
     # Vor jedem Block die EV-Schwelle je Modell aus ?lteren Tagen w?hlen.
     def schwelle(j, vorher):
         beste = {}
@@ -64,6 +64,9 @@ def lauf(daten):
                 for (pid,l),(t,q,b,ps,a) in tage[d].items():
                     key = d,pid
                     m = a if j in (1,3) else t["matchup"]
+                    if j>=4:
+                        v = a["verlauf"]
+                        m = dict(punkte=v["punkte"][j-4], minuten=a["minuten"] if j==5 else v["minuten"])
                     fehler[key] = abs(m["punkte"]-t["wert"])
                     for datum,_,team in daten[t["team"]]:
                         if datum==str(d) and pid in team:
@@ -97,7 +100,7 @@ if __name__=="__main__":
     for name,rows,header in [
         ("Bloecke",blocks,"Vorlauftage Von Bis Modell Spieler SummePunktefehler Minutenfälle SummeMinutenfehler Linien BrierSumme Wetten Treffer Gewinn EVGrenze Auswahl Siege Netto"),
         ("Wetten",bets,"EV Datum Modell Spieler Linie Chance Buch Quote Punkte Treffer Gewinn EVGrenze Auswahl")]:
-        with open("Minuten-"+name+".csv","w",encoding="utf-8-sig",newline="") as f:
+        with open("Verlauf-"+name+".csv","w",encoding="utf-8-sig",newline="") as f:
             w = csv.writer(f,delimiter=";")
             w.writerow(header.split())
             w.writerows(rows)

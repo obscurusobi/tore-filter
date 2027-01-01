@@ -8,8 +8,11 @@ from nba_fehler import tag, historie, vergleich
 
 
 def laden(log, wechsel):
+    viertel = defaultdict(float)
     starts = defaultdict(set)
     for r in csv.DictReader(StringIO(wechsel)):
+        if r["period"]=="4":
+            viertel[r["game_id"],r["player_id"]] += float(r["minutes"])
         if r["period"] == "1" and float(r["clock_in"]) == 720:
             starts[r["game_id"], r["team_id"]].add(r["player_id"])
     spiele = defaultdict(dict)
@@ -20,7 +23,8 @@ def laden(log, wechsel):
         if len(starts[key]) == 5:
             team = spiele[r["game_id"]].setdefault(r["team_abbreviation"], {})
             team[r["player_id"]] = (float(r["min"]), int(r["player_id"] in starts[key]),
-                                    int(r["pts"]), r["game_date"])
+                                    int(r["pts"]), r["game_date"], round(viertel[r["game_id"],r["player_id"]],2),
+                                    int(r["fga"]), int(r["fta"]), int(r["tov"]))
     daten = defaultdict(list)
     for teams in spiele.values():
         if len(teams) != 2:
@@ -28,7 +32,8 @@ def laden(log, wechsel):
         a, b = [sum(x[2] for x in team.values()) for team in teams.values()]
         for name, team in teams.items():
             daten[name].append([next(iter(team.values()))[3], abs(a-b),
-                                {i:x[:2] for i,x in team.items()}])
+                                {i:(*x[:2],*x[4:],2*sum(v[2] for v in team.values())-a-b)
+                                 for i,x in team.items()}])
     return {k:sorted(v, key=lambda x:x[0], reverse=True) for k,v in daten.items()}
 
 
@@ -78,7 +83,39 @@ def prognose(t, daten, archiv):
     def chance(mu, sd):
         delta = norm.cdf(richtung*(mu-t["linie"])/sd)-norm.cdf(diff/sigma)
         return round(max(0,min(100,m["wert"]+40*delta)),3)
-    return dict(korrektur=vergleich(t,archiv),minuten=minuten,start=100*start,punkte=punkte,n=n,pause=pause,
+    verlauf = {}
+    gegner = [r for r in daten.get(m.get("gegner"),[]) if r[0]<bis.isoformat()][:20]
+    if len(gegner)>=5 and all(len(r[2][pid])>=7 for r in spiele) and len(next(iter(gegner[0][2].values())))>=7:
+        def form(rows):
+            return mean(next(iter(r[2].values()))[6] for r in rows[:20])
+        teamdelta = .65*(form(tage)-form(gegner))
+        # Geschätzte Enddifferenz mit angenommener Streuung von 13 Punkten.
+        risiko = norm.cdf((-14.5-teamdelta)/13)+norm.cdf((teamdelta-14.5)/13)
+        risiko = .6*risiko+.4*mean(r[1]>=15 for r in tage[:20]+gegner)
+        def phase(klar):
+            return [r[2][pid] for r in spiele if (r[1]>=15)==klar]
+        eng, hoch = phase(False), phase(True)
+        effekt = 0
+        if eng and hoch:
+            effekt = (mean(x[0] for x in hoch)-mean(x[0] for x in eng))*len(hoch)/(len(hoch)+5)
+        neu = max(1,min(48,minuten+effekt*(risiko-len(hoch)/len(spiele))))
+        def anteil(x):
+            return x[3]+.44*x[4]+x[5]
+        def rolle(ws):
+            zeit = sum(w*r[2][pid][0] for w,r in zip(ws,spiele))
+            return [sum(w*r[2][pid][i] for w,r in zip(ws,spiele))/zeit for i in (3,4,5)]
+        basis = rolle([1]*len(spiele))
+        aktuell = rolle(gewichte)
+        faktor = 1+.5*(aktuell[0]+.44*aktuell[1]-basis[0]-.44*basis[1])/max(.15,basis[0]+.44*basis[1])
+        faktor = min(1.15,max(.85,faktor))
+        usage = mean(100*anteil(team[pid])*sum(x[0] for x in team.values())/
+                     (5*team[pid][0]*max(1,sum(map(anteil,team.values())))) for _,_,team in spiele)
+        punkteNeu = [punkte*neu/minuten,punkte*faktor,punkte*neu/minuten*faktor]
+        verlauf = dict(risiko=100*risiko,teamdelta=teamdelta,minuten=neu,usage=usage,
+                       viertel=[mean(x[2] for x in g) if g else None for g in (eng,hoch)],
+                       wuerfe=neu*aktuell[0],frei=neu*aktuell[1],punkte=punkteNeu,
+                       chancen=[chance(mu,streu) for mu in punkteNeu])
+    return dict(verlauf=verlauf,korrektur=vergleich(t,archiv),minuten=minuten,start=100*start,punkte=punkte,n=n,pause=pause,
                 knapp=schnitt([r for r in spiele if r[1]<=8]),
                 klar=schnitt([r for r in spiele if r[1]>=15]),
                 fehler=mean(map(abs,fehler)) if n else None,streu=streu,

@@ -515,6 +515,7 @@ function duellKarte(t){
 function minutenKarte(t){
  const a=t.minutenTest
  if(!a)return ''
+ const v=a.verlauf
  const min=x=>x==null?'–':zahl(x,1)+' Min.'
  return '<details class="zProfil"><summary>Minuten-Test · '+min(a.minuten)+' · '+zahl(a.punkte,1)+' Pkt. · '+proz(a.chancen[2])+'</summary>'+
  zeile('Startchance bei Einsatz',proz(a.start))+
@@ -525,6 +526,13 @@ function minutenKarte(t){
  zeile('Geschätzte Streuung',zahl(a.streu,1)+' Pkt.')+
  zeile('Bisher / nur Minuten',proz(t.matchup.wert)+' / '+proz(a.chancen[0]))+
  zeile('Nur Streuung / beides',proz(a.chancen[1])+' / '+proz(a.chancen[2]))+
+ (v?.chancen?'<h3>Spielverlauf &amp; Offensive · Test</h3>'+
+ zeile('Endabstand ab 15 Punkten',proz(v.risiko))+
+ zeile('Ø 4. Viertel · unter 15 / ab 15',v.viertel.map(min).join(' / '))+
+ zeile('Angepasste Minuten / Usage',min(v.minuten)+' / '+proz(v.usage))+
+ zeile('Erwartete Würfe / Freiwürfe',zahl(v.wuerfe,1)+' / '+zahl(v.frei,1))+
+ zeile('Spielverlauf / Offensive',proz(v.chancen[0])+' / '+proz(v.chancen[1]))+
+ zeile('Kombiniert',zahl(v.punkte[2],1)+' Pkt. · '+proz(v.chancen[2])):'')+
  '<small>Testmodell für diese Wettseite. Start und Minuten sind geschätzt. Bei wenig Historie zählt die bisherige Streuung stärker.</small></details>'
 }
 function verteidigerKarte(t){
