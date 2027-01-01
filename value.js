@@ -88,7 +88,7 @@ el('valueArt').onchange=()=>{
 }
 
 function valueBilanz(){
- for(const k of 'ABCDEFGHI')valueTabelle('heat'+k,d['heat'+k])
+ for(const k of 'ABCDEFGHIJK')valueTabelle('heat'+k,d['heat'+k])
  valueTabelle('value',d.valueArchiv)
  valueTabelle('valueA',d.valueA)
  valueTabelle('valueB',d.valueB)
@@ -119,13 +119,14 @@ einsatzFeld(el('valueACent'),'nba.valueA.einsatz',valueBilanz,500)
 einsatzFeld(el('fehlerCent'),'nba.fehler.einsatz',valueBilanz,500)
 einsatzFeld(el('valueBCent'),'nba.valueB.einsatz',valueBilanz,500)
 einsatzFeld(el('valueCCent'),'nba.valueC.einsatz',valueBilanz,500)
-for(const k of 'ABCDEFGHI')einsatzFeld(el('heat'+k+'Cent'),'nba.heat.'+k,valueBilanz,500)
+for(const k of 'ABCDEFGHIJK')einsatzFeld(el('heat'+k+'Cent'),'nba.heat.'+k,valueBilanz,500)
 
 function heatName(k){
- return ({G:'Heatmap D + Minuten',H:'Value A + Minuten',I:'Value B + Streuung'})[k]||'Heatmap '+k
+ return ({G:'Heatmap D + Minuten',H:'Value A + Minuten',I:'Value B + Streuung',J:'Heatmap D + Offensive',K:'Heatmap F + Offensive'})[k]||'Heatmap '+k
 }
 function testInfo(x){
  return x.startChance==null?'':zeile('Startchance bei Einsatz',proz(x.startChance))+
+  (x.offensivPunkte!=null?zeile('Offensivprognose',zahl(x.offensivPunkte,1)+' Pkt.'):'')+
   zeile('Minuten / Streuung',zahl(x.testMinuten,1)+' Min. / '+zahl(x.testStreuung,1)+' Pkt.')
 }
 function heatMarke(t,kurz=false){
@@ -135,7 +136,7 @@ function heatMarke(t,kurz=false){
 }
 function heatZeigen(){
  const index=new Map(tipps.map(t=>[valueKey(t),t])),wahl=el('heatWahl').value
- const liste=(d.heatLive||[]).filter(x=>(!wahl||wahl===x.heat||(wahl==='neu'&&'GHI'.includes(x.heat)))&&index.has(valueKey(x))&&Date.parse(x.zeit)>Date.now()&&Date.now()-Date.parse(x.kurszeit)<=14400000&&!veraltet())
+ const liste=(d.heatLive||[]).filter(x=>(!wahl||wahl===x.heat||(wahl==='neu'&&'GHIJK'.includes(x.heat)))&&index.has(valueKey(x))&&Date.parse(x.zeit)>Date.now()&&Date.now()-Date.parse(x.kurszeit)<=14400000&&!veraltet())
  const box=el('heatListe')
  box.innerHTML=liste.map((x,i)=>{
   const t=index.get(valueKey(x)),start=d['heat'+x.heat]?.[x.spiel+'|'+x.id]

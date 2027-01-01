@@ -164,3 +164,27 @@ class ValueTest(unittest.TestCase):
             sichern(self.h,self.now+timedelta(hours=2))
             for k in "GHI":
                 self.assertEqual(self.h["heat"+k]["s|1"]["wert"],11)
+
+    def test_offensive_getrennt(self):
+        from unittest.mock import patch
+        t=self.h["tipps"][0]
+        t["matchup"]["wert"]=70
+        t["duellTest"]=dict(id="2",zone=1,duell=1)
+        a=t["minutenTest"]=dict(start=39,minuten=25,streu=5,punkte=14,
+            chancen=[55,56,57],verlauf=dict(chancen=[51,60,53],punkte=[13,16,15]))
+        with patch("nba_value.wurfprofil",return_value=(8,33)),patch("nba_duell.prognose",return_value=60):
+            sichern(self.h,self.now)
+            self.assertEqual(self.h["heatJ"]["s|1"]["modell"],60)
+            self.assertFalse(self.h["heatK"])
+            a["start"]=40
+            a["verlauf"]["chancen"][1]=55
+            sichern(self.h,self.now)
+            self.assertFalse(self.h["heatK"])
+            a["verlauf"]["chancen"][1]=61
+            sichern(self.h,self.now)
+            self.assertEqual(self.h["heatK"]["s|1"]["modell"],61)
+            self.assertEqual(self.h["heatJ"]["s|1"]["modell"],60)
+            t["wert"]=16
+            sichern(self.h,self.now+timedelta(hours=2))
+            for k in "JK":
+                self.assertEqual(self.h["heat"+k]["s|1"]["wert"],16)

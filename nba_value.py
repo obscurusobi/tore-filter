@@ -35,7 +35,7 @@ def sichern(h, jetzt):
     fehler = nba_fehler.historie(tipps)
     vergleich = h.setdefault("fehlerArchiv", {})
     getrennt = {k: h.setdefault("value"+k, {}) for k in "BC"}
-    heat = {k:h.setdefault("heat"+k,{}) for k in "ABCDEFGHI"}
+    heat = {k:h.setdefault("heat"+k,{}) for k in "ABCDEFGHIJK"}
     auswahl, cache = {}, {}
     anders = False
     for (spiel, pid, markt, linie), t in index.items():
@@ -203,7 +203,24 @@ def heat_tipps(h, x, cache, t=None):
 def minuten_tipps(t, x, kandidaten):
     """Feste Dezember-Regeln je Linie vor der Auswahl nach neuem EV."""
     a = t.get("minutenTest")
-    if not a or a["start"] < 40:
+    if not a:
+        return
+    v = a.get("verlauf")
+    if v and x["quote"]>=1.5:
+        p = v["chancen"][1]
+        ev = round(x["quote"]*p-100,4)
+        for y in kandidaten:
+            if y["heat"]=="D":
+                code = "J"
+            elif y["heat"]=="F" and a["start"]>=40 and p-x["marktwert"]>=10:
+                code = "K"
+            else:
+                continue
+            if ev>0:
+                yield dict(y,heat=code,modell=p,ev=ev,basisChance=y["modell"],
+                           startChance=a["start"],testMinuten=a["minuten"],
+                           testStreuung=a["streu"],offensivPunkte=v["punkte"][1])
+    if a["start"] < 40:
         return
     q = x["quote"]
     def signal(k, basis, original):
