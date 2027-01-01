@@ -510,6 +510,24 @@ document.addEventListener('toggle',e=>{
 },true)
 
 function duellKarte(t){
+ return minutenKarte(t)+verteidigerKarte(t)
+}
+function minutenKarte(t){
+ const a=t.minutenTest
+ if(!a)return ''
+ const min=x=>x==null?'–':zahl(x,1)+' Min.'
+ return '<details class="zProfil"><summary>Minuten-Test · '+min(a.minuten)+' · '+zahl(a.punkte,1)+' Pkt. · '+proz(a.chancen[2])+'</summary>'+
+ zeile('Startchance bei Einsatz',proz(a.start))+
+ zeile('Minuten bisher → neu',min(t.matchup.minuten)+' → '+min(a.minuten))+
+ zeile('Ø bei ≤ 8 / ≥ 15 Punkten Differenz',min(a.knapp)+' / '+min(a.klar))+
+ (a.pause>=10?'<small>Lange Einsatzpause · vorsichtige Schätzung</small>':'')+
+ zeile('Ø absoluter Fehler · '+a.n+' frühere Prognosen',a.n?zahl(a.fehler,1)+' Pkt.':'–')+
+ zeile('Geschätzte Streuung',zahl(a.streu,1)+' Pkt.')+
+ zeile('Bisher / nur Minuten',proz(t.matchup.wert)+' / '+proz(a.chancen[0]))+
+ zeile('Nur Streuung / beides',proz(a.chancen[1])+' / '+proz(a.chancen[2]))+
+ '<small>Testmodell für diese Wettseite. Start und Minuten sind geschätzt. Bei wenig Historie zählt die bisherige Streuung stärker.</small></details>'
+}
+function verteidigerKarte(t){
  const a=t.duellTest,m=t.matchup
  if(!a||!m)return ''
  const name=d.spieler[a.id]?.name

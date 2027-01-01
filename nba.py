@@ -9,6 +9,7 @@ import kursverlauf
 import matchup
 import wurfzonen
 import nba_duell
+import nba_minuten
 import nba_kalibrierung
 import gesamt
 import csv
@@ -1010,6 +1011,8 @@ def bauen(nur_nba, nur_design=False):
         except Exception as exc:
             print("::warning::Quotenvergleich nicht verfügbar", type(exc).__name__)
     if abstandsfilter_sichern(h.get("tipps", []), datetime.now(timezone.utc)):
+        geaendert = True
+    if nba_minuten.aktualisieren(h, datetime.now(timezone.utc), historie):
         geaendert = True
     if nba_value.sichern(h, datetime.now(timezone.utc)):
         geaendert = True

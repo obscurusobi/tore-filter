@@ -217,6 +217,11 @@ def aktualisieren(h, jetzt, abruf):
                     h.update(duellBasis=daten,duellJahr=jahr)
             except Exception as exc:
                 print("::warning::Direkte Duelle fehlen", type(exc).__name__)
+            if wechsel:
+                import nba_minuten
+                minuten = nba_minuten.laden(logs, wechsel)
+                if minuten:
+                    h["minutenBasis"] = minuten
             h["tabSpiele"] = nba_tabelle.ergebnisse(logs)
             h["tabJahr"] = jahr
             orte, zugelassen = {}, {}
