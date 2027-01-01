@@ -21,6 +21,9 @@ def lauf(daten):
              and not t.get("alt") and vor(t,t.get("stand"))
              and vor(t,t.get("prognoseStand") or t["stand"]) and t.get("matchup")]
     archiv = historie(tipps)
+    from nba_duell import Profil
+    h = lese("nba")
+    profile = {}
     tage = {}
     for t in tipps:
         if t["markt"]!="Über":
@@ -34,11 +37,18 @@ def lauf(daten):
             continue
         q,b = max(angebote)
         m = t["matchup"]
+        datum = tag(t).isoformat()
+        if datum not in profile:
+            profile[datum] = Profil(h["wurfBasis"],h["duellBasis"],datum)
+        stil = profile[datum].stil(t)
+        if not stil:
+            continue
+        a["stil"] = stil
         key = t["id"],t["linie"]
         tagliste = tage.setdefault(tag(t),{})
         assert key not in tagliste
-        tagliste[key] = (t,q,b,[m["wert"],*a["chancen"],*a["verlauf"]["chancen"]],a)
-    namen = ["Bisher","Minuten","Streuung","Beides","Spielverlauf","Offensive","Kombiniert"]
+        tagliste[key] = (t,q,b,[m["wert"],*a["chancen"],*a["verlauf"]["chancen"],*stil["chancen"]],a)
+    namen = ["Bisher","Minuten","Streuung","Beides","Spielverlauf","Offensive","Kombiniert","Spielertyp","Deckung","Stil + Deckung"]
     # Vor jedem Block die EV-Schwelle je Modell aus ?lteren Tagen w?hlen.
     def schwelle(j, vorher):
         beste = {}
@@ -64,7 +74,9 @@ def lauf(daten):
                 for (pid,l),(t,q,b,ps,a) in tage[d].items():
                     key = d,pid
                     m = a if j in (1,3) else t["matchup"]
-                    if j>=4:
+                    if j>=7:
+                        m = dict(m,punkte=m["punkte"]+a["stil"]["delta"][j-7])
+                    elif j>=4:
                         v = a["verlauf"]
                         m = dict(punkte=v["punkte"][j-4], minuten=a["minuten"] if j==5 else v["minuten"])
                     fehler[key] = abs(m["punkte"]-t["wert"])
@@ -100,7 +112,7 @@ if __name__=="__main__":
     for name,rows,header in [
         ("Bloecke",blocks,"Vorlauftage Von Bis Modell Spieler SummePunktefehler Minutenfälle SummeMinutenfehler Linien BrierSumme Wetten Treffer Gewinn EVGrenze Auswahl Siege Netto"),
         ("Wetten",bets,"EV Datum Modell Spieler Linie Chance Buch Quote Punkte Treffer Gewinn EVGrenze Auswahl")]:
-        with open("Verlauf-"+name+".csv","w",encoding="utf-8-sig",newline="") as f:
+        with open("Stil-"+name+".csv","w",encoding="utf-8-sig",newline="") as f:
             w = csv.writer(f,delimiter=";")
             w.writerow(header.split())
             w.writerows(rows)

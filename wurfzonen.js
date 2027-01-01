@@ -539,6 +539,7 @@ function verteidigerKarte(t){
  const a=t.duellTest,m=t.matchup
  if(!a||!m)return ''
  const name=d.spieler[a.id]?.name
+ const st=a.stil
  const quoteText=(k,n)=>n?proz(100*k/n):'–'
  const reihe=(text,delta,p)=>zeile(text,zahl(m.punkte+delta,2)+' Pkt. · '+zahl(p,2)+' %')
  return '<details class="zProfil"><summary>Verteidigung · '+esc(m.gegner)+' · Zonenquoten</summary>'+
@@ -547,6 +548,13 @@ function verteidigerKarte(t){
    zeile('Gegen ihn getroffen',a.treffer+'/'+a.versuche+' · '+quoteText(a.treffer,a.versuche))+
    '<small>Schätzung aus bisherigen Duellen, Position und Einsatzzeiten gegen andere Angreifer. Wechsel während des Spiels sind möglich. Die Trefferquote umfasst alle Gegenspieler in bis zu 20 Teamspielen.</small>':
    '<small>Keine belastbare Zuordnung eines Verteidigers.</small>')+
+  (st?'<h3>Spielertyp · '+esc(st.art)+'</h3>'+
+   zeile('Ähnliche Spieler gegen dieses Team',st.n+' · '+st.wurf+' Würfe')+
+   zeile('Stilbasierte Zuordnung',esc(d.spieler[st.haupt]?.name||st.haupt))+
+   (st.fehlt.length?zeile('Ausfälle in der Deckung',st.fehlt.map(i=>esc(d.spieler[i]?.name||i)).join(', '))+
+   zeile('Geschätzter Ausfalleffekt',zahl(st.effekt,2)+' Pkt.'):'')+
+   ['Spielertyp','Deckung','Stil + Deckung'].map((k,i)=>reihe(k,st.delta[i],st.chancen[i])).join('')+
+   '<small>Testmodell aus Wurfzonen und Wurfvolumen. Zuordnung geschätzt. Die Kombination mittelt beide Effekte.</small>':'')+
   '<h3>Feldwürfe nach Zone</h3><div class="strategieScroll"><table><thead><tr><th>Zone</th><th>Spieler</th><th>Gegner</th><th>Liga</th><th>Ø zugelassen</th><th>Erwartet</th></tr></thead><tbody>'+
   a.zonen.map(([n,k,g,h,l,w],i)=>'<tr><th>'+zonenNamen[i]+'</th><td>'+quoteText(k,n)+'</td><td>'+quoteText(h,g)+'</td><td>'+proz(100*l)+'</td><td>'+zahl(g/a.spiele)+'</td><td>'+zahl(w)+'</td></tr>').join('')+
   '</tbody></table></div><small>Bis zu 20 frühere Spiele. Gegner und Liga zeigen zugelassene Trefferquoten. Die letzten beiden Spalten zeigen gegnerisch zugelassene Würfe pro Spiel und erwartete Würfe dieses Spielers.</small>'+

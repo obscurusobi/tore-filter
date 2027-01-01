@@ -1,4 +1,4 @@
-﻿"""Zusatzmodell mit früheren Wurfzonen und defensiven Zuordnungen."""
+"""Zusatzmodell mit früheren Wurfzonen und defensiven Zuordnungen."""
 import csv
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -49,6 +49,60 @@ class Profil:
                 for pid,_,pos,*_ in rows:
                     if pos:
                         self.position[pid]=pos
+
+        self.stile = {}
+        for i, spiele in self.angriff.items():
+            r = summe(spiele[-20:])
+            n = sum(r[:6])
+            if n>=30:
+                self.stile[i] = ([x/n for x in r[:6]],sum(r[6:])/n,n/min(20,len(spiele)))
+        self.cache = {}
+
+    def stil(self, t, aus=()):
+        """Ähnliche Wurfprofile und erwartete Verteidigeranteile vor Spielbeginn."""
+        m, pid = t["matchup"], t["id"]
+        team = m["gegner"]
+        key = pid,team,frozenset(aus),m["wuerfe"]
+        if pid not in self.stile or not self.duelle[team]:
+            return
+        if key not in self.cache:
+            ziel,_,vol = self.stile[pid]
+            dist = {i:sum(abs(x-y) for x,y in zip(ziel,z))+.3*abs(v-vol)/max(vol,v)
+                    for i,(z,_,v) in self.stile.items() if i!=pid}
+            nah = set(sorted(dist,key=dist.get)[:50])
+            werte = defaultdict(lambda:[0,0,0,0])
+            wurf = fehler = 0
+            gesehen = set()
+            for j,rows in enumerate(reversed(self.duelle[team][-20:])):
+                for ang,k,pos,sek,fga,fgm,_ in rows:
+                    if ang not in self.stile:
+                        continue
+                    delta = fgm-fga*self.stile[ang][1]
+                    if ang in nah and fga:
+                        wurf += fga
+                        fehler += delta
+                        gesehen.add(ang)
+                    r = werte[k]
+                    r[0] += sek*.88**j*(1+5*(ang in nah)+20*(ang==pid))
+                    r[1] += delta
+                    r[2] += fga
+                    r[3] += sek*(j<5)
+            pool = {k:r for k,r in werte.items() if r[3]>0}
+            aktiv = {k:r for k,r in pool.items() if k not in aus}
+            if not aktiv or wurf<30 or len(gesehen)<3:
+                return
+            def abwehr(gruppe):
+                return sum(w*d/(n+80) for w,d,n,_ in gruppe.values())/sum(r[0] for r in gruppe.values())
+            faktor = m["wuerfe"]*(2+sum(ziel[3:]))
+            typ = faktor*fehler/(wurf+100)
+            deckung = faktor*abwehr(aktiv)
+            art = max(zip([sum(ziel[:2]),ziel[2],sum(ziel[3:])],
+                          ["Korbnähe","Mitteldistanz","Dreier"]))[1]
+            self.cache[key] = dict(art=art,n=len(gesehen),wurf=wurf,
+                fehlt=sorted(pool.keys()-aktiv.keys()),effekt=deckung-faktor*abwehr(pool),
+                haupt=max(aktiv,key=lambda k:aktiv[k][0]),delta=[typ,deckung,(typ+deckung)/2])
+        a = self.cache[key]
+        return dict(a,chancen=[round(prognose(t,a,x),3) for x in a["delta"]])
 
     def analyse(self, pid, team, m, aus=()):
         a=summe(self.angriff[pid][-20:])
@@ -115,4 +169,5 @@ def aktualisieren(h, jetzt):
         a=profile[tag].analyse(t["id"],m["gegner"],m,aus)
         if a:
             a["chancen"]=[round(prognose(t,a,x),2) for x in (a["zone"],a["duell"],a["zone"]+a["duell"])]
+            a["stil"]=profile[tag].stil(t,aus)
             t["duellTest"]=a
