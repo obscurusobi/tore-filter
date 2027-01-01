@@ -2171,7 +2171,34 @@ function marktKonto(t){
  return t.markt==='DD'?'Double-Double':t.markt+' '+zahl(t.linie)+' Punkte'
 }
 // Die Strategie gehört zur konkreten Auswahl der Seite, inklusive ihrer Vergleichsquote.
+function kontoHeat(w,nachtrag=false){
+ if(w.markt!=='Über'||w.id==='gesamt')return []
+ const passt=x=>x&&x.spiel===w.spiel&&x.id===w.id&&x.markt===w.markt&&x.linie===w.linie
+ const jetzt=Date.now(),key=w.spiel+'|'+w.id
+ const treffer=[]
+ for(const k of 'ABC'){
+  const live=!nachtrag&&Date.parse(w.zeit)>jetzt&&!veraltet()&&(d.heatLive||[]).find(x=>
+   x.heat===k&&passt(x)&&jetzt-Date.parse(x.kurszeit)<=14400000)
+  const archiv=d['heat'+k]?.[key]
+  const x=live||(passt(archiv)&&Date.parse(archiv.stand)<Date.parse(w.zeit)&&archiv)
+  if(x)treffer.push({k,p:x.modell,q:x.quote,archiv:!live})
+ }
+ return treffer
+}
+function heatQuotePasst(x,kurs){
+ if(!(kurs>1))return true
+ const ev=Math.round((x.p*kurs-100)*10000)/10000
+ if(x.k==='B')return kurs<=2&&ev>0
+ return kurs<=3.15&&(x.k!=='A'||kurs>=1.5)&&ev>=15
+}
 function kontoStrategien(w,nachtrag=false){
+ const stand=kontoBasis(w,nachtrag)
+ if(stand?.heat)return stand
+ const heat=kontoHeat(w,nachtrag||!!w.strategieStand)
+ if(!stand&&!heat.length)return null
+ return {...(stand||{namen:[],rueckblick:true}),heat}
+}
+function kontoBasis(w,nachtrag=false){
  if(w.strategieStand)return w.strategieStand
  const namen=[],rueckblick=nachtrag||Date.parse(w.zeit)<=Date.now()
  if(w.id==='gesamt'){
@@ -2233,6 +2260,8 @@ function rollenAnzeige(stand,kurs){
 }
 function strategieAnzeige(stand,kurs){
  if(!stand)return '<small class="leise">Strategiezuordnung nicht verfügbar</small>'
+ const heat=stand.heat||[]
+ const heatBadges=heat.filter(x=>heatQuotePasst(x,kurs)).map(x=>'<b class="ab'+esc(x.k)+'">★ Heatmap '+esc(x.k)+'</b>').join('')
  const abweichend=stand.namen.filter(name=>kurs>1&&!strategieQuotePasst(name,kurs))
  const badges=stand.namen.filter(name=>!abweichend.includes(name)).map(name=>{
   const art=name.startsWith('Gold ')?'kGold':name.startsWith('Gesamt ')?'abB':'abA'
@@ -2251,9 +2280,14 @@ function strategieAnzeige(stand,kurs){
  const details172=Number.isFinite(p)&&Number.isFinite(kurs)&&kurs>1?
   '<small>'+(varianten.length?'Gold 1,72':'Keine passende 1,72-Variante')+' · Prognose '+zahl(p)+' % · Abstand zu deiner Quote '+(abstand>0?'+':'')+zahl(abstand,2)+' Pp.'+(stand.nachtrag172?' · nachträglich ermittelt':'')+'</small>':''
  const info=stand.rueckblick?['Nachträglich ermittelt']:[]
+ for(const x of heat){
+  const quelle=x.archiv?'gespeichertes Testsignal':'bei Auswahl'
+  if(!heatQuotePasst(x,kurs))info.push('Heatmap '+esc(x.k)+' · deine Quote erfüllt den Quoten- oder EV-Filter nicht')
+  if(x.archiv||x.q!==kurs)info.push('Heatmap '+esc(x.k)+' · '+quelle+' · Quote '+zahl(x.q,2))
+ }
  if(abweichend.length)info.push('Quotenfilter nicht erfüllt für '+abweichend.map(esc).join(', '))
  if(stand.namen.length&&kurs>1&&Number.isFinite(stand.kurs)&&stand.kurs!==kurs)info.push('Strategiequote '+zahl(stand.kurs,2)+' · deine Quote weicht ab')
- return '<div class="kStrategien">'+ (badges||'<small class="leise">Keine passende Strategie</small>')+rollenAnzeige(stand,kurs)+topMarken+topInfo+marke+gold172+details172+
+ return '<div class="kStrategien">'+ (badges+heatBadges||'<small class="leise">Keine passende Strategie</small>')+rollenAnzeige(stand,kurs)+topMarken+topInfo+marke+gold172+details172+
   (info.length?'<small class="leise">'+info.join(' · ')+'</small>':'')+'</div>'
 }
 function strategieVorschau(){
@@ -2497,6 +2531,10 @@ function kontoZeigen(){
    if(!w.strategieStand){
     const stand=kontoStrategien(w,true)
     if(stand){w.strategieStand=stand;neu=true}
+   }
+   if(w.strategieStand&&!w.strategieStand.heat){
+    const heat=kontoHeat(w,true)
+    if(heat.length){w.strategieStand.heat=heat;neu=true}
    }
    // Alte Einträge nur um die belegte Prognose derselben Linie ergänzen.
    const stand=w.strategieStand
