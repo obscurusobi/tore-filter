@@ -188,3 +188,29 @@ class ValueTest(unittest.TestCase):
             sichern(self.h,self.now+timedelta(hours=2))
             for k in "JK":
                 self.assertEqual(self.h["heat"+k]["s|1"]["wert"],16)
+
+    def test_stil_und_modellwahl(self):
+        from unittest.mock import patch
+        t=self.h["tipps"][0]
+        t["matchup"].update(wert=65,punkte=14)
+        t["duellTest"]=dict(id="2",zone=1,duell=1,stil=dict(delta=[-.25,0,-.125],chancen=[65,61,62]))
+        t["minutenTest"]=dict(start=39,minuten=25,streu=5,punkte=14,
+            chancen=[60,56,57],verlauf=dict(chancen=[51,60,53],punkte=[13,16,15]))
+        with patch("nba_value.wurfprofil",return_value=(8,33)),patch("nba_duell.prognose",return_value=60):
+            sichern(self.h,self.now)
+            for k,p in zip("LMN",[60,65,62]):
+                self.assertEqual(self.h["heat"+k]["s|1"]["modell"],p)
+            self.assertFalse(any(x["heat"].isdigit() for x in self.h["heatLive"]))
+            t["wert"]=16
+            sichern(self.h,self.now+timedelta(hours=2))
+            for k in "LMN1":
+                self.assertEqual(self.h["heat"+k]["s|1"]["wert"],16)
+
+    def test_blockwechsel(self):
+        from nba_value import modellwahl
+        heat={str(i):{} for i in range(10)}
+        heat["7"]["a"]=dict(zeit="2027-01-01T22:00:00Z",wert=12,linie=10,markt="Über",quote=2)
+        plan={f"2027-01-0{i}":"1" for i in range(1,4)}
+        self.assertEqual(modellwahl(heat,plan,"2027-01-04"),"1")
+        plan["2027-01-04"]="1"
+        self.assertEqual(modellwahl(heat,plan,"2027-01-05"),"7")

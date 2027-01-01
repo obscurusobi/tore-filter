@@ -88,7 +88,7 @@ el('valueArt').onchange=()=>{
 }
 
 function valueBilanz(){
- for(const k of 'ABCDEFGHIJK')valueTabelle('heat'+k,d['heat'+k])
+ for(const k of 'ABCDEFGHIJKLMN')valueTabelle('heat'+k,d['heat'+k])
  valueTabelle('value',d.valueArchiv)
  valueTabelle('valueA',d.valueA)
  valueTabelle('valueB',d.valueB)
@@ -108,7 +108,7 @@ function valueTabelle(id,archiv){
   '<small>CLV = Einstiegsquote ÷ letzte spätere Vorabquote − 1. Gleicher Anbieter, gleiche Linie und Richtung. Nur gestartete Spiele mit Folgeabruf. Keine garantierte Schlussquote. Keine Margenbereinigung beim CLV.</small>'+
   '<details'+(offen?' open':'')+'><summary>Einzelwetten</summary>'+liste.map(({t,status,ertrag})=>
    '<p><b>'+esc(t.name)+' · '+marktKonto(t)+'</b><br>'+datum(t.zeit)+' · '+esc(t.buch)+'<br>Modell '+proz(t.modell)+' · Markt '+proz(t.marktwert)+' · EV +'+proz(t.ev)+
-   (t.fenster?'<br>'+heatName(t.heat)+' · +'+zahl(t.zone)+' % · '+t.wuerfe+' Würfe':'')+(t.prognose!=null?'<br>Prognose '+zahl(t.prognose,2)+' Punkte · '+zahl(100*(t.linie-t.prognose)/t.linie,1)+' % unter Linie':'')+'<br>Einstieg '+datum(t.stand)+' · '+zahl(t.quote,2)+
+   (t.variante?'<br>'+esc(t.variante)+' · Stil '+zahl(t.stilDelta,2)+' Pkt.':'')+(t.fenster?'<br>'+heatName(t.heat)+' · +'+zahl(t.zone)+' % · '+t.wuerfe+' Würfe':'')+(t.prognose!=null?'<br>Prognose '+zahl(t.prognose,2)+' Punkte · '+zahl(100*(t.linie-t.prognose)/t.linie,1)+' % unter Linie':'')+'<br>Einstieg '+datum(t.stand)+' · '+zahl(t.quote,2)+
    (t.letzteQuote?'<br>Letzter Abruf '+datum(t.letzterStand)+' · '+zahl(t.letzteQuote,2)+' · '+(Date.parse(t.zeit)>Date.now()?'vorläufig ':'CLV ')+zahl(clv(t),2)+' %':' · kein Folgeabruf')+
    '<br>'+status+(ertrag===null?'':' · '+euro(ertrag))+'</p>').join('')+'</details>'
 }
@@ -119,12 +119,13 @@ einsatzFeld(el('valueACent'),'nba.valueA.einsatz',valueBilanz,500)
 einsatzFeld(el('fehlerCent'),'nba.fehler.einsatz',valueBilanz,500)
 einsatzFeld(el('valueBCent'),'nba.valueB.einsatz',valueBilanz,500)
 einsatzFeld(el('valueCCent'),'nba.valueC.einsatz',valueBilanz,500)
-for(const k of 'ABCDEFGHIJK')einsatzFeld(el('heat'+k+'Cent'),'nba.heat.'+k,valueBilanz,500)
+for(const k of 'ABCDEFGHIJKLMN')einsatzFeld(el('heat'+k+'Cent'),'nba.heat.'+k,valueBilanz,500)
 
 function heatName(k){
- return ({G:'Heatmap D + Minuten',H:'Value A + Minuten',I:'Value B + Streuung',J:'Heatmap D + Offensive',K:'Heatmap F + Offensive'})[k]||'Heatmap '+k
+ return ({G:'Heatmap D + Minuten',H:'Value A + Minuten',I:'Value B + Streuung',J:'Heatmap D + Offensive',K:'Heatmap F + Offensive',L:'Automatische Modellwahl',M:'Spielertyp',N:'Heatmap D + Stil und Deckung'})[k]||'Heatmap '+k
 }
 function testInfo(x){
+ if(x.variante)return zeile('Modell',esc(x.variante))+zeile('Stilkorrektur',zahl(x.stilDelta,2)+' Pkt.')
  return x.startChance==null?'':zeile('Startchance bei Einsatz',proz(x.startChance))+
   (x.offensivPunkte!=null?zeile('Offensivprognose',zahl(x.offensivPunkte,1)+' Pkt.'):'')+
   zeile('Minuten / Streuung',zahl(x.testMinuten,1)+' Min. / '+zahl(x.testStreuung,1)+' Pkt.')
@@ -136,7 +137,7 @@ function heatMarke(t,kurz=false){
 }
 function heatZeigen(){
  const index=new Map(tipps.map(t=>[valueKey(t),t])),wahl=el('heatWahl').value
- const liste=(d.heatLive||[]).filter(x=>(!wahl||wahl===x.heat||(wahl==='neu'&&'GHIJK'.includes(x.heat)))&&index.has(valueKey(x))&&Date.parse(x.zeit)>Date.now()&&Date.now()-Date.parse(x.kurszeit)<=14400000&&!veraltet())
+ const liste=(d.heatLive||[]).filter(x=>(!wahl||wahl===x.heat||(wahl==='neu'&&'GHIJKLMN'.includes(x.heat)))&&index.has(valueKey(x))&&Date.parse(x.zeit)>Date.now()&&Date.now()-Date.parse(x.kurszeit)<=14400000&&!veraltet())
  const box=el('heatListe')
  box.innerHTML=liste.map((x,i)=>{
   const t=index.get(valueKey(x)),start=d['heat'+x.heat]?.[x.spiel+'|'+x.id]

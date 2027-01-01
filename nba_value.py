@@ -35,7 +35,7 @@ def sichern(h, jetzt):
     fehler = nba_fehler.historie(tipps)
     vergleich = h.setdefault("fehlerArchiv", {})
     getrennt = {k: h.setdefault("value"+k, {}) for k in "BC"}
-    heat = {k:h.setdefault("heat"+k,{}) for k in "ABCDEFGHIJK"}
+    heat = {k:h.setdefault("heat"+k,{}) for k in "ABCDEFGHIJKLMN0123456789"}
     auswahl, cache = {}, {}
     anders = False
     for (spiel, pid, markt, linie), t in index.items():
@@ -88,7 +88,7 @@ def sichern(h, jetzt):
                 codes = strategien_bc(q, neu, z, t["matchup"])
                 test.append(dict(x,strategienBC=codes,modell=z["wert"],ev=neu,original=p,originalEV=ev))
         kandidaten = list(heat_tipps(h,x,cache,t))
-        for y in kandidaten + list(minuten_tipps(t,x,kandidaten)):
+        for y in kandidaten + list(minuten_tipps(t,x,kandidaten)) + list(stil_tipps(t,x,kandidaten)):
             gruppe=y["heat"], key
             if gruppe not in auswahl or y["ev"]>auswahl[gruppe]["ev"]:
                 auswahl[gruppe]=y
@@ -118,11 +118,21 @@ def sichern(h, jetzt):
             anders = True
     anders = anders or h.get("fehlerLive") != test
     h["fehlerLive"]=test
+    for (k,key),y in list(auswahl.items()):
+        if not k.isdigit():
+            continue
+        datum = nba_fehler.tag(y).isoformat()
+        plan = h.setdefault("modellPlan", {})
+        if datum not in plan:
+            plan[datum] = modellwahl(heat,plan,datum)
+            anders = True
+        if k == plan[datum]:
+            auswahl["L",key] = dict(y,heat="L")
     for (k,key),y in auswahl.items():
         if key not in heat[k]:
             heat[k][key]=dict(y,stand=jetzt.isoformat())
             anders=True
-    liste=sorted(auswahl.values(),key=lambda x:(x["zeit"],-x["ev"]))
+    liste=sorted((y for (k,_),y in auswahl.items() if not k.isdigit()),key=lambda x:(x["zeit"],-x["ev"]))
     anders = anders or h.get("heatLive")!=liste
     h["heatLive"]=liste
     h["valueLive"]=live
@@ -244,3 +254,56 @@ def minuten_tipps(t, x, kandidaten):
         neu = signal("I",dict(x,analyse=z),z["wert"])
         if neu["ev"]>0:
             yield neu
+
+
+MODELLE = ("Basis","Minuten","Streuung","Minuten + Streuung","Spielverlauf",
+           "Offensive","Kombiniert","Spielertyp","Deckung","Stil + Deckung")
+START_CENT = (23774,24689,22339,24264,23274,23489,23489,24619,20715,22674)
+
+
+def modellwahl(heat,plan,datum):
+    """Je vier Signaltage einfrieren. Dezember als Starttraining, nie als Live-Gewinn."""
+    tage = sorted(d for d in plan if d<datum)
+    if len(tage)%4:
+        return plan[tage[-1]]
+    saldo = list(START_CENT)
+    for i in range(10):
+        for x in heat[str(i)].values():
+            if x.get("wert") is None or nba_fehler.tag(x).isoformat()>=datum:
+                continue
+            delta = x["wert"]-x["linie"]
+            if delta:
+                saldo[i] += round(500*x["quote"])-500 if (delta>0)==(x["markt"]=="Über") else -500
+    return str(max(range(10),key=saldo.__getitem__))
+
+
+def stil_tipps(t,x,kandidaten):
+    stil = (t.get("duellTest") or {}).get("stil")
+    a = t.get("minutenTest")
+    if not stil or not a or not a.get("verlauf"):
+        return
+    q = x["quote"]
+    ps = [x["modell"],*a["chancen"],*a["verlauf"]["chancen"],*stil["chancen"]]
+    def signal(k,i,basis):
+        return dict(basis,heat=k,modell=ps[i],ev=round(q*ps[i]-100,4),
+                    variante=MODELLE[i],modellNr=i,stilDelta=stil["delta"][0],
+                    basisChance=basis["modell"])
+    for y in kandidaten:
+        if y["heat"]=="D" and q>=1.5:
+            neu = signal("N",9,y)
+            if neu["ev"]>0:
+                yield neu
+    if stil["delta"][0]>-.25 or q>3.15:
+        return
+    for i,p in enumerate(ps):
+        neu = signal(str(i),i,x)
+        if i==8:
+            if q<1.7 or neu["ev"]<30 or x["marge"]>8:
+                continue
+        elif q<1.8 or neu["ev"]<(15 if i in (7,9) else 20):
+            continue
+        if i==7:
+            if p-x["marktwert"]<10:
+                continue
+            yield dict(neu,heat="M")
+        yield neu
