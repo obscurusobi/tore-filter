@@ -169,6 +169,9 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 .abCPlus{--akzent:#6ee7de}
 .abD{--akzent:#e7adff}
 .abE{--akzent:#7edcff}
+.abG{--akzent:#7edcff}
+.abH{--akzent:#ffca81}
+.abI{--akzent:#b6ed9c}
 .abF{--akzent:#ffca81}
 .abC{--akzent:#b6ed9c}
 .abTipp strong{color:var(--akzent)}
@@ -309,7 +312,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
-<section id="heatTab" hidden><h2>Heatmap · Über Punkte</h2><p>Mindestens 30 Würfe und 2,5 % Zonenvorteil gegenüber der Liga. Pro Spieler zählt je Strategie die Linie mit dem höchsten EV.</p><select id="heatWahl" aria-label="Heatmap-Strategie"><option value="">Alle Strategien</option><option value="A">Heatmap A</option><option value="B">Heatmap B</option><option value="C">Heatmap C</option><option value="D">Heatmap D</option><option value="E">Heatmap E</option><option value="F">Heatmap F</option></select><details><summary>Filterregeln</summary><p><b>A</b> · 5 Spiele · Quote 1,50–3,15 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt</p><p><b>B</b> · 10 Spiele · Quote bis 2,00 · Modell ab 60 % · positiver EV</p><p><b>C</b> · 5 Spiele · Quote bis 3,15 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt. Spielerkorrektur ab drei Vorhersagen, sonst bisheriges Modell</p><p><b>D</b> · 5 Spiele · mindestens 30 Würfe · Marge bis 8 % · Quote bis 3,15 · Zonenquote und vermuteter Verteidiger · ab +7,5 % Zonenvorteil · positiver EV</p><p><b>E</b> · 5 Spiele · mindestens 30 Würfe · Marge bis 8 % · Quote bis 3,15 · Zonenquote · ab +5 % Zonenvorteil · positiver EV</p><p><b>F</b> · 5 Spiele · mindestens 30 Würfe · Marge bis 8 % · Quote bis 3,15 · Basismodell · ab +2,5 % Zonenvorteil · Quote ab 1,50 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt</p></details><div id="heatListe"></div></section>
+<section id="heatTab" hidden><h2>Heatmap &amp; Modelltests</h2><p>Heatmap A–F · Mindestens 30 Würfe und 2,5 % Zonenvorteil gegenüber der Liga. Pro Spieler zählt je Strategie die Linie mit dem höchsten EV.</p><select id="heatWahl" aria-label="Heatmap-Strategie"><option value="">Alle Strategien</option><option value="neu">Nur neue Modelltests</option><option value="G">Heatmap D + Minuten</option><option value="H">Value A + Minuten</option><option value="I">Value B + Streuung</option><option value="A">Heatmap A</option><option value="B">Heatmap B</option><option value="C">Heatmap C</option><option value="D">Heatmap D</option><option value="E">Heatmap E</option><option value="F">Heatmap F</option></select><details><summary>Filterregeln</summary><p><b>A</b> · 5 Spiele · Quote 1,50–3,15 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt</p><p><b>B</b> · 10 Spiele · Quote bis 2,00 · Modell ab 60 % · positiver EV</p><p><b>C</b> · 5 Spiele · Quote bis 3,15 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt. Spielerkorrektur ab drei Vorhersagen, sonst bisheriges Modell</p><p><b>D</b> · 5 Spiele · mindestens 30 Würfe · Marge bis 8 % · Quote bis 3,15 · Zonenquote und vermuteter Verteidiger · ab +7,5 % Zonenvorteil · positiver EV</p><p><b>E</b> · 5 Spiele · mindestens 30 Würfe · Marge bis 8 % · Quote bis 3,15 · Zonenquote · ab +5 % Zonenvorteil · positiver EV</p><p><b>F</b> · 5 Spiele · mindestens 30 Würfe · Marge bis 8 % · Quote bis 3,15 · Basismodell · ab +2,5 % Zonenvorteil · Quote ab 1,50 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt</p><p><b>Heatmap D + Minuten</b> · Über · Heatmap D · Quote 1,50–3,15 · positiver EV mit Minutenmodell · Startchance bei Einsatz ab 40 %</p><p><b>Value A + Minuten</b> · Unter · Value A · Quote 1,90–2,50 · Marge bis 8 % · Minutenprognose mindestens 1 Punkt unter der Linie · positiver EV mit Minutenmodell · Startchance bei Einsatz ab 40 %</p><p><b>Value B + Streuung</b> · Über oder Unter · Value B · Quote 1,70–2,50 · positiver EV mit individueller Streuung · Startchance bei Einsatz ab 40 %</p></details><div id="heatListe"></div></section>
 <section id="valueTab" hidden>
 <h2>Valuewetten · Spieler</h2>
 <p>Positiver rechnerischer Erwartungswert laut Gegnerprofil. Beste Quote mit passender Gegenseite bei Winamax oder Tipico. Die Modellwerte sind Schätzungen.</p>
@@ -448,6 +451,9 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <section class="abTipp abD"><h2>Heatmap D · Zukunftstest</h2><p>Über · 5 Spiele · mindestens 30 Würfe · Marge bis 8 % · Quote bis 3,15 · Zonenquote und vermuteter Verteidiger · ab +7,5 % Zonenvorteil · positiver EV</p><small>Erstes passendes Signal pro Spieler und Spiel. Überschneidungen zwischen Strategien möglich.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="heatDCent" inputmode="decimal"></label></div><div id="heatDSaldo"></div></section>
 <section class="abTipp abE"><h2>Heatmap E · Zukunftstest</h2><p>Über · 5 Spiele · mindestens 30 Würfe · Marge bis 8 % · Quote bis 3,15 · Zonenquote · ab +5 % Zonenvorteil · positiver EV</p><small>Erstes passendes Signal pro Spieler und Spiel. Überschneidungen zwischen Strategien möglich.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="heatECent" inputmode="decimal"></label></div><div id="heatESaldo"></div></section>
 <section class="abTipp abF"><h2>Heatmap F · Zukunftstest</h2><p>Über · 5 Spiele · mindestens 30 Würfe · Marge bis 8 % · Quote bis 3,15 · Basismodell · ab +2,5 % Zonenvorteil · Quote ab 1,50 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt</p><small>Erstes passendes Signal pro Spieler und Spiel. Überschneidungen zwischen Strategien möglich.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="heatFCent" inputmode="decimal"></label></div><div id="heatFSaldo"></div></section>
+<section class="abTipp abG"><h2>Heatmap D + Minuten · Zukunftstest</h2><p>Über · Heatmap D · Quote 1,50–3,15 · positiver EV mit Minutenmodell · Startchance bei Einsatz ab 40 %</p><small>Erstes passendes Signal pro Spieler und Spiel. Überschneidungen zwischen Strategien möglich.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="heatGCent" inputmode="decimal"></label></div><div id="heatGSaldo"></div></section>
+<section class="abTipp abH"><h2>Value A + Minuten · Zukunftstest</h2><p>Unter · Value A · Quote 1,90–2,50 · Marge bis 8 % · Minutenprognose mindestens 1 Punkt unter der Linie · positiver EV mit Minutenmodell · Startchance bei Einsatz ab 40 %</p><small>Erstes passendes Signal pro Spieler und Spiel. Überschneidungen zwischen Strategien möglich.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="heatHCent" inputmode="decimal"></label></div><div id="heatHSaldo"></div></section>
+<section class="abTipp abI"><h2>Value B + Streuung · Zukunftstest</h2><p>Über oder Unter · Value B · Quote 1,70–2,50 · positiver EV mit individueller Streuung · Startchance bei Einsatz ab 40 %</p><small>Erstes passendes Signal pro Spieler und Spiel. Überschneidungen zwischen Strategien möglich.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="heatICent" inputmode="decimal"></label></div><div id="heatISaldo"></div></section>
 
 <section class="abTipp abB">
 <h2>Value-Strategie B · Zukunftstest</h2>
@@ -2178,22 +2184,25 @@ function marktKonto(t){
 }
 // Die Strategie gehört zur konkreten Auswahl der Seite, inklusive ihrer Vergleichsquote.
 function kontoHeat(w,nachtrag=false){
- if(w.markt!=='Über'||w.id==='gesamt')return []
+ if(w.id==='gesamt'||w.markt==='DD')return []
  const passt=x=>x&&x.spiel===w.spiel&&x.id===w.id&&x.markt===w.markt&&x.linie===w.linie
  const jetzt=Date.now(),key=w.spiel+'|'+w.id
  const treffer=[]
- for(const k of 'ABCDEF'){
+ for(const k of 'ABCDEFGHI'){
   const live=!nachtrag&&Date.parse(w.zeit)>jetzt&&!veraltet()&&(d.heatLive||[]).find(x=>
    x.heat===k&&passt(x)&&jetzt-Date.parse(x.kurszeit)<=14400000)
   const archiv=d['heat'+k]?.[key]
   const x=live||(passt(archiv)&&Date.parse(archiv.stand)<Date.parse(w.zeit)&&archiv)
-  if(x)treffer.push({k,p:x.modell,q:x.quote,archiv:!live})
+  if(x)treffer.push({k,p:x.modell,q:x.quote,basis:x.basisChance,gegen:x.gegen,archiv:!live})
  }
  return treffer
 }
 function heatQuotePasst(x,kurs){
  if(!(kurs>1))return true
  const ev=Math.round((x.p*kurs-100)*10000)/10000
+ if(x.k==='G')return kurs>=1.5&&kurs<=3.15&&ev>0&&x.basis*kurs>100&&1/kurs+1/x.gegen<=1.080000001
+ if(x.k==='H')return kurs>=1.9&&kurs<=2.5&&ev>0&&x.basis*kurs>=105&&1/kurs+1/x.gegen<=1.080000001
+ if(x.k==='I')return kurs>=1.7&&kurs<=2.5&&ev>0&&x.basis*kurs>=120
  if(x.k==='B')return kurs<=2&&ev>0
  if(x.k==='D'||x.k==='E')return kurs<=3.15&&ev>0
  return kurs<=3.15&&(!['A','F'].includes(x.k)||kurs>=1.5)&&ev>=15
@@ -2268,7 +2277,7 @@ function rollenAnzeige(stand,kurs){
 function strategieAnzeige(stand,kurs){
  if(!stand)return '<small class="leise">Strategiezuordnung nicht verfügbar</small>'
  const heat=stand.heat||[]
- const heatBadges=heat.filter(x=>heatQuotePasst(x,kurs)).map(x=>'<b class="ab'+esc(x.k)+'">★ Heatmap '+esc(x.k)+'</b>').join('')
+ const heatBadges=heat.filter(x=>heatQuotePasst(x,kurs)).map(x=>'<b class="ab'+esc(x.k)+'">★ '+esc(heatName(x.k))+'</b>').join('')
  const abweichend=stand.namen.filter(name=>kurs>1&&!strategieQuotePasst(name,kurs))
  const badges=stand.namen.filter(name=>!abweichend.includes(name)).map(name=>{
   const art=name.startsWith('Gold ')?'kGold':name.startsWith('Gesamt ')?'abB':'abA'
@@ -2289,8 +2298,8 @@ function strategieAnzeige(stand,kurs){
  const info=stand.rueckblick?['Nachträglich ermittelt']:[]
  for(const x of heat){
   const quelle=x.archiv?'gespeichertes Testsignal':'bei Auswahl'
-  if(!heatQuotePasst(x,kurs))info.push('Heatmap '+esc(x.k)+' · deine Quote erfüllt den Quoten- oder EV-Filter nicht')
-  if(x.archiv||x.q!==kurs)info.push('Heatmap '+esc(x.k)+' · '+quelle+' · Quote '+zahl(x.q,2))
+  if(!heatQuotePasst(x,kurs))info.push(esc(heatName(x.k))+' · deine Quote erfüllt den Quoten- oder EV-Filter nicht')
+  if(x.archiv||x.q!==kurs)info.push(esc(heatName(x.k))+' · '+quelle+' · Quote '+zahl(x.q,2))
  }
  if(abweichend.length)info.push('Quotenfilter nicht erfüllt für '+abweichend.map(esc).join(', '))
  if(stand.namen.length&&kurs>1&&Number.isFinite(stand.kurs)&&stand.kurs!==kurs)info.push('Strategiequote '+zahl(stand.kurs,2)+' · deine Quote weicht ab')

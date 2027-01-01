@@ -140,3 +140,27 @@ class ValueTest(unittest.TestCase):
             self.assertEqual(codes(8),list("EF"))
             x["marge"]=8.01
             self.assertEqual(codes(8),[])
+
+    def test_minuten_signale(self):
+        from unittest.mock import patch
+        over, under = self.h["tipps"]
+        for t in (over,under):
+            t["matchup"].update(wert=60,punkte=12,defense=115,liga=110)
+            t["minutenTest"]=dict(start=40,minuten=25,streu=5,punkte=12.5,
+                chancen=[57,58,59],korrektur=dict(wert=60,n=3,fehler=4))
+            t["kurse"][self.b]=2
+            t["pulse"][self.b][0][1]=2
+        over["duellTest"]=dict(id="2",zone=1,duell=1)
+        with patch("nba_value.wurfprofil",return_value=(8,33)),patch("nba_duell.prognose",return_value=60):
+            sichern(self.h,self.now)
+            for k,markt,p in [("G","Über",57),("H","Unter",57),("I","Über",58)]:
+                x=self.h["heat"+k]["s|1"]
+                self.assertEqual((x["markt"],x["modell"]),(markt,p))
+            for t in (over,under):
+                t["minutenTest"]["start"]=39
+                t["wert"]=11
+            sichern(self.h,self.now+timedelta(minutes=1))
+            self.assertFalse(any(x["heat"] in "GHI" for x in self.h["heatLive"]))
+            sichern(self.h,self.now+timedelta(hours=2))
+            for k in "GHI":
+                self.assertEqual(self.h["heat"+k]["s|1"]["wert"],11)

@@ -35,7 +35,7 @@ def sichern(h, jetzt):
     fehler = nba_fehler.historie(tipps)
     vergleich = h.setdefault("fehlerArchiv", {})
     getrennt = {k: h.setdefault("value"+k, {}) for k in "BC"}
-    heat = {k:h.setdefault("heat"+k,{}) for k in "ABCDEF"}
+    heat = {k:h.setdefault("heat"+k,{}) for k in "ABCDEFGHI"}
     auswahl, cache = {}, {}
     anders = False
     for (spiel, pid, markt, linie), t in index.items():
@@ -87,7 +87,8 @@ def sichern(h, jetzt):
             if neu > 0:
                 codes = strategien_bc(q, neu, z, t["matchup"])
                 test.append(dict(x,strategienBC=codes,modell=z["wert"],ev=neu,original=p,originalEV=ev))
-        for y in heat_tipps(h,x,cache,t):
+        kandidaten = list(heat_tipps(h,x,cache,t))
+        for y in kandidaten + list(minuten_tipps(t,x,kandidaten)):
             gruppe=y["heat"], key
             if gruppe not in auswahl or y["ev"]>auswahl[gruppe]["ev"]:
                 auswahl[gruppe]=y
@@ -197,3 +198,32 @@ def heat_tipps(h, x, cache, t=None):
         ev=round(p*q-100,4)
         if ev>0:
             yield dict(x,heat=k,modell=p,ev=ev,zone=wert[0],wuerfe=wert[1],fenster=5)
+
+
+def minuten_tipps(t, x, kandidaten):
+    """Feste Dezember-Regeln je Linie vor der Auswahl nach neuem EV."""
+    a = t.get("minutenTest")
+    if not a or a["start"] < 40:
+        return
+    q = x["quote"]
+    def signal(k, basis, original):
+        p = a["chancen"][1 if k=="I" else 0]
+        return dict(basis, heat=k, modell=p, ev=round(q*p-100,4),
+                    basisChance=original, startChance=a["start"],
+                    testMinuten=a["minuten"], testStreuung=a["streu"])
+    for y in kandidaten:
+        if y["heat"]=="D" and q>=1.5:
+            neu = signal("G",y,y["modell"])
+            if neu["ev"]>0:
+                yield neu
+    m = t["matchup"]
+    if (strategie_a(x,m.get("punkte")) and x["marge"]<=8
+            and round(x["linie"]-a["punkte"],6)>=1):
+        neu = signal("H",dict(x,prognose=a["punkte"]),x["modell"])
+        if neu["ev"]>0:
+            yield neu
+    z = a.get("korrektur")
+    if z and q>=1.7 and "B" in strategien_bc(q,round(q*z["wert"]-100,4),z,m):
+        neu = signal("I",dict(x,analyse=z),z["wert"])
+        if neu["ev"]>0:
+            yield neu

@@ -4,7 +4,7 @@ from collections import defaultdict
 from datetime import date, datetime
 from io import StringIO
 from statistics import mean, NormalDist, pstdev
-from nba_fehler import tag, historie
+from nba_fehler import tag, historie, vergleich
 
 
 def laden(log, wechsel):
@@ -78,7 +78,7 @@ def prognose(t, daten, archiv):
     def chance(mu, sd):
         delta = norm.cdf(richtung*(mu-t["linie"])/sd)-norm.cdf(diff/sigma)
         return round(max(0,min(100,m["wert"]+40*delta)),3)
-    return dict(minuten=minuten,start=100*start,punkte=punkte,n=n,pause=pause,
+    return dict(korrektur=vergleich(t,archiv),minuten=minuten,start=100*start,punkte=punkte,n=n,pause=pause,
                 knapp=schnitt([r for r in spiele if r[1]<=8]),
                 klar=schnitt([r for r in spiele if r[1]>=15]),
                 fehler=mean(map(abs,fehler)) if n else None,streu=streu,
