@@ -91,6 +91,7 @@ function alternativName(code){
  return code.startsWith('heat')?heatName(code.slice(4)):'Value '+code.slice(5)
 }
 function valueBilanz(){
+ for(const k of 'ABC')valueTabelle('alt'+k,d['alt'+k])
  valueTabelle('alternativen',d.alternativenArchiv)
  for(const k of 'ABCDEFGHIJKLMN')valueTabelle('heat'+k,d['heat'+k])
  valueTabelle('value',d.valueArchiv)
@@ -102,7 +103,7 @@ function valueBilanz(){
 function valueTabelle(id,archiv){
  const cent=abCent(el(id+'Cent').value),box=el(id+'Saldo')
  const liste=abrechnungen(Object.values(archiv||{}).map(x=>[{...x,kurse:{[x.buch]:x.quote}},[x.buch]]),cent)
- const alt=id==='alternativen'
+ const alt=id==='alternativen'||/^alt[ABC]$/.test(id)
  if(alt)for(const x of liste)x.namen=Object.keys(x.t.signale).map(alternativName)
  const gruppen=alt?[...new Set(liste.flatMap(x=>x.namen))].sort():['Winamax DE','Tipico DE']
  const clv=t=>100*(t.quote/t.letzteQuote-1)
@@ -120,6 +121,7 @@ function valueTabelle(id,archiv){
    (t.letzteQuote?'<br>Letzter Abruf '+datum(t.letzterStand)+' · '+zahl(t.letzteQuote,2)+' · '+(Date.parse(t.zeit)>Date.now()?'vorläufig ':'CLV ')+zahl(clv(t),2)+' %':' · kein Folgeabruf')+
    '<br>'+status+(ertrag===null?'':' · '+euro(ertrag))+'</p>').join('')+'</details>'
 }
+for(const k of 'ABC')einsatzFeld(el('alt'+k+'Cent'),'nba.alternativen.'+k,valueBilanz,500)
 einsatzFeld(el('alternativenCent'),'nba.alternativen.einsatz',valueBilanz,500)
 einsatzFeld(el('valueCent'),'nba.value.einsatz',valueBilanz,500)
 
@@ -183,6 +185,17 @@ function alternativeSignale(daten,index,jetzt){
  }
  return [...gruppiert.values()].sort((a,b)=>Date.parse(a.t.zeit)-Date.parse(b.t.zeit)||a.t.spiel.localeCompare(b.t.spiel)||b.signale[0].x.modell-a.signale[0].x.modell)
 }
+function altVarianten({t,signale}){
+ const codes=[]
+ if(new Set(signale.flatMap(s=>s.labels)).size>=2)codes.push('A')
+ const p=t.duellTest?.stil?.chancen,q=signale[0].x.quote
+ if(p&&t.minutenTest?.start>=40){
+  if(codes.length&&Math.round((p[2]*q-100)*10000)>0)codes.push('B')
+  if(Math.round((p[1]*q-100)*10000)>0)codes.push('C')
+ }
+ return codes
+}
+el('altWahl').onchange=alternativenZeigen
 function alternativenZeigen(){
  const jetzt=Date.now(),box=el('altListe'),info=el('altInfo')
  const offen=new Set(Array.from(box.querySelectorAll('details[data-alt][open]'),e=>e.dataset.alt))
@@ -195,13 +208,18 @@ function alternativenZeigen(){
   el('zumBesten').hidden=false
   return
  }
- const liste=alternativeSignale(d,new Map(tipps.map(t=>[valueKey(t),t])),jetzt)
+ const wahl=el('altWahl').value
+ const liste=alternativeSignale(d,new Map(tipps.map(t=>[valueKey(t),t])),jetzt).filter(g=>!wahl||altVarianten(g).includes(wahl))
  info.textContent=liste.length?liste.length+' Alternativen · Value A–C, Heatmap und Modelltests. Die Prozentwerte sind Modellschätzungen.':'Aktuell keine passenden Alternativen mit frischer Quote.'
  box.innerHTML=liste.map(({t,signale},i)=>{
+  const codes=altVarianten({t,signale})
   const key=encodeURIComponent(valueKey(t))
   const kopf=liste[i-1]?.t.spiel===t.spiel?'':'<h3>'+esc(t.teams.join(' – '))+' · '+datum(t.zeit)+' Uhr</h3>'
   return kopf+'<details class="abTipp abB" data-alt="'+esc(key)+'"'+(offen.has(key)?' open':'')+'><summary><strong>'+esc(t.name)+' · '+marktKonto(t)+'</strong>'+
+   (codes.length?'<small class="vorteil">★ Alternativen '+codes.join(' · ')+'</small>':'')+
    signale.map(({x,labels})=>'<small>'+esc(labels.join(' + '))+' · '+proz(x.modell)+' · '+esc(x.buch)+' '+zahl(x.quote,2)+'</small>').join('')+'</summary>'+
+   (t.minutenTest?zeile('Startchance bei Einsatz',proz(t.minutenTest.start)):'')+
+   codes.filter(k=>k!=='A').map(k=>zeile(k==='B'?'B · Stil und Deckung':'C · Deckung',proz(t.duellTest.stil.chancen[k==='B'?2:1]))).join('')+
    signale.map(({x,labels},j)=>{
     const a=x.strategienBC?x.analyse:null
     const p=a?.punkte??x.offensivPunkte??x.prognose??t.matchup?.punkte

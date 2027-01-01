@@ -232,3 +232,16 @@ class ValueTest(unittest.TestCase):
         t.update(wert=15,bestfilter="Eng")
         sichern(self.h,self.now+timedelta(hours=2))
         self.assertEqual((eintrag["quote"],eintrag["wert"]),(2,15))
+
+    def test_alternativ_varianten(self):
+        from nba_value import alternativ_varianten
+        t=dict(minutenTest=dict(start=40),duellTest=dict(stil=dict(chancen=[48,51,55])))
+        x=dict(modell=54,quote=2,signale={"valueB":54})
+        self.assertEqual(alternativ_varianten(t,x),{"C":51})
+        x["signale"]["heatB"]=62
+        self.assertEqual(alternativ_varianten(t,x),{"A":54,"B":55,"C":51})
+        t["minutenTest"]["start"]=39.9
+        self.assertEqual(alternativ_varianten(t,x),{"A":54})
+        t["minutenTest"]["start"]=40
+        t["duellTest"]["stil"]["chancen"]=[50,50,48]
+        self.assertEqual(alternativ_varianten(t,x),{"A":54})

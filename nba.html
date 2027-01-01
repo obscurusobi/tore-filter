@@ -342,6 +342,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </section>
 <section id="alternativen" hidden>
 <h2>Alternativen</h2>
+<label>Auswahl <select id="altWahl"><option value="">Alle Alternativen</option><option value="A">A · Mehrfachsignal</option><option value="B">B · Stil und Deckung</option><option value="C">C · Deckung</option></select></label>
+<details><summary>Filterregeln</summary><p><b>A</b> · Mindestens zwei Strategien auf derselben Wettlinie.</p><p><b>B</b> · Mehrfachsignal wie A, Startchance ab 40 % und positiver EV mit Spielertyp und Deckung.</p><p><b>C</b> · Startchance ab 40 % und positiver EV mit individueller Deckung. Ein Signal genügt.</p></details>
 <p id="altInfo" role="status"></p>
 <button type="button" id="zumBesten" hidden>Bester Filter anzeigen</button>
 <div id="altListe"></div></section>
@@ -515,6 +517,9 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Nur bei leerem Bestfilter. Die erste Quote je Spiel, Spieler, Richtung und Linie bleibt gespeichert. Mehrere Signale zählen insgesamt einmal und je Strategie separat.</p>
 <div class="abEinsaetze"><label>Einsatz je Wette in €<input id="alternativenCent" inputmode="decimal"></label></div>
 <div id="alternativenSaldo"></div></section>
+<section class="abTipp abA"><h2>Alternativen A · Ergebnisse</h2><p>Mindestens zwei Strategien auf derselben Wettlinie.</p><small>Erste passende Quote je Variante und Linie. Varianten können sich überschneiden.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="altACent" inputmode="decimal"></label></div><div id="altASaldo"></div></section>
+<section class="abTipp abB"><h2>Alternativen B · Ergebnisse</h2><p>Mehrfachsignal wie A, Startchance ab 40 % und positiver EV mit Spielertyp und Deckung.</p><small>Erste passende Quote je Variante und Linie. Varianten können sich überschneiden.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="altBCent" inputmode="decimal"></label></div><div id="altBSaldo"></div></section>
+<section class="abTipp abC"><h2>Alternativen C · Ergebnisse</h2><p>Startchance ab 40 % und positiver EV mit individueller Deckung. Ein Signal genügt.</p><small>Erste passende Quote je Variante und Linie. Varianten können sich überschneiden.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="altCCent" inputmode="decimal"></label></div><div id="altCSaldo"></div></section>
 <section id="goldTopBox" class="abTipp abB">
 <h2 class="vorteil">Gold A/B/C · Top 5 und Top 6</h2>
 <p>Die niedrigsten Quoten je NBA-Spieltag, bei Gleichstand nach Spielername. Top 6 enthält die Top 5. Gewinne daher getrennt betrachten.</p>

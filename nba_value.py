@@ -43,8 +43,9 @@ def sichern(h, jetzt):
         key = spiel + "|" + str(pid)
         eintraege = [a[key] for a in (archiv, strategie, vergleich, *getrennt.values(), *heat.values()) if key in a]
         alt_key = alternativ_key(t)
-        if alt_key in alternativen:
-            eintraege.append(alternativen[alt_key])
+        for sammlung in (alternativen, *(h.get("alt"+k,{}) for k in "ABC")):
+            if alt_key in sammlung:
+                eintraege.append(sammlung[alt_key])
         if zeit(t["zeit"]) <= jetzt:
             for alt in eintraege:
                 if ("wert" not in alt and "wert" in t
@@ -160,7 +161,7 @@ def alternativen_sichern(h, jetzt, nachtrag=False):
     for feld in ("valueLive","fehlerLive","heatLive"):
         for x in h.get(feld, []):
             key = alternativ_key(x)
-            if (key in archiv or key not in offen or x["quote"]<=1 or
+            if (key not in offen or x["quote"]<=1 or
                     not timedelta(0)<=jetzt-zeit(x["kurszeit"])<=timedelta(hours=4)):
                 continue
             if feld=="heatLive":
@@ -174,8 +175,31 @@ def alternativen_sichern(h, jetzt, nachtrag=False):
             eintrag = neu.setdefault(key,dict(x,stand=jetzt.isoformat(),signale={},nachtrag=nachtrag))
             for code in codes:
                 eintrag["signale"][code] = x["modell"]
-    archiv.update(neu)
-    return bool(neu)
+    anders = False
+    for key,x in neu.items():
+        if key not in archiv:
+            archiv[key] = x
+            anders = True
+        for k,p in alternativ_varianten(offen[key],x).items():
+            gruppe = h.setdefault("alt"+k,{})
+            if key not in gruppe:
+                gruppe[key] = dict(x,modell=p,ev=round(p*x["quote"]-100,4),
+                                   startAlt=(offen[key].get("minutenTest") or {}).get("start"))
+                anders = True
+    return anders
+
+
+def alternativ_varianten(t,x):
+    codes = {}
+    if len(x["signale"])>=2:
+        codes["A"] = x["modell"]
+    stil = (t.get("duellTest") or {}).get("stil")
+    if stil and ((t.get("minutenTest") or {}).get("start") or 0)>=40:
+        for k,i in (("B",2),("C",1)):
+            p = stil["chancen"][i]
+            if (k=="C" or "A" in codes) and round(p*x["quote"]-100,4)>0:
+                codes[k] = p
+    return codes
 
 
 def wurfprofil(h, x, n, cache):
