@@ -1266,7 +1266,7 @@ function spielerKurz(t,i){
  const marke=tab===GOLD?Object.keys(gruppen[i].gold).filter(k=>gruppen[i].gold[k]===t).join(' + ')+(gruppen[i].angebote.length>1?' · weitere Linie':''):gruppen[i].profil===t?profilMarke(t):!veraltet()&&auffaellig(t)?'★ Auffällig':''
  return '<span><strong>'+esc(t.name)+punkteVorschau(t)+'</strong><small>'+esc(t.team)+' · '+markt+'</small>'+
   (marke||hinweis?'<small class="signal">'+[marke,hinweis].filter(Boolean).join(' · ')+'</small>':'')+
-  abwehrMarke(t,true)+ausfallEffekt(t)+(tab===GOLD?goldZuwachs(t):'')+
+  wurfPassung(t)+abwehrMarke(t,true)+ausfallEffekt(t)+(tab===GOLD?goldZuwachs(t):'')+
   '</span><span class="zahl"><strong>'+chanceText(t)+'</strong><small>Quote '+dePreis(t)+'</small></span>'
 }
 el('karten').addEventListener('click',e=>{

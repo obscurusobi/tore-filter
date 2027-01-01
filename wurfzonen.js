@@ -297,12 +297,56 @@ el('rollenZeit').onchange=el('rollenDetail').onchange=rollenBilanz
 einsatzFeld(el('rollenCent'),'nba.rolleABC.cent',rollenBilanz,500)
 
 // NBA-Legacy-Koordinaten in Zehntelfuß, Korb oben. Nur geöffnete Karten zeichnen.
+const zonenCache=new WeakMap()
+function wurfBereich(x,y){
+ if(Math.abs(x)>=220&&y<=92)return x<0?3:5
+ if(x*x+y*y>=237.5**2)return 4
+ if(x*x+y*y<=1600)return 0
+ return Math.abs(x)<=80&&y<=138?1:2
+}
+function imHalbfeld([x,y]){return Math.abs(x)<=250&&y>=-52.5&&y<=417.5}
+function zonenVergleich(id,team,n){
+ const daten=d.gegnerOrte
+ if(!daten?.[team]?.length||!d.wurfOrte?.[id]?.length)return null
+ if(!zonenCache.has(daten))zonenCache.set(daten,new Map())
+ const cache=zonenCache.get(daten)
+ if(!cache.has(n)){
+  const teams={},liga=Array(6).fill(0)
+  let gesamt=0
+  for(const [name,reihe] of Object.entries(daten)){
+   const spiele=reihe.slice(0,n),punkte=Array(6).fill(0)
+   if(!spiele.length)continue
+   for(const [,liste] of spiele)for(const w of liste)if(imHalbfeld(w)){
+    punkte[w[3]]+=w[2];liga[w[3]]+=w[2]
+   }
+   gesamt+=spiele.length
+   teams[name]=punkte.map(v=>v/spiele.length)
+  }
+  cache.set(n,{teams,liga:liga.map(v=>v/gesamt)})
+ }
+ const {teams,liga}=cache.get(n)
+ const wuerfe=d.wurfOrte[id].slice(0,n).flatMap(s=>s[1]).filter(imHalbfeld)
+ const anzahl=Array(6).fill(0)
+ for(const [x,y] of wuerfe)anzahl[wurfBereich(x,y)]++
+ const zonen=zonenNamen.map((name,i)=>{
+  const anteil=anzahl[i]/(wuerfe.length||1),punkte=teams[team][i]
+  const delta=liga[i]?100*(punkte/ liga[i]-1):0
+  return {name,anteil,punkte,delta,beitrag:anteil*delta}
+ })
+ return {zonen,n:wuerfe.length,wert:sum(zonen.map(z=>z.beitrag))}
+}
+function wurfPassung(t){
+ const team=t.teams?.find(k=>k!==t.team)
+ const v=zonenVergleich(t.id,team,20)
+ if(!v||v.n<30)return ''
+ return '<small style="color:'+(v.wert>0?'#76e4ca':'#d0d9eb')+'">Wurfzonen · '+esc(team)+' '+(v.wert>0?'+':'')+zahl(v.wert)+' % zur Liga</small>'
+}
 function wurfHeatmap(t){
  const id=t.id
  const spiel=t.teams?t:Object.values(d.gesamt||{}).filter(s=>s.teams.includes(t.team)&&Date.parse(s.zeit)>Date.now()).sort((a,b)=>Date.parse(a.zeit)-Date.parse(b.zeit))[0]
  const gegner=spiel?.teams.find(team=>team!==t.team)
  const verfuegbar=gegner&&d.gegnerOrte?.[gegner]?.length
- const wahl=verfuegbar?'<select aria-label="Heatmap anzeigen"><option value="">Spieler · Wurforte</option><option value="abwehr">Gegner '+esc(gegner)+' · zugelassene Punkte</option></select>':''
+ const wahl=verfuegbar?'<select aria-label="Heatmap anzeigen"><option value="beide">Spieler × Gegner · Vergleich</option><option value="">Spieler · Wurforte</option><option value="abwehr">Gegner '+esc(gegner)+' · zugelassene Punkte</option></select>':''
 
  if(!d.wurfOrte?.[id]?.some(([,w])=>w.length))return ''
  return '<details class="shotMap" data-gegner="'+esc(gegner||'')+'" data-pid="'+esc(String(id))+'"><summary>Wurf-Heatmap · Animation</summary>'+
@@ -329,10 +373,11 @@ function wurfAnimation(box){
  }
  function zeichnen(){
   const abwehr=ansicht?.value==='abwehr',team=box.dataset.gegner
-  art.hidden=abwehr
+  const beide=ansicht?.value==='beide'
+  art.hidden=abwehr||beide
   const spiele=(abwehr?d.gegnerOrte[team]:d.wurfOrte[box.dataset.pid]).slice(0,+anzahl.value)
   const alle=spiele.flatMap(s=>s[1]).filter(([x,y])=>Math.abs(x)<=250&&y>=-52.5&&y<=417.5)
-  punkte=alle.filter(w=>abwehr||!art.value||w[2]===+art.value).map(([x,y,ok])=>[260+x,62.5+y,ok,abwehr?ok:1])
+  punkte=alle.filter(w=>beide||abwehr||!art.value||w[2]===+art.value).map(([x,y,ok])=>[260+x,62.5+y,ok,abwehr?ok:1])
   const k=alle.filter(w=>w[2]).length
   const info=spiele.length+' Spiele bis '+spiele[0][0].split('-').reverse().join('.')+' · '+k+'/'+alle.length+' getroffen'+(alle.length?' ('+zahl(100*k/alle.length)+' %)':'')
   const zonen=box.querySelector('.shotZonen')
@@ -347,6 +392,17 @@ function wurfAnimation(box){
    zonen.innerHTML='<strong>Meiste Punkte · '+werte.filter(w=>w.p===werte[0].p).map(w=>w.name).join(' / ')+' · '+zahl(werte[0].p)+' je Spiel</strong>'+
     werte.map(w=>'<div style="margin:7px 0">'+zeile(w.name,zahl(w.p))+'<div style="height:4px;border-radius:4px;background:#ffbc60;width:'+100*w.p/(werte[0].p||1)+'%"></div></div>').join('')
   }
+  if(beide){
+   const v=zonenVergleich(box.dataset.pid,team,+anzahl.value)
+   const prozent=x=>(x>0?'+':'')+zahl(x)+' %'
+   text=v.n?team+' · '+prozent(v.wert)+' zur Liga im Wurfprofil · '+v.n+' Würfe'+(v.n<30?' · kleine Stichprobe':''):'Keine Würfe im Zeitraum'
+   legende.innerHTML='<span style="color:#5de9ff">■ Spieler</span><span style="color:#c799ff">■ Gegner</span><span style="color:#ffdc76">■ Überschneidung</span>'
+   const reihe=v.zonen.sort((a,b)=>b.beitrag-a.beitrag)
+   zonen.innerHTML='<p><strong>'+(reihe[0].beitrag>0?'Größter Vorteil · '+reihe[0].name:'Kein positiver Zonenbeitrag')+'</strong></p>'+
+    '<small>Wurfanteil des Spielers · zugelassene Punkte pro Spiel · Abweichung zur Liga</small>'+
+    reihe.map(z=>'<div style="padding:6px 0;border-bottom:1px solid #ffffff20">'+zeile(z.name,zahl(100*z.anteil,0)+' % · '+zahl(z.punkte)+' Pkt. · <span style="color:'+(z.delta>0?'#76e4ca':'#f9afa3')+'">'+prozent(z.delta)+'</span>')+'</div>').join('')+
+    '<small>Gold zeigt gemeinsame Schwerpunkte. Der Vergleich zur Liga gewichtet jede Zone mit dem Wurfanteil des Spielers. Plus heißt mehr zugelassene Punkte, keine individuelle Punkteprognose. Spielerzonen geometrisch angenähert. Gegner · '+d.gegnerOrte[team].slice(0,+anzahl.value).length+' Spiele.</small>'
+  }
   box.querySelector('.shotScore').textContent=text
   canvas.setAttribute('aria-label',text+' · '+punkte.length+' Wurfpositionen in der Draufsicht')
   c.fillStyle='#0c192c';c.fillRect(0,0,520,490)
@@ -356,20 +412,34 @@ function wurfAnimation(box){
   c.save();c.beginPath();c.rect(10,10,500,470);c.clip()
   c.fillStyle='#1b3a56';c.fillRect(180,10,160,190)
   // Gleichmäßiger Dichtekern, logarithmisch skaliert für häufige Korbabschlüsse.
+  function dichte(orte){
   const raster=new Float32Array(250*235)
-  for(const [x,y,,gewicht] of punkte){
+  for(const [x,y,,gewicht] of orte){
    const a=(x-10)/2,b=(y-10)/2
    for(let j=Math.max(0,Math.floor(b-28));j<Math.min(235,b+28);j++)
     for(let i=Math.max(0,Math.floor(a-28));i<Math.min(250,a+28);i++)
      raster[j*250+i]+=gewicht*Math.exp(-((i-a)**2+(j-b)**2)/150)
   }
+  const skala=Math.log1p(raster.reduce((a,b)=>Math.max(a,b),0))||1
+  return raster.map(v=>Math.log1p(v)/skala)
+  }
+  const raster=dichte(punkte)
+  const gegner=beide?dichte(d.gegnerOrte[team].slice(0,+anzahl.value).flatMap(s=>s[1]).filter(imHalbfeld).map(([x,y,p])=>[260+x,62.5+y,1,p])):null
   const bild=document.createElement('canvas')
   bild.width=250;bild.height=235
   const g=bild.getContext('2d'),img=g.createImageData(250,235)
-  const max=Math.log1p(raster.reduce((a,b)=>Math.max(a,b),0))||1
   const farben=[[29,63,131],[17,137,154],[255,210,95],[252,100,52]]
   raster.forEach((v,i)=>{
-   const f=Math.log1p(v)/max*3,j=Math.min(2,Math.floor(f))
+   if(gegner){
+    const u=gegner[i],staerke=Math.max(u,v)
+    if(!staerke)return
+    const basis=v>u?[54,211,255]:[172,112,255],gold=[255,207,80]
+    const mix=Math.min(1,Math.min(u,v)*3)
+    for(let k=0;k<3;k++)img.data[4*i+k]=basis[k]+mix*(gold[k]-basis[k])
+    img.data[4*i+3]=Math.min(235,staerke*480)
+    return
+   }
+   const f=v*3,j=Math.min(2,Math.floor(f))
    for(let k=0;k<3;k++)img.data[4*i+k]=farben[j][k]+(farben[j+1][k]-farben[j][k])*(f-j)
    img.data[4*i+3]=Math.min(215,f*190)
   })
@@ -379,6 +449,7 @@ function wurfAnimation(box){
   c.setLineDash([6,6]);c.stroke(new Path2D('M200 200a60 60 0 0 1 120 0'));c.setLineDash([])
   c.restore();c.strokeStyle='#b9daef';c.lineWidth=2;c.strokeRect(10,10,500,470)
   for(const [x,y,ok] of punkte){
+   if(beide){ring(c,x,y,2,"#eaffff99");continue}
    if(abwehr){ring(c,x,y,1.8,"#ffffff65");continue}
    if(ok){ring(c,x,y,4.2,'#062b3e');ring(c,x,y,3,'#76f6ea')}
    else{
