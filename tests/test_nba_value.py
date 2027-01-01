@@ -214,3 +214,21 @@ class ValueTest(unittest.TestCase):
         self.assertEqual(modellwahl(heat,plan,"2027-01-04"),"1")
         plan["2027-01-04"]="1"
         self.assertEqual(modellwahl(heat,plan,"2027-01-05"),"7")
+
+    def test_alternativen_bleiben(self):
+        from nba_value import alternativen_sichern
+        t=self.h["tipps"][0]
+        x=dict(t,quote=2,modell=55,kurszeit=self.now.isoformat(),strategieA=True,buch=self.b)
+        self.h.update(valueLive=[x],fehlerLive=[dict(x,strategienBC=["B"],modell=61)],
+                      heatLive=[dict(x,heat="D",modell=60)])
+        t["bestfilter"]="Eng"
+        self.assertFalse(alternativen_sichern(self.h,self.now))
+        del t["bestfilter"]
+        self.assertTrue(alternativen_sichern(self.h,self.now))
+        eintrag,=self.h["alternativenArchiv"].values()
+        self.assertEqual(eintrag["signale"],dict(valueA=55,valueB=61,heatD=60))
+        x["quote"]=2.2
+        self.assertFalse(alternativen_sichern(self.h,self.now))
+        t.update(wert=15,bestfilter="Eng")
+        sichern(self.h,self.now+timedelta(hours=2))
+        self.assertEqual((eintrag["quote"],eintrag["wert"]),(2,15))

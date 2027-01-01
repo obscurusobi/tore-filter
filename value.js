@@ -87,7 +87,11 @@ el('valueArt').onchange=()=>{
  valueZeigen()
 }
 
+function alternativName(code){
+ return code.startsWith('heat')?heatName(code.slice(4)):'Value '+code.slice(5)
+}
 function valueBilanz(){
+ valueTabelle('alternativen',d.alternativenArchiv)
  for(const k of 'ABCDEFGHIJKLMN')valueTabelle('heat'+k,d['heat'+k])
  valueTabelle('value',d.valueArchiv)
  valueTabelle('valueA',d.valueA)
@@ -98,20 +102,25 @@ function valueBilanz(){
 function valueTabelle(id,archiv){
  const cent=abCent(el(id+'Cent').value),box=el(id+'Saldo')
  const liste=abrechnungen(Object.values(archiv||{}).map(x=>[{...x,kurse:{[x.buch]:x.quote}},[x.buch]]),cent)
+ const alt=id==='alternativen'
+ if(alt)for(const x of liste)x.namen=Object.keys(x.t.signale).map(alternativName)
+ const gruppen=alt?[...new Set(liste.flatMap(x=>x.namen))].sort():['Winamax DE','Tipico DE']
  const clv=t=>100*(t.quote/t.letzteQuote-1)
  const paare=liste.map(x=>x.t).filter(t=>t.letzteQuote&&Date.parse(t.zeit)<=Date.now())
  const offen=box.querySelector('details[open]')
  box.innerHTML=zeile('Tipps / offen',liste.length+' / '+liste.filter(x=>x.status==='Offen').length)+
-  bilanzTabelle(liste,['Winamax DE','Tipico DE'],true)+
+  bilanzTabelle(liste,gruppen,true,alt)+
   zeile('Ø CLV · '+paare.length+' Vergleiche',paare.length?zahl(sum(paare.map(clv))/paare.length,2)+' %':'–')+
   zeile('Bessere Einstiegsquote',paare.filter(x=>clv(x)>0).length+' / '+paare.length)+
   '<small>CLV = Einstiegsquote ÷ letzte spätere Vorabquote − 1. Gleicher Anbieter, gleiche Linie und Richtung. Nur gestartete Spiele mit Folgeabruf. Keine garantierte Schlussquote. Keine Margenbereinigung beim CLV.</small>'+
   '<details'+(offen?' open':'')+'><summary>Einzelwetten</summary>'+liste.map(({t,status,ertrag})=>
    '<p><b>'+esc(t.name)+' · '+marktKonto(t)+'</b><br>'+datum(t.zeit)+' · '+esc(t.buch)+'<br>Modell '+proz(t.modell)+' · Markt '+proz(t.marktwert)+' · EV +'+proz(t.ev)+
+   (alt?'<br>'+Object.entries(t.signale).map(([k,p])=>esc(alternativName(k))+' '+proz(p)).join(' · ')+(t.nachtrag?'<br>Aus gespeichertem Vorabstand nachgetragen':''):'')+
    (t.variante?'<br>'+esc(t.variante)+' · Stil '+zahl(t.stilDelta,2)+' Pkt.':'')+(t.fenster?'<br>'+heatName(t.heat)+' · +'+zahl(t.zone)+' % · '+t.wuerfe+' Würfe':'')+(t.prognose!=null?'<br>Prognose '+zahl(t.prognose,2)+' Punkte · '+zahl(100*(t.linie-t.prognose)/t.linie,1)+' % unter Linie':'')+'<br>Einstieg '+datum(t.stand)+' · '+zahl(t.quote,2)+
    (t.letzteQuote?'<br>Letzter Abruf '+datum(t.letzterStand)+' · '+zahl(t.letzteQuote,2)+' · '+(Date.parse(t.zeit)>Date.now()?'vorläufig ':'CLV ')+zahl(clv(t),2)+' %':' · kein Folgeabruf')+
    '<br>'+status+(ertrag===null?'':' · '+euro(ertrag))+'</p>').join('')+'</details>'
 }
+einsatzFeld(el('alternativenCent'),'nba.alternativen.einsatz',valueBilanz,500)
 einsatzFeld(el('valueCent'),'nba.value.einsatz',valueBilanz,500)
 
 einsatzFeld(el('valueACent'),'nba.valueA.einsatz',valueBilanz,500)

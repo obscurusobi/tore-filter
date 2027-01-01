@@ -24,6 +24,7 @@ def strategien_bc(q, ev, z, m):
 
 
 def sichern(h, jetzt):
+    alternativen = h.setdefault("alternativenArchiv", {})
     archiv = h.setdefault("valueArchiv", {})
     strategie = h.setdefault("valueA", {})
     vorher = h.get("valueLive", [])
@@ -41,6 +42,9 @@ def sichern(h, jetzt):
     for (spiel, pid, markt, linie), t in index.items():
         key = spiel + "|" + str(pid)
         eintraege = [a[key] for a in (archiv, strategie, vergleich, *getrennt.values(), *heat.values()) if key in a]
+        alt_key = alternativ_key(t)
+        if alt_key in alternativen:
+            eintraege.append(alternativen[alt_key])
         if zeit(t["zeit"]) <= jetzt:
             for alt in eintraege:
                 if ("wert" not in alt and "wert" in t
@@ -136,7 +140,42 @@ def sichern(h, jetzt):
     anders = anders or h.get("heatLive")!=liste
     h["heatLive"]=liste
     h["valueLive"]=live
-    return anders or vorher!=live
+    return alternativen_sichern(h, jetzt) or anders or vorher!=live
+
+
+def alternativ_key(t):
+    return "|".join((t["spiel"], str(t["id"]), t["markt"], str(float(t["linie"])) if t.get("linie") is not None else "DD"))
+
+
+def alternativen_sichern(h, jetzt, nachtrag=False):
+    """Erstes Signal je Wettlinie, nur bei leerem führenden Bestfilter."""
+    stand = h.get("einsatz", {}).get("stand")
+    if not stand or jetzt-zeit(stand)>timedelta(hours=4):
+        return False
+    offen = {alternativ_key(t):t for t in h["tipps"] if zeit(t["zeit"])>jetzt}
+    if any(t.get("bestfilter") for t in offen.values()):
+        return False
+    archiv = h.setdefault("alternativenArchiv", {})
+    neu = {}
+    for feld in ("valueLive","fehlerLive","heatLive"):
+        for x in h.get(feld, []):
+            key = alternativ_key(x)
+            if (key in archiv or key not in offen or x["quote"]<=1 or
+                    not timedelta(0)<=jetzt-zeit(x["kurszeit"])<=timedelta(hours=4)):
+                continue
+            if feld=="heatLive":
+                codes = ["heat"+x["heat"]]
+            elif feld=="fehlerLive":
+                codes = ["value"+k for k in x.get("strategienBC",[])]
+            else:
+                codes = ["valueA"] if x.get("strategieA") else []
+            if not codes:
+                continue
+            eintrag = neu.setdefault(key,dict(x,stand=jetzt.isoformat(),signale={},nachtrag=nachtrag))
+            for code in codes:
+                eintrag["signale"][code] = x["modell"]
+    archiv.update(neu)
+    return bool(neu)
 
 
 def wurfprofil(h, x, n, cache):
