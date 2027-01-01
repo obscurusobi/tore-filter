@@ -508,3 +508,24 @@ document.addEventListener('toggle',e=>{
  const box=e.target
  if(box.matches?.('details.shotMap')&&box.open&&!box.ontoggle)wurfAnimation(box)
 },true)
+
+function duellKarte(t){
+ const a=t.duellTest,m=t.matchup
+ if(!a||!m)return ''
+ const name=d.spieler[a.id]?.name
+ const quoteText=(k,n)=>n?proz(100*k/n):'–'
+ const reihe=(text,delta,p)=>zeile(text,zahl(m.punkte+delta,2)+' Pkt. · '+zahl(p,2)+' %')
+ return '<details class="zProfil"><summary>Verteidigung · '+esc(m.gegner)+' · Zonenquoten</summary>'+
+  (name?'<h3>Vermuteter Verteidiger · '+esc(name)+'</h3>'+
+   zeile('Direktes Duell bisher',zahl(a.sek/60)+' Min. · '+a.pkt+' Pkt.')+
+   zeile('Gegen ihn getroffen',a.treffer+'/'+a.versuche+' · '+quoteText(a.treffer,a.versuche))+
+   '<small>Schätzung aus bisherigen Duellen, Position und Einsatzzeiten gegen andere Angreifer. Wechsel während des Spiels sind möglich. Die Trefferquote umfasst alle Gegenspieler in bis zu 20 Teamspielen.</small>':
+   '<small>Keine belastbare Zuordnung eines Verteidigers.</small>')+
+  '<h3>Feldwürfe nach Zone</h3><div class="strategieScroll"><table><thead><tr><th>Zone</th><th>Spieler</th><th>Gegner</th><th>Liga</th><th>Ø zugelassen</th><th>Erwartet</th></tr></thead><tbody>'+
+  a.zonen.map(([n,k,g,h,l,w],i)=>'<tr><th>'+zonenNamen[i]+'</th><td>'+quoteText(k,n)+'</td><td>'+quoteText(h,g)+'</td><td>'+proz(100*l)+'</td><td>'+zahl(g/a.spiele)+'</td><td>'+zahl(w)+'</td></tr>').join('')+
+  '</tbody></table></div><small>Bis zu 20 frühere Spiele. Gegner und Liga zeigen zugelassene Trefferquoten. Die letzten beiden Spalten zeigen gegnerisch zugelassene Würfe pro Spiel und erwartete Würfe dieses Spielers.</small>'+
+  '<h3>Modellvergleich · '+esc(t.markt)+' '+zahl(t.linie)+'</h3>'+
+  reihe('Bisher',0,m.wert)+reihe('Zonenquote',a.zone,a.chancen[0])+
+  (name?reihe('Verteidiger',a.duell,a.chancen[1])+reihe('Beides',a.zone+a.duell,a.chancen[2]):'')+
+  '<small>Testwerte ohne Einfluss auf die bisherigen Filter.</small></details>'
+}

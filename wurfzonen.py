@@ -2,6 +2,7 @@
 import csv
 import rotation
 import nba_tabelle
+import nba_duell
 import offensive
 from collections import defaultdict
 from datetime import datetime
@@ -202,7 +203,7 @@ def prognosen(t, p, rows):
 
 def aktualisieren(h, jetzt, abruf):
     jahr = jetzt.year + (jetzt.month >= 10)
-    if h.get("wurfAbruf") != jetzt.date().isoformat() or not h.get("rotationCache") or "tabSpiele" not in h or not h.get("wurfOrte") or not h.get("gegnerOrte"):
+    if h.get("wurfAbruf") != jetzt.date().isoformat() or not h.get("rotationCache") or "tabSpiele" not in h or not h.get("wurfOrte") or not h.get("gegnerOrte") or not h.get("duellBasis"):
         try:
             try:
                 wechsel = abruf(QUELLE + f"nba_game_stints/nba_game_stints_{jahr}.csv")
@@ -210,6 +211,12 @@ def aktualisieren(h, jetzt, abruf):
                 print("::warning::Wechselzeiten fehlen", type(e).__name__)
                 wechsel = ""
             logs = abruf(QUELLE + f"nba_stats_player_game_logs/player_game_logs_{jahr}.csv")
+            try:
+                daten = nba_duell.laden(logs, abruf(QUELLE + f"nba_stats_game_matchups/game_matchups_{jahr}.csv"))
+                if daten:
+                    h.update(duellBasis=daten,duellJahr=jahr)
+            except Exception as exc:
+                print("::warning::Direkte Duelle fehlen", type(exc).__name__)
             h["tabSpiele"] = nba_tabelle.ergebnisse(logs)
             h["tabJahr"] = jahr
             orte, zugelassen = {}, {}

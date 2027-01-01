@@ -59,7 +59,7 @@ function valueZeigen(){
    zeile('Faire Modellquote',zahl(100/x.modell,2))+
    zeile('Treffer letzte Spiele',sum(t.serie)+' / '+t.serie.length)+
    '<small>Marktanteil = Kehrwert der Quote geteilt durch die Summe beider Kehrwerte. EV = Modellwahrscheinlichkeit × Quote − 1. Ohne Gebühren.</small></details>'+
-   heatMarke(t)+wurfHeatmap(t)+form(t)+
+   heatMarke(t)+wurfHeatmap(t)+duellKarte(t)+form(t)+
    (a&&valueKey(a)===valueKey(x)?'<p>Im A-Test · '+esc(a.buch)+' · '+zahl(a.quote,2)+'</p>':'')+
    (aktiv?'<p>Im allgemeinen Zukunftstest · '+esc(start.buch)+' · '+zahl(start.quote,2)+'</p>':'')+
    '<button type="button" class="merken" data-value-index="'+i+'">+ Meine Wetten</button></section>'
@@ -140,7 +140,7 @@ function heatZeigen(){
    (x.heat==='C'?'<small>'+(x.analyse?'Mit Spielerkorrektur':'Bisheriges Modell · zu wenige frühere Prognosen')+'</small>':'')+
    (start?'<small>Im Test gespeichert · Über '+zahl(start.linie)+' bei '+esc(start.buch)+' · '+zahl(start.quote,2)+'</small>':'')+
    wurfHeatmap(t).replace('value="20" selected','value="20"').replace('value="'+x.fenster+'"','value="'+x.fenster+'" selected')+
-   form(t)+'<button type="button" class="merken" data-heat="'+i+'">+ Meine Wetten</button></section>'
+   duellKarte(t)+form(t)+'<button type="button" class="merken" data-heat="'+i+'">+ Meine Wetten</button></section>'
  }).join('')||'<p>'+(veraltet()?'Verletzungsbericht veraltet. Die Auswahl pausiert.':'Aktuell keine passenden Heatmap-Wetten.')+'</p>'
  box.onclick=e=>{
   const x=liste[e.target.closest('[data-heat]')?.dataset.heat]

@@ -8,6 +8,7 @@ import rollen_kalibrierung
 import kursverlauf
 import matchup
 import wurfzonen
+import nba_duell
 import nba_kalibrierung
 import gesamt
 import csv
@@ -992,9 +993,10 @@ def bauen(nur_nba, nur_design=False):
         DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     gold_archiv = json.loads(Path("data/gold-archiv.json").read_text(encoding="utf8"))
     jetzt = datetime.now(timezone.utc)
-    neu_berechnen = bool(h.get("tipps")) and (not nur_design or "--einsatz" in sys.argv or "wurfAbruf" not in h or h.get("offensiveVersion") != 2 or "tabSpiele" not in h or not h.get("wurfOrte") or not h.get("gegnerOrte"))
+    neu_berechnen = bool(h.get("tipps")) and (not nur_design or "--einsatz" in sys.argv or "wurfAbruf" not in h or h.get("offensiveVersion") != 2 or "tabSpiele" not in h or not h.get("wurfOrte") or not h.get("gegnerOrte") or not h.get("duellBasis"))
     if neu_berechnen:
         wurfzonen.aktualisieren(h, jetzt, abruf)
+        nba_duell.aktualisieren(h, jetzt)
     # Rohdaten nur für sportliche Prognosen, nie für Renditen.
     sauber = nba_tabelle.bereinigt(gold_archiv["tipps"])
     geaendert = bestfilter_sichern(h, sauber, jetzt)
@@ -1026,6 +1028,7 @@ def bauen(nur_nba, nur_design=False):
     h.pop("deKatalog",None)
     h.pop("teamform",None)
     h.pop("wurfBasis", None)
+    h.pop("duellBasis", None)
     h["volumenTest"] = json.loads(Path("data/volumen-test.json").read_text(encoding="utf8"))
     h["offensiveTest"] = rollenwerte
     h["kalTest"] = kal_test

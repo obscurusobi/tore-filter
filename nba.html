@@ -1357,7 +1357,7 @@ function prozent(t){
  const details='<details><summary>'+dist+' · Berechnung</summary>'+zeile('Historisch · '+sum(t.serie)+' von '+n,zahl(100*sum(t.serie)/n)+' %')
  const ende=zeile('Für Quote '+zahl(quote(t),2)+' benötigt',zahl(100/quote(t))+' %')+'</details>'
  if(!aktiv)return kopf+heatMarke(t)+(tab===4?"":wurfHeatmap(t))+details+'<small>Ohne Gewichtung für Spielzeit und Ausfälle.</small>'+ende
- return kopf+heatMarke(t)+(tab===4?"":wurfHeatmap(t))+wurfkarte(t)+gegnerprofil(t)+details+
+ return kopf+heatMarke(t)+(tab===4?"":wurfHeatmap(t)+duellKarte(t))+wurfkarte(t)+gegnerprofil(t)+details+
  zeile('Ø Minuten · 5 / 20',zahl(m.min5)+' / '+zahl(m.min20))+
  zeile('Nur Minuten · letzte 20',zahl(m.minutenwert)+' %')+
  (m.restwert!=null?zeile('Übrige Einsätze',zahl(m.restwert)+' %'):'')+
