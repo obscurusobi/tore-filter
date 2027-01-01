@@ -294,6 +294,15 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 .pktVergleich{display:grid;grid-template-columns:1.75fr 1fr .65fr .85fr 1fr;gap:3px;text-align:right;font-size:clamp(11px,3vw,13px);font-variant-numeric:tabular-nums;padding:7px 0;border-bottom:1px solid #8798ae38}
 .pktVergleich>:first-child{text-align:left}
 .pktVergleich .ohne{grid-column:1/-1;text-align:left}
+.shotMap{margin:12px 0;padding:10px;border:1px solid #6187b866;border-radius:14px;background:#0b1528;color:#edf6ff;text-align:left;overflow:hidden}
+.shotMap summary{cursor:pointer;font-weight:700;color:#9beaff}
+.shotMap canvas{width:100%;display:block;max-width:510px;margin:10px auto;border-radius:10px;aspect-ratio:520/490}
+.shotTools,.shotLegend{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.shotMap .shotTools>*{font:inherit;font-size:12px;min-width:0;width:auto;flex:1 1 auto;padding:7px;border-radius:8px;color:#e3f6ff;background:#152942;border:1px solid #52799a80}
+.shotMap .shotTools button{cursor:pointer;color:#a6f2ed}
+.shotMap small,.shotLegend{font-size:12px;line-height:1.55;color:#bed1e8}
+.shotLegend i{display:inline-block;width:64px;height:7px;border-radius:5px;background:linear-gradient(90deg,#1d3f83,#11899a,#ffd25f,#fc6434)}
+.shotMap .shotScore{font-size:13px;font-variant-numeric:tabular-nums;margin:10px 0 0;color:#ffdf91}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
@@ -1342,8 +1351,8 @@ function prozent(t){
  const kopf='<div class="chance"><div><span>'+ (warnung(t)?'Modellwert · unsicher':'Geschätzte Wahrscheinlichkeit') +'</span><strong>'+chanceText(t)+'</strong></div>'+ausfallEffekt(t)+'<small>'+basis+stichprobe+'</small>'+kontext+faktor+'</div>'
  const details='<details><summary>'+dist+' · Berechnung</summary>'+zeile('Historisch · '+sum(t.serie)+' von '+n,zahl(100*sum(t.serie)/n)+' %')
  const ende=zeile('Für Quote '+zahl(quote(t),2)+' benötigt',zahl(100/quote(t))+' %')+'</details>'
- if(!aktiv)return kopf+details+'<small>Ohne Gewichtung für Spielzeit und Ausfälle.</small>'+ende
- return kopf+wurfkarte(t)+gegnerprofil(t)+details+
+ if(!aktiv)return kopf+(tab===4?"":wurfHeatmap(t.id))+details+'<small>Ohne Gewichtung für Spielzeit und Ausfälle.</small>'+ende
+ return kopf+(tab===4?"":wurfHeatmap(t.id))+wurfkarte(t)+gegnerprofil(t)+details+
  zeile('Ø Minuten · 5 / 20',zahl(m.min5)+' / '+zahl(m.min20))+
  zeile('Nur Minuten · letzte 20',zahl(m.minutenwert)+' %')+
  (m.restwert!=null?zeile('Übrige Einsätze',zahl(m.restwert)+' %'):'')+
@@ -1371,7 +1380,7 @@ function karte(t,i,liste=gruppen){
 
  if(tab===3&&t.tage){
  const r=t.tage
- return '<article><small>'+esc(t.team)+' · Letzter Einsatz '+esc(r[0][0])+'</small><h2>'+esc(t.name)+'</h2><small>Keine aktuelle Quote verfügbar</small>'+hinweis+einsatz(t.id)+wurfprofil(r)+rollen(t)+[5,10,20].filter(n=>n<=r.length||n===5).map(n=>{const a=r.slice(0,n);return zeile(a.length+' Einsätze','Ø '+zahl(sum(a.map(x=>x[3]))/a.length)+' Pkt. · '+a.filter(dd).length+' DD')}).join('')+'<details><summary>Spiele · Prognose und tatsächliche Punkte</summary>'+spieleListe(t.id,r)+'</details></article>'
+ return '<article><small>'+esc(t.team)+' · Letzter Einsatz '+esc(r[0][0])+'</small><h2>'+esc(t.name)+'</h2><small>Keine aktuelle Quote verfügbar</small>'+hinweis+einsatz(t.id)+wurfHeatmap(t.id)+wurfprofil(r)+rollen(t)+[5,10,20].filter(n=>n<=r.length||n===5).map(n=>{const a=r.slice(0,n);return zeile(a.length+' Einsätze','Ø '+zahl(sum(a.map(x=>x[3]))/a.length)+' Pkt. · '+a.filter(dd).length+' DD')}).join('')+'<details><summary>Spiele · Prognose und tatsächliche Punkte</summary>'+spieleListe(t.id,r)+'</details></article>'
  }
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie

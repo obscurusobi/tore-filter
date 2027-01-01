@@ -992,7 +992,7 @@ def bauen(nur_nba, nur_design=False):
         DATEI.write_text(json.dumps(h, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     gold_archiv = json.loads(Path("data/gold-archiv.json").read_text(encoding="utf8"))
     jetzt = datetime.now(timezone.utc)
-    neu_berechnen = bool(h.get("tipps")) and (not nur_design or "--einsatz" in sys.argv or "wurfAbruf" not in h or h.get("offensiveVersion") != 2 or "tabSpiele" not in h)
+    neu_berechnen = bool(h.get("tipps")) and (not nur_design or "--einsatz" in sys.argv or "wurfAbruf" not in h or h.get("offensiveVersion") != 2 or "tabSpiele" not in h or not h.get("wurfOrte"))
     if neu_berechnen:
         wurfzonen.aktualisieren(h, jetzt, abruf)
     # Rohdaten nur für sportliche Prognosen, nie für Renditen.
@@ -1066,7 +1066,7 @@ def bauen(nur_nba, nur_design=False):
     (ziel / "nba-stand.json").write_text(json.dumps(stand), encoding="utf8")
     if geprueft:
         # Nur die seit dem Tagesabruf relevanten Angebote, ohne Rücktestarchive.
-        daten = {k: h.get(k, {}) for k in ("einsatz", "gold", "goldForm", "gesamt", "strategien", "wurfkarten")}
+        daten = {k: h.get(k, {}) for k in ("einsatz", "gold", "goldForm", "gesamt", "strategien", "wurfkarten", "wurfOrte")}
         ab = datetime.fromisoformat(h["lauf"])
         daten["kursverlauf"] = {sid: h["kursverlauf"][sid] for sid in
                                 {t["spiel"] for t in h["tipps"] if datetime.fromisoformat(t["zeit"]) > ab}

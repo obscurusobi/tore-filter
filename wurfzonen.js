@@ -295,3 +295,122 @@ function rollenBilanz(){
 }
 el('rollenZeit').onchange=el('rollenDetail').onchange=rollenBilanz
 einsatzFeld(el('rollenCent'),'nba.rolleABC.cent',rollenBilanz,500)
+
+// NBA-Legacy-Koordinaten in Zehntelfuß, Korb oben. Nur geöffnete Karten zeichnen.
+function wurfHeatmap(id){
+ if(!d.wurfOrte?.[id]?.some(([,w])=>w.length))return ''
+ return '<details class="shotMap" data-pid="'+esc(String(id))+'"><summary>Wurf-Heatmap · Animation</summary>'+
+  '<div class="shotTools"><select aria-label="Zeitraum der Heatmap"><option value="5">5 Spiele</option><option value="10">10 Spiele</option><option value="20" selected>20 Spiele</option></select>'+
+  '<select aria-label="Würfe anzeigen"><option value="">Alle Würfe</option><option value="1">Treffer</option><option value="0">Fehlwürfe</option></select>'+
+  '<button type="button">Pause</button></div><div class="shotScore"></div>'+
+  '<canvas width="1040" height="980" role="img"></canvas>'+
+  '<div class="shotLegend"><span style="color:#76f6ea">● Treffer</span> <span style="color:#ffac98">× Fehlwurf</span> · selten <i></i> häufig</div>'+
+  '<small>Erfasste Wurforte im Halbfeld · Flug zum Korb schematisch. Nur Spiele mit vollständiger Wurfkarte.</small></details>'
+}
+function wurfAnimation(box){
+ const canvas=box.querySelector('canvas'),ctx=canvas.getContext('2d')
+ const [anzahl,art]=box.querySelectorAll('select'),taste=box.querySelector('button')
+ const grund=document.createElement('canvas')
+ grund.width=canvas.width;grund.height=canvas.height
+ const c=grund.getContext('2d')
+ c.scale(2,2)
+ let punkte=[],zeit=0,vorher=0,frame=0,pause=matchMedia('(prefers-reduced-motion: reduce)').matches
+ function ring(g,x,y,r,farbe,breite=0){
+  g.beginPath();g.arc(x,y,r,0,Math.PI*2)
+  if(breite){g.strokeStyle=farbe;g.lineWidth=breite;g.stroke()}
+  else{g.fillStyle=farbe;g.fill()}
+ }
+ function zeichnen(){
+  const spiele=d.wurfOrte[box.dataset.pid].slice(0,+anzahl.value)
+  const alle=spiele.flatMap(s=>s[1]).filter(([x,y])=>Math.abs(x)<=250&&y>=-52.5&&y<=417.5)
+  punkte=alle.filter(w=>!art.value||w[2]===+art.value).map(([x,y,ok])=>[260+x,62.5+y,ok])
+  const k=alle.filter(w=>w[2]).length
+  const info=spiele.length+' Spiele bis '+spiele[0][0].split('-').reverse().join('.')+' · '+k+'/'+alle.length+' getroffen'+(alle.length?' ('+zahl(100*k/alle.length)+' %)':'')
+  box.querySelector('.shotScore').textContent=info
+  canvas.setAttribute('aria-label',info+' · '+punkte.length+' Wurfpositionen in der Draufsicht')
+  c.fillStyle='#0c192c';c.fillRect(0,0,520,490)
+  for(let i=0;i<25;i++){
+   c.fillStyle=i%2?'#152b44':'#13273e';c.fillRect(10+i*20,10,20,470)
+  }
+  c.save();c.beginPath();c.rect(10,10,500,470);c.clip()
+  c.fillStyle='#1b3a56';c.fillRect(180,10,160,190)
+  // Gleichmäßiger Dichtekern, logarithmisch skaliert für häufige Korbabschlüsse.
+  const raster=new Float32Array(250*235)
+  for(const [x,y] of punkte){
+   const a=(x-10)/2,b=(y-10)/2
+   for(let j=Math.max(0,Math.floor(b-28));j<Math.min(235,b+28);j++)
+    for(let i=Math.max(0,Math.floor(a-28));i<Math.min(250,a+28);i++)
+     raster[j*250+i]+=Math.exp(-((i-a)**2+(j-b)**2)/150)
+  }
+  const bild=document.createElement('canvas')
+  bild.width=250;bild.height=235
+  const g=bild.getContext('2d'),img=g.createImageData(250,235)
+  const max=Math.log1p(raster.reduce((a,b)=>Math.max(a,b),0))||1
+  const farben=[[29,63,131],[17,137,154],[255,210,95],[252,100,52]]
+  raster.forEach((v,i)=>{
+   const f=Math.log1p(v)/max*3,j=Math.min(2,Math.floor(f))
+   for(let k=0;k<3;k++)img.data[4*i+k]=farben[j][k]+(farben[j+1][k]-farben[j][k])*(f-j)
+   img.data[4*i+3]=Math.min(215,f*190)
+  })
+  g.putImageData(img,0,0);c.drawImage(bild,10,10,500,470)
+  c.strokeStyle='#c4def5ad';c.lineWidth=1.8
+  c.stroke(new Path2D('M40 10V152 A237.5 237.5 0 0 0 480 152V10 M180 10V200H340V10 M200 200a60 60 0 0 0 120 0 M220 50V62.5a40 40 0 0 0 80 0V50 M200 480a60 60 0 0 1 120 0'))
+  c.setLineDash([6,6]);c.stroke(new Path2D('M200 200a60 60 0 0 1 120 0'));c.setLineDash([])
+  c.restore();c.strokeStyle='#b9daef';c.lineWidth=2;c.strokeRect(10,10,500,470)
+  for(const [x,y,ok] of punkte){
+   if(ok){ring(c,x,y,4.2,'#062b3e');ring(c,x,y,3,'#76f6ea')}
+   else{
+    c.beginPath();c.moveTo(x-3.5,y-3.5);c.lineTo(x+3.5,y+3.5);c.moveTo(x+3.5,y-3.5);c.lineTo(x-3.5,y+3.5)
+    c.strokeStyle='#491f32';c.lineWidth=4;c.stroke();c.strokeStyle='#ffac98';c.lineWidth=2;c.stroke()
+   }
+  }
+  c.fillStyle='#f6fbff';c.fillRect(230,48,60,4)
+  ring(c,260,62.5,8,'#111a30');ring(c,260,62.5,8,'#ffa63d',3)
+  zeit=0;aktualisieren()
+ }
+ function malen(){
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(grund,0,0)
+  if(!punkte.length)return
+  ctx.save();ctx.scale(2,2)
+  const schritt=430
+  for(let i=Math.floor(zeit/schritt);i>=0&&i>=Math.floor(zeit/schritt)-Math.min(4,punkte.length-1);i--){
+   const [x,y,ok]=punkte[i%punkte.length],dist=Math.hypot(x-260,y-62.5)
+   const f=(zeit-i*schritt)/(640+dist*1.9)
+   if(f>1.2)continue
+   const u=Math.min(1,f),hoehe=4*u*(1-u),farbe=ok?'#89fff2':'#ffb28e'
+   const dx=260-x,dy=62.5-y
+   const bx=x+dx*u,by=y+dy*u
+   ctx.globalAlpha=Math.min(1,(1.2-f)*5)
+   ctx.shadowBlur=0;ring(ctx,x,y,7+14*u,farbe,2)
+   ring(ctx,bx+hoehe*8,by+hoehe*12,5,'#03091a80')
+   const spur=ctx.createLinearGradient(x,y,bx+.01,by+.01)
+   spur.addColorStop(0,'#c7edff30');spur.addColorStop(1,farbe)
+   ctx.shadowColor=farbe;ctx.shadowBlur=14
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(bx,by);ctx.strokeStyle=spur;ctx.lineWidth=2.8;ctx.stroke()
+   ring(ctx,bx,by,4+hoehe*4,farbe);ring(ctx,bx-1,by-1,2+hoehe*2,'#fff')
+   if(f>=1)ring(ctx,260,62.5,8+(f-1)*90,farbe,2)
+  }
+  ctx.restore()
+ }
+ function tick(jetzt){
+  if(!box.isConnected||!box.open){stop();return}
+  const rect=canvas.getBoundingClientRect()
+  if(!rect.width||rect.bottom<0||rect.top>innerHeight){vorher=0;frame=requestAnimationFrame(tick);return}
+  if(vorher)zeit+=Math.min(60,jetzt-vorher)
+  vorher=jetzt;malen();frame=requestAnimationFrame(tick)
+ }
+ function stop(){cancelAnimationFrame(frame);vorher=0}
+ function aktualisieren(){
+  stop();taste.textContent=pause?'Abspielen':'Pause';taste.disabled=!punkte.length
+  malen()
+  if(!pause&&punkte.length)frame=requestAnimationFrame(tick)
+ }
+ taste.onclick=()=>{pause=!pause;aktualisieren()}
+ anzahl.onchange=art.onchange=zeichnen
+ box.ontoggle=()=>{if(!box.open)stop();else aktualisieren()}
+ zeichnen()
+}
+document.addEventListener('toggle',e=>{
+ const box=e.target
+ if(box.matches?.('details.shotMap')&&box.open&&!box.ontoggle)wurfAnimation(box)
+},true)

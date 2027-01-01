@@ -7,6 +7,18 @@ import wurfzonen as w
 
 
 class ZonenTest(unittest.TestCase):
+    def test_wurforte_nur_vollstaendige_karten(self):
+        log = ("game_id,team_id,min,fga,fgm,fg3a,fta,tov,player_id,game_date,team_abbreviation,matchup\n"
+               "1,5,240,2,1,1,0,0,7,2026-12-01,OKC,OKC vs MIA\n")
+        shots = ("game_id,shooter_id,x_legacy,y_legacy,made,shot_value\n"
+                 "1,7,-230,15,true,3\n1,7,20,30,false,2\n")
+        orte = {}
+        w.laden(log, shots, orte=orte)
+        self.assertEqual(orte["7"], [["2026-12-01", [[-230,15,1],[20,30,0]]]])
+        orte = {}
+        w.laden(log, shots.replace("20,30", ",30"), orte=orte)
+        self.assertFalse(orte)
+
     def test_sechs_bereiche(self):
         for i, punkt in enumerate([(0, 0, 2), (25, 100, 2), (-115, 120, 2),
                                    (-230, 15, 3), (0, 251, 3), (225, 20, 3)]):
