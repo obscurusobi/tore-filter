@@ -297,19 +297,26 @@ el('rollenZeit').onchange=el('rollenDetail').onchange=rollenBilanz
 einsatzFeld(el('rollenCent'),'nba.rolleABC.cent',rollenBilanz,500)
 
 // NBA-Legacy-Koordinaten in Zehntelfuß, Korb oben. Nur geöffnete Karten zeichnen.
-function wurfHeatmap(id){
+function wurfHeatmap(t){
+ const id=t.id
+ const spiel=t.teams?t:Object.values(d.gesamt||{}).filter(s=>s.teams.includes(t.team)&&Date.parse(s.zeit)>Date.now()).sort((a,b)=>Date.parse(a.zeit)-Date.parse(b.zeit))[0]
+ const gegner=spiel?.teams.find(team=>team!==t.team)
+ const verfuegbar=gegner&&d.gegnerOrte?.[gegner]?.length
+ const wahl=verfuegbar?'<select aria-label="Heatmap anzeigen"><option value="">Spieler · Wurforte</option><option value="abwehr">Gegner '+esc(gegner)+' · zugelassene Punkte</option></select>':''
+
  if(!d.wurfOrte?.[id]?.some(([,w])=>w.length))return ''
- return '<details class="shotMap" data-pid="'+esc(String(id))+'"><summary>Wurf-Heatmap · Animation</summary>'+
+ return '<details class="shotMap" data-gegner="'+esc(gegner||'')+'" data-pid="'+esc(String(id))+'"><summary>Wurf-Heatmap · Animation</summary>'+
   '<div class="shotTools"><select aria-label="Zeitraum der Heatmap"><option value="5">5 Spiele</option><option value="10">10 Spiele</option><option value="20" selected>20 Spiele</option></select>'+
   '<select aria-label="Würfe anzeigen"><option value="">Alle Würfe</option><option value="1">Treffer</option><option value="0">Fehlwürfe</option></select>'+
-  '<button type="button">Pause</button></div><div class="shotScore"></div>'+
+  wahl+'<button type="button">Pause</button></div><div class="shotScore"></div>'+
   '<canvas width="1040" height="980" role="img"></canvas>'+
   '<div class="shotLegend"><span style="color:#76f6ea">● Treffer</span> <span style="color:#ffac98">× Fehlwurf</span> · selten <i></i> häufig</div>'+
-  '<small>Erfasste Wurforte im Halbfeld · Flug zum Korb schematisch. Nur Spiele mit vollständiger Wurfkarte.</small></details>'
+  '<div class="shotZonen"></div><small>Erfasste Wurforte im Halbfeld · Flug zum Korb schematisch. Nur Spiele mit vollständiger Wurfkarte.</small></details>'
 }
 function wurfAnimation(box){
  const canvas=box.querySelector('canvas'),ctx=canvas.getContext('2d')
- const [anzahl,art]=box.querySelectorAll('select'),taste=box.querySelector('button')
+ const [anzahl,art,ansicht]=box.querySelectorAll('select'),taste=box.querySelector('button')
+ const legende=box.querySelector('.shotLegend'),normal=legende.innerHTML
  const grund=document.createElement('canvas')
  grund.width=canvas.width;grund.height=canvas.height
  const c=grund.getContext('2d')
@@ -321,13 +328,27 @@ function wurfAnimation(box){
   else{g.fillStyle=farbe;g.fill()}
  }
  function zeichnen(){
-  const spiele=d.wurfOrte[box.dataset.pid].slice(0,+anzahl.value)
+  const abwehr=ansicht?.value==='abwehr',team=box.dataset.gegner
+  art.hidden=abwehr
+  const spiele=(abwehr?d.gegnerOrte[team]:d.wurfOrte[box.dataset.pid]).slice(0,+anzahl.value)
   const alle=spiele.flatMap(s=>s[1]).filter(([x,y])=>Math.abs(x)<=250&&y>=-52.5&&y<=417.5)
-  punkte=alle.filter(w=>!art.value||w[2]===+art.value).map(([x,y,ok])=>[260+x,62.5+y,ok])
+  punkte=alle.filter(w=>abwehr||!art.value||w[2]===+art.value).map(([x,y,ok])=>[260+x,62.5+y,ok,abwehr?ok:1])
   const k=alle.filter(w=>w[2]).length
   const info=spiele.length+' Spiele bis '+spiele[0][0].split('-').reverse().join('.')+' · '+k+'/'+alle.length+' getroffen'+(alle.length?' ('+zahl(100*k/alle.length)+' %)':'')
-  box.querySelector('.shotScore').textContent=info
-  canvas.setAttribute('aria-label',info+' · '+punkte.length+' Wurfpositionen in der Draufsicht')
+  const zonen=box.querySelector('.shotZonen')
+  let text=info
+  legende.innerHTML=normal
+  zonen.innerHTML=''
+  if(abwehr){
+   const werte=zonenNamen.map((name,i)=>({name,p:sum(alle.filter(w=>w[3]===i).map(w=>w[2]))/spiele.length}))
+   werte.sort((a,b)=>b.p-a.p)
+   text=team+' · '+spiele.length+' Spiele bis '+spiele[0][0].split('-').reverse().join('.')+' · '+zahl(sum(werte.map(w=>w.p)))+' Feldpunkte je Spiel'
+   legende.innerHTML='Wenige Punkte <i></i> viele Punkte · ohne Freiwürfe'
+   zonen.innerHTML='<strong>Meiste Punkte · '+werte.filter(w=>w.p===werte[0].p).map(w=>w.name).join(' / ')+' · '+zahl(werte[0].p)+' je Spiel</strong>'+
+    werte.map(w=>'<div style="margin:7px 0">'+zeile(w.name,zahl(w.p))+'<div style="height:4px;border-radius:4px;background:#ffbc60;width:'+100*w.p/(werte[0].p||1)+'%"></div></div>').join('')
+  }
+  box.querySelector('.shotScore').textContent=text
+  canvas.setAttribute('aria-label',text+' · '+punkte.length+' Wurfpositionen in der Draufsicht')
   c.fillStyle='#0c192c';c.fillRect(0,0,520,490)
   for(let i=0;i<25;i++){
    c.fillStyle=i%2?'#152b44':'#13273e';c.fillRect(10+i*20,10,20,470)
@@ -336,11 +357,11 @@ function wurfAnimation(box){
   c.fillStyle='#1b3a56';c.fillRect(180,10,160,190)
   // Gleichmäßiger Dichtekern, logarithmisch skaliert für häufige Korbabschlüsse.
   const raster=new Float32Array(250*235)
-  for(const [x,y] of punkte){
+  for(const [x,y,,gewicht] of punkte){
    const a=(x-10)/2,b=(y-10)/2
    for(let j=Math.max(0,Math.floor(b-28));j<Math.min(235,b+28);j++)
     for(let i=Math.max(0,Math.floor(a-28));i<Math.min(250,a+28);i++)
-     raster[j*250+i]+=Math.exp(-((i-a)**2+(j-b)**2)/150)
+     raster[j*250+i]+=gewicht*Math.exp(-((i-a)**2+(j-b)**2)/150)
   }
   const bild=document.createElement('canvas')
   bild.width=250;bild.height=235
@@ -358,6 +379,7 @@ function wurfAnimation(box){
   c.setLineDash([6,6]);c.stroke(new Path2D('M200 200a60 60 0 0 1 120 0'));c.setLineDash([])
   c.restore();c.strokeStyle='#b9daef';c.lineWidth=2;c.strokeRect(10,10,500,470)
   for(const [x,y,ok] of punkte){
+   if(abwehr){ring(c,x,y,1.8,"#ffffff65");continue}
    if(ok){ring(c,x,y,4.2,'#062b3e');ring(c,x,y,3,'#76f6ea')}
    else{
     c.beginPath();c.moveTo(x-3.5,y-3.5);c.lineTo(x+3.5,y+3.5);c.moveTo(x+3.5,y-3.5);c.lineTo(x-3.5,y+3.5)
@@ -406,6 +428,7 @@ function wurfAnimation(box){
   if(!pause&&punkte.length)frame=requestAnimationFrame(tick)
  }
  taste.onclick=()=>{pause=!pause;aktualisieren()}
+ if(ansicht)ansicht.onchange=zeichnen
  anzahl.onchange=art.onchange=zeichnen
  box.ontoggle=()=>{if(!box.open)stop();else aktualisieren()}
  zeichnen()

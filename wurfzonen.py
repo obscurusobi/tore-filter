@@ -23,7 +23,8 @@ def zone(x, y, wert):
     return 1 if abs(x) <= 80 and y <= 138 else 2
 
 
-def laden(log, wuerfe, wechsel='', orte=None):
+def laden(log, wuerfe, wechsel='', orte=None, zugelassen=None):
+    feldpunkte = defaultdict(list)
     positionen = defaultdict(list)
     zeiten = rotation.zeiten(wechsel)
     gruppen = defaultdict(dict)
@@ -41,6 +42,9 @@ def laden(log, wuerfe, wechsel='', orte=None):
         if orte is not None:
             positionen[r["game_id"], r["shooter_id"]].append([
                 round(float(r["x_legacy"])), round(float(r["y_legacy"])), int(r["made"] == "true")])
+        if zugelassen is not None and r["made"] == "true":
+            feldpunkte[r["game_id"], r["shooter_id"]].append([
+                round(float(r["x_legacy"])), round(float(r["y_legacy"])), int(r["shot_value"]), i])
         a = treffer[r["game_id"], r["shooter_id"]]
         a[i] += 1
         a[i+6] += int(r["made"] == "true")
@@ -65,12 +69,19 @@ def laden(log, wuerfe, wechsel='', orte=None):
             usg = 100*nutzung(r)*minuten/(5*m*gesamt)
             personen[r["player_id"]] = [m, int(r["fga"]), int(r["fg3a"]), int(r["fta"]),
                                           round(usg, 2), z if korrekt else None]
+        if korrekt and zugelassen is not None:
+            gegner = r["matchup"].split()[-1]
+            punkte = [wurf for pid in personen for wurf in feldpunkte[spiel, pid]]
+            zugelassen.setdefault(gegner, []).append([r["game_date"], punkte])
         key = spiel, teamid
         phasen = rotation.pruefen(zeiten.get(key), gruppen.get(key), personen) if korrekt else []
         tage[r["game_date"]].append([r["team_abbreviation"], r["matchup"].split()[-1], personen, phasen])
     if orte is not None:
         for pid, spiele in orte.items():
             orte[pid] = sorted(spiele, reverse=True)[:20]
+    if zugelassen is not None:
+        for team, spiele in zugelassen.items():
+            zugelassen[team] = sorted(spiele, reverse=True)[:20]
     return dict(tage)
 
 
@@ -191,7 +202,7 @@ def prognosen(t, p, rows):
 
 def aktualisieren(h, jetzt, abruf):
     jahr = jetzt.year + (jetzt.month >= 10)
-    if h.get("wurfAbruf") != jetzt.date().isoformat() or not h.get("rotationCache") or "tabSpiele" not in h or not h.get("wurfOrte"):
+    if h.get("wurfAbruf") != jetzt.date().isoformat() or not h.get("rotationCache") or "tabSpiele" not in h or not h.get("wurfOrte") or not h.get("gegnerOrte"):
         try:
             try:
                 wechsel = abruf(QUELLE + f"nba_game_stints/nba_game_stints_{jahr}.csv")
@@ -201,12 +212,12 @@ def aktualisieren(h, jetzt, abruf):
             logs = abruf(QUELLE + f"nba_stats_player_game_logs/player_game_logs_{jahr}.csv")
             h["tabSpiele"] = nba_tabelle.ergebnisse(logs)
             h["tabJahr"] = jahr
-            orte = {}
+            orte, zugelassen = {}, {}
             basis = laden(logs,
-                          abruf(QUELLE + f"nba_shot_lineups/shot_lineups_{jahr}.csv"), wechsel, orte)
+                          abruf(QUELLE + f"nba_shot_lineups/shot_lineups_{jahr}.csv"), wechsel, orte, zugelassen)
             if not any(row[5] for spiele in basis.values() for _, _, team, *_ in spiele for row in team.values()):
                 raise ValueError("Keine vollständigen Wurfkarten")
-            h.update(rotationCache=True, wurfOrte=orte, wurfBasis=basis, wurfAbruf=jetzt.date().isoformat(), wurfJahr=jahr)
+            h.update(rotationCache=True, wurfOrte=orte, gegnerOrte=zugelassen, wurfBasis=basis, wurfAbruf=jetzt.date().isoformat(), wurfJahr=jahr)
         except Exception as e:
             print("::warning::Wurfkarten fehlen", type(e).__name__)
     saison = Saison(h.get("wurfBasis", {}) if h.get("wurfJahr") == jahr else {})

@@ -59,7 +59,7 @@ function valueZeigen(){
    zeile('Faire Modellquote',zahl(100/x.modell,2))+
    zeile('Treffer letzte Spiele',sum(t.serie)+' / '+t.serie.length)+
    '<small>Marktanteil = Kehrwert der Quote geteilt durch die Summe beider Kehrwerte. EV = Modellwahrscheinlichkeit × Quote − 1. Ohne Gebühren.</small></details>'+
-   wurfHeatmap(t.id)+form(t)+
+   wurfHeatmap(t)+form(t)+
    (a&&valueKey(a)===valueKey(x)?'<p>Im A-Test · '+esc(a.buch)+' · '+zahl(a.quote,2)+'</p>':'')+
    (aktiv?'<p>Im allgemeinen Zukunftstest · '+esc(start.buch)+' · '+zahl(start.quote,2)+'</p>':'')+
    '<button type="button" class="merken" data-value-index="'+i+'">+ Meine Wetten</button></section>'

@@ -13,7 +13,9 @@ class ZonenTest(unittest.TestCase):
         shots = ("game_id,shooter_id,x_legacy,y_legacy,made,shot_value\n"
                  "1,7,-230,15,true,3\n1,7,20,30,false,2\n")
         orte = {}
-        w.laden(log, shots, orte=orte)
+        abwehr = {}
+        w.laden(log, shots, orte=orte, zugelassen=abwehr)
+        self.assertEqual(abwehr, {"MIA": [["2026-12-01", [[-230,15,3,3]]]]})
         self.assertEqual(orte["7"], [["2026-12-01", [[-230,15,1],[20,30,0]]]])
         orte = {}
         w.laden(log, shots.replace("20,30", ",30"), orte=orte)
