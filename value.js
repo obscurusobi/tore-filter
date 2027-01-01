@@ -88,7 +88,7 @@ el('valueArt').onchange=()=>{
 }
 
 function valueBilanz(){
- for(const k of 'ABC')valueTabelle('heat'+k,d['heat'+k])
+ for(const k of 'ABCDEF')valueTabelle('heat'+k,d['heat'+k])
  valueTabelle('value',d.valueArchiv)
  valueTabelle('valueA',d.valueA)
  valueTabelle('valueB',d.valueB)
@@ -119,7 +119,7 @@ einsatzFeld(el('valueACent'),'nba.valueA.einsatz',valueBilanz,500)
 einsatzFeld(el('fehlerCent'),'nba.fehler.einsatz',valueBilanz,500)
 einsatzFeld(el('valueBCent'),'nba.valueB.einsatz',valueBilanz,500)
 einsatzFeld(el('valueCCent'),'nba.valueC.einsatz',valueBilanz,500)
-for(const k of 'ABC')einsatzFeld(el('heat'+k+'Cent'),'nba.heat.'+k,valueBilanz,500)
+for(const k of 'ABCDEF')einsatzFeld(el('heat'+k+'Cent'),'nba.heat.'+k,valueBilanz,500)
 
 function heatMarke(t,kurz=false){
  if(tab===4||veraltet()||Date.parse(t.zeit)<=Date.now())return ''

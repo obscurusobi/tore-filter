@@ -35,7 +35,7 @@ def sichern(h, jetzt):
     fehler = nba_fehler.historie(tipps)
     vergleich = h.setdefault("fehlerArchiv", {})
     getrennt = {k: h.setdefault("value"+k, {}) for k in "BC"}
-    heat = {k:h.setdefault("heat"+k,{}) for k in "ABC"}
+    heat = {k:h.setdefault("heat"+k,{}) for k in "ABCDEF"}
     auswahl, cache = {}, {}
     anders = False
     for (spiel, pid, markt, linie), t in index.items():
@@ -87,7 +87,7 @@ def sichern(h, jetzt):
             if neu > 0:
                 codes = strategien_bc(q, neu, z, t["matchup"])
                 test.append(dict(x,strategienBC=codes,modell=z["wert"],ev=neu,original=p,originalEV=ev))
-        for y in heat_tipps(h,x,cache):
+        for y in heat_tipps(h,x,cache,t):
             gruppe=y["heat"], key
             if gruppe not in auswahl or y["ev"]>auswahl[gruppe]["ev"]:
                 auswahl[gruppe]=y
@@ -161,7 +161,7 @@ def wurfprofil(h, x, n, cache):
     return 100*sum(teams[team][i]/liga[i]-1 for i in orte)/len(orte),len(orte)
 
 
-def heat_tipps(h, x, cache):
+def heat_tipps(h, x, cache, t=None):
     if x["markt"]!="Über":
         return
     q=x["quote"]
@@ -177,3 +177,23 @@ def heat_tipps(h, x, cache):
         wert=wurfprofil(h,x,n,cache)
         if wert and wert[0]>=2.5:
             yield dict(x,heat=k,modell=p,ev=ev,zone=wert[0],wuerfe=wert[1],fenster=n)
+
+    if q>3.15 or x.get("marge",999)>8+1e-10:
+        return
+    wert=wurfprofil(h,x,5,cache)
+    if not wert or wert[0]<2.5:
+        return
+    import nba_duell
+    a=(t or {}).get("duellTest")
+    for k in "DEF":
+        if k=="F":
+            p=x["modell"]
+            if q<1.5 or p-x["marktwert"]<10 or round(p*q-100,4)<15:
+                continue
+        else:
+            if not a or wert[0]<(7.5 if k=="D" else 5) or (k=="D" and not a.get("id")):
+                continue
+            p=nba_duell.prognose(t,a,a["zone"]+(a["duell"] if k=="D" else 0))
+        ev=round(p*q-100,4)
+        if ev>0:
+            yield dict(x,heat=k,modell=p,ev=ev,zone=wert[0],wuerfe=wert[1],fenster=5)

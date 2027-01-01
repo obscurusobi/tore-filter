@@ -122,3 +122,21 @@ class ValueTest(unittest.TestCase):
             sichern(self.h,self.now+timedelta(hours=2))
             for k in "ABC":
                 self.assertEqual(self.h["heat"+k]["s|1"]["wert"],20)
+
+    def test_heat_def(self):
+        from unittest.mock import patch
+        from nba_value import heat_tipps
+        x=dict(markt="Über",quote=2,modell=60,marktwert=50,marge=8)
+        a=dict(zone=1,duell=2,id="42")
+        def codes(v):
+            with patch("nba_value.wurfprofil",return_value=(v,30)):
+                return [y["heat"] for y in heat_tipps({},x,{},dict(duellTest=a)) if y["heat"] in "DEF"]
+        with patch("nba_duell.prognose",return_value=60) as p:
+            self.assertEqual(codes(7.5),list("DEF"))
+            self.assertEqual([c.args[2] for c in p.call_args_list],[3,1])
+            self.assertEqual(codes(5),list("EF"))
+            self.assertEqual(codes(2.5),["F"])
+            del a["id"]
+            self.assertEqual(codes(8),list("EF"))
+            x["marge"]=8.01
+            self.assertEqual(codes(8),[])

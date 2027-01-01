@@ -197,7 +197,7 @@ def ergebnisfaellig(t, jetzt):
 
 
 def value_eintraege(h):
-    return [t for k in ("valueArchiv", "valueA", "valueB", "valueC", "fehlerArchiv", "heatA", "heatB", "heatC")
+    return [t for k in ("valueArchiv", "valueA", "valueB", "valueC", "fehlerArchiv", "heatA", "heatB", "heatC","heatD","heatE","heatF")
             for t in h.get(k, {}).values()]
 
 
@@ -1074,7 +1074,7 @@ def bauen(nur_nba, nur_design=False):
         daten["kursverlauf"] = {sid: h["kursverlauf"][sid] for sid in
                                 {t["spiel"] for t in h["tipps"] if datetime.fromisoformat(t["zeit"]) > ab}
                                 if sid in h.get("kursverlauf", {})}
-        daten.update({k:h.get(k,{}) for k in ("heatA","heatB","heatC")})
+        daten.update({k:h.get(k,{}) for k in ("heatA","heatB","heatC","heatD","heatE","heatF")})
         daten["heatLive"]=h.get("heatLive",[])
         daten.update(valueB=h.get("valueB", {}), valueC=h.get("valueC", {}), fehlerArchiv=h.get("fehlerArchiv", {}), fehlerLive=h.get("fehlerLive", []), valueA=h.get("valueA", {}), valueLive=h.get("valueLive", []), valueArchiv=h.get("valueArchiv", {}))
         daten.update(kursAb=h.get("kursAb"), rest=h.get("rest"), lauf=h["lauf"], abgerechnet=h["abgerechnet"], tipps=[t for t in h["tipps"] if datetime.fromisoformat(t["zeit"]) > ab])
