@@ -161,3 +161,56 @@ function heatZeigen(){
  }
 }
 el('heatWahl').onchange=heatZeigen
+
+function alternativeSignale(daten,index,jetzt){
+ const gruppiert=new Map()
+ for(const x of [...(daten.valueLive||[]),...(daten.fehlerLive||[]),...(daten.heatLive||[])]){
+  const key=valueKey(x)
+  if(!index.has(key)||!(Date.parse(x.zeit)>jetzt)||!(jetzt-Date.parse(x.kurszeit)<=14400000)||!(x.quote>1))continue
+  const labels=x.heat?[heatName(x.heat)]:x.strategieA?['Value A']:(x.strategienBC||[]).map(k=>'Value '+k)
+  if(!labels.length)continue
+  if(!gruppiert.has(key))gruppiert.set(key,{t:index.get(key),signale:[]})
+  gruppiert.get(key).signale.push({x,labels})
+ }
+ return [...gruppiert.values()].sort((a,b)=>Date.parse(a.t.zeit)-Date.parse(b.t.zeit)||a.t.spiel.localeCompare(b.t.spiel)||b.signale[0].x.modell-a.signale[0].x.modell)
+}
+function alternativenZeigen(){
+ const jetzt=Date.now(),box=el('altListe'),info=el('altInfo')
+ const offen=new Set(Array.from(box.querySelectorAll('details[data-alt][open]'),e=>e.dataset.alt))
+ box.replaceChildren()
+ el('zumBesten').hidden=true
+ if(!tipps.some(t=>Date.parse(t.zeit)>jetzt)){info.textContent=naechsterLauf(jetzt);return}
+ if(veraltet()){info.textContent='Warte auf eine aktuelle Einsatzprüfung.';return}
+ if(standardWetten(jetzt,bestRangfolge(jetzt).rang[0]).standard.length){
+  info.textContent='Der führende Bestfilter hat offene Wetten. Die Alternativen pausieren.'
+  el('zumBesten').hidden=false
+  return
+ }
+ const liste=alternativeSignale(d,new Map(tipps.map(t=>[valueKey(t),t])),jetzt)
+ info.textContent=liste.length?liste.length+' Alternativen · Value A–C, Heatmap und Modelltests. Die Prozentwerte sind Modellschätzungen.':'Aktuell keine passenden Alternativen mit frischer Quote.'
+ box.innerHTML=liste.map(({t,signale},i)=>{
+  const key=encodeURIComponent(valueKey(t))
+  const kopf=liste[i-1]?.t.spiel===t.spiel?'':'<h3>'+esc(t.teams.join(' – '))+' · '+datum(t.zeit)+' Uhr</h3>'
+  return kopf+'<details class="abTipp abB" data-alt="'+esc(key)+'"'+(offen.has(key)?' open':'')+'><summary><strong>'+esc(t.name)+' · '+marktKonto(t)+'</strong>'+
+   signale.map(({x,labels})=>'<small>'+esc(labels.join(' + '))+' · '+proz(x.modell)+' · '+esc(x.buch)+' '+zahl(x.quote,2)+'</small>').join('')+'</summary>'+
+   signale.map(({x,labels},j)=>{
+    const a=x.strategienBC?x.analyse:null
+    const p=a?.punkte??x.offensivPunkte??x.prognose??t.matchup?.punkte
+    return '<h4>'+esc(labels.join(' + '))+'</h4>'+
+     (Number.isFinite(p)?zeile(a||x.offensivPunkte!=null||x.prognose!=null?'Prognose':'Basisprognose',zahl(p,1)+' Pkt.'):'')+
+     (x.analyse?zeile('Ø absoluter Basisfehler · '+x.analyse.n+' Spiele',zahl(x.analyse.fehler,1)+' Pkt.'):'')+
+     zeile('Modell / Markt ohne Marge',proz(x.modell)+' / '+proz(x.marktwert))+
+     zeile('Quotenstand',datum(x.kurszeit))+
+     '<button type="button" class="merken" data-aindex="'+i+'" data-sindex="'+j+'">+ Meine Wetten · '+esc(x.buch)+' '+zahl(x.quote,2)+'</button>'
+   }).join('')+form(t)+'</details>'
+ }).join('')
+ box.onclick=e=>{
+  const b=e.target.closest('[data-aindex]')
+  if(!b)return
+  const {t,signale}=liste[b.dataset.aindex]
+  formularKonto({...angebotKonto(t),kurs:signale[b.dataset.sindex].x.quote})
+  tab=KONTO
+  anzeigen()
+  el('konto').scrollIntoView()
+ }
+}

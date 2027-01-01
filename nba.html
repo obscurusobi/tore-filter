@@ -263,6 +263,13 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 #tabs button{padding:9px 0;border-radius:12px}
 #tabs button[aria-label="Bester Filter"]{color:#ffda90}
 #tabs button[aria-pressed=true]{background:#9fe4e91c;color:var(--tone)}
+@media(max-width:850px){#tabs button[aria-label="Alternativen"] .lang{display:none}#tabs button[aria-label="Alternativen"] .kurz{display:inline}}
+#alternativen{max-width:780px;margin:18px auto}
+#altListe summary{cursor:pointer;line-height:1.55}
+#altListe summary strong{font-size:1.06rem}
+#altListe summary small{display:block}
+#altListe h3{margin:22px 0 8px}
+#altListe .abTipp{margin:8px 0}
 #best{max-width:780px;margin:18px auto}
 #bestKopf{padding:14px;border:1px solid #ffda9045;background:#ffda9008;border-radius:16px}
 #bestKopf h2{color:#ffda90;font-size:19px;margin:4px 0 10px}
@@ -333,6 +340,11 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Je Filter zählt pro Spieler und Spiel nur die passende Linie mit dem größten Vorteil für die Wettrichtung. Bis zum Spielbeginn kann sich die Auswahl ändern.</p>
 <div id="distanzListe"></div>
 </section>
+<section id="alternativen" hidden>
+<h2>Alternativen</h2>
+<p id="altInfo" role="status"></p>
+<button type="button" id="zumBesten" hidden>Bester Filter anzeigen</button>
+<div id="altListe"></div></section>
 <section id="best" hidden>
 <div id="wahl172" role="group" aria-label="Bestfilter und Goldvarianten"></div>
 <div id="regeln172" hidden></div>
@@ -345,7 +357,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p class="leise">Nur entschiedene Goldwetten gegen schwache Abwehr. Jede Linie zählt pro Filter einmal. Bei gleichem Gewinn führt der Filter mit mehr Wetten. Die Regeln wurden anhand der historischen Daten ausgewählt. Der Rücktest belegt keinen künftigen Vorteil.</p></details>
 </div>
 <select id="bestSort" aria-label="Bestfilter sortieren"><option value="spiel">Spielbeginn · früheste zuerst</option><option value="differenz">Größter Punkteabstand zur Wettlinie</option></select>
-<p id="bestInfo" role="status"></p><div id="bestListe"></div>
+<p id="bestInfo" role="status"></p><button type="button" id="zuAlt" hidden>Alternativen ansehen</button><div id="bestListe"></div>
 </section>
 <section id="konto" hidden>
 <h2>Meine Wetten</h2>
@@ -812,8 +824,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Nach Spielende prüfen wir etwa alle 20 Minuten, ob der endgültige Spielbericht vorliegt. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
 Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Deutsche Angebote von <a href="https://oddspapi.io/">OddsPapi</a> und <a href="https://the-odds-api.com/">The Odds API</a>. Die Bestquote gilt für die angezeigte Linie. Nicht alle Spiele und Märkte sind verfügbar. Frühere Ergebnisse enthalten auch internationale Quoten.</footer></div></main>
 <script>
-const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien','Meine Wetten','Bester Filter','Punkteabstand','Valuewetten','Heatmap']
-const PROFIL=5, GESAMT=6, GOLD=7, KONTO=8, BEST=9, DISTANZ=10, VALUE=11, HEAT=12, reihenfolge=[0,VALUE,HEAT,BEST,DISTANZ,PROFIL,GOLD,GESAMT,1,2,3,4,KONTO]
+const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien','Meine Wetten','Bester Filter','Punkteabstand','Valuewetten','Heatmap','Alternativen']
+const PROFIL=5, GESAMT=6, GOLD=7, KONTO=8, BEST=9, DISTANZ=10, VALUE=11, HEAT=12, ALT=13, reihenfolge=[0,VALUE,HEAT,BEST,ALT,DISTANZ,PROFIL,GOLD,GESAMT,1,2,3,4,KONTO]
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const zahl=(x,n=1)=>x.toFixed(n).replace('.',','), datum=x=>new Date(x).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
 const sum=a=>a.reduce((s,x)=>s+x,0), dd=r=>r.slice(3,8).filter(x=>x>=10).length>=2
@@ -821,7 +833,7 @@ const spieler=Object.entries(d.spieler||{}).map(([id,p])=>({...p,id})), tipps=d.
 let tab=0,limit=24
 const adresse=new URL(location.href)
 const wartetab=Number(adresse.searchParams.get('nbaTab'))
-if(adresse.searchParams.has('nbaTab')&&[0,1,2,PROFIL,GOLD,BEST,DISTANZ,VALUE,HEAT].includes(wartetab)){
+if(adresse.searchParams.has('nbaTab')&&[0,1,2,PROFIL,GOLD,BEST,DISTANZ,VALUE,HEAT,ALT].includes(wartetab)){
  tab=wartetab
  adresse.searchParams.delete('nbaTab')
  history.replaceState(null,'',adresse)
@@ -1896,6 +1908,10 @@ function bestRangfolge(jetzt){
  const archiv=[...abwehrAuswahl(goldArchiv.concat(alt)).keys()].filter(t=>Number.isFinite(t.wert)&&t.wert!==t.linie)
  return {archiv,rang:filterRang(archiv)}
 }
+function standardWetten(jetzt,sieger){
+ const aktuell=tipps.filter(t=>Date.parse(t.zeit)>jetzt&&Date.parse(t.stand)<Date.parse(t.zeit)&&plus.has(t.id))
+ return {aktuell,standard:[...abwehrAuswahl(aktuell)].filter(([t])=>sieger.passt(t))}
+}
 function besteZeigen(){
  const jetzt=Date.now()
  const {archiv,rang}=bestRangfolge(jetzt),sieger=rang[0]
@@ -1909,11 +1925,11 @@ function besteZeigen(){
  const liste=el('bestListe')
  const offen=new Set(Array.from(liste.querySelectorAll('details[data-wette][open]'),e=>e.dataset.wette))
  liste.replaceChildren()
- const aktuell=tipps.filter(t=>Date.parse(t.zeit)>jetzt&&Date.parse(t.stand)<Date.parse(t.zeit)&&plus.has(t.id))
- const standard=[...abwehrAuswahl(aktuell)].filter(([t])=>sieger.passt(t))
+ const {aktuell,standard}=standardWetten(jetzt,sieger)
  gruppen=auswahl172(aktuell,standard).map(([t,namen])=>({
   wahl:t,angebote:[t],gold:Object.fromEntries(namen.map(n=>[n,t]))
  })).sort((a,b)=>(nachDifferenz()&&punkteAbstand(b.wahl)-punkteAbstand(a.wahl))||Date.parse(a.wahl.zeit)-Date.parse(b.wahl.zeit)||a.wahl.spiel.localeCompare(b.wahl.spiel)||a.wahl.name.localeCompare(b.wahl.name)||a.wahl.linie-b.wahl.linie)
+ el('zuAlt').hidden=!!standard.length||veraltet()||!tipps.some(t=>Date.parse(t.zeit)>jetzt)
  el('bestInfo').textContent=gruppen.length?gruppen.length+(gruppen.length===1?' passende Wette':' passende Wetten')+' · Spieler antippen für Details':
   !tipps.some(t=>Date.parse(t.zeit)>jetzt)?naechsterLauf(jetzt):veraltet()?'Warte auf eine aktuelle Einsatzprüfung.':wahl172?'Aktuell erfüllt keine Wette diese Variante.':'Aktuell erfüllt keine Wette den führenden Filter.'
  gruppen.forEach((g,i)=>{
@@ -1933,14 +1949,16 @@ function besteZeigen(){
 function anzeigen(){
  el('konto').hidden=tab!==KONTO
  el('best').hidden=tab!==BEST
+ el('alternativen').hidden=tab!==ALT
  el('heatTab').hidden=tab!==HEAT
  el('valueTab').hidden=tab!==VALUE
  el('distanz').hidden=tab!==DISTANZ
- el('nbaAnsicht').hidden=tab===KONTO||tab===BEST||tab===DISTANZ||tab===VALUE||tab===HEAT
- if(tab===KONTO||tab===BEST||tab===DISTANZ||tab===VALUE||tab===HEAT){
+ el('nbaAnsicht').hidden=tab===KONTO||tab===BEST||tab===DISTANZ||tab===VALUE||tab===HEAT||tab===ALT
+ if(tab===KONTO||tab===BEST||tab===DISTANZ||tab===VALUE||tab===HEAT||tab===ALT){
   el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
   Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
   if(tab===BEST){ausfallPlus('');besteZeigen()}
+  else if(tab===ALT){ausfallPlus('');alternativenZeigen()}
   else if(tab===HEAT){ausfallPlus('');heatZeigen()}
   else if(tab===VALUE){ausfallPlus('');valueZeigen()}
   else if(tab===DISTANZ){ausfallPlus('');distanzZeigen()}
@@ -2108,10 +2126,12 @@ function zeichnen(von){
  el('mehr').hidden=limit>=liste.length
 }
 reihenfolge.forEach(i=>{const name=namen[i],b=document.createElement('button');b.setAttribute('aria-label',name)
- const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil','Gesamt','Gold','Wetten','Bestfilter','Abstand','Value','Heatmap'][i]
+ const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil','Gesamt','Gold','Wetten','Bestfilter','Abstand','Value','Heatmap','Altern.'][i]
  if(kurz===name)b.textContent=name
  else b.innerHTML='<span class="lang">'+name+'</span><span class="kurz">'+kurz+'</span>'
  b.onclick=()=>{tab=i;limit=24;anzeigen()};el('tabs').append(b)})
+el('zuAlt').onclick=()=>{tab=ALT;anzeigen()}
+el('zumBesten').onclick=()=>{tab=BEST;anzeigen()}
 el('bestSort').onchange=besteZeigen
 el('spielerSort').onchange=el('suche').oninput=el('sortierung').onchange=el('richtung').onchange=()=>{limit=24;anzeigen()}
 el('mehr').onclick=()=>{limit+=24;zeichnen(limit-24)}
@@ -2172,7 +2192,7 @@ function prognosenAktualisieren(neu){
  berichtText()
  if(tab===KONTO){kontoZeigen();strategieVorschau();return}
  if(tab===4){risikoZeigen();kursBilanz();valueBilanz();distanzBilanz();bestAuswertung();rollenBilanz();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz();return}
- if(tab===BEST||tab===DISTANZ||tab===VALUE||tab===HEAT)return anzeigen()
+ if(tab===BEST||tab===DISTANZ||tab===VALUE||tab===HEAT||tab===ALT)return anzeigen()
  anzeigen()
  kartenZurueck(karten,gruppen,stand)
  if(dialog&&!el('plus').hidden){
@@ -2869,7 +2889,7 @@ window.addEventListener('storage',e=>{
 async function neueAngebote(){
  if(datenAbruf||document.hidden||location.protocol==='file:')return
  const aktiv=tipps.some(t=>Date.parse(t.zeit)>Date.now())||Object.values(d.gesamt||{}).some(s=>Date.parse(s.zeit)>Date.now())
- if(!aktiv&&tab!==BEST&&tab!==4&&(el('pause').hidden||Date.now()<Date.parse(d.plan?.ab)))return
+ if(!aktiv&&tab!==BEST&&tab!==ALT&&tab!==4&&(el('pause').hidden||Date.now()<Date.parse(d.plan?.ab)))return
  datenAbruf=true
  try{
   const antwort=await fetch('nba-stand.json',{cache:'no-store'})
@@ -2886,7 +2906,7 @@ async function neueAngebote(){
    if(!document.hidden&&neu.lauf===d.lauf&&neu.abgerechnet===stand.abgerechnet&&neu.einsatz?.geprueft===stand.geprueft&&Array.isArray(neu.tipps))prognosenAktualisieren(neu)
    return
   }
-  if((tab!==BEST&&el('pause').hidden)||!(stand.letzterStart>Date.now())||
+  if((tab!==BEST&&tab!==ALT&&el('pause').hidden)||!(stand.letzterStart>Date.now())||
      !(Date.parse(stand.lauf)>Date.parse(d.lauf))||adresse.searchParams.get('v')===stand.lauf)return
   adresse.searchParams.set('v',stand.lauf)
   adresse.searchParams.set('nbaTab',tab)
@@ -2901,6 +2921,7 @@ document.addEventListener('visibilitychange',neueAngebote)
 setInterval(()=>{
  berichtText()
  if(tab===KONTO)return
+ if(tab===ALT)return alternativenZeigen()
  if(tab===BEST){
   if(veraltet()||gruppen.some(g=>Date.parse(g.wahl.zeit)<=Date.now())||!gruppen.length)anzeigen()
   return
