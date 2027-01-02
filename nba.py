@@ -903,6 +903,19 @@ def gold_plaetze(tipps, jetzt):
     return neu
 
 
+def spielplan_design(html, teams):
+    # Auch gespeicherte Seiten erhalten genau eine aktuelle Fassung.
+    html = re.sub(r'<!-- spielplan -->.*?<!-- /spielplan -->', '', html, flags=re.S)
+    wappen = {t["name"]: str(i) for i, t in teams.items() if str(i).isdigit() and t.get("name")}
+    stil = Path("spielplan.css").read_text(encoding="utf8")
+    skript = Path("spielplan.js").read_text(encoding="utf8").replace(
+        "WAPPEN_JSON", json.dumps(wappen).replace("<", "\\u003c"))
+    html = html.replace("let bewegt=!reduziert.matches;", "const bewegt=true;")
+    html = html.replace("bewegung.onclick=()=>{bewegt=!bewegt;modus()};", "bewegung.hidden=true;")
+    paket = f"<!-- spielplan --><style>{stil}</style><script>{skript}</script><!-- /spielplan -->"
+    return html.replace("</body>", paket + "</body>", 1)
+
+
 def bauen(nur_nba, nur_design=False):
     from app import STIL
     ziel = Path("public")
@@ -952,6 +965,7 @@ def bauen(nur_nba, nur_design=False):
     html = re.sub(r"<!-- fussballtest -->.*?<!-- /fussballtest -->", "", html, flags=re.S)
     position = html.index('id="t-ergebnisse">') + len('id="t-ergebnisse">')
     html = html[:position] + fussballtest.ansicht(app.laden(),app) + html[position:]
+    html = spielplan_design(html, app.laden().get("teams", {}))
     index.write_text(html, encoding="utf8")
     h = json.loads(DATEI.read_text(encoding="utf8")) if DATEI.exists() else {}
     historie = json.loads(Path("data/nba-ruecktest.json").read_text(encoding="utf8"))
