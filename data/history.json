@@ -3265,7 +3265,10 @@
   },
   "562050": {
    "anstoss": "2027-01-01T15:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    2,
+    1
+   ],
    "gast": "Cardiff City FC",
    "heim": "Southampton FC",
    "liga": "Championship",
@@ -3283,7 +3286,10 @@
   },
   "562052": {
    "anstoss": "2027-01-01T17:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    4,
+    2
+   ],
    "gast": "Sheffield United FC",
    "heim": "Burnley FC",
    "liga": "Championship",
@@ -3299,7 +3305,10 @@
   },
   "562055": {
    "anstoss": "2027-01-01T15:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    1,
+    0
+   ],
    "gast": "Stoke City FC",
    "heim": "West Bromwich Albion FC",
    "liga": "Championship",
@@ -8433,7 +8442,10 @@
   },
   "562049": {
    "anstoss": "2027-01-01T15:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    7,
+    1
+   ],
    "erste_tipps": {
     "quote": {
      "anstoss": "2027-01-01T15:00:00+00:00",
@@ -8588,7 +8600,10 @@
   },
   "562050": {
    "anstoss": "2027-01-01T15:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    2,
+    1
+   ],
    "erste_tipps": {
     "quote": {
      "anstoss": "2027-01-01T15:00:00+00:00",
@@ -8761,7 +8776,10 @@
   },
   "562052": {
    "anstoss": "2027-01-01T17:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    4,
+    2
+   ],
    "erste_tipps": {
     "quote": {
      "anstoss": "2027-01-01T17:30:00+00:00",
@@ -8910,7 +8928,10 @@
   },
   "562053": {
    "anstoss": "2027-01-01T15:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    1,
+    1
+   ],
    "erste_tipps": {
     "quote": {
      "anstoss": "2027-01-01T15:00:00+00:00",
