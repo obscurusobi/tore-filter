@@ -253,10 +253,26 @@ class ValueTest(unittest.TestCase):
         t=self.h["tipps"][0]
         t["bestfilter"]="Eng"
         x=dict(t,quote=2,modell=60,kurszeit=self.now.isoformat(),buch=self.b,ev=20)
-        self.h.update(fehlerLive=[dict(x,strategienBC=['B'])],heatLive=[dict(x,heat=k) for k in 'IGJN'])
+        self.h.update(fehlerLive=[dict(x,strategienBC=['B'])],heatLive=[dict(x,heat=k) for k in 'IGJND'])
         alternativen_sichern(self.h,self.now)
         self.assertFalse(self.h["alternativenArchiv"])
         t["wert"]=15
         sichern(self.h,self.now+timedelta(hours=2))
-        for k in "ABC":
+        for k in "ABCD":
             self.assertEqual([x.get("wert") for x in self.h["multi"+k].values()],[15])
+
+    def test_mehrfach_ohne_besttag(self):
+        from nba_value import mehrfach_wahl
+        from unittest.mock import patch
+        codes=["heatD","heatJ","heatN"]
+        daten=[(codes,500,"2026-12-01")]*49
+        with patch("json.loads",return_value=daten):
+            def wahl():
+                return mehrfach_wahl({},"2027-01-01",True)
+            self.assertEqual(wahl(),[])
+            daten.append((codes,500,"2027-01-01"))
+            self.assertEqual(wahl(),[])
+            daten.append((codes,-500,"2026-12-02"))
+            self.assertEqual(wahl(),[])
+            daten.extend([(codes,500,"2026-12-03")]*2)
+            self.assertEqual(wahl(),codes)

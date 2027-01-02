@@ -91,7 +91,7 @@ function alternativName(code){
  return code.startsWith('heat')?heatName(code.slice(4)):'Value '+code.slice(5)
 }
 function valueBilanz(){
- for(const k of 'ABC')valueTabelle('multi'+k,d['multi'+k])
+ for(const k of 'ABCD')valueTabelle('multi'+k,d['multi'+k])
  for(const k of 'ABC')valueTabelle('alt'+k,d['alt'+k])
  valueTabelle('alternativen',d.alternativenArchiv)
  for(const k of 'ABCDEFGHIJKLMN')valueTabelle('heat'+k,d['heat'+k])
@@ -122,7 +122,7 @@ function valueTabelle(id,archiv){
    (t.letzteQuote?'<br>Letzter Abruf '+datum(t.letzterStand)+' · '+zahl(t.letzteQuote,2)+' · '+(Date.parse(t.zeit)>Date.now()?'vorläufig ':'CLV ')+zahl(clv(t),2)+' %':' · kein Folgeabruf')+
    '<br>'+status+(ertrag===null?'':' · '+euro(ertrag))+'</p>').join('')+'</details>'
 }
-for(const k of 'ABC')einsatzFeld(el('multi'+k+'Cent'),'nba.multi.'+k,valueBilanz,500)
+for(const k of 'ABCD')einsatzFeld(el('multi'+k+'Cent'),'nba.multi.'+k,valueBilanz,500)
 for(const k of 'ABC')einsatzFeld(el('alt'+k+'Cent'),'nba.alternativen.'+k,valueBilanz,500)
 einsatzFeld(el('alternativenCent'),'nba.alternativen.einsatz',valueBilanz,500)
 einsatzFeld(el('valueCent'),'nba.value.einsatz',valueBilanz,500)
@@ -224,12 +224,15 @@ function mehrfachZeigen(){
  if(!tage.length){info.textContent=naechsterLauf(jetzt);return}
  if(veraltet()){info.textContent='Warte auf eine aktuelle Einsatzprüfung.';return}
  function varianten({t,signale}){
-  const regeln={A:['valueB','heatI'],B:['heatG','heatJ','heatN'],C:d.multiPlan?.[spieltag(t)]||[]}
+  const regeln={A:['valueB','heatI'],B:['heatG','heatJ','heatN'],C:d.multiPlan?.[spieltag(t)]||[],D:d.multiPlanD?.[spieltag(t)]||[]}
   const namen=new Set(signale.flatMap(s=>s.labels))
   return Object.keys(regeln).filter(k=>regeln[k].length&&regeln[k].every(c=>namen.has(alternativName(c))))
  }
  const liste=alternativeSignale(d,new Map(tipps.map(t=>[valueKey(t),t])),jetzt).filter(g=>wahl?varianten(g).includes(wahl):varianten(g).length)
- info.textContent=(liste.length?liste.length+' passende Wetten. ':'Keine passenden Wetten mit frischer Quote. ')+tage.map(tag=>'C am '+tag+' (New York) · '+(d.multiPlan?.[tag]?.map(alternativName).join(' + ')||'Auswahl ausstehend')).join(' / ')
+ info.textContent=(liste.length?liste.length+' passende Wetten. ':'Keine passenden Wetten mit frischer Quote. ')+tage.flatMap(tag=>['C','D'].filter(k=>!wahl||wahl===k).map(k=>{
+  const regel=(k==='C'?d.multiPlan:d.multiPlanD)?.[tag]
+  return k+' am '+tag+' (New York) · '+(regel?regel.map(alternativName).join(' + ')||'pausiert':'Auswahl ausstehend')
+ })).join(' / ')
  signalKarten(box,liste,offen,varianten,'Mehrfach')
 }
 function signalKarten(box,liste,offen,varianten,titel){

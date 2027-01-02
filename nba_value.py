@@ -43,7 +43,7 @@ def sichern(h, jetzt):
         key = spiel + "|" + str(pid)
         eintraege = [a[key] for a in (archiv, strategie, vergleich, *getrennt.values(), *heat.values()) if key in a]
         alt_key = alternativ_key(t)
-        for sammlung in (alternativen, *(h.get(k,{}) for k in ("multiA","multiB","multiC","multiTraining")), *(h.get("alt"+k,{}) for k in "ABC")):
+        for sammlung in (alternativen, *(h.get(k,{}) for k in ("multiA","multiB","multiC","multiD","multiTraining")), *(h.get("alt"+k,{}) for k in "ABC")):
             if alt_key in sammlung:
                 eintraege.append(sammlung[alt_key])
         if zeit(t["zeit"]) <= jetzt:
@@ -373,7 +373,7 @@ def stil_tipps(t,x,kandidaten):
         yield neu
 
 
-def mehrfach_wahl(training, datum):
+def mehrfach_wahl(training, datum, robust=False):
     """Dezember 2026 als Starttraining. Je Linie jede Teilkombination einmal."""
     import json
     from pathlib import Path
@@ -386,22 +386,36 @@ def mehrfach_wahl(training, datum):
         diff = x["wert"]-x["linie"]
         if diff:
             hit = (diff>0)==(x["markt"]=="Über")
-            daten.append((sorted(x["signale"]),round(500*x["quote"])*hit-500))
+            daten.append((sorted(x["signale"]),round(500*x["quote"])*hit-500,nba_fehler.tag(x).isoformat()))
     bilanz = defaultdict(lambda:[0,0])
-    for codes,netto in daten:
-        for n in range(2,len(codes)+1):
+    tage = defaultdict(lambda:defaultdict(int))
+    for codes,netto,tag in daten:
+        if robust and tag>=datum:
+            continue
+        for n in range(3 if robust else 2,len(codes)+1):
             for regel in combinations(codes,n):
                 b = bilanz[regel]
                 b[0] += netto
                 b[1] += 1
+                if robust:
+                    tage[regel][tag] += netto
+    if robust:
+        kandidaten = [(g-max(tage[k].values()),n,-len(k),k)
+                      for k,(g,n) in bilanz.items() if n>=50 and g>max(tage[k].values())]
+        return list(max(kandidaten)[3]) if kandidaten else []
     return list(max((g,n,-len(k),k) for k,(g,n) in bilanz.items() if n>=30)[3])
 
 
 def mehrfach_sichern(h,neu,offen,jetzt):
     plan = h.setdefault("multiPlan",{})
+    plan_d = h.setdefault("multiPlanD",{})
     training = h.setdefault("multiTraining",{})
     anders = False
     for datum in sorted({nba_fehler.tag(t).isoformat() for t in offen.values()}):
+        if datum not in plan_d:
+            frueher = sorted(d for d in plan_d if d<datum)
+            plan_d[datum] = (plan_d[frueher[-1]] if len(frueher)%4 else mehrfach_wahl(training,datum,True))
+            anders = True
         if datum not in plan:
             vorher = sorted(d for d in plan if d<datum)
             plan[datum] = (plan[vorher[-1]] if len(vorher)%4 else mehrfach_wahl(training,datum))
@@ -414,10 +428,11 @@ def mehrfach_sichern(h,neu,offen,jetzt):
             training[key] = dict(x,signale={k:x["signale"][k] for k in sorted(codes)})
             anders = True
         regeln = {"A":["valueB","heatI"],"B":["heatG","heatJ","heatN"],
-                  "C":plan[nba_fehler.tag(x).isoformat()]}
+                  "C":plan[nba_fehler.tag(x).isoformat()],
+                  "D":plan_d[nba_fehler.tag(x).isoformat()]}
         for k,regel in regeln.items():
             gruppe = h.setdefault("multi"+k,{})
-            if codes.issuperset(regel) and key not in gruppe:
+            if regel and codes.issuperset(regel) and key not in gruppe:
                 gruppe[key] = dict(x,mehrfach=regel)
                 anders = True
     return anders
