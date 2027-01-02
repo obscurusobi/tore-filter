@@ -83,6 +83,11 @@ body:has(#plusDialog[open]){overflow:hidden}
 .spielkopf[aria-expanded=true]:after{transform:rotate(225deg);margin-top:7px}
 .partie .spiele[hidden]{display:none}
 .partie .spiele{display:block;margin:4px 0 12px}
+.chanceKarte{min-width:0;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.chanceKarte .spielerkopf{border:0;padding:10px 12px}
+.chanceKarte .spielerkopf>span:first-child{display:block}
+.chanceKarte .spielerkopf .zahl{display:block}
+.chanceKarte .spielerkopf .markt{color:inherit;font-weight:600}
 .spielerkopf{display:grid;grid-template-columns:minmax(0,1fr) auto 10px;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);font-size:14px}
 .prognosePkt{display:block;color:var(--tone);font-size:13px;font-weight:650;line-height:1.4;margin-top:3px}
 .spielerkopf strong{overflow-wrap:anywhere}
@@ -1318,11 +1323,21 @@ function punkteVorschau(t){
  const zusatz=Number.isFinite(delta)?' · '+(delta>=.05?'+':'')+zahl(Math.abs(delta)<.05?0:delta)+' Pkt. für '+t.markt:''
  return '<span class="prognosePkt" title="Erwartete Punkte bei Einsatz laut Gegnerprofil">Prognose '+zahl(p)+' Pkt.'+zusatz+(veraltet()?' · Status ungeprüft':'')+'</span>'
 }
+function chanceKompakt(){
+ return (tab<3||tab===PROFIL||tab===GOLD)&&el('sortierung').value==='chance'
+}
 function spielerKurz(t,i){
  const markt=t.markt==='DD'?'Double-Double':t.markt+' '+zahl(t.linie)+' Pkt.'
  const status=bericht.status?.[t.id]?.[0]
  const hinweis=veraltet()?'Einsatzprüfung fehlt':status?({aus:'Ausfall',fraglich:'Einsatz fraglich'}[status]||'Status unklar'):
   warnung(t)?'Ausfall beachten':tab!==GOLD&&plus.has(t.id)?'↑ Mehr Minuten bei Ausfall':''
+ if(chanceKompakt()){
+  const buch=Object.keys(t.kurse).find(b=>t.kurse[b]===quote(t))
+  return '<span><strong>'+esc(t.name)+' · '+esc(t.team)+'</strong>'+
+  '<small class="markt">'+markt+'</small>'+punkteVorschau(t)+'<small>'+esc(t.teams.join(' – '))+' · '+datum(t.zeit)+' Uhr</small>'+
+  (hinweis?'<small class="signal">'+hinweis+'</small>':'')+'</span>'+
+  '<span class="zahl"><strong>'+chanceText(t)+'</strong><small>Quote '+zahl(quote(t),2)+'</small><small>'+esc(buch||'')+'</small></span>'
+ }
  const marke=tab===GOLD?Object.keys(gruppen[i].gold).filter(k=>gruppen[i].gold[k]===t).join(' + ')+(gruppen[i].angebote.length>1?' · weitere Linie':''):gruppen[i].profil===t?profilMarke(t):!veraltet()&&auffaellig(t)?'★ Auffällig':''
  return '<span><strong>'+esc(t.name)+punkteVorschau(t)+'</strong><small>'+esc(t.team)+' · '+markt+'</small>'+
   (marke||hinweis?'<small class="signal">'+[marke,hinweis].filter(Boolean).join(' · ')+'</small>':'')+
@@ -2154,6 +2169,9 @@ function anzeigen(){
  zeichnen(0)
 }
 const offeneSpiele=new Set()
+function klappkarte(g,i){
+ return '<button type="button" class="spielerkopf" aria-expanded="false" aria-controls="spielerkarte-'+i+'">'+spielerKurz(g.wahl,i)+'</button>'+karte(g.wahl,i)
+}
 function partienZeichnen(){
  const spiele=zusammen(gruppen,g=>g.wahl.spiel)
  let index=0
@@ -2171,7 +2189,7 @@ function partienZeichnen(){
    inhalt.hidden=!offen
    if(offen&&!inhalt.childElementCount)inhalt.innerHTML=spiel.map((g,j)=>{
     const i=von+j
-    return '<button type="button" class="spielerkopf" aria-expanded="false" aria-controls="spielerkarte-'+i+'">'+spielerKurz(g.wahl,i)+'</button>'+karte(g.wahl,i)
+    return klappkarte(g,i)
    }).join('')
    if(!offen)inhalt.querySelectorAll('.spielerkopf').forEach(b=>b.setAttribute('aria-expanded','false'))
   }
@@ -2192,7 +2210,9 @@ function zeichnen(von){
   return
  }
  const liste=tab===3?spielerliste:gruppen
- el('karten').insertAdjacentHTML('beforeend',liste.slice(von,limit).map((g,j)=>karte(g.wahl||g,von+j)).join(''))
+ el('karten').insertAdjacentHTML('beforeend',liste.slice(von,limit).map((g,j)=>chanceKompakt()
+  ?'<div class="chanceKarte">'+klappkarte(g,von+j)+'</div>'
+  :karte(g.wahl||g,von+j)).join(''))
  el('mehr').hidden=limit>=liste.length
 }
 reihenfolge.forEach(i=>{const name=namen[i],b=document.createElement('button');b.setAttribute('aria-label',name)
