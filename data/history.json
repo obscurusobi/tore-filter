@@ -690,7 +690,10 @@
   },
   "560725": {
    "anstoss": "2027-01-02T15:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    2,
+    0
+   ],
    "gast": "Ipswich Town FC",
    "heim": "Arsenal FC",
    "liga": "Premier League",
@@ -3087,7 +3090,10 @@
   },
   "560725": {
    "anstoss": "2027-01-02T15:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    2,
+    0
+   ],
    "gast": "Ipswich Town FC",
    "heim": "Arsenal FC",
    "liga": "Premier League",
@@ -6129,7 +6135,10 @@
   },
   "560723": {
    "anstoss": "2027-01-02T15:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    4,
+    4
+   ],
    "erste_tipps": {
     "quote": {
      "anstoss": "2027-01-02T15:00:00+00:00",
@@ -6284,7 +6293,10 @@
   },
   "560726": {
    "anstoss": "2027-01-02T15:00:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    0,
+    1
+   ],
    "erste_tipps": {
     "quote": {
      "anstoss": "2027-01-02T15:00:00+00:00",
@@ -9288,7 +9300,10 @@
   },
   "564800": {
    "anstoss": "2027-01-02T15:15:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    0,
+    0
+   ],
    "erste_tipps": {
     "quote": {
      "anstoss": "2027-01-02T15:15:00+00:00",
