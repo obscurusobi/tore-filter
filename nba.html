@@ -264,7 +264,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 #tabs button[aria-label="Bester Filter"]{color:#ffda90}
 #tabs button[aria-pressed=true]{background:#9fe4e91c;color:var(--tone)}
 @media(max-width:850px){#tabs button[aria-label="Alternativen"] .lang{display:none}#tabs button[aria-label="Alternativen"] .kurz{display:inline}}
-#alternativen{max-width:780px;margin:18px auto}
+#mehrfach,#alternativen{max-width:780px;margin:18px auto}
 #altListe summary{cursor:pointer;line-height:1.55}
 #altListe summary strong{font-size:1.06rem}
 #altListe summary small{display:block}
@@ -340,6 +340,10 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Je Filter zählt pro Spieler und Spiel nur die passende Linie mit dem größten Vorteil für die Wettrichtung. Bis zum Spielbeginn kann sich die Auswahl ändern.</p>
 <div id="distanzListe"></div>
 </section>
+<section id="mehrfach" hidden><h2>Mehrfachsignale</h2>
+<p>Gleiche Linie und Richtung · auch bei aktivem Bestfilter. Verwandte Modelle können dieselben Daten nutzen.</p>
+<select id="multiWahl" aria-label="Mehrfachsignale filtern"><option value="">Alle drei Varianten</option><option value="A">A · Value B</option><option value="B">B · Heatmap D</option><option value="C">C · Automatisch</option></select>
+<details><summary>Filterregeln</summary><p><b>A</b> · Value B und Value B + Streuung</p><p><b>B</b> · Heatmap D mit Minuten, mit Offensive und mit Stil und Deckung</p><p><b>C</b> · Alle vier NBA-Spieltage neu gewählt · mindestens 30 entschiedene Linien · höchster Nettogewinn bei 5 € inklusive Dezember-Training</p></details><p id="multiInfo"></p><div id="multiListe"></div></section>
 <section id="alternativen" hidden>
 <h2>Alternativen</h2>
 <label>Auswahl <select id="altWahl"><option value="">Alle Alternativen</option><option value="A">A · Mehrfachsignal</option><option value="B">B · Stil und Deckung</option><option value="C">C · Deckung</option></select></label>
@@ -524,6 +528,9 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <section class="abTipp abA"><h2>Alternativen A · Ergebnisse</h2><p>Mindestens zwei Strategien auf derselben Wettlinie.</p><small>Erste passende Quote je Variante und Linie. Varianten können sich überschneiden.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="altACent" inputmode="decimal"></label></div><div id="altASaldo"></div></section>
 <section class="abTipp abB"><h2>Alternativen B · Ergebnisse</h2><p>Mehrfachsignal wie A, Startchance ab 40 % und positiver EV mit Spielertyp und Deckung.</p><small>Erste passende Quote je Variante und Linie. Varianten können sich überschneiden.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="altBCent" inputmode="decimal"></label></div><div id="altBSaldo"></div></section>
 <section class="abTipp abC"><h2>Alternativen C · Ergebnisse</h2><p>Startchance ab 40 % und positiver EV mit individueller Deckung. Ein Signal genügt.</p><small>Erste passende Quote je Variante und Linie. Varianten können sich überschneiden.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="altCCent" inputmode="decimal"></label></div><div id="altCSaldo"></div></section>
+<section class="abTipp abA"><h2>Mehrfach A · Ergebnisse</h2><p>Value B und Value B + Streuung</p><small>Erste passende Quote je Linie ab Einführung. Überschneidungen möglich.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="multiACent" inputmode="decimal"></label></div><div id="multiASaldo"></div></section>
+<section class="abTipp abB"><h2>Mehrfach B · Ergebnisse</h2><p>Heatmap D mit Minuten, mit Offensive und mit Stil und Deckung</p><small>Erste passende Quote je Linie ab Einführung. Überschneidungen möglich.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="multiBCent" inputmode="decimal"></label></div><div id="multiBSaldo"></div></section>
+<section class="abTipp abC"><h2>Mehrfach C · Ergebnisse</h2><p>Alle vier NBA-Spieltage neu gewählt · mindestens 30 entschiedene Linien · höchster Nettogewinn bei 5 € inklusive Dezember-Training</p><small>Erste passende Quote je Linie ab Einführung. Überschneidungen möglich.</small><div class="abEinsaetze"><label>Einsatz je Wette in €<input id="multiCCent" inputmode="decimal"></label></div><div id="multiCSaldo"></div></section>
 <section id="goldTopBox" class="abTipp abB">
 <h2 class="vorteil">Gold A/B/C · Top 5 und Top 6</h2>
 <p>Die niedrigsten Quoten je NBA-Spieltag, bei Gleichstand nach Spielername. Top 6 enthält die Top 5. Gewinne daher getrennt betrachten.</p>
@@ -838,8 +845,8 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <p>Double-Double bedeutet mindestens 10 in je zwei Kategorien aus Punkten, Rebounds, Assists, Steals und Blocks. Einschließlich Verlängerung. Nach Spielende prüfen wir etwa alle 20 Minuten, ob der endgültige Spielbericht vorliegt. Ohne eindeutigen Einsatz bleibt die Wertung offen. Die Bilanz zählt jede auffällige Auswahl pro Linie einmal.</p></details>
 Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Deutsche Angebote von <a href="https://oddspapi.io/">OddsPapi</a> und <a href="https://the-odds-api.com/">The Odds API</a>. Die Bestquote gilt für die angezeigte Linie. Nicht alle Spiele und Märkte sind verfügbar. Frühere Ergebnisse enthalten auch internationale Quoten.</footer></div></main>
 <script>
-const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien','Meine Wetten','Bester Filter','Punkteabstand','Valuewetten','Heatmap','Alternativen']
-const PROFIL=5, GESAMT=6, GOLD=7, KONTO=8, BEST=9, DISTANZ=10, VALUE=11, HEAT=12, ALT=13, reihenfolge=[0,VALUE,HEAT,BEST,ALT,DISTANZ,PROFIL,GOLD,GESAMT,1,2,3,4,KONTO]
+const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien','Meine Wetten','Bester Filter','Punkteabstand','Valuewetten','Heatmap','Alternativen','Mehrfachsignale']
+const PROFIL=5, GESAMT=6, GOLD=7, KONTO=8, BEST=9, DISTANZ=10, VALUE=11, HEAT=12, ALT=13, MULTI=14, reihenfolge=[0,VALUE,HEAT,BEST,ALT,MULTI,DISTANZ,PROFIL,GOLD,GESAMT,1,2,3,4,KONTO]
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const zahl=(x,n=1)=>x.toFixed(n).replace('.',','), datum=x=>new Date(x).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
 const sum=a=>a.reduce((s,x)=>s+x,0), dd=r=>r.slice(3,8).filter(x=>x>=10).length>=2
@@ -847,7 +854,7 @@ const spieler=Object.entries(d.spieler||{}).map(([id,p])=>({...p,id})), tipps=d.
 let tab=0,limit=24
 const adresse=new URL(location.href)
 const wartetab=Number(adresse.searchParams.get('nbaTab'))
-if(adresse.searchParams.has('nbaTab')&&[0,1,2,PROFIL,GOLD,BEST,DISTANZ,VALUE,HEAT,ALT].includes(wartetab)){
+if(adresse.searchParams.has('nbaTab')&&[0,1,2,PROFIL,GOLD,BEST,DISTANZ,VALUE,HEAT,ALT,MULTI].includes(wartetab)){
  tab=wartetab
  adresse.searchParams.delete('nbaTab')
  history.replaceState(null,'',adresse)
@@ -2010,15 +2017,17 @@ function besteZeigen(){
 function anzeigen(){
  el('konto').hidden=tab!==KONTO
  el('best').hidden=tab!==BEST
+ el('mehrfach').hidden=tab!==MULTI
  el('alternativen').hidden=tab!==ALT
  el('heatTab').hidden=tab!==HEAT
  el('valueTab').hidden=tab!==VALUE
  el('distanz').hidden=tab!==DISTANZ
- el('nbaAnsicht').hidden=tab===KONTO||tab===BEST||tab===DISTANZ||tab===VALUE||tab===HEAT||tab===ALT
- if(tab===KONTO||tab===BEST||tab===DISTANZ||tab===VALUE||tab===HEAT||tab===ALT){
+ el('nbaAnsicht').hidden=tab===KONTO||tab===BEST||tab===DISTANZ||tab===VALUE||tab===HEAT||tab===ALT||tab===MULTI
+ if(tab===KONTO||tab===BEST||tab===DISTANZ||tab===VALUE||tab===HEAT||tab===ALT||tab===MULTI){
   el('tabs').style.setProperty('--i',reihenfolge.indexOf(tab))
   Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',reihenfolge[i]===tab))
   if(tab===BEST){ausfallPlus('');besteZeigen()}
+  else if(tab===MULTI){ausfallPlus('');mehrfachZeigen()}
   else if(tab===ALT){ausfallPlus('');alternativenZeigen()}
   else if(tab===HEAT){ausfallPlus('');heatZeigen()}
   else if(tab===VALUE){ausfallPlus('');valueZeigen()}
@@ -2187,7 +2196,7 @@ function zeichnen(von){
  el('mehr').hidden=limit>=liste.length
 }
 reihenfolge.forEach(i=>{const name=namen[i],b=document.createElement('button');b.setAttribute('aria-label',name)
- const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil','Gesamt','Gold','Wetten','Bestfilter','Abstand','Value','Heatmap','Altern.'][i]
+ const kurz=['Auffällig','Punkte','DD','Spieler','Bilanz','Profil','Gesamt','Gold','Wetten','Bestfilter','Abstand','Value','Heatmap','Altern.','Mehrfach'][i]
  if(kurz===name)b.textContent=name
  else b.innerHTML='<span class="lang">'+name+'</span><span class="kurz">'+kurz+'</span>'
  b.onclick=()=>{tab=i;limit=24;anzeigen()};el('tabs').append(b)})
@@ -2253,7 +2262,7 @@ function prognosenAktualisieren(neu){
  berichtText()
  if(tab===KONTO){kontoZeigen();strategieVorschau();return}
  if(tab===4){risikoZeigen();kursBilanz();valueBilanz();distanzBilanz();bestAuswertung();rollenBilanz();goldBasisBilanz();topBilanz();bilanz172();rotationBilanz();zonenBilanz();return}
- if(tab===BEST||tab===DISTANZ||tab===VALUE||tab===HEAT||tab===ALT)return anzeigen()
+ if(tab===BEST||tab===DISTANZ||tab===VALUE||tab===HEAT||tab===ALT||tab===MULTI)return anzeigen()
  anzeigen()
  kartenZurueck(karten,gruppen,stand)
  if(dialog&&!el('plus').hidden){
@@ -2950,7 +2959,7 @@ window.addEventListener('storage',e=>{
 async function neueAngebote(){
  if(datenAbruf||document.hidden||location.protocol==='file:')return
  const aktiv=tipps.some(t=>Date.parse(t.zeit)>Date.now())||Object.values(d.gesamt||{}).some(s=>Date.parse(s.zeit)>Date.now())
- if(!aktiv&&tab!==BEST&&tab!==ALT&&tab!==4&&(el('pause').hidden||Date.now()<Date.parse(d.plan?.ab)))return
+ if(!aktiv&&tab!==BEST&&tab!==ALT&&tab!==MULTI&&tab!==4&&(el('pause').hidden||Date.now()<Date.parse(d.plan?.ab)))return
  datenAbruf=true
  try{
   const antwort=await fetch('nba-stand.json',{cache:'no-store'})
@@ -2967,7 +2976,7 @@ async function neueAngebote(){
    if(!document.hidden&&neu.lauf===d.lauf&&neu.abgerechnet===stand.abgerechnet&&neu.einsatz?.geprueft===stand.geprueft&&Array.isArray(neu.tipps))prognosenAktualisieren(neu)
    return
   }
-  if((tab!==BEST&&tab!==ALT&&el('pause').hidden)||!(stand.letzterStart>Date.now())||
+  if((tab!==BEST&&tab!==ALT&&tab!==MULTI&&el('pause').hidden)||!(stand.letzterStart>Date.now())||
      !(Date.parse(stand.lauf)>Date.parse(d.lauf))||adresse.searchParams.get('v')===stand.lauf)return
   adresse.searchParams.set('v',stand.lauf)
   adresse.searchParams.set('nbaTab',tab)
@@ -2982,6 +2991,7 @@ document.addEventListener('visibilitychange',neueAngebote)
 setInterval(()=>{
  berichtText()
  if(tab===KONTO)return
+ if(tab===MULTI)return mehrfachZeigen()
  if(tab===ALT)return alternativenZeigen()
  if(tab===BEST){
   if(veraltet()||gruppen.some(g=>Date.parse(g.wahl.zeit)<=Date.now())||!gruppen.length)anzeigen()

@@ -43,7 +43,7 @@ def sichern(h, jetzt):
         key = spiel + "|" + str(pid)
         eintraege = [a[key] for a in (archiv, strategie, vergleich, *getrennt.values(), *heat.values()) if key in a]
         alt_key = alternativ_key(t)
-        for sammlung in (alternativen, *(h.get("alt"+k,{}) for k in "ABC")):
+        for sammlung in (alternativen, *(h.get(k,{}) for k in ("multiA","multiB","multiC","multiTraining")), *(h.get("alt"+k,{}) for k in "ABC")):
             if alt_key in sammlung:
                 eintraege.append(sammlung[alt_key])
         if zeit(t["zeit"]) <= jetzt:
@@ -154,8 +154,7 @@ def alternativen_sichern(h, jetzt, nachtrag=False):
     if not stand or jetzt-zeit(stand)>timedelta(hours=4):
         return False
     offen = {alternativ_key(t):t for t in h["tipps"] if zeit(t["zeit"])>jetzt}
-    if any(t.get("bestfilter") for t in offen.values()):
-        return False
+    pausiert = any(t.get("bestfilter") for t in offen.values())
     archiv = h.setdefault("alternativenArchiv", {})
     neu = {}
     for feld in ("valueLive","fehlerLive","heatLive"):
@@ -175,7 +174,9 @@ def alternativen_sichern(h, jetzt, nachtrag=False):
             eintrag = neu.setdefault(key,dict(x,stand=jetzt.isoformat(),signale={},nachtrag=nachtrag))
             for code in codes:
                 eintrag["signale"][code] = x["modell"]
-    anders = False
+    anders = mehrfach_sichern(h,neu,offen,jetzt)
+    if pausiert:
+        return anders
     for key,x in neu.items():
         if key not in archiv:
             archiv[key] = x
@@ -370,3 +371,53 @@ def stil_tipps(t,x,kandidaten):
                 continue
             yield dict(neu,heat="M")
         yield neu
+
+
+def mehrfach_wahl(training, datum):
+    """Dezember 2026 als Starttraining. Je Linie jede Teilkombination einmal."""
+    import json
+    from pathlib import Path
+    from itertools import combinations
+    from collections import defaultdict
+    daten = json.loads((Path(__file__).parent/"data/mehrfach-start.json").read_text("utf8"))
+    for x in training.values():
+        if x.get("wert") is None or nba_fehler.tag(x).isoformat()>=datum:
+            continue
+        diff = x["wert"]-x["linie"]
+        if diff:
+            hit = (diff>0)==(x["markt"]=="Über")
+            daten.append((sorted(x["signale"]),round(500*x["quote"])*hit-500))
+    bilanz = defaultdict(lambda:[0,0])
+    for codes,netto in daten:
+        for n in range(2,len(codes)+1):
+            for regel in combinations(codes,n):
+                b = bilanz[regel]
+                b[0] += netto
+                b[1] += 1
+    return list(max((g,n,-len(k),k) for k,(g,n) in bilanz.items() if n>=30)[3])
+
+
+def mehrfach_sichern(h,neu,offen,jetzt):
+    plan = h.setdefault("multiPlan",{})
+    training = h.setdefault("multiTraining",{})
+    anders = False
+    for datum in sorted({nba_fehler.tag(t).isoformat() for t in offen.values()}):
+        if datum not in plan:
+            vorher = sorted(d for d in plan if d<datum)
+            plan[datum] = (plan[vorher[-1]] if len(vorher)%4 else mehrfach_wahl(training,datum))
+            anders = True
+    for key,x in neu.items():
+        codes = x["signale"].keys()-{"heatL"}
+        if len(codes)<2:
+            continue
+        if key not in training:
+            training[key] = dict(x,signale={k:x["signale"][k] for k in sorted(codes)})
+            anders = True
+        regeln = {"A":["valueB","heatI"],"B":["heatG","heatJ","heatN"],
+                  "C":plan[nba_fehler.tag(x).isoformat()]}
+        for k,regel in regeln.items():
+            gruppe = h.setdefault("multi"+k,{})
+            if codes.issuperset(regel) and key not in gruppe:
+                gruppe[key] = dict(x,mehrfach=regel)
+                anders = True
+    return anders

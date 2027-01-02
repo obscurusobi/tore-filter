@@ -222,7 +222,8 @@ class ValueTest(unittest.TestCase):
         self.h.update(valueLive=[x],fehlerLive=[dict(x,strategienBC=["B"],modell=61)],
                       heatLive=[dict(x,heat="D",modell=60)])
         t["bestfilter"]="Eng"
-        self.assertFalse(alternativen_sichern(self.h,self.now))
+        self.assertTrue(alternativen_sichern(self.h,self.now))
+        self.assertFalse(self.h["alternativenArchiv"])
         del t["bestfilter"]
         self.assertTrue(alternativen_sichern(self.h,self.now))
         eintrag,=self.h["alternativenArchiv"].values()
@@ -245,3 +246,17 @@ class ValueTest(unittest.TestCase):
         t["minutenTest"]["start"]=40
         t["duellTest"]["stil"]["chancen"]=[50,50,48]
         self.assertEqual(alternativ_varianten(t,x),{"A":54})
+
+    def test_mehrfach(self):
+        from nba_value import mehrfach_wahl,alternativen_sichern
+        self.assertEqual(set(mehrfach_wahl({},'2027-01-01')),{'valueB','heatI'})
+        t=self.h["tipps"][0]
+        t["bestfilter"]="Eng"
+        x=dict(t,quote=2,modell=60,kurszeit=self.now.isoformat(),buch=self.b,ev=20)
+        self.h.update(fehlerLive=[dict(x,strategienBC=['B'])],heatLive=[dict(x,heat=k) for k in 'IGJN'])
+        alternativen_sichern(self.h,self.now)
+        self.assertFalse(self.h["alternativenArchiv"])
+        t["wert"]=15
+        sichern(self.h,self.now+timedelta(hours=2))
+        for k in "ABC":
+            self.assertEqual([x.get("wert") for x in self.h["multi"+k].values()],[15])

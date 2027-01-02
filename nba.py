@@ -198,7 +198,7 @@ def ergebnisfaellig(t, jetzt):
 
 
 def value_eintraege(h, vergleich=True):
-    return [t for k in ("altA","altB","altC","alternativenArchiv", "valueArchiv", "valueA", "valueB", "valueC", "fehlerArchiv", "heatA", "heatB", "heatC","heatD","heatE","heatF","heatG","heatH","heatI","heatJ","heatK","heatL","heatM","heatN",*("heat"+str(i) for i in range(10) if vergleich))
+    return [t for k in ("multiA","multiB","multiC","multiTraining","altA","altB","altC","alternativenArchiv", "valueArchiv", "valueA", "valueB", "valueC", "fehlerArchiv", "heatA", "heatB", "heatC","heatD","heatE","heatF","heatG","heatH","heatI","heatJ","heatK","heatL","heatM","heatN",*("heat"+str(i) for i in range(10) if vergleich))
             for t in h.get(k, {}).values()]
 
 
@@ -1079,7 +1079,7 @@ def bauen(nur_nba, nur_design=False):
                                 if sid in h.get("kursverlauf", {})}
         daten.update({k:h.get(k,{}) for k in ("heatA","heatB","heatC","heatD","heatE","heatF","heatG","heatH","heatI","heatJ","heatK","heatL","heatM","heatN")})
         daten["heatLive"]=h.get("heatLive",[])
-        daten.update({k:h.get(k,{}) for k in ("altA","altB","altC")})
+        daten.update({k:h.get(k,{}) for k in ("altA","altB","altC","multiA","multiB","multiC","multiPlan")})
         daten.update(alternativenArchiv=h.get("alternativenArchiv",{}), valueB=h.get("valueB", {}), valueC=h.get("valueC", {}), fehlerArchiv=h.get("fehlerArchiv", {}), fehlerLive=h.get("fehlerLive", []), valueA=h.get("valueA", {}), valueLive=h.get("valueLive", []), valueArchiv=h.get("valueArchiv", {}))
         daten.update(kursAb=h.get("kursAb"), rest=h.get("rest"), lauf=h["lauf"], abgerechnet=h["abgerechnet"], tipps=[t for t in h["tipps"] if datetime.fromisoformat(t["zeit"]) > ab])
         # Verspätete Endstände älterer Goldwetten können die Rangfolge verändern.

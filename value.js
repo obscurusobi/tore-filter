@@ -91,6 +91,7 @@ function alternativName(code){
  return code.startsWith('heat')?heatName(code.slice(4)):'Value '+code.slice(5)
 }
 function valueBilanz(){
+ for(const k of 'ABC')valueTabelle('multi'+k,d['multi'+k])
  for(const k of 'ABC')valueTabelle('alt'+k,d['alt'+k])
  valueTabelle('alternativen',d.alternativenArchiv)
  for(const k of 'ABCDEFGHIJKLMN')valueTabelle('heat'+k,d['heat'+k])
@@ -115,12 +116,13 @@ function valueTabelle(id,archiv){
   zeile('Bessere Einstiegsquote',paare.filter(x=>clv(x)>0).length+' / '+paare.length)+
   '<small>CLV = Einstiegsquote ÷ letzte spätere Vorabquote − 1. Gleicher Anbieter, gleiche Linie und Richtung. Nur gestartete Spiele mit Folgeabruf. Keine garantierte Schlussquote. Keine Margenbereinigung beim CLV.</small>'+
   '<details'+(offen?' open':'')+'><summary>Einzelwetten</summary>'+liste.map(({t,status,ertrag})=>
-   '<p><b>'+esc(t.name)+' · '+marktKonto(t)+'</b><br>'+datum(t.zeit)+' · '+esc(t.buch)+'<br>Modell '+proz(t.modell)+' · Markt '+proz(t.marktwert)+' · EV +'+proz(t.ev)+
+   '<p><b>'+esc(t.name)+' · '+marktKonto(t)+'</b><br>'+datum(t.zeit)+' · '+esc(t.buch)+(t.mehrfach?'<br>'+t.mehrfach.map(k=>esc(alternativName(k))+' '+proz(t.signale[k])).join(' · '):'<br>Modell '+proz(t.modell)+' · Markt '+proz(t.marktwert)+' · EV +'+proz(t.ev))+
    (alt?'<br>'+Object.entries(t.signale).map(([k,p])=>esc(alternativName(k))+' '+proz(p)).join(' · ')+(t.nachtrag?'<br>Aus gespeichertem Vorabstand nachgetragen':''):'')+
    (t.variante?'<br>'+esc(t.variante)+' · Stil '+zahl(t.stilDelta,2)+' Pkt.':'')+(t.fenster?'<br>'+heatName(t.heat)+' · +'+zahl(t.zone)+' % · '+t.wuerfe+' Würfe':'')+(t.prognose!=null?'<br>Prognose '+zahl(t.prognose,2)+' Punkte · '+zahl(100*(t.linie-t.prognose)/t.linie,1)+' % unter Linie':'')+'<br>Einstieg '+datum(t.stand)+' · '+zahl(t.quote,2)+
    (t.letzteQuote?'<br>Letzter Abruf '+datum(t.letzterStand)+' · '+zahl(t.letzteQuote,2)+' · '+(Date.parse(t.zeit)>Date.now()?'vorläufig ':'CLV ')+zahl(clv(t),2)+' %':' · kein Folgeabruf')+
    '<br>'+status+(ertrag===null?'':' · '+euro(ertrag))+'</p>').join('')+'</details>'
 }
+for(const k of 'ABC')einsatzFeld(el('multi'+k+'Cent'),'nba.multi.'+k,valueBilanz,500)
 for(const k of 'ABC')einsatzFeld(el('alt'+k+'Cent'),'nba.alternativen.'+k,valueBilanz,500)
 einsatzFeld(el('alternativenCent'),'nba.alternativen.einsatz',valueBilanz,500)
 einsatzFeld(el('valueCent'),'nba.value.einsatz',valueBilanz,500)
@@ -211,15 +213,35 @@ function alternativenZeigen(){
  const wahl=el('altWahl').value
  const liste=alternativeSignale(d,new Map(tipps.map(t=>[valueKey(t),t])),jetzt).filter(g=>!wahl||altVarianten(g).includes(wahl))
  info.textContent=liste.length?liste.length+' Alternativen · Value A–C, Heatmap und Modelltests. Die Prozentwerte sind Modellschätzungen.':'Aktuell keine passenden Alternativen mit frischer Quote.'
+ signalKarten(box,liste,offen,altVarianten,'Alternativen')
+}
+el('multiWahl').onchange=mehrfachZeigen
+function mehrfachZeigen(){
+ const jetzt=Date.now(),box=el('multiListe'),info=el('multiInfo'),wahl=el('multiWahl').value
+ const offen=new Set(Array.from(box.querySelectorAll('details[data-alt][open]'),e=>e.dataset.alt))
+ box.replaceChildren()
+ const tage=[...new Set(tipps.filter(t=>Date.parse(t.zeit)>jetzt).map(t=>spieltag(t)))].sort()
+ if(!tage.length){info.textContent=naechsterLauf(jetzt);return}
+ if(veraltet()){info.textContent='Warte auf eine aktuelle Einsatzprüfung.';return}
+ function varianten({t,signale}){
+  const regeln={A:['valueB','heatI'],B:['heatG','heatJ','heatN'],C:d.multiPlan?.[spieltag(t)]||[]}
+  const namen=new Set(signale.flatMap(s=>s.labels))
+  return Object.keys(regeln).filter(k=>regeln[k].length&&regeln[k].every(c=>namen.has(alternativName(c))))
+ }
+ const liste=alternativeSignale(d,new Map(tipps.map(t=>[valueKey(t),t])),jetzt).filter(g=>wahl?varianten(g).includes(wahl):varianten(g).length)
+ info.textContent=(liste.length?liste.length+' passende Wetten. ':'Keine passenden Wetten mit frischer Quote. ')+tage.map(tag=>'C am '+tag+' (New York) · '+(d.multiPlan?.[tag]?.map(alternativName).join(' + ')||'Auswahl ausstehend')).join(' / ')
+ signalKarten(box,liste,offen,varianten,'Mehrfach')
+}
+function signalKarten(box,liste,offen,varianten,titel){
  box.innerHTML=liste.map(({t,signale},i)=>{
-  const codes=altVarianten({t,signale})
+  const codes=varianten({t,signale})
   const key=encodeURIComponent(valueKey(t))
   const kopf=liste[i-1]?.t.spiel===t.spiel?'':'<h3>'+esc(t.teams.join(' – '))+' · '+datum(t.zeit)+' Uhr</h3>'
   return kopf+'<details class="abTipp abB" data-alt="'+esc(key)+'"'+(offen.has(key)?' open':'')+'><summary><strong>'+esc(t.name)+' · '+marktKonto(t)+'</strong>'+
-   (codes.length?'<small class="vorteil">★ Alternativen '+codes.join(' · ')+'</small>':'')+
+   (codes.length?'<small class="vorteil">★ '+titel+' '+codes.join(' · ')+'</small>':'')+
    signale.map(({x,labels})=>'<small>'+esc(labels.join(' + '))+' · '+proz(x.modell)+' · '+esc(x.buch)+' '+zahl(x.quote,2)+'</small>').join('')+'</summary>'+
    (t.minutenTest?zeile('Startchance bei Einsatz',proz(t.minutenTest.start)):'')+
-   codes.filter(k=>k!=='A').map(k=>zeile(k==='B'?'B · Stil und Deckung':'C · Deckung',proz(t.duellTest.stil.chancen[k==='B'?2:1]))).join('')+
+   codes.filter(k=>varianten===altVarianten&&k!=='A').map(k=>zeile(k==='B'?'B · Stil und Deckung':'C · Deckung',proz(t.duellTest.stil.chancen[k==='B'?2:1]))).join('')+
    signale.map(({x,labels},j)=>{
     const a=x.strategienBC?x.analyse:null
     const p=a?.punkte??x.offensivPunkte??x.prognose??t.matchup?.punkte
