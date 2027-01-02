@@ -326,13 +326,201 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 .shotMap small,.shotLegend{font-size:12px;line-height:1.55;color:#bed1e8}
 .shotLegend i{display:inline-block;width:64px;height:7px;border-radius:5px;background:linear-gradient(90deg,#1d3f83,#11899a,#ffd25f,#fc6434)}
 .shotMap .shotScore{font-size:13px;font-variant-numeric:tabular-nums;margin:10px 0 0;color:#ffdf91}
+</style><style>
+.page{max-width:1160px;margin:auto}body{background:#090c14}
+header{flex-wrap:wrap}#tabs{flex:1 0 100%;width:100%;padding:4px;gap:3px}#tabs button{font-size:12px;padding:8px 2px;color:#aab8ca}#tabs button[aria-pressed=true],.gruppen button[aria-pressed=true]{background:#9fe4e91c;color:#b9f4f6;box-shadow:inset 0 0 0 1px #9fe4e947}
+.gruppen{display:flex;gap:5px;margin:6px 0}.gruppen button,#plusFilter button,#alleplus{font:600 12px Arial;border-radius:9px;padding:9px;background:#ffffff06;border:1px solid #ffffff16;color:#b5c5d5}
+#plusFilter button[aria-pressed=true]{background:#a7e7e9;color:#102334}
+#nbaAnsicht .filter{margin:8px 0;gap:6px}#nbaAnsicht .filter>*{font-size:12px;padding:8px;min-height:34px}
+.datenbox{margin:7px 0}.datenbox summary{font:12px Arial;color:#afbfce;padding:7px 0}
+#plusliste{display:block}#plusliste button.nbarow,.spielkopf{display:grid;width:100%;align-items:center;gap:12px;background:none;border:0;border-bottom:1px solid #ffffff16;border-radius:0;padding:13px 6px;font:14px Arial;letter-spacing:0;text-align:left}
+#plusliste button.nbarow{grid-template-columns:37px minmax(0,1fr) 100px 77px 14px;box-shadow:none}
+#plusliste button.nbarow:hover,.spielkopf:hover{background:#9fe4e908}
+.nbarow strong,.spielkopf strong,.spielerkopf strong{font:600 15px Arial;color:#f1f5fa;letter-spacing:0}
+.nbarow small,#plusliste .nbarow small{font:12px/1.5 Arial;color:#abbdce;letter-spacing:0}
+.nbarow .marktwert{text-align:right;font-size:13px;color:#c7d7e5}
+.nbalogo{width:34px;height:34px;object-fit:contain;vertical-align:middle;margin-right:5px}
+.nbaquote,.spielerkopf .zahl small:first-of-type{background:linear-gradient(150deg,#8ce2df87,#8ce2df49);box-shadow:inset 0 0 0 1px #8ce2df70,inset 0 1px #ffffff38;color:white;border-radius:9px;display:inline-block;font:700 16px/34px Arial;text-align:center;letter-spacing:0}
+.nbaquote.lila{background:linear-gradient(150deg,#a2b1ff87,#a2b1ff49);box-shadow:inset 0 0 0 1px #a2b1ff70}
+#plus h2,.nbatitel{background:#141e2b;color:#a1e5e8;font:bold 14px var(--font-mono);padding:10px;border-radius:8px;margin:12px 0 5px}
+#plusliste>small{display:none}.spielkopf{grid-template-columns:1fr auto auto;background:#121d29;border-radius:9px}.spielerkopf .zahl small:first-of-type{font-size:12px;padding:0 6px}.spielerkopf .nbalogo{width:25px;height:25px}
+.pktVergleich{padding:7px 2px;border-bottom:1px solid #ffffff12}.pktVergleich b{background:#9fe4e919;color:#aff2e9;border-radius:6px;padding:4px;text-align:center}
+details summary{cursor:pointer}#plusDialog{background:#0d1521;border:1px solid #ffffff26;border-radius:15px}#plusDialog::backdrop{background:#03060aca}
+@media(max-width:600px){#plusliste button.nbarow{grid-template-columns:28px minmax(0,1fr) 60px 10px;gap:6px;padding:11px 1px}.nbalogo{width:27px;height:27px}.nbarow strong,.spielkopf strong{font-size:13px}.nbarow .marktwert{grid-column:2;grid-row:2;text-align:left}.nbarow .marktwert small{display:inline!important;margin-left:6px}.nbarow .nbaquote{grid-column:3;grid-row:1/3;font-size:14px}.nbarow .pfeil{grid-column:4;grid-row:1/3}#tabs button{font-size:11px}.gruppen button{font-size:11px;padding:8px 6px}.gruppen{flex-wrap:wrap}.spielkopf{gap:4px}.spielkopf time{font-size:11px}}
+@media(max-width:600px){header .gruppen,.gruppen{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:0}.gruppen button{padding:7px 2px;font:600 11px Arial;letter-spacing:0}#nbaAnsicht .filter{display:grid;grid-template-columns:1fr 1fr}#nbaAnsicht .filter>*{min-width:0;width:100%;font-size:11px}#plusFilter button{font-size:11px;padding:7px}#plusFilter{gap:4px}#tabs{margin-top:0}}.spielerkopf>img.nbalogo{display:none}.spielerkopf>span:first-child strong .nbalogo{display:inline-block}
+@media(max-width:850px){.spielerkopf{grid-template-columns:minmax(0,1fr) 100px 9px;gap:6px}.spielerkopf .zahl,.spielerkopf>span:first-child{display:block;min-width:0;overflow-wrap:anywhere}.spielerkopf .zahl small:first-of-type{line-height:1.45;padding:6px;font-size:11px;white-space:normal}}.spielerkopf .zahl small{white-space:normal;overflow-wrap:anywhere}
+.modellbox>summary{color:#a1e5e8;background:#141e2b;padding:10px;border-radius:8px}.spielerkopf .zahl small:first-of-type{font:bold 15px/1.4 Arial;padding:6px;min-width:60px}.spielerkopf .zahl small+small{font:11px/1.4 Arial;color:#afbfce}</style><style>
+#plusliste button.nbarow,#karten .spielerkopf{display:grid;grid-template-columns:minmax(0,1fr) 120px 77px 90px 12px;gap:12px;align-items:center;padding:12px 9px;font:14px Arial;letter-spacing:0;border-bottom:1px solid #ffffff14}
+#karten .spielerkopf>span,#plusliste button.nbarow>span{display:block;min-width:0}
+#karten .spielerkopf .nbperson,#plusliste button.nbarow .nbperson{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center;text-align:left}
+.nbperson .nbalogo{width:34px;height:34px}
+.nbperson strong{display:block;overflow-wrap:anywhere}
+#karten .spielerkopf small,#plusliste .nbarow small{display:block;font:12px/1.4 Arial;color:#aabbd0;margin:3px 0 0}
+.nbmarkt{font:600 14px Arial;color:#ecf0f7;text-align:left}
+.nbchance,.nbpreis{text-align:center;font:600 15px Arial;font-variant-numeric:tabular-nums}
+.nbchance{color:#acedea}.nbpreis .nbaquote{width:100%;line-height:32px}
+#karten .spielerkopf .nbpreis small,#plusliste .nbarow .nbpreis small{font-size:11px}
+.nbkurz{display:grid;grid-template-columns:repeat(3,1fr);background:#15202e;border-radius:10px;margin:6px 0 10px;padding:12px 0;text-align:center;letter-spacing:0}
+.nbkurz div+div{border-left:1px solid #ffffff15}.nbkurz small{font:12px Arial;color:#a5b7ca;display:block;margin-bottom:5px}.nbkurz b{font:600 14px Arial;color:#e0f6ff}
+article[data-gruppe]>details>summary{padding:10px 12px;background:#141e2b;color:#bce9ee;font:600 13px Arial;border-radius:8px;letter-spacing:0}
+article[data-gruppe]>details{margin-top:7px;border:0}
+@media(max-width:680px){
+#plusliste button.nbarow,#karten .spielerkopf{grid-template-columns:minmax(0,1fr) 73px 10px;gap:5px 8px;padding:12px 4px}
+#karten .spielerkopf .nbperson,#plusliste button.nbarow .nbperson{grid-template-columns:30px 1fr;gap:7px;grid-column:1;grid-row:1}
+.nbperson .nbalogo{width:29px;height:29px}
+#karten .spielerkopf .nbmarkt,#plusliste .nbarow .nbmarkt{grid-column:1;grid-row:2;padding-left:37px;font-size:13px}
+#karten .spielerkopf .nbchance,#plusliste .nbarow .nbchance{grid-column:1;grid-row:3;text-align:left;padding-left:37px;font-size:13px}
+#karten .spielerkopf .nbchance small,#plusliste .nbarow .nbchance small{display:inline;margin-right:6px}
+.nbpreis{grid-column:2;grid-row:1/4}.spielerkopf:after,#plusliste button.nbarow .pfeil{grid-column:3;grid-row:1/4}
+.nbkurz small{font-size:11px}.nbkurz b{font-size:12px}
+}
+</style><style>
+#plusliste button.nbarow .nbperson,#karten .spielerkopf .nbperson{grid-template-columns:58px minmax(0,1fr);gap:12px}
+.portrait{position:relative;display:grid;place-items:center;width:54px;height:54px;background:linear-gradient(145deg,#32465c,#182437);border:1px solid #ffffff25;border-radius:50%}
+.portrait .kopfFoto{width:100%;height:100%;object-fit:cover;object-position:center top;border-radius:50%;min-width:0;min-height:0}
+.portrait .nbalogo{margin:0;width:34px;height:34px}
+.portrait .kopfFoto+.nbalogo{position:absolute;width:23px;height:23px;right:-5px;bottom:-2px;border-radius:50%;padding:2px;background:#111b26;box-shadow:0 0 0 1px #ffffff30}
+.wminfo{font:12px/1.5 Arial;color:#afbfce;margin:10px 0}.wminfo b{color:#acf1e9}
+@media(max-width:680px){#plusliste button.nbarow .nbperson,#karten .spielerkopf .nbperson{grid-template-columns:44px minmax(0,1fr);gap:10px}.portrait{width:43px;height:43px}.portrait .kopfFoto+.nbalogo{width:20px;height:20px}#plusliste .nbarow .nbmarkt,#plusliste .nbarow .nbchance,#karten .spielerkopf .nbmarkt,#karten .spielerkopf .nbchance{padding-left:54px}}
+</style><style>article h2 .portrait{display:inline-grid;vertical-align:middle;margin-right:12px}</style><style>#tabs.vierTabs{grid-template-columns:repeat(4,minmax(0,1fr))}</style><style>
+#best{max-width:980px;margin:12px auto;font:14px/1.45 Arial;letter-spacing:0}
+#wahl172{display:none}
+.bfBar{display:grid;grid-template-columns:1fr 1.15fr 1.35fr;gap:8px}
+.bfBar.zwei{grid-template-columns:1fr 1fr}
+.bfBar label{min-width:0;font:12px Arial;color:#afbed1}
+.bfBar select{width:100%;min-width:0;margin-top:5px;padding:8px;font:13px Arial;color:#edf4ff;height:37px}
+#bestKopf,#regeln172{border:1px solid #ffffff14;border-radius:12px;padding:12px 15px;background:#121d29;margin-top:12px}
+#bestKopf h2{color:#f4dfad;font:600 15px Arial;margin:0 0 5px}
+.bfStats,#bestInfo{font:13px Arial;color:#b8c6da}
+#bestKopf .bfDetails{border:none;margin:6px 0 0}
+#bestKopf .bfDetails>summary{font:13px Arial;color:#9fe4e9;padding:5px 0}
+#bestListe h3{margin:12px 0 0;background:#141e2b;padding:8px 11px;border-radius:9px;align-items:center;font:600 14px Arial}
+#bestListe h3 img{height:25px;width:25px}
+#bestListe>details>summary{grid-template-columns:minmax(0,1fr) 120px 77px 90px 12px;align-items:center;padding:12px 8px;gap:10px}
+#bestListe .nbperson{display:grid;grid-template-columns:55px minmax(0,1fr);align-items:center;gap:12px}
+#bestListe summary small{font:12px/1.35 Arial;color:#adbfd5}
+#bestListe summary .nbpreis small{font-size:11px}
+#bestListe .bfGrund{padding:7px 10px;background:#111b26;border-radius:9px}
+#bestListe .bfGrund:empty,#bestListe article>.row:first-child{display:none}
+#bestListe summary .nbchance small{margin:0 0 3px}
+#bestListe>details[open]>summary{background:#9fe4e908}
+@media(max-width:680px){
+.bfBar{grid-template-columns:1fr 1fr}.bfBar:not(.zwei) label:last-child{grid-column:span 2}
+.bfBar select{font-size:12px;padding:6px}
+#bestListe>details>summary{grid-template-columns:minmax(0,1fr) 72px 10px;gap:4px 7px;padding:12px 2px}
+#bestListe .nbperson{grid-template-columns:44px minmax(0,1fr);gap:10px}
+#bestListe .nbmarkt,#bestListe .nbchance{grid-column:1;padding-left:54px;text-align:left;font-size:13px}
+#bestListe .nbchance small{display:inline;margin-right:6px}
+#bestListe>details>summary:after{grid-column:3;grid-row:1/4}
+#bestListe h3{font-size:12px;padding:7px;gap:4px}#bestListe h3 img{width:20px;height:20px}
+}
+#bestListe summary .nbaquote:after{display:none}#bestListe summary .nbaquote{font:bold 16px/32px Arial}#bestListe summary .nbpreis small{text-align:center}
+@media(max-width:680px){#bestListe summary .nbchance small{margin-right:6px}}
+</style><style>
+#bestKopf,#bestListe h3,.spielkopf,.nbkurz,.bfGrund,article[data-gruppe]>details>summary{background:linear-gradient(125deg,#a1e5ea12,#859bf10b);box-shadow:inset 0 1px #ffffff12;backdrop-filter:blur(12px)}
+details.shotMap{padding:10px;border:1px solid #a9eaff33;border-radius:16px;background:radial-gradient(ellipse at 12% 0,#73dbde19,transparent 58%),linear-gradient(140deg,#172b3baf,#171d35b0);box-shadow:inset 0 1px #ffffff17,0 8px 22px #0002;backdrop-filter:blur(16px)}
+article[data-gruppe]>details.shotMap>summary,.shotMap summary{background:transparent;box-shadow:none;padding:6px 5px;color:#b5f5ee;font:600 14px Arial}
+.shotMap .shotTools>*{background:#101b2c99;border:1px solid #afdfef35;box-shadow:inset 0 1px #ffffff12;border-radius:10px;color:#e5f7fc;font:13px Arial;padding:9px;min-height:36px}
+.shotTools option{background:#132231}
+.shotMap .shotTools button{background:linear-gradient(150deg,#8ce2df87,#8ce2df49);box-shadow:inset 0 1px #ffffff35;color:white;border:1px solid #8ce2df70;font-weight:bold}
+.shotMap canvas{border-radius:14px;box-shadow:0 0 0 1px #bdefff36,0 6px 20px #0003}
+.shotMap .shotScore{color:#d2deff;font:600 13px/1.5 Arial}
+.shotMap .shotLegend,.shotMap small{font:12px/1.5 Arial;letter-spacing:0}
+@keyframes nbaEin{from{opacity:.2;transform:translateY(-5px)}to{opacity:1;transform:none}}
+details[open]>.shotTools,details[open]>canvas,details[open]>.shotLegend,details[open]>.bfGrund,details[open]>article,.spielerkopf[aria-expanded=true]+article{animation:nbaEin .24s ease-out}
+#tabs button,.gruppen button,.shotTools button{transition:background-color .22s,box-shadow .22s,transform .2s}
+#tabs button:active,.gruppen button:active,.shotTools button:active{transform:scale(.97)}
+@media(max-width:540px){.shotMap .shotTools>*{max-width:100%}.shotMap .shotTools select[aria-label="Heatmap anzeigen"]{order:3;flex-basis:100%}}
+</style><style>#kWochen{display:block;--tone:#9fe4e9}#konto #kWochen button{margin:0;padding:0;border:0;background:transparent;cursor:pointer;font:inherit;color:inherit}#kWochen .line{display:flex;justify-content:space-between;align-items:center;margin-top:16px}#kWochen .einheiten{display:flex;background:#ffffff09;border-radius:20px;padding:3px}#konto #kWochen .einheiten button{padding:7px 10px;font-size:12px;border-radius:20px}#konto #kWochen .einheiten [aria-pressed=true]{background:#9fe4e926;color:#a1e5e8}#kWochen .spielkarte button{font-size:20px}.chart{
+  position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));
+  height:max(340px,var(--minimum));margin:40px 0 54px 48px;isolation:isolate;
+}
+.raster{position:absolute;left:0;right:0;border-top:1px dashed #d1e4ff1b;pointer-events:none}
+.raster:nth-child(5){border-top-style:solid}
+.raster span{position:absolute;right:calc(100% + 12px);transform:translateY(-50%);white-space:nowrap;font-size:11px;color:#8f9bae}
+.saeule{position:relative;--breite:60%;--anteil:100%;--glas:1;--form:0;--licht:0}
+.stab{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:var(--hoehe);min-height:6px;width:var(--breite);
+  transition:filter .38s ease,opacity .38s ease;
+}
+.stab:before,.stab:after{content:"";position:absolute;bottom:0;left:0;right:0;height:100%;border-radius:14px 14px 7px 7px;pointer-events:none}
+.stab:before{
+  opacity:var(--glas);background:linear-gradient(180deg,#526178,#354357);
+  box-shadow:inset 0 1px 1px #e4faff6b,inset 1px 0 1px #bbdeff35,inset -1px 0 1px #bbdeff21;
+}
+.stab:after{
+  height:var(--anteil);opacity:var(--glas);
+  background:linear-gradient(180deg,color-mix(in srgb,#6b86ac,var(--tone) var(--mischung,0%)),color-mix(in srgb,#23344e,var(--ton2) var(--mischung,0%)));
+  border-radius:var(--radius-oben,14px) var(--radius-oben,14px) 7px 7px;
+  box-shadow:inset 0 1px 1px #f1faff75,inset 1px 0 1px #c5e1ff29,inset -1px 0 1px #bbdeff21;
+}
+.stab b,.kw{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.stab b{bottom:calc(100% + 8px);color:#c3d2e7;font-size:13px;font-weight:500;transition:color .25s}
+.kw{top:calc(100% + 10px);color:#a6b0bd;font-size:12px;transition:color .28s,opacity .28s}
+.chart.fokus .saeule:not(.aktiv) .stab{filter:blur(11px);opacity:.48}
+.chart.fokus .saeule:not(.aktiv) .kw{opacity:.42}
+.saeule.aktiv{z-index:3}
+.aktiv .stab{pointer-events:none}
+.aktiv .kw,.aktiv .stab b{color:var(--tone);font-weight:bold}
+.stapel{position:absolute;inset:0 6%;display:grid;grid-template-rows:repeat(var(--anzahl),minmax(0,1fr));pointer-events:none}
+.aktiv .stapel{pointer-events:auto}
+.stapel button{position:relative;min-height:0;touch-action:manipulation;border-radius:20px;isolation:isolate}
+.stapel button:before,.stapel button:after{
+ content:"";position:absolute;inset:var(--spalt,0px) 6%;border-radius:var(--rund,0px);pointer-events:none;
+}
+.stapel button:before{
+ opacity:var(--sicht,0);background:linear-gradient(180deg,#647286,#3d485b);
+ box-shadow:inset 0 1px 1px #ffffff38;transition:transform .23s ease;
+}
+.stapel button.ja:before{background:linear-gradient(165deg,var(--tone),var(--ton2))}
+.stapel button:after{
+ opacity:0;transform:scale(.97);background:linear-gradient(165deg,#fff,#a9bace);
+ box-shadow:inset 0 1px 2px #fff,0 0 0 2px #0e1626,0 4px 10px #0009,0 0 15px #acdafa52;
+ transition:transform .3s cubic-bezier(.2,.8,.25,1.08),opacity .19s ease;
+}
+.stapel button.ja:after{background:linear-gradient(155deg,#efffff,var(--tone) 70%)}
+.stapel button.auswahl{z-index:2}
+.aktiv .stapel button.auswahl:after{opacity:1;transform:scale(1.32,var(--zoom,1.18))}
+.aktiv .stapel button:has(+.auswahl):before{transform:translateY(-2px)}
+.aktiv .stapel button.auswahl+button:before{transform:translateY(2px)}
+.bereich{position:relative;--ton2:color-mix(in srgb,var(--tone) 56%,#23578e)}
+.spielkarte:not([hidden]){animation:ein .24s ease-out backwards}
+@keyframes ein{from{opacity:0;transform:translateY(4px) scale(.96)}}
+
+@media(max-width:510px){
+
+ .chart{height:max(320px,var(--minimum));margin:34px 0 46px 34px}
+ .stab b,.kw{font-size:10px}.raster span{right:calc(100% + 6px);font-size:10px}.kw span{display:none}
+ .stapel{inset:0 1%}.chart.fokus .saeule:not(.aktiv) .stab{filter:blur(8px)}
+ .saeule{--breite:67%}
+}
+.ruhig .chart *,.ruhig .chart *:before,.ruhig .chart *:after,.ruhig .spielkarte{animation:none!important;transition:none!important} #bewegung{font:inherit;color:var(--tone);padding:5px 0}
+.spielkarte{position:absolute;z-index:5;max-width:100%;padding:10px 15px;border-radius:15px;background:linear-gradient(125deg,#d4fdff15,#95baff05),#101823ce;backdrop-filter:blur(19px);-webkit-backdrop-filter:blur(19px);box-shadow:inset 0 1px 1px #ffffff57,inset 0 0 0 1px #cdeeff22,0 8px 26px #0006;font-size:13px;pointer-events:none}
+.spielkarte.offen{width:292px;padding:14px 16px;pointer-events:auto}
+.spielkarte b{color:var(--tone);font-size:16px}
+.spielkarte .paar{display:flex;justify-content:space-between;align-items:center;margin:5px 0}
+.spielkarte .kopf,.spielkarte .fuss,.hilfe{font-size:11px;color:#b9c3cf;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.spielkarte .fuss{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.spielkarte .kopf button{font-size:20px;width:28px;height:28px}
+.hilfe{flex-wrap:wrap;color:var(--muted-foreground)}.hilfe i{color:var(--tone);font-style:normal}
+@media(max-width:580px){.hilfe{font-size:10px}}
+
+
+.leer .kw{opacity:.55}
+.saeule.leer:before{content:"–";position:absolute;bottom:2px;left:50%;transform:translateX(-50%);color:var(--muted-foreground)}
+.spielkarte{overflow-wrap:anywhere}
+.spielkarte .paar{gap:8px}
+.spielkarte .kopf button{flex:none}
+.stapel button:focus-visible{outline-offset:0}
+.stapel button.auswahl:after{transform-origin:center}
+.stapel button:before,.stapel button:after{pointer-events:none}
 </style></head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
 <section id="heatTab" hidden><h2>Heatmap &amp; Modelltests</h2><p>Heatmap A–F · Mindestens 30 Würfe und 2,5 % Zonenvorteil gegenüber der Liga. Pro Spieler zählt je Strategie die Linie mit dem höchsten EV.</p><select id="heatWahl" aria-label="Heatmap-Strategie"><option value="">Alle Strategien</option><option value="neu">Nur neue Modelltests</option><option value="L">Automatische Modellwahl</option><option value="M">Spielertyp</option><option value="N">Heatmap D + Stil und Deckung</option><option value="J">Heatmap D + Offensive</option><option value="K">Heatmap F + Offensive</option><option value="G">Heatmap D + Minuten</option><option value="H">Value A + Minuten</option><option value="I">Value B + Streuung</option><option value="A">Heatmap A</option><option value="B">Heatmap B</option><option value="C">Heatmap C</option><option value="D">Heatmap D</option><option value="E">Heatmap E</option><option value="F">Heatmap F</option></select><details><summary>Filterregeln</summary><p><b>A</b> · 5 Spiele · Quote 1,50–3,15 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt</p><p><b>B</b> · 10 Spiele · Quote bis 2,00 · Modell ab 60 % · positiver EV</p><p><b>C</b> · 5 Spiele · Quote bis 3,15 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt. Spielerkorrektur ab drei Vorhersagen, sonst bisheriges Modell</p><p><b>D</b> · 5 Spiele · mindestens 30 Würfe · Marge bis 8 % · Quote bis 3,15 · Zonenquote und vermuteter Verteidiger · ab +7,5 % Zonenvorteil · positiver EV</p><p><b>E</b> · 5 Spiele · mindestens 30 Würfe · Marge bis 8 % · Quote bis 3,15 · Zonenquote · ab +5 % Zonenvorteil · positiver EV</p><p><b>F</b> · 5 Spiele · mindestens 30 Würfe · Marge bis 8 % · Quote bis 3,15 · Basismodell · ab +2,5 % Zonenvorteil · Quote ab 1,50 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt</p><p><b>Heatmap D + Minuten</b> · Über · Heatmap D · Quote 1,50–3,15 · positiver EV mit Minutenmodell · Startchance bei Einsatz ab 40 %</p><p><b>Value A + Minuten</b> · Unter · Value A · Quote 1,90–2,50 · Marge bis 8 % · Minutenprognose mindestens 1 Punkt unter der Linie · positiver EV mit Minutenmodell · Startchance bei Einsatz ab 40 %</p><p><b>Value B + Streuung</b> · Über oder Unter · Value B · Quote 1,70–2,50 · positiver EV mit individueller Streuung · Startchance bei Einsatz ab 40 %</p><p><b>Heatmap D + Offensive</b> · Über · Heatmap D · Quote 1,50–3,15 · positiver EV im Offensivmodell · keine Mindeststartchance</p><p><b>Heatmap F + Offensive</b> · Über · Heatmap F · Startchance bei Einsatz ab 40 % · Offensivmodell mindestens 10 Prozentpunkte über dem Markt · positiver EV</p><p><b>Automatische Modellwahl</b> · Über oder Unter · zehn feste Dezember-Regeln · Start mit Minutenmodell · nach vier Signaltagen neu nach Nettogewinn bei 5 € inklusive Dezember-Training wählen. Hier zählen nur neue Signale.</p><p><b>Spielertyp</b> · Über oder Unter · Stilkorrektur höchstens −0,25 Punkte · Quote 1,80–3,15 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt</p><p><b>Heatmap D + Stil und Deckung</b> · Über · Heatmap D · Quote 1,50–3,15 · positiver EV mit Stil und Deckung</p></details><div id="heatListe"></div></section>
 <section id="valueTab" hidden>
 <h2>Valuewetten · Spieler</h2>
-<p>Positiver rechnerischer Erwartungswert laut Gegnerprofil. Beste Quote mit passender Gegenseite bei Winamax oder Tipico. Die Modellwerte sind Schätzungen.</p>
+<p>Positiver rechnerischer Erwartungswert laut Gegnerprofil. Aktuelle Spielerlinien nur bei Winamax DE. Die Modellwerte sind Schätzungen.</p>
 <div class="filter"><input type="search" id="valueSuche" placeholder="Spieler oder Team" aria-label="Valuewetten suchen">
 <select id="valueSort" aria-label="Valuewetten sortieren"><option value="ev">Höchster Erwartungswert</option><option value="zeit">Frühester Spielbeginn</option><option value="markt">Größter Modellvorsprung</option></select>
 <select id="fehlerModell" aria-label="Prognosemodell"><option value="">Bisherige Prognose</option><option value="neu">Spielerkorrektur · Test</option></select>
@@ -385,9 +573,9 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <div id="kGeheim" hidden><p>Nur mit deinem eigenen Gerät scannen. Wer diesen Code hat, kann auf deine Wetten zugreifen.</p><div id="kQR"></div><code id="kText" style="overflow-wrap:anywhere;user-select:all"></code></div></div></details>
 <p id="kSync" class="leise" role="status"></p>
 <div id="kontoZahlen" class="kontoZahlen"></div>
-<details id="kStat"><summary>Meine Trefferstatistik</summary>
+<details id="kStat" open><summary>Meine Trefferstatistik</summary>
 <div id="kTreffer"></div>
-<h3>Trefferquote · letzte 8 Kalenderwochen</h3>
+
 <div id="kWochen"></div><p id="kWoche" class="leise" aria-live="polite"></p>
 <div id="kArten"></div>
 <p class="leise">Die Trefferquote zählt nur gewonnene und verlorene Wetten. Für die Woche gilt der Spielbeginn in deutscher Zeit.</p>
@@ -412,7 +600,7 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <select id="kSort"><option value="frueh">Spielbeginn · früheste zuerst</option><option value="spaet">Spielbeginn · späteste zuerst</option><option value="offen">Offene zuerst · nach Spielbeginn</option><option value="neu">Zuletzt geändert</option></select></label>
 <div id="kontoListe"></div>
 </section>
-<div id="nbaAnsicht">
+<div id="nbaAnsicht"><div class="wminfo"><b>Winamax DE</b> · Aktuelle Spielerkarten nur mit verfügbarer Quote</div>
 <p id="stand" class="leise"></p>
 <p id="deInfo" class="leise"></p>
 <p class="leise" style="margin-top:7px"><span id="bericht"></span> · <a href="https://www.espn.com/nba/injuries">ESPN</a> · <a href="https://www.nba.com/players/injury-report" target="_blank" rel="noopener">Offizieller NBA-Verletzungsbericht ↗</a></p>
@@ -851,15 +1039,89 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 Spielerdaten von <a href="https://github.com/sportsdataverse/hoopR-nba-stats-data">hoopR</a> und <a href="https://github.com/xtheredshirtx/fanduel-player-data">NBA Player Data</a>. Deutsche Angebote von <a href="https://oddspapi.io/">OddsPapi</a> und <a href="https://the-odds-api.com/">The Odds API</a>. Die Bestquote gilt für die angezeigte Linie. Nicht alle Spiele und Märkte sind verfügbar. Frühere Ergebnisse enthalten auch internationale Quoten.</footer></div></main>
 <script>
 const d=DATEN_JSON, el=id=>document.getElementById(id), namen=['Auffällig','Punkte','Double-Double','Spieler','Ergebnisse','Profilwetten','Gesamtpunkte','Goldstrategien','Meine Wetten','Bester Filter','Punkteabstand','Valuewetten','Heatmap','Alternativen','Mehrfachsignale']
+function logo(team){
+ const key=({BKN:'bkn',GSW:'gs',NOP:'no',NYK:'ny',SAS:'sa',UTA:'utah',WAS:'wsh'})[team]||String(team).toLowerCase()
+ return '<img class="nbalogo" alt="" loading="lazy" referrerpolicy="no-referrer" src="https://a.espncdn.com/i/teamlogos/nba/500/'+encodeURIComponent(key)+'.png" onerror="this.hidden=true">'
+}
+function porträt(t){
+ const bild=/^[0-9]+$/.test(t.id)?'<img class="kopfFoto" alt="" loading="lazy" referrerpolicy="no-referrer" src="https://cdn.nba.com/headshots/nba/latest/260x190/'+t.id+'.png" onerror="this.remove()">':''
+ return '<span class="portrait">'+bild+logo(t.team)+'</span>'
+}
+function spielerZeile(t,notiz='',extern=false){
+ const markt=t.markt==='DD'?'Double-Double':t.markt+' '+zahl(t.linie)+' Pkt.'
+ const anbieter=Object.keys(t.kurse).find(b=>t.kurse[b]===quote(t))||''
+ return '<span class="nbperson">'+porträt(t)+'<span><strong>'+esc(t.name)+'</strong><small>'+esc(t.team)+(notiz?' · '+esc(notiz):'')+'</small></span></span>'+
+ '<span class="nbmarkt">'+markt+'</span><span class="nbchance"><small>Modell</small>'+chanceText(t)+'</span>'+
+ '<span class="nbpreis"><b class="nbaquote '+(t.markt==='Über'?'':'lila')+'">'+zahl(quote(t),2)+'</b><small>'+esc(anbieter)+'</small></span>'+(extern?'<span class="pfeil">↗</span>':'')
+}
+function kurzNBA(p,t,markt,vergleiche){
+ const s=vergleiche[0];return spielerZeile(t,'Ohne '+s.kollege.name+' (+'+zahl(s.pkt)+' Pkt.)'+(s.n<5?' · Kleine Stichprobe':''),true)
+}
+function spielerKurz(t,i){
+ const status=bericht.status?.[t.id]?.[0]
+ const notiz=veraltet()?'Status ungeprüft':status?({aus:'Ausfall',fraglich:'Einsatz fraglich'}[status]||'Status unklar'):warnung(t)?'Ausfall beachten':chanceKompakt()?t.teams.join(' – ')+' · '+datum(t.zeit):''
+ return spielerZeile(t,notiz)
+}
+function karte(t,i,liste=gruppen){
+ const original=karteLang(t,i,liste)
+ if(![0,1,2,3,PROFIL,GOLD,BEST].includes(tab)||!t.serie||!t.kurse)return original
+ const tmp=document.createElement('template');tmp.innerHTML=original
+ const a=tmp.content.firstElementChild
+ if(!a?.matches('[data-gruppe]'))return original
+ const info=document.createElement('div');info.className='nbkurz'
+ const s=t.serie.slice(0,5),linie=t.markt==='DD'?'Double-Double':t.markt+' '+zahl(t.linie)+' Pkt.'
+ info.innerHTML=[5,10,20].filter(n=>n<=t.serie.length||n===5).map(n=>{const r=t.serie.slice(0,n);return '<div><small>Letzte '+r.length+' Spiele</small><b>'+(r.length?sum(r)+' von '+r.length:'–')+'</b></div>'}).join('')
+ info.style.gridTemplateColumns='repeat('+info.children.length+',1fr)'
+ info.setAttribute('aria-label','Treffer bei der gewählten Linie')
+ const modell=document.createElement('details'),formBox=document.createElement('details')
+ modell.className=formBox.className='nbgruppe'
+ modell.innerHTML='<summary>Prognose & Strategien</summary>'+punkteVorschau(t)
+ formBox.innerHTML='<summary>Form & letzte Einsätze</summary>'
+ const kopf=a.firstElementChild,behalten=[],ende=[]
+ let formteil=false
+ for(const n of [...a.children].slice(1)){
+ if(n.matches('.werte')){formteil=true;continue}
+ if(n.matches('.shotMap'))behalten.unshift(n)
+ else if(n.matches('.profilwahl,.zProfil,.vorteil'))modell.append(n)
+ else if(n.matches('.wettwahl,.linien,.merken,select,.profilwahl')||n.querySelector('select,[data-markt]'))behalten.push(n)
+ else if(n.matches('.modellbox')||n.matches('details')&&n.textContent.startsWith('Quotenvergleich'))ende.push(n)
+ else if(n.matches('.konflikt,.signal')||n.textContent.includes('Einsatz unbestätigt')&&n.textContent.length<120)behalten.push(n)
+ else (formteil?formBox:modell).append(n)
+ }
+
+ if(liste===gruppen&&gruppen[i]&&tab!==3){
+ const span=document.createElement('div');span.innerHTML=spielerKurzLang(t,i)
+ for(const n of span.querySelectorAll('.signal,.abwehrMarke,.goldZuwachs'))modell.append(n)
+ }
+ a.replaceChildren(kopf,info,...behalten,formBox,modell,...ende)
+ return a.outerHTML
+}
+
 const PROFIL=5, GESAMT=6, GOLD=7, KONTO=8, BEST=9, DISTANZ=10, VALUE=11, HEAT=12, ALT=13, MULTI=14, reihenfolge=[0,VALUE,HEAT,BEST,ALT,MULTI,DISTANZ,PROFIL,GOLD,GESAMT,1,2,3,4,KONTO]
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const zahl=(x,n=1)=>x.toFixed(n).replace('.',','), datum=x=>new Date(x).toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
 const sum=a=>a.reduce((s,x)=>s+x,0), dd=r=>r.slice(3,8).filter(x=>x>=10).length>=2
+const wm='Winamax DE',bildstand=Date.now()
+function winamaxLinien(daten){return (daten.tipps||[]).filter(t=>{
+ if(Date.parse(t.zeit)<=bildstand||Number.isFinite(t.wert))return true
+ const q=t.kurse?.[wm]
+ if(!Number.isFinite(q)||q<=1)return false
+ t.kurse={[wm]:q}
+ for(const key of ['pulse','pulseZeit','erfasst'])if(t[key])t[key]=t[key][wm]?{[wm]:t[key][wm]}:{}
+ const ab=w=>Math.round((w-100/q)*10)/10
+ const konstant=sum(t.serie.slice(0,10))>=7
+ t.abstand=ab(100*sum(t.serie)/t.serie.length)
+ t.statistisch=!t.alt&&t.serie.length===20&&konstant&&t.abstand>=10
+ for(const m of [t.modell,t.modell?.vorher,t.matchup])if(m&&Number.isFinite(m.wert)){m.abstand=ab(m.wert);m.auffaellig=konstant&&m.abstand>=10}
+ t.auffaellig=t.modell?t.modell.auffaellig:t.statistisch&&!daten.einsatz?.status?.[t.id]&&!!daten.einsatz
+ return true
+})}
+d.tipps=winamaxLinien(d)
 const spieler=Object.entries(d.spieler||{}).map(([id,p])=>({...p,id})), tipps=d.tipps||[], quote=t=>Math.max(...Object.values(t.kurse))
 let tab=0,limit=24
 const adresse=new URL(location.href)
 const wartetab=Number(adresse.searchParams.get('nbaTab'))
-if(adresse.searchParams.has('nbaTab')&&[0,1,2,PROFIL,GOLD,BEST,DISTANZ,VALUE,HEAT,ALT,MULTI].includes(wartetab)){
+if(adresse.searchParams.has('nbaTab')&&[0,PROFIL,GOLD,BEST,DISTANZ,VALUE,HEAT,ALT,MULTI].includes(wartetab)){
  tab=wartetab
  adresse.searchParams.delete('nbaTab')
  history.replaceState(null,'',adresse)
@@ -1223,12 +1485,14 @@ function goldZeigen(spieler){
    const label=Object.keys(gold).filter(k=>gold[k]===w).join(' + ')
    b.innerHTML+='<small class="vorteil"><b>'+label+'</b> · Über '+zahl(w.linie)+' · Quote '+zahl(quote(w),2)+' · '+chanceText(w)+'</small>'+abwehrMarke(w,true)
   }
+  const voll=b.innerHTML;b.className='nbarow';b.innerHTML=kurzNBA(p,t,markt,vergleiche);
   b.onclick=()=>{
    if(veraltet()||karten.some(g=>Date.parse(g.wahl.zeit)<=Date.now()))return anzeigen()
    plusGruppen=karten.map(g=>({...g}))
    plusGruppen[0].wahl=t
    plusGruppen[0].gold=gold
    el('plusWetten').innerHTML=plusGruppen.map((g,i)=>karte(g.wahl,i,plusGruppen)).join('')
+   el('plusWetten').insertAdjacentHTML('afterbegin','<details><summary>Ausfälle und Strategien</summary>'+voll+'</details>');
    plusDialog.showModal()
    plusDialog.scrollTop=0
   }
@@ -1326,20 +1590,20 @@ function punkteVorschau(t){
 function chanceKompakt(){
  return (tab<3||tab===PROFIL||tab===GOLD)&&el('sortierung').value==='chance'
 }
-function spielerKurz(t,i){
+function spielerKurzLang(t,i){
  const markt=t.markt==='DD'?'Double-Double':t.markt+' '+zahl(t.linie)+' Pkt.'
  const status=bericht.status?.[t.id]?.[0]
  const hinweis=veraltet()?'Einsatzprüfung fehlt':status?({aus:'Ausfall',fraglich:'Einsatz fraglich'}[status]||'Status unklar'):
   warnung(t)?'Ausfall beachten':tab!==GOLD&&plus.has(t.id)?'↑ Mehr Minuten bei Ausfall':''
  if(chanceKompakt()){
   const buch=Object.keys(t.kurse).find(b=>t.kurse[b]===quote(t))
-  return '<span><strong>'+esc(t.name)+' · '+esc(t.team)+'</strong>'+
+  return '<span><strong>'+logo(t.team)+esc(t.name)+' · '+esc(t.team)+'</strong>'+
   '<small class="markt">'+markt+'</small>'+punkteVorschau(t)+'<small>'+esc(t.teams.join(' – '))+' · '+datum(t.zeit)+' Uhr</small>'+
   (hinweis?'<small class="signal">'+hinweis+'</small>':'')+'</span>'+
   '<span class="zahl"><strong>'+chanceText(t)+'</strong><small>Quote '+zahl(quote(t),2)+'</small><small>'+esc(buch||'')+'</small></span>'
  }
  const marke=tab===GOLD?Object.keys(gruppen[i].gold).filter(k=>gruppen[i].gold[k]===t).join(' + ')+(gruppen[i].angebote.length>1?' · weitere Linie':''):gruppen[i].profil===t?profilMarke(t):!veraltet()&&auffaellig(t)?'★ Auffällig':''
- return '<span><strong>'+esc(t.name)+punkteVorschau(t)+'</strong><small>'+esc(t.team)+' · '+markt+'</small>'+
+ return '<span><strong>'+logo(t.team)+esc(t.name)+punkteVorschau(t)+'</strong><small>'+esc(t.team)+' · '+markt+'</small>'+
   (marke||hinweis?'<small class="signal">'+[marke,hinweis].filter(Boolean).join(' · ')+'</small>':'')+
   heatMarke(t,true)+wurfPassung(t)+abwehrMarke(t,true)+ausfallEffekt(t)+(tab===GOLD?goldZuwachs(t):'')+
   '</span><span class="zahl"><strong>'+chanceText(t)+'</strong><small>Quote '+dePreis(t)+'</small></span>'
@@ -1450,17 +1714,17 @@ function spielerZusatz(t){
   return zeile(a.length+' Einsätze','Ø '+zahl(sum(a.map(x=>x[3]))/a.length)+' Pkt. · '+a.filter(dd).length+' DD')
  }).join('')
 }
-function karte(t,i,liste=gruppen){
+function karteLang(t,i,liste=gruppen){
  const hinweis=tab!==4&&plus.has(t.id)?'<b class="vorteil">↑ Mehr Minuten und Punkte bei Ausfall'+(plus.get(t.id).every(x=>x.n<5)?' · kleine Stichprobe':'')+'</b>':''
 
  if(tab===3&&t.tage){
  const r=t.tage
- return '<article><small>'+esc(t.team)+' · Letzter Einsatz '+esc(r[0][0])+'</small><h2>'+esc(t.name)+'</h2><small>Keine aktuelle Quote verfügbar</small>'+hinweis+einsatz(t.id)+wurfHeatmap(t)+wurfprofil(r)+rollen(t)+[5,10,20].filter(n=>n<=r.length||n===5).map(n=>{const a=r.slice(0,n);return zeile(a.length+' Einsätze','Ø '+zahl(sum(a.map(x=>x[3]))/a.length)+' Pkt. · '+a.filter(dd).length+' DD')}).join('')+'<details><summary>Spiele · Prognose und tatsächliche Punkte</summary>'+spieleListe(t.id,r)+'</details></article>'
+ return '<article><small>'+esc(t.team)+' · Letzter Einsatz '+esc(r[0][0])+'</small><h2>'+porträt(t)+esc(t.name)+'</h2><small>Keine aktuelle Quote verfügbar</small>'+hinweis+einsatz(t.id)+wurfHeatmap(t)+wurfprofil(r)+rollen(t)+[5,10,20].filter(n=>n<=r.length||n===5).map(n=>{const a=r.slice(0,n);return zeile(a.length+' Einsätze','Ø '+zahl(sum(a.map(x=>x[3]))/a.length)+' Pkt. · '+a.filter(dd).length+' DD')}).join('')+'<details><summary>Spiele · Prognose und tatsächliche Punkte</summary>'+spieleListe(t.id,r)+'</details></article>'
  }
  const ddMarkt=t.markt==='DD',s=t.serie, fertig=Number.isFinite(t.wert)
  const treffer=ddMarkt?t.wert===1:t.markt==='Über'?t.wert>t.linie:t.wert<t.linie
- return '<article id="spielerkarte-'+(liste===plusGruppen?'plus-':'')+i+'" data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+esc(t.name)+' · '+esc(t.team)+'</h2>'+punkteVorschau(t)+'</div><div class="quote"><small>Beste Quote</small>'+zahl(quote(t),2)+'</div></div>'+
- (tab===4?'':abwehrMarke(t)+hinweis+einsatz(t.id))+(tab===GOLD||tab===BEST?goldLinien(liste[i])+goldZuwachs(t):'')+(liste[i].gold?Object.entries(liste[i].gold).filter(([,w])=>w===t).map(([k])=>'<b class="vorteil">'+k+' · '+goldText(goldRegeln[k])+'</b>').join(''):'')+profilHinweis(liste[i])+(tab===PROFIL||tab===GOLD||tab===BEST?'':untertabs(liste[i]))+prozent(t)+'<button class="merken" type="button" data-buchen>+ Meine Wetten</button>'+kalibrierKarte(t)+rangInfo(t)+kursKarte(t)+quotenKarte(t)+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
+ return '<article id="spielerkarte-'+(liste===plusGruppen?'plus-':'')+i+'" data-gruppe="'+i+'"><div class="row"><div class="teams"><small>'+esc(t.teams.join(' · '))+' · '+datum(t.zeit)+' Uhr</small><h2>'+porträt(t)+esc(t.name)+' · '+esc(t.team)+'</h2>'+punkteVorschau(t)+'</div><div class="quote"><small>Quote</small>'+zahl(quote(t),2)+'</div></div>'+
+ (tab===4?'':abwehrMarke(t)+hinweis+einsatz(t.id))+(tab===GOLD||tab===BEST?goldLinien(liste[i])+goldZuwachs(t):'')+(liste[i].gold?Object.entries(liste[i].gold).filter(([,w])=>w===t).map(([k])=>'<b class="vorteil">'+k+' · '+goldText(goldRegeln[k])+'</b>').join(''):'')+profilHinweis(liste[i])+(tab===PROFIL||tab===GOLD||tab===BEST?'':untertabs(liste[i]))+prozent(t)+'<button class="merken" type="button" data-buchen>+ Meine Wetten</button>'+'<details class=modellbox><summary>Quoten und Modell im Detail</summary>'+kalibrierKarte(t)+rangInfo(t)+kursKarte(t)+quotenKarte(t)+'</details>'+'<div class="werte">'+[5,10,20].filter(n=>n<=s.length||n===5).map(n=>{const a=s.slice(0,n);return '<div><span>Letzte '+a.length+'</span>'+sum(a)+'/'+a.length+'</div>'}).join('')+'</div>'+
  (tab===4?'<div class="punkte">'+s.map(x=>'<i class="'+(x?'an':'')+'"></i>').join('')+'</div>':folge(t))+
  (tab===4&&trio(t)?'<small>'+methoden.map(m=>m.name+' '+zahl(m.wert(t))+' %'+(m.wahl(t)?' ★':'')).join(' · ')+'</small>':'')+
  (tab===4?'<p>'+(fertig?(treffer?'✓ Treffer':'✗ Verfehlt')+' · '+(ddMarkt?(t.wert?'Double-Double':'Kein Double-Double'):t.wert+' Punkte'):'Ergebnis offen')+'</p>':'')+
@@ -1986,6 +2250,29 @@ function standardWetten(jetzt,sieger){
  const aktuell=tipps.filter(t=>Date.parse(t.zeit)>jetzt&&Date.parse(t.stand)<Date.parse(t.zeit)&&plus.has(t.id))
  return {aktuell,standard:[...abwehrAuswahl(aktuell)].filter(([t])=>sieger.passt(t))}
 }
+const bfBar=document.createElement('div')
+bfBar.className='bfBar'
+bfBar.innerHTML='<label>Variante<select id="bfVariante"></select></label><label>Sortierung</label>'
+el('wahl172').before(bfBar)
+bfBar.lastChild.append(el('bestSort'))
+el('bfVariante').onchange=e=>{wahl172=Number(e.target.value);besteZeigen()}
+const bfDetails=document.createElement('details')
+bfDetails.className='bfDetails'
+bfDetails.innerHTML='<summary>Rücktest und Filtervergleich</summary>'
+el('bestKopf').append(bfDetails)
+for(const n of el('bestKopf').querySelectorAll(':scope > small,:scope > #bestBilanz,:scope > details:not(.bfDetails)'))bfDetails.append(n)
+const bfMode=el('bestModus').parentElement
+bfMode.firstChild.textContent='Auswahl'
+bfBar.firstChild.after(bfMode)
+const bfStats=document.createElement('div');bfStats.className='bfStats';bfDetails.before(bfStats)
+function bfUpdate(sieger){
+ bfMode.hidden=!!wahl172
+ bfBar.classList.toggle('zwei',!!wahl172)
+ el('bfVariante').replaceChildren(...Array.from(el('wahl172').children,(b,i)=>new Option((i?b.firstChild.textContent:'Automatisch')+' ('+b.lastChild.textContent.split(' · ').pop()+')',i)))
+ el('bfVariante').value=wahl172
+ bfStats.textContent=sieger?'Rücktest · '+sieger.liste.filter(getroffen).length+' von '+sieger.liste.length+' getroffen · 5 € je Wette':'Auswahl pausiert'
+}
+
 function besteZeigen(){
  const jetzt=Date.now()
  const {archiv,rang}=bestRangfolge(jetzt),check=stabileFilter(rang)
@@ -2012,19 +2299,23 @@ function besteZeigen(){
  gruppen=auswahl172(aktuell,standard).map(([t,namen])=>({
   wahl:t,angebote:[t],gold:Object.fromEntries(namen.map(n=>[n,t]))
  })).sort((a,b)=>(nachDifferenz()&&punkteAbstand(b.wahl)-punkteAbstand(a.wahl))||Date.parse(a.wahl.zeit)-Date.parse(b.wahl.zeit)||a.wahl.spiel.localeCompare(b.wahl.spiel)||a.wahl.name.localeCompare(b.wahl.name)||a.wahl.linie-b.wahl.linie)
- el('zuAlt').hidden=!!(streng?standardWetten(jetzt,rang[0]).standard.length:standard.length)||veraltet()||!tipps.some(t=>Date.parse(t.zeit)>jetzt)
+ bfUpdate(sieger);el('zuAlt').hidden=!!(streng?standardWetten(jetzt,rang[0]).standard.length:standard.length)||veraltet()||!tipps.some(t=>Date.parse(t.zeit)>jetzt)
  el('bestInfo').textContent=gruppen.length?gruppen.length+(gruppen.length===1?' passende Wette':' passende Wetten')+' · Spieler antippen für Details':
   !tipps.some(t=>Date.parse(t.zeit)>jetzt)?naechsterLauf(jetzt):veraltet()?'Warte auf eine aktuelle Einsatzprüfung.':wahl172?'Aktuell erfüllt keine Wette diese Variante.':'Aktuell erfüllt keine Wette den führenden Filter.'
  gruppen.forEach((g,i)=>{
   const t=g.wahl
   if(!i||gruppen[i-1].wahl.spiel!==t.spiel){
    const h=document.createElement('h3')
-   h.innerHTML='<span>'+esc(t.teams.join(' – '))+'</span><time>'+datum(t.zeit)+' Uhr</time>'
+   h.innerHTML='<span>'+t.teams.map(team=>logo(team)+esc(team)).join(' – ')+'</span><time>'+datum(t.zeit)+' Uhr</time>'
    liste.append(h)
   }
   const zeile=document.createElement('details')
   zeile.dataset.wette=schluessel(t)+'|'+t.linie
-  zeile.innerHTML='<summary><span><strong>'+esc(t.name)+punkteVorschau(t)+'</strong><small>'+esc(t.team)+' · '+Object.keys(g.gold).join(' + ')+topText(t)+'</small>'+marke172(t)+'</span><span class="preis"><strong>Über '+zahl(t.linie)+' Pkt.</strong><small>Quote '+dePreis(t)+' · '+(wahl172>=rollenStart&&t.offensive?'Rolle '+zahl(t.offensive.rolle)+' %':wahl172&&wahl172<basisIndex?'Neu '+zahl(t.zonenwerte[3])+' %':chanceText(t))+'</small></span></summary>'+karte(t,i)
+  const grund=Object.keys(g.gold).join(' + ')+topText(t)
+  const wert=wahl172>=rollenStart&&t.offensive?['Rolle',zahl(t.offensive.rolle)+' %']:wahl172&&wahl172<basisIndex?['Neu',zahl(t.zonenwerte[3])+' %']:['Modell',chanceText(t)]
+  const kurz=spielerZeile(t,grund).replace('<small>Modell</small>'+chanceText(t),'<small>'+wert[0]+'</small>'+wert[1])
+  zeile.innerHTML='<summary>'+kurz+'</summary><div class="bfGrund">'+punkteVorschau(t)+marke172(t)+'</div>'+karte(t,i)
+
   zeile.open=offen.has(zeile.dataset.wette)
   liste.append(zeile)
  })
@@ -2181,7 +2472,7 @@ function partienZeichnen(){
   const block=document.createElement('section')
   block.className='partie'
   block.innerHTML='<button type="button" class="spielkopf" aria-controls="'+id+'"><span><strong>'+
-   esc(t.teams.join(' – '))+'</strong><small>'+spiel.length+' Spieler</small></span><time datetime="'+esc(t.zeit)+'">'+
+   t.teams.map(team=>logo(team)+esc(team)).join(' – ')+'</strong><small>'+spiel.length+' Spieler</small></span><time datetime="'+esc(t.zeit)+'">'+
    datum(t.zeit)+' Uhr</time></button><div class="spiele" id="'+id+'"></div>'
   const knopf=block.firstElementChild, inhalt=block.lastElementChild
   function zeigen(offen){
@@ -2275,7 +2566,7 @@ function prognosenAktualisieren(neu){
   if(t.markt!=='DD'&&Number.isFinite(wert))t.wert=wert
  }
  prognoseIndex=null
- tipps.splice(0,tipps.length,...bisher,...neu.tipps)
+ tipps.splice(0,tipps.length,...bisher,...winamaxLinien(neu))
  Object.assign(d,neu,{tipps,kursverlauf:{...d.kursverlauf,...neu.kursverlauf}})
  kreditstand()
  bericht=d.einsatz
@@ -2617,6 +2908,157 @@ function kombiTest(){
 
 el('kombiTest').ontoggle=()=>{if(el('kombiTest').open)kombiTest()}
 el('kVergleichBox').ontoggle=()=>{if(el('kVergleichBox').open)kontoZeigen()}
+function nbaSaeulen(block){const bewegt=true;const events=new AbortController();block.cleanup=()=>{events.abort();schliessen()};const chart=block.querySelector('.chart'), karte=block.querySelector('.spielkarte');
+ const spalten=[...chart.querySelectorAll('.saeule[data-treffer]')];
+ const einheiten=block.querySelectorAll('.einheiten button');
+ let offen=null,warten,vorwahl=null,fix=null,auswahl=null;
+ const maximum=Math.max(1,...spalten.map(c=>c.querySelectorAll('.stapel button').length));
+ const skala=4*Math.ceil(maximum/4);
+ function skaliere(prozent){
+   schliessen();
+   einheiten.forEach((b,i)=>b.setAttribute('aria-pressed',String(Boolean(i)===prozent)));
+   chart.querySelectorAll('.raster span').forEach((el,i)=>{
+     el.textContent=prozent?(100-i*25)+'%':skala*(4-i)/4;
+   });
+   spalten.forEach(col=>{
+     cancelAnimationFrame(col.frame);
+     const k=Number(col.dataset.treffer);
+     const h=100*k/(prozent?col.teile.length:skala);
+     col.dataset.wert=h;
+     col.querySelector('.stab b').textContent=prozent?Math.round(h)+'%':k;
+     col.stand=0;
+     bild(col,0);
+   });
+ }
+ einheiten.forEach((b,i)=>b.onclick=()=>skaliere(Boolean(i)));
+ spalten.forEach(col=>{
+ const b=col.querySelector('.stab');
+ col.teile=[...col.querySelectorAll('.stapel button')];
+ col.teile.forEach(spiel);
+ col.style.setProperty('--zoom',col.teile.length<12?1.09:1.35);
+ col.stand=0;
+ b.onpointerenter=e=>{
+   if(e.pointerType!=='mouse'||fix)return;
+   clearTimeout(warten);
+   warten=setTimeout(()=>{if(b.isConnected&&!fix&&b.matches(':hover'))oeffnen(col)},140);
+ };
+ b.onpointerleave=()=>clearTimeout(warten);
+ b.onclick=e=>{
+   oeffnen(col);
+   if(e.detail===0)col.teile[0].focus();
+ };
+ col.onpointerleave=e=>{
+   if(e.pointerType==='mouse'&&!fix&&offen===col)schliessen();
+ };
+ col.onfocusout=e=>{
+   if(!fix&&offen===col&&e.relatedTarget&&!col.contains(e.relatedTarget))schliessen();
+ };
+ });
+
+ skaliere(true);
+function weich(x){
+ const t=Math.max(0,Math.min(x,1));
+ return t*t*(3-2*t);
+}
+function bild(col,t){
+ // Zuerst eine geschlossene Säule ausfahren, dann die Fugen von der Mitte aus öffnen.
+ const h=Number(col.dataset.wert);
+ const hub=weich(t/.43),teilen=weich((t-.43)/.28);
+ const hoehe=h+(100-h)*hub;
+ const stil=col.style,schmal=col.clientWidth<52;
+ stil.setProperty('--hoehe',hoehe+'%');
+ stil.setProperty('--anteil',(hoehe ? 100*h/hoehe : 0)+'%');
+ stil.setProperty('--breite',((schmal?67:60)+(schmal?19:17)*hub)+'%');
+ stil.setProperty('--mischung',100*hub+'%');
+ stil.setProperty('--radius-oben',(schmal?9:14)*(h===100?1:1-weich(hub*3))+'px');
+ stil.setProperty('--glas',1-teilen);
+ col.teile.forEach((b,j)=>{
+   const abstand=Math.abs(2*j-col.teile.length+1)/Math.max(1,col.teile.length-1);
+   const spalt=weich((t-.43-.19*abstand)/.38);
+   b.style.setProperty('--sicht',teilen*(1-.15*spalt));
+   b.style.setProperty('--spalt',1.65*spalt+'px');
+   b.style.setProperty('--rund',10*spalt+'px');
+ });
+}
+function bewege(col,ziel){
+ cancelAnimationFrame(col.frame);
+ const start=performance.now(),von=col.stand;
+ function schritt(jetzt){
+   if(!col.isConnected)return;
+   const delta=!bewegt?1:Math.max(0,jetzt-start)/(ziel?780:600);
+   col.stand=ziel?Math.min(1,von+delta):Math.max(0,von-delta);
+   bild(col,col.stand);
+   if(ziel&&col.stand>=.88&&vorwahl&&!fix&&col.contains(vorwahl))vorwahl.vorschau();
+   if(col.stand!==ziel)col.frame=requestAnimationFrame(schritt);
+ }
+ schritt(start);
+}
+function schliessen(){
+ clearTimeout(warten);
+ vorwahl=null;zu();
+ if(!offen)return;
+ const col=offen;
+ offen=null;
+ chart.classList.remove('fokus');
+ col.classList.remove('aktiv');
+ col.querySelector('.stapel').inert=true;
+ col.querySelector('.stab').setAttribute('aria-expanded','false');
+ bewege(col,0);
+}
+function oeffnen(col){
+ if(offen===col)return;
+ schliessen();offen=col;el('kWoche').textContent=col.dataset.info;
+ chart.classList.add('fokus');
+ col.classList.add('aktiv');
+ col.querySelector('.stab').setAttribute('aria-expanded','true');
+ col.querySelector('.stapel').inert=false;
+ bewege(col,1);
+}
+function zu(){
+ if(fix)fix.setAttribute('aria-expanded','false');
+ auswahl?.classList.remove("auswahl");fix=auswahl=null;karte.hidden=true;
+}
+function position(){
+ if(!auswahl)return;
+ const r=block.querySelector('.bereich').getBoundingClientRect(),b=auswahl.getBoundingClientRect(),w=karte.offsetWidth,h=karte.offsetHeight;
+ let x=b.right-r.left+22,y=b.top-r.top+(b.height-h)/2;
+ if(x+w>r.width)x=b.left-r.left-w-22;
+ if(x<0){x=(r.width-w)/2;y=b.top-r.top>h+13?b.top-r.top-h-13:b.bottom-r.top+13}
+ karte.style.left=x+'px';karte.style.top=y+'px'
+}
+
+function spiel(btn){
+ const d=btn.dataset;
+ function zeige(voll){
+   if(fix&&!voll)return;
+   if(!voll && offen?.stand<.88){vorwahl=btn;return}
+   vorwahl=null;
+   if(voll){zu();fix=btn;btn.setAttribute('aria-expanded','true')}
+   auswahl?.classList.remove('auswahl');btn.classList.add('auswahl');auswahl=btn;
+   karte.classList.toggle('offen',voll);
+   karte.replaceChildren();
+   if(voll){
+    const kopf=document.createElement('div'),ende=document.createElement('button')
+    kopf.className='kopf';kopf.textContent='NBA · '+d.tag;ende.textContent='×';ende.setAttribute('aria-label','Schließen');ende.onclick=schliessen;kopf.append(ende);karte.append(kopf)
+    const name=document.createElement('b');name.textContent=d.name;karte.append(name)
+    for(const text of [d.markt+' · Quote '+d.quote,d.status+' · Netto '+d.netto]){
+     const z=document.createElement('div');z.className='fuss';z.textContent=text;karte.append(z)
+    }
+   }else karte.textContent=d.name+' · '+d.netto
+
+   const neu=karte.hidden;karte.hidden=false;
+   karte.style.transition=neu||voll?'none':'top .15s ease-out';position();
+ }
+ btn.vorschau=()=>zeige(false);
+ btn.onpointerenter=e=>{if(e.pointerType==='mouse')zeige(false)};
+ btn.onfocus=()=>{if(btn.matches(':focus-visible'))zeige(false)};
+ btn.onpointerleave=btn.onblur=e=>{if(vorwahl===btn)vorwahl=null;if(!fix&&auswahl===btn&&!e.relatedTarget?.closest?.('.stapel button'))zu()};
+ btn.onclick=()=>fix===btn?zu():zeige(true);
+
+}
+document.addEventListener('pointerdown',e=>{if(!karte.contains(e.target)&&!offen?.contains(e.target))schliessen()},{signal:events.signal});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&offen){const b=offen.querySelector('.stab');schliessen();b.focus()}},{signal:events.signal});
+window.addEventListener('resize',position,{signal:events.signal});}
 function kontoStatistik(liste){
  if(el('kVergleichBox').open)persoenlicheStrategien(liste)
  const entschieden=liste.filter(x=>['Gewonnen','Verloren'].includes(x.status))
@@ -2627,7 +3069,11 @@ function kontoStatistik(liste){
   (n?zahl(100*k/n)+'<span> %</span>':'–')+'</div></div><div class="numbers">'+k+' Treffer<small>bei '+n+' entschiedenen Wetten</small></div></div>'+
   '<p class="leise">'+liste.length+' Wetten · '+(n-k)+' verloren · '+offen+' offen · '+(liste.length-n-offen)+' zurückgezahlt</p>'
  const wochen=el('kWochen')
- wochen.replaceChildren()
+ wochen.cleanup?.()
+ wochen.className='verlauf'
+ wochen.innerHTML='<div class="line"><strong>Wochenverlauf</strong><div class="einheiten"><button>Anzahl</button><button>Prozent</button></div></div><div class="bereich"><div class="chart"></div><div class="spielkarte" hidden></div></div>'
+ const grafik=wochen.querySelector('.chart')
+ for(let j=0;j<5;j++)grafik.insertAdjacentHTML('beforeend','<div class="raster" style="top:'+j*25+'%"><span></span></div>')
  const aktuell=kMontag(Date.now())
  const gruppen=new Map()
  for(const x of entschieden){
@@ -2635,26 +3081,35 @@ function kontoStatistik(liste){
   if(!gruppen.has(montag))gruppen.set(montag,[])
   gruppen.get(montag).push(x)
  }
- if(!gruppen.has(kAuswahl)||kAuswahl<aktuell-49*kTag)kAuswahl=null
- el('kWoche').textContent='Woche antippen für Treffer und Gewinn oder Verlust.'
+ let maximumW=0
  for(let i=7;i>=0;i--){
   const start=aktuell-i*7*kTag,a=gruppen.get(start)||[]
   const jahr=new Date(start+3*kTag).getUTCFullYear()
   const kw=1+(start-kMontag(Date.UTC(jahr,0,4)))/(7*kTag)
-  const richtig=treffer(a),wert=a.length?100*richtig/a.length:0
-  const b=document.createElement('button')
-  b.disabled=!a.length
-  b.setAttribute('aria-label','KW '+kw+' · '+richtig+' von '+a.length+' getroffen')
-  b.setAttribute('aria-pressed','false')
-  b.innerHTML=(a.length?Math.round(wert)+'%':'–')+'<i><span style="height:'+wert+'%"></span></i>KW '+kw
-  b.onclick=()=>{
-   kAuswahl=start
-   for(const knopf of wochen.children)knopf.setAttribute('aria-pressed',String(knopf===b))
-   el('kWoche').textContent='KW '+kw+' ab '+kDatum.format(start)+' · '+richtig+' von '+a.length+' getroffen · Netto '+euro(sum(a.map(x=>x.ertrag)))
+  const richtig=treffer(a),col=document.createElement('div')
+  maximumW=Math.max(maximumW,a.length)
+  col.className='saeule'+(a.length?'':' leer')
+  col.innerHTML='<span class="kw"><span>KW </span>'+kw+'</span>'
+  grafik.append(col)
+  if(!a.length)continue
+  col.dataset.treffer=richtig
+  col.style.setProperty('--anzahl',a.length)
+  col.dataset.info='KW '+kw+' ab '+kDatum.format(start)+' · '+richtig+' von '+a.length+' getroffen · Netto '+euro(sum(a.map(x=>x.ertrag)))
+  col.insertAdjacentHTML('afterbegin','<button class="stab" aria-expanded="false"><b></b></button>')
+  col.firstChild.setAttribute('aria-label',col.dataset.info)
+  const teile=document.createElement('div');teile.className='stapel';teile.inert=true;col.append(teile)
+  for(const x of a.slice().sort((a,b)=>b.status.localeCompare(a.status))){
+   const b=document.createElement('button'),w=x.w
+   b.className=x.status==='Gewonnen'?'ja':'nein'
+   Object.assign(b.dataset,{name:w.name||w.teams?.join(' – ')||'NBA',tag:kDatum.format(new Date(w.zeit)),markt:marktKonto(w),quote:zahl(Number(w.kurs),2),netto:euro(x.ertrag),status:x.status})
+   b.setAttribute('aria-label',[b.dataset.name,b.dataset.markt,x.status,b.dataset.netto].join(' · '))
+   b.setAttribute('aria-expanded','false');teile.append(b)
   }
-  wochen.append(b)
-  if(kAuswahl===start)b.onclick()
  }
+ grafik.style.setProperty('--minimum',Math.max(260,Math.min(700,maximumW*17))+'px')
+ el('kWoche').textContent=maximumW?'Woche antippen, dann eine Wette auswählen.':'Noch keine entschiedenen Wetten in den letzten acht Wochen.'
+ nbaSaeulen(wochen)
+
  el('kArten').innerHTML=['Über','Unter','DD','Gesamtpunkte'].map(art=>{
   const a=entschieden.filter(({w})=>(w.id==='gesamt'?'Gesamtpunkte':w.markt)===art)
   if(!a.length)return ''
@@ -3031,4 +3486,31 @@ setInterval(()=>{
  else if(tab===0&&veraltet()&&el('karten').children.length)anzeigen()
  else if(!tipps.some(t=>Date.parse(t.zeit)>Date.now()))anzeigen()
 },30000)
+const gruppenBar=document.createElement('div');gruppenBar.className='gruppen';el('tabs').before(gruppenBar);
+const bereiche=[[0,BEST,3,GESAMT],[VALUE,HEAT,BEST,ALT,MULTI],[DISTANZ,PROFIL,GOLD,4,KONTO]];
+function zeigeGruppe(i){el("tabs").classList.toggle("vierTabs",i===0);
+ [...el('tabs').children].forEach((b,j)=>{b.hidden=!bereiche[i].includes(reihenfolge[j]);b.style.order=bereiche[i].indexOf(reihenfolge[j])});
+ [...gruppenBar.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+}
+;['Spiele & Spieler','Modelltests','Strategien & Bilanz'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{zeigeGruppe(i);el('tabs').children[reihenfolge.indexOf(bereiche[i][0])].click()};gruppenBar.append(b)});
+zeigeGruppe(Math.max(0,bereiche.findIndex(a=>a.includes(tab))));
+const info=document.createElement('details');info.className='datenbox';info.innerHTML='<summary>Datenstand & Einsatzprüfung</summary>';el('stand').before(info);info.append(el('stand'),el('deInfo'),el('bericht').parentElement);
+const aktivNBA=new WeakMap();
+document.addEventListener('click',e=>{
+ const k=e.target.closest('summary,.spielkopf,.spielerkopf');if(!k||e.target.closest('input,select,a'))return;
+ const native=k.tagName==='SUMMARY',box=native?k.parentElement:k.nextElementSibling;if(!box)return;
+ if(native)e.preventDefault();
+ const lauf=aktivNBA.get(box),auf=lauf?!lauf.auf:native?!box.open:k.getAttribute('aria-expanded')!=='true';
+ const start=box.getBoundingClientRect().height;lauf?.anim.cancel();
+ if(native&&auf)box.open=true;
+ if(!native&&!auf){e.stopImmediatePropagation();e.preventDefault()}
+ if(!native&&lauf&&auf){e.stopImmediatePropagation();e.preventDefault()}
+ requestAnimationFrame(()=>{
+ const rand=box.offsetHeight-box.clientHeight;const stil=getComputedStyle(box);const ziel=auf?box.getBoundingClientRect().height:native?k.offsetHeight+rand+parseFloat(stil.paddingTop)+parseFloat(stil.paddingBottom):0;
+ const anim=box.animate([{height:start+'px',overflow:'hidden'},{height:ziel+'px',overflow:'hidden'}],{duration:auf?250:220,easing:'cubic-bezier(.25,.75,.3,1)'});
+ aktivNBA.set(box,{auf,anim});
+ anim.onfinish=()=>{if(aktivNBA.get(box)?.anim!==anim)return;aktivNBA.delete(box);if(!auf){if(native)box.open=false;else if(k.classList.contains('spielkopf'))k.onclick();else k.setAttribute('aria-expanded','false')}}
+ })
+},true);
+
 </script></body></html>
