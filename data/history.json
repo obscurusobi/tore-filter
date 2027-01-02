@@ -3105,7 +3105,10 @@
   },
   "560730": {
    "anstoss": "2027-01-02T12:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    4,
+    2
+   ],
    "gast": "Manchester United FC",
    "heim": "Brighton & Hove Albion FC",
    "liga": "Premier League",
@@ -6585,7 +6588,10 @@
   },
   "560730": {
    "anstoss": "2027-01-02T12:30:00+00:00",
-   "ergebnis": null,
+   "ergebnis": [
+    4,
+    2
+   ],
    "erste_tipps": {
     "quote": {
      "anstoss": "2027-01-02T12:30:00+00:00",
