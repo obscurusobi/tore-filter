@@ -351,11 +351,12 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 <div id="wahl172" role="group" aria-label="Bestfilter und Goldvarianten"></div>
 <div id="regeln172" hidden></div>
 <div id="bestKopf">
-<small>Höchster historischer Nettogewinn · 5 € je Wette</small>
+<label>Auswahl bei 5 € je Wette <select id="bestModus"><option value="normal">Höchster Nettogewinn</option><option value="stabil">Stabilitätscheck</option></select></label>
+<small>Der Stabilitätscheck verlangt mindestens fünf abgerechnete NBA-Tage und Gewinn auch ohne den besten Tag. Er ändert nur diese Ansicht. Die gespeicherten Bestfilter-Wetten und Alternativen folgen weiter der Standardauswahl.</small>
 <h2 id="bestTitel"></h2>
 <div id="bestBilanz"></div>
 <details><summary>Alle sechs Filter vergleichen</summary>
-<div id="bestRang"></div>
+<div id="bestRang"></div><div id="bestTage"></div>
 <p class="leise">Nur entschiedene Goldwetten gegen schwache Abwehr. Jede Linie zählt pro Filter einmal. Bei gleichem Gewinn führt der Filter mit mehr Wetten. Die Regeln wurden anhand der historischen Daten ausgewählt. Der Rücktest belegt keinen künftigen Vorteil.</p></details>
 </div>
 <select id="bestSort" aria-label="Bestfilter sortieren"><option value="spiel">Spielbeginn · früheste zuerst</option><option value="differenz">Größter Punkteabstand zur Wettlinie</option></select>
@@ -511,6 +512,9 @@ article .punkte i.fehlt{outline:1px solid #ffda90;outline-offset:1px}
 </div>
 <small id="bestHinweis"></small>
 <div id="bestSaldo"></div>
+<details><summary>Walk-Forward · Standard und Stabilitätscheck</summary>
+<p>Nach fünf NBA-Tagen mit abgerechneten Goldwetten wird vor jedem weiteren Tag anhand aller früheren Tage neu ausgewählt. Ohne geeigneten Filter pausiert der Stabilitätscheck. Fester Einsatz 5 € je Linie, unabhängig von der Auswahl oben.</p>
+<div id="bestTest"></div><small>Rekonstruktion mit historischen Quoten und teils nachträglich entwickelten Regeln. Mehrere Wetten eines Spiels können zusammenhängen.</small></details>
 </section>
 <section class="abTipp abB" id="altBilanz">
 <h2>Alternativen · Ergebnisse</h2>
@@ -1678,6 +1682,7 @@ function distanzZeigen(){
  }).join('')
 }
 function bestAuswertung(){
+ el('bestTest').innerHTML=bestVergleich(bestRangfolge(Date.now()).archiv)
  const box=el('bestSaldo'),cent=abCent(el('bestEinsatz').value)
  const test=el('bestZeit').value==='test',jetzt=Date.now()
  const sieger=test?bestRangfolge(jetzt).rang[0]:null
@@ -1913,6 +1918,43 @@ function filterRang(archiv){
  }
  return rang.sort((a,b)=>b.netto-a.netto||b.liste.length-a.liste.length)
 }
+function stabileFilter(rang){
+ return rang.map(f=>{
+  const tage=new Map()
+  for(const t of f.liste){
+   const tag=spieltag(t)
+   tage.set(tag,(tage.get(tag)||0)+gewinnbilanz([t],500).netto)
+  }
+  const ohne=f.netto-Math.max(0,...tage.values())
+  return {...f,ohne,tage:tage.size,positiv:[...tage.values()].filter(x=>x>0).length,
+   geeignet:tage.size>=5&&ohne>0}
+ }).sort((a,b)=>Number(b.geeignet)-Number(a.geeignet)||b.ohne-a.ohne||b.netto-a.netto||b.liste.length-a.liste.length)
+}
+function bestVergleich(archiv){
+ const tage=new Map()
+ for(const t of archiv){
+  const tag=spieltag(t)
+  if(!tage.has(tag))tage.set(tag,[])
+  tage.get(tag).push(t)
+ }
+ const vorher=[],test=[],verlauf=[]
+ for(const tag of [...tage.keys()].sort()){
+  const heute=tage.get(tag)
+  if(verlauf.length>=5){
+   const rang=filterRang(vorher),stabil=stabileFilter(rang).find(f=>f.geeignet)
+   const werte=[rang[0],stabil].map((f,i)=>{
+    if(!f)return 'Pause'
+    const liste=heute.filter(f.passt)
+    for(const t of liste)test.push({t,namen:[i?'Stabilität':'Standard'],cent:500,ertrag:gewinnbilanz([t],500).netto})
+    return esc(f.name)+' · '+liste.length+' Wetten · '+euro(gewinnbilanz(liste,500).netto)
+   })
+   verlauf.push('<tr><td>'+tag+'</td><td>'+werte.join('</td><td>')+'</td></tr>')
+  }else verlauf.push('')
+  vorher.push(...heute)
+ }
+ return verlauf.length<=5?'Noch zu wenige Spieltage.':bilanzTabelle(test,['Standard','Stabilität'])+
+  '<div class="strategieScroll"><table><thead><tr><th>NBA-Tag</th><th>Standard</th><th>Stabilität</th></tr></thead><tbody>'+verlauf.join('')+'</tbody></table></div>'
+}
 function bestRangfolge(jetzt){
  const alt=tipps.filter(t=>d.gold?.[t.spiel]?.[t.id]&&Date.parse(t.stand)<Date.parse(t.zeit)&&Date.parse(t.zeit)<=jetzt)
  const archiv=[...abwehrAuswahl(goldArchiv.concat(alt)).keys()].filter(t=>Number.isFinite(t.wert)&&t.wert!==t.linie)
@@ -1924,22 +1966,31 @@ function standardWetten(jetzt,sieger){
 }
 function besteZeigen(){
  const jetzt=Date.now()
- const {archiv,rang}=bestRangfolge(jetzt),sieger=rang[0]
+ const {archiv,rang}=bestRangfolge(jetzt),check=stabileFilter(rang)
+ const streng=el('bestModus').value==='stabil'
+ const sieger=streng?check.find(f=>f.geeignet):check.find(f=>f.name===rang[0].name)
  const saldo=x=>(x>0?'+':'')+euro(x)
  const bilanz=a=>a.length?a.filter(getroffen).length+'/'+a.length+' Treffer · '+saldo(gewinnbilanz(a,500).netto):'Noch keine abgerechneten Wetten'
+ if(sieger){
  const neu=sieger.liste.filter(t=>Date.parse(t.zeit)>=kombiStart)
  el('bestTitel').textContent='Gold · schwache Abwehr'+(sieger.eng?' · eng':'')+(sieger.faktor?' · Faktor '+zahl(sieger.faktor,2):' · ohne Wurffilter')
  el('bestBilanz').innerHTML='<p>Geprüfte Angebote · '+bilanz(sieger.liste)+'</p><p>Seit 29.12.2026, 13 Uhr · '+bilanz(neu)+'</p>'
+ el('bestBilanz').innerHTML+=zeile('Ohne besten Tag',saldo(sieger.ohne))+zeile('Positive NBA-Tage',sieger.positiv+' / '+sieger.tage)
+ }else{
+  el('bestTitel').textContent='Kein Filter besteht den Stabilitätscheck'
+  el('bestBilanz').textContent='Die Auswahl pausiert.'
+ }
+ el('bestTage').innerHTML='<div class="strategieScroll"><table><thead><tr><th>Filter</th><th>Positive Tage</th><th>Ohne besten Tag</th><th>Check</th></tr></thead><tbody>'+check.map(f=>'<tr><td>'+esc(f.name)+'</td><td>'+f.positiv+'/'+f.tage+'</td><td>'+saldo(f.ohne)+'</td><td>'+(f.geeignet?'✓':f.tage<5?'Zu wenige Tage':'–')+'</td></tr>').join('')+'</tbody></table></div>'
  const daten=archiv.map(t=>({namen:rang.filter(f=>f.passt(t)).map(f=>f.name),cent:500,ertrag:gewinnbilanz([t],500).netto}))
  el('bestRang').innerHTML=bilanzTabelle(daten,rang.map(f=>f.name))
  const liste=el('bestListe')
  const offen=new Set(Array.from(liste.querySelectorAll('details[data-wette][open]'),e=>e.dataset.wette))
  liste.replaceChildren()
- const {aktuell,standard}=standardWetten(jetzt,sieger)
+ const {aktuell,standard}=standardWetten(jetzt,sieger||{passt:()=>false})
  gruppen=auswahl172(aktuell,standard).map(([t,namen])=>({
   wahl:t,angebote:[t],gold:Object.fromEntries(namen.map(n=>[n,t]))
  })).sort((a,b)=>(nachDifferenz()&&punkteAbstand(b.wahl)-punkteAbstand(a.wahl))||Date.parse(a.wahl.zeit)-Date.parse(b.wahl.zeit)||a.wahl.spiel.localeCompare(b.wahl.spiel)||a.wahl.name.localeCompare(b.wahl.name)||a.wahl.linie-b.wahl.linie)
- el('zuAlt').hidden=!!standard.length||veraltet()||!tipps.some(t=>Date.parse(t.zeit)>jetzt)
+ el('zuAlt').hidden=!!(streng?standardWetten(jetzt,rang[0]).standard.length:standard.length)||veraltet()||!tipps.some(t=>Date.parse(t.zeit)>jetzt)
  el('bestInfo').textContent=gruppen.length?gruppen.length+(gruppen.length===1?' passende Wette':' passende Wetten')+' · Spieler antippen für Details':
   !tipps.some(t=>Date.parse(t.zeit)>jetzt)?naechsterLauf(jetzt):veraltet()?'Warte auf eine aktuelle Einsatzprüfung.':wahl172?'Aktuell erfüllt keine Wette diese Variante.':'Aktuell erfüllt keine Wette den führenden Filter.'
  gruppen.forEach((g,i)=>{
@@ -2142,7 +2193,7 @@ reihenfolge.forEach(i=>{const name=namen[i],b=document.createElement('button');b
  b.onclick=()=>{tab=i;limit=24;anzeigen()};el('tabs').append(b)})
 el('zuAlt').onclick=()=>{tab=ALT;anzeigen()}
 el('zumBesten').onclick=()=>{tab=BEST;anzeigen()}
-el('bestSort').onchange=besteZeigen
+el('bestModus').onchange=el('bestSort').onchange=besteZeigen
 el('spielerSort').onchange=el('suche').oninput=el('sortierung').onchange=el('richtung').onchange=()=>{limit=24;anzeigen()}
 el('mehr').onclick=()=>{limit+=24;zeichnen(limit-24)}
 // Auswahl über stabile Spieler- und Spielkennungen erhalten, auch bei neuer Rangfolge.
