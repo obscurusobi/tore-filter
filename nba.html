@@ -514,7 +514,31 @@ details[open]>.shotTools,details[open]>canvas,details[open]>.shotLegend,details[
 .stapel button:focus-visible{outline-offset:0}
 .stapel button.auswahl:after{transform-origin:center}
 .stapel button:before,.stapel button:after{pointer-events:none}
-</style></head><body><main class="page">
+</style><style>
+#karten .chanceKarte{align-self:start;container-type:inline-size}
+#karten .chanceKarte .spielerkopf{padding:10px 12px;gap:12px;grid-template-columns:minmax(0,1fr) 122px 90px 86px 10px}
+#karten .chanceKarte .spielerkopf:focus-visible{outline:2px solid #acedea;outline-offset:-3px}
+#karten .chanceKarte .spielerkopf .einsatzInfo{color:#ffcf80;font-weight:bold}
+#karten .chanceKarte .nbchance{font-size:18px}
+#karten .chanceKarte .nbpreis small{overflow-wrap:anywhere}
+#karten .chanceKarte article{margin:0}
+@container (max-width:680px){
+ #karten .chanceKarte .spielerkopf{grid-template-columns:minmax(0,1fr) 76px 10px;gap:6px 8px;padding:10px}
+ #karten .chanceKarte .spielerkopf .nbperson{grid-column:1;grid-row:1;grid-template-columns:42px minmax(0,1fr);gap:9px}
+ #karten .chanceKarte .portrait{width:39px;height:39px}
+ #karten .chanceKarte .nbchance{grid-column:2;grid-row:1;padding:0;text-align:center}
+ #karten .chanceKarte .spielerkopf .nbchance small{display:block;margin:2px 0 0;font-size:11px}
+ #karten .chanceKarte .nbmarkt{grid-column:1;grid-row:2;padding-left:51px}
+ #karten .chanceKarte .nbpreis{grid-column:2;grid-row:2}
+ #karten .chanceKarte .spielerkopf:after{grid-column:3;grid-row:1/3}
+}
+@container (max-width:345px){
+ #karten .chanceKarte .spielerkopf .nbperson{grid-template-columns:1fr}
+ #karten .chanceKarte .portrait{display:none}
+ #karten .chanceKarte .nbmarkt{padding-left:0}
+}
+</style>
+</head><body><main class="page">
 <header><h1>Torefilter<span>. NBA</span></h1><a href="./">← Fußball</a>
 <nav class="switch" aria-label="NBA-Ansicht" id="tabs"></nav></header>
 <section id="heatTab" hidden><h2>Heatmap &amp; Modelltests</h2><p>Heatmap A–F · Mindestens 30 Würfe und 2,5 % Zonenvorteil gegenüber der Liga. Pro Spieler zählt je Strategie die Linie mit dem höchsten EV.</p><select id="heatWahl" aria-label="Heatmap-Strategie"><option value="">Alle Strategien</option><option value="neu">Nur neue Modelltests</option><option value="L">Automatische Modellwahl</option><option value="M">Spielertyp</option><option value="N">Heatmap D + Stil und Deckung</option><option value="J">Heatmap D + Offensive</option><option value="K">Heatmap F + Offensive</option><option value="G">Heatmap D + Minuten</option><option value="H">Value A + Minuten</option><option value="I">Value B + Streuung</option><option value="A">Heatmap A</option><option value="B">Heatmap B</option><option value="C">Heatmap C</option><option value="D">Heatmap D</option><option value="E">Heatmap E</option><option value="F">Heatmap F</option></select><details><summary>Filterregeln</summary><p><b>A</b> · 5 Spiele · Quote 1,50–3,15 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt</p><p><b>B</b> · 10 Spiele · Quote bis 2,00 · Modell ab 60 % · positiver EV</p><p><b>C</b> · 5 Spiele · Quote bis 3,15 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt. Spielerkorrektur ab drei Vorhersagen, sonst bisheriges Modell</p><p><b>D</b> · 5 Spiele · mindestens 30 Würfe · Marge bis 8 % · Quote bis 3,15 · Zonenquote und vermuteter Verteidiger · ab +7,5 % Zonenvorteil · positiver EV</p><p><b>E</b> · 5 Spiele · mindestens 30 Würfe · Marge bis 8 % · Quote bis 3,15 · Zonenquote · ab +5 % Zonenvorteil · positiver EV</p><p><b>F</b> · 5 Spiele · mindestens 30 Würfe · Marge bis 8 % · Quote bis 3,15 · Basismodell · ab +2,5 % Zonenvorteil · Quote ab 1,50 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt</p><p><b>Heatmap D + Minuten</b> · Über · Heatmap D · Quote 1,50–3,15 · positiver EV mit Minutenmodell · Startchance bei Einsatz ab 40 %</p><p><b>Value A + Minuten</b> · Unter · Value A · Quote 1,90–2,50 · Marge bis 8 % · Minutenprognose mindestens 1 Punkt unter der Linie · positiver EV mit Minutenmodell · Startchance bei Einsatz ab 40 %</p><p><b>Value B + Streuung</b> · Über oder Unter · Value B · Quote 1,70–2,50 · positiver EV mit individueller Streuung · Startchance bei Einsatz ab 40 %</p><p><b>Heatmap D + Offensive</b> · Über · Heatmap D · Quote 1,50–3,15 · positiver EV im Offensivmodell · keine Mindeststartchance</p><p><b>Heatmap F + Offensive</b> · Über · Heatmap F · Startchance bei Einsatz ab 40 % · Offensivmodell mindestens 10 Prozentpunkte über dem Markt · positiver EV</p><p><b>Automatische Modellwahl</b> · Über oder Unter · zehn feste Dezember-Regeln · Start mit Minutenmodell · nach vier Signaltagen neu nach Nettogewinn bei 5 € inklusive Dezember-Training wählen. Hier zählen nur neue Signale.</p><p><b>Spielertyp</b> · Über oder Unter · Stilkorrektur höchstens −0,25 Punkte · Quote 1,80–3,15 · EV ab 15 % · mindestens 10 Prozentpunkte über dem Markt</p><p><b>Heatmap D + Stil und Deckung</b> · Über · Heatmap D · Quote 1,50–3,15 · positiver EV mit Stil und Deckung</p></details><div id="heatListe"></div></section>
@@ -1059,8 +1083,18 @@ function kurzNBA(p,t,markt,vergleiche){
 }
 function spielerKurz(t,i){
  const status=bericht.status?.[t.id]?.[0]
- const notiz=veraltet()?'Status ungeprüft':status?({aus:'Ausfall',fraglich:'Einsatz fraglich'}[status]||'Status unklar'):warnung(t)?'Ausfall beachten':chanceKompakt()?t.teams.join(' – ')+' · '+datum(t.zeit):''
- return spielerZeile(t,notiz)
+ const notiz=veraltet()?'Status ungeprüft':status?({aus:'Ausfall',fraglich:'Einsatz fraglich'}[status]||'Status unklar'):warnung(t)?'Ausfall beachten':''
+ if(!chanceKompakt())return spielerZeile(t,notiz)
+ const delta=punkteAbstand(t),p=chance(t)
+ const buch=Object.keys(t.kurse).find(b=>t.kurse[b]===quote(t))||''
+ const markt=t.markt==='DD'?'Double-Double':t.markt+' '+zahl(t.linie)+' Pkt.'
+ const quelle=p==null?'':aktuellModell(t)?'Modell':'Treffer aus '+t.serie.length
+ return '<span class="nbperson">'+porträt(t)+'<span><strong>'+esc(t.name)+' · '+esc(t.team)+'</strong>'+
+  '<small>'+esc(t.teams.join(' – '))+' · '+datum(t.zeit)+' Uhr</small>'+
+  (notiz?'<small class="einsatzInfo">'+esc(notiz)+'</small>':'')+'</span></span>'+
+  '<span class="nbmarkt">'+markt+(Number.isFinite(delta)&&!veraltet()?'<small>Prognose '+zahl(t.matchup.punkte)+' Pkt.</small>':'')+'</span>'+
+  '<span class="nbchance">'+chanceText(t)+'<small>'+quelle+'</small></span>'+
+  '<span class="nbpreis"><b class="nbaquote '+(t.markt==='Über'?'':'lila')+'">'+zahl(quote(t),2)+'</b><small>'+esc(buch)+'</small></span>'
 }
 function karte(t,i,liste=gruppen){
  const original=karteLang(t,i,liste)
